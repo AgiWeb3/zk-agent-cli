@@ -184,10 +184,15 @@ test('setup help explains the local-first path, relay fallback, and env boundary
     assert.match(help, /Validated first-run baseline:/);
     assert.match(help, /Default chain:\s+zksync-sepolia/);
     assert.match(help, /Connector URL:\s+http:\/\/localhost:4444/);
+    assert.match(help, /After setup, choose the entrypoint that fits:/);
+    assert.match(help, /zk-agent start\s+-> public first touch/);
+    assert.match(help, /zk-agent next\s+-> canonical live routing contract/);
     assert.match(help, /zk-agent next/);
     assert.match(help, /zk-agent wallet create --await-local/);
     assert.match(help, /zk-agent pay --wallet main --to <address> --amount <amount>/);
-    assert.match(help, /Stop after the first successful workflow pay/);
+    assert.match(help, /Stop after the first successful pay/);
+    assert.match(help, /Approved wallets auto-sync local smart-account metadata when chain reads are available/);
+    assert.match(help, /default path does not depend on a separate manual wallet sync/);
     assert.match(help, /zk-agent relay baseline --relay-url <url>/);
     assert.match(help, /zk-agent wallet create --relay-url <url> --wait-relay --prompt-code/);
     assert.match(help, /No custom \.env is required for setup, next, or wallet request creation/);
@@ -217,21 +222,37 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.match(help, /local-first wallet and session control/);
     assert.match(help, /zkSync-native smart-account and paymaster path centered on sed-lite/);
     assert.match(help, /Agent Pay request capture and follow-up surface around the same wallet runtime/);
+    assert.match(help, /Best fit:/);
+    assert.match(help, /wallet and session control to stay local instead of starting with a managed browser product/);
+    assert.match(help, /zkSync-native pay and paymaster path instead of a generic multichain wrapper/);
+    assert.match(help, /Agent Pay request capture and a workbench on the same wallet runtime/);
     assert.match(help, /What makes zk-agent-cli different:/);
     assert.match(help, /local-first by default, with hosted approval only as a fallback path/);
     assert.match(help, /one zkSync-native path from wallet readiness to paymaster-aware execution/);
     assert.match(help, /one Agent Pay layer that stays attached to the same wallet runtime instead of splitting into a separate product/);
+    assert.match(help, /Current boundary:/);
+    assert.match(help, /hosted relay is a fallback path, not the default onboarding story/);
+    assert.match(help, /Agent Pay is a local-first workbench today, not a hosted multi-tenant control plane/);
+    assert.match(help, /First command map:/);
+    assert.match(help, /clean machine bootstrap -> zk-agent setup/);
+    assert.match(help, /public first touch after setup -> zk-agent start/);
+    assert.match(help, /canonical live routing contract -> zk-agent next/);
+    assert.match(help, /if config is missing, start and next send you back to setup first/);
     assert.match(help, /Why Agent Pay instead of only direct execution:/);
     assert.match(help, /capture one request before or after the write path/);
     assert.match(help, /keep a cross-request operator workspace around the same wallet runtime/);
     assert.match(help, /export stable handoff and feed views for external agents, dashboards, or backends/);
     assert.match(help, /current request ingress: zk-agent submit/);
     assert.match(help, /current workbench anchor: zk-agent workspace/);
-    assert.match(help, /Start here first:/);
+    assert.match(help, /current single-request export: zk-agent handoff --request-id <id>/);
+    assert.match(help, /current export surface: zk-agent feed/);
+    assert.match(help, /First proof from a clean machine:/);
     assert.match(help, /zk-agent setup/);
     assert.match(help, /zk-agent next/);
     assert.match(help, /zk-agent wallet create --await-local/);
-    assert.match(help, /Stop after the first successful workflow pay/);
+    assert.match(help, /Stop after the first successful pay/);
+    assert.match(help, /Approved wallets auto-sync local smart-account metadata when chain reads are available/);
+    assert.match(help, /default path does not depend on a separate manual wallet sync/);
     assert.match(help, /Before that first success:/);
     assert.match(help, /Ignore suite, payment, and relay unless the CLI points you there or the browser is remote/);
     assert.match(help, /Start here by question:/);
@@ -239,8 +260,11 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.match(help, /next\s+-> the CLI still needs to choose bootstrap, recovery, or workflow continuation/);
     assert.match(help, /pay\s+-> the wallet is ready and you want the flagship proof path now/);
     assert.match(help, /submit\s+-> you want to capture one Agent Pay request now/);
+    assert.match(help, /approval\s+-> you need approval readiness for one Agent Pay request/);
     assert.match(help, /suite\s+-> wallet readiness is clear and the question is broader than one immediate send/);
     assert.match(help, /workspace\s+-> you already know you need the current Agent Pay workbench anchor/);
+    assert.match(help, /handoff\s+-> you already need the stable single-request Agent Pay export/);
+    assert.match(help, /feed\s+-> you already need the integration-ready cross-request Agent Pay export/);
     assert.match(help, /payment\s+-> execution is no longer the whole story and you need the Agent Pay request layer or workbench/);
     assert.match(help, /relay baseline -> the browser is remote and approval must move to the hosted fallback path/);
     assert.match(help, /Three public proof paths:/);
@@ -251,16 +275,19 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.match(help, /zk-agent workflow status --request-id <id>/);
     assert.match(help, /zk-agent submit --wallet main --to <address> --amount <amount>/);
     assert.match(help, /zk-agent payment next --request-id <id>/);
-    assert.match(help, /zk-agent payment approval --request-id <id>/);
+    assert.match(help, /zk-agent approval --request-id <id>/);
     assert.match(help, /zk-agent workspace/);
-    assert.match(help, /zk-agent payment handoff --request-id <id>/);
-    assert.match(help, /zk-agent payment feed/);
+    assert.match(help, /zk-agent handoff --request-id <id>/);
+    assert.match(help, /zk-agent feed/);
     assert.match(help, /zk-agent relay baseline --relay-url <url>/);
     assert.match(help, /zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code/);
     assert.match(help, /Open these only when the default path is no longer the whole question:/);
     assert.match(help, /zk-agent suite/);
     assert.match(help, /zk-agent submit --wallet main --to <address> --amount <amount>/);
+    assert.match(help, /zk-agent approval --request-id <id>/);
     assert.match(help, /zk-agent workspace/);
+    assert.match(help, /zk-agent handoff --request-id <id>/);
+    assert.match(help, /zk-agent feed/);
     assert.match(help, /zk-agent suite --include-onboarding/);
     assert.match(help, /zk-agent doctor/);
     assert.match(help, /zk-agent wallet --help/);
@@ -289,7 +316,9 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.ok(help.indexOf('\n  wallet') < help.indexOf('\n  workflow'));
     assert.ok(help.indexOf('\n  workflow') < help.indexOf('\n  suite'));
     assert.ok(help.indexOf('\n  suite') < help.indexOf('\n  workspace'));
-    assert.ok(help.indexOf('\n  workspace') < help.indexOf('\n  payment'));
+    assert.ok(help.indexOf('\n  workspace') < help.indexOf('\n  handoff'));
+    assert.ok(help.indexOf('\n  handoff') < help.indexOf('\n  feed'));
+    assert.ok(help.indexOf('\n  feed') < help.indexOf('\n  payment'));
     assert.ok(help.indexOf('\n  payment') < help.indexOf('\n  assets'));
   } finally {
     await rm(homeDir, { recursive: true, force: true });
@@ -309,8 +338,11 @@ test('start mirrors the public onboarding entrypoint contract of next', async ()
     assert.match(help, /`start` is the shortest public first-touch command\./);
     assert.match(help, /Use it when you want one obvious entrypoint but still want the same/);
     assert.match(help, /output contract and runtime behavior as `zk-agent next`\./);
+    assert.match(help, /On a clean machine, the first answer will usually still be `zk-agent setup`\./);
     assert.match(help, /Shortest first proof:/);
-    assert.match(help, /Stop after the first successful workflow pay/);
+    assert.match(help, /Stop after the first successful pay/);
+    assert.match(help, /Approved wallets auto-sync local smart-account metadata when chain reads are available/);
+    assert.match(help, /default path does not depend on a separate manual wallet sync/);
     assert.match(help, /What not to learn first:/);
     assert.match(help, /If the product question is already obvious, skip `start` and go directly to:/);
     assert.match(help, /pay\s+-> wallet readiness is already clear and you want the flagship proof path now/);
@@ -339,8 +371,12 @@ test('next help explains when to stay on next, wallet next, or workflow next', a
     const help = await runCliText(['next', '--help'], env);
 
     assert.match(help, /Use `start` for public first touch\. Keep `next` as the live routing contract\./);
+    assert.match(help, /If local defaults do not exist yet, the first answer is still `zk-agent setup`\./);
     assert.match(help, /Default first-run path:/);
     assert.match(help, /zk-agent pay --wallet main --to <address> --amount <amount>/);
+    assert.match(help, /Stop after the first successful pay/);
+    assert.match(help, /Approved wallets auto-sync local smart-account metadata when chain reads are available/);
+    assert.match(help, /default path does not depend on a separate manual wallet sync/);
     assert.match(help, /Before that first success:/);
     assert.match(help, /Ignore suite, payment, and relay unless the CLI points you there or the browser is remote/);
     assert.match(help, /If the product question is already obvious, start here instead:/);
@@ -639,20 +675,25 @@ test('relay and agent help surfaces expose the public product contract', async (
     assert.match(relayHelp, /Relay surface:/);
     assert.match(
       relayHelp,
-      /Open this layer only when the browser is remote and cannot return to this terminal/
+      /Use this layer only when the browser is remote and cannot return to this terminal/
+    );
+    assert.match(
+      relayHelp,
+      /Start with `relay baseline`; open `relay inspect` only when you need the raw public-origin, UI, and hosted-readiness fields directly/
     );
     assert.match(
       relayHelp,
       /Keep `wallet create\|reapprove --await-local` as the default baseline when the browser and terminal are colocated/
     );
-    assert.match(relayHelp, /Fastest hosted recovery proof path:/);
+    assert.match(relayHelp, /Remote-browser fallback:/);
+    assert.match(relayHelp, /existing wallet:/);
     assert.match(relayHelp, /zk-agent relay baseline --relay-url <url>/);
     assert.match(
       relayHelp,
       /zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code/
     );
     assert.match(relayHelp, /zk-agent wallet status --name main/);
-    assert.match(relayHelp, /If the wallet does not exist yet:/);
+    assert.match(relayHelp, /no wallet yet:/);
     assert.match(
       relayHelp,
       /zk-agent wallet create --relay-url <url> --wait-relay --prompt-code/
@@ -663,15 +704,7 @@ test('relay and agent help surfaces expose the public product contract', async (
     assert.match(relayHelp, /Supported product claim today:/);
     assert.match(relayHelp, /one externally reachable public origin/);
     assert.match(relayHelp, /one relay host with same-host file persistence/);
-    assert.match(relayHelp, /Do not assume multi-host or load-balanced durability/);
-    assert.match(
-      relayHelp,
-      /Use `relay baseline` before sending users to a hosted share link/
-    );
-    assert.match(
-      relayHelp,
-      /Use `relay inspect` when the public origin, connector UI, and hosted-readiness contract need direct lower-level inspection/
-    );
+    assert.match(relayHelp, /Not a multi-host or load-balanced service/);
 
     const agentHelp = await runCliText(['agent', '--help'], env);
     assert.match(agentHelp, /Agent profile surface:/);

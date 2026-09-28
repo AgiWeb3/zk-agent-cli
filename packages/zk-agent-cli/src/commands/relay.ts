@@ -828,16 +828,17 @@ export function createRelayCommand(): Command {
     [
       '',
       '  Relay surface:',
-      '    Open this layer only when the browser is remote and cannot return to this terminal.',
+      '    Use this layer only when the browser is remote and cannot return to this terminal.',
+      '    Start with `relay baseline`; open `relay inspect` only when you need the raw public-origin, UI, and hosted-readiness fields directly.',
       '    Keep `wallet create|reapprove --await-local` as the default baseline when the browser and terminal are colocated.',
-      '    Use `relay baseline` for the product-style hosted approval summary; use `relay inspect` when you need the lower-level readiness contract fields directly.',
       '',
-      '  Fastest hosted recovery proof path:',
+      '  Remote-browser fallback:',
+      '    existing wallet:',
       '    zk-agent relay baseline --relay-url <url>',
       '    zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code',
       '    zk-agent wallet status --name main',
       '',
-      '  If the wallet does not exist yet:',
+      '    no wallet yet:',
       '    zk-agent relay baseline --relay-url <url>',
       '    zk-agent wallet create --relay-url <url> --wait-relay --prompt-code',
       '    zk-agent next',
@@ -849,11 +850,7 @@ export function createRelayCommand(): Command {
       '    one externally reachable public origin',
       '    one relay host with same-host file persistence',
       '    one same-origin share-link + approval UI surface',
-      '    Do not assume multi-host or load-balanced durability.',
-      '',
-      '  Use `relay baseline` before sending users to a hosted share link when',
-      '  you want the packaged public summary and proof paths first.',
-      '  Use `relay inspect` when the public origin, connector UI, and hosted-readiness contract need direct lower-level inspection.'
+      '    Not a multi-host or load-balanced service.'
     ].join('\n')
   );
 

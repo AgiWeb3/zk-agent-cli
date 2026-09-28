@@ -74,6 +74,7 @@ import {
   loadProjectConfig,
   loadWalletRequest,
   loadWalletSession,
+  resolveChain,
   saveWalletRequest,
   saveWalletSession,
   type SmartAccountArtifactInput,
@@ -158,9 +159,16 @@ import {
 const provider = new ZkSyncWalletProvider();
 const NATIVE_TOKEN_DECIMALS = 18;
 const LOCAL_APPROVAL_BODY_LIMIT_BYTES = 512 * 1024;
+const LIVE_RPC_ENV_BY_CHAIN_KEY: Partial<Record<string, string>> = {
+  'zksync-era': 'ZKSYNC_ERA_RPC_URL',
+  'zksync-sepolia': 'ZKSYNC_SEPOLIA_RPC_URL'
+};
 
 interface WalletCommandDeps {
-  provider: Pick<ZkSyncWalletProvider, 'inspectWallet' | 'getBalances' | 'getFundingInfo'>;
+  provider: Pick<
+    ZkSyncWalletProvider,
+    'inspectWallet' | 'getBalances' | 'getFundingInfo' | 'call'
+  >;
 }
 
 const WALLET_HELP_COMMAND_ORDER = [
@@ -1504,9 +1512,10 @@ function applyWalletSyncMetadata(
 
 async function readWalletContract(
   wallet: WalletSessionRecord,
-  data: string
+  data: string,
+  syncProvider: Pick<ZkSyncWalletProvider, 'call'> = provider
 ): Promise<string | undefined> {
-  const result = await provider.call({
+  const result = await syncProvider.call({
     chain: wallet.chain,
     to: wallet.walletAddress,
     data
@@ -1517,9 +1526,10 @@ async function readWalletContract(
 
 export async function syncWalletRecord(
   wallet: WalletSessionRecord,
-  profileOverride?: BuiltinSmartAccountProfileId
+  profileOverride?: BuiltinSmartAccountProfileId,
+  syncProvider: Pick<ZkSyncWalletProvider, 'inspectWallet' | 'call'> = provider
 ): Promise<WalletSyncResult> {
-  const inspection = await provider.inspectWallet(wallet);
+  const inspection = await syncProvider.inspectWallet(wallet);
   const notes: string[] = [];
   const syncedAt = new Date().toISOString();
   const storedProfileId = tryResolveBuiltinProfileId(wallet.smartAccountProfileId);
@@ -1583,7 +1593,11 @@ export async function syncWalletRecord(
     };
   }
 
-  const ownerResult = await readWalletContract(nextWallet, encodeSedLiteOwnerRead());
+  const ownerResult = await readWalletContract(
+    nextWallet,
+    encodeSedLiteOwnerRead(),
+    syncProvider
+  );
   if (!ownerResult) {
     notes.push(`Profile-aware owner read returned empty data for ${profileId}.`);
   } else {
@@ -1593,8 +1607,16 @@ export async function syncWalletRecord(
   }
 
   if (profileId === 'sed-lite') {
-    const validatorResult = await readWalletContract(nextWallet, encodeSedLiteValidatorRead());
-    const hooksResult = await readWalletContract(nextWallet, encodeSedLiteValidationHooksRead());
+    const validatorResult = await readWalletContract(
+      nextWallet,
+      encodeSedLiteValidatorRead(),
+      syncProvider
+    );
+    const hooksResult = await readWalletContract(
+      nextWallet,
+      encodeSedLiteValidationHooksRead(),
+      syncProvider
+    );
 
     nextWallet = applyWalletSyncMetadata(nextWallet, {
       validatorAddress: validatorResult ? decodeSedLiteValidatorRead(validatorResult) : undefined,
@@ -1623,6 +1645,103 @@ export async function syncWalletRecord(
     profileId,
     notes
   };
+}
+
+interface WalletApprovalAutoSyncSummary {
+  attempted: boolean;
+  ok: boolean;
+  syncedAt?: string;
+  profileId?: BuiltinSmartAccountProfileId;
+  notes: string[];
+  error?: string;
+}
+
+function canAutoSyncApprovedWallet(
+  walletRecord: WalletSessionRecord,
+  syncProvider?: Pick<ZkSyncWalletProvider, 'inspectWallet' | 'call'>
+): {
+  ok: boolean;
+  reason?: string;
+} {
+  if (syncProvider && syncProvider !== provider) {
+    return { ok: true };
+  }
+
+  let chainKey = walletRecord.chain;
+  try {
+    chainKey = resolveChain(walletRecord.chain).key;
+  } catch {}
+
+  const envName = LIVE_RPC_ENV_BY_CHAIN_KEY[chainKey];
+  if (!envName) {
+    return {
+      ok: false,
+      reason:
+        'Automatic post-approval wallet sync was skipped because this chain does not have a recognized RPC env override.'
+    };
+  }
+
+  if (!process.env[envName]?.trim()) {
+    return {
+      ok: false,
+      reason: `Automatic post-approval wallet sync was skipped because ${envName} is not configured.`
+    };
+  }
+
+  return { ok: true };
+}
+
+async function tryAutoSyncApprovedWallet(options: {
+  walletRecord: WalletSessionRecord;
+  syncProvider?: Pick<ZkSyncWalletProvider, 'inspectWallet' | 'call'>;
+}): Promise<{
+  walletRecord: WalletSessionRecord;
+  sync: WalletApprovalAutoSyncSummary;
+}> {
+  const eligibility = canAutoSyncApprovedWallet(options.walletRecord, options.syncProvider);
+  if (!eligibility.ok) {
+    return {
+      walletRecord: options.walletRecord,
+      sync: {
+        attempted: false,
+        ok: false,
+        notes: eligibility.reason ? [eligibility.reason] : []
+      }
+    };
+  }
+
+  try {
+    const result = await syncWalletRecord(
+      options.walletRecord,
+      undefined,
+      options.syncProvider ?? provider
+    );
+    await saveWalletSession(result.wallet);
+
+    return {
+      walletRecord: result.wallet,
+      sync: {
+        attempted: true,
+        ok: true,
+        syncedAt: result.wallet.syncedAt,
+        profileId: result.profileId,
+        notes: result.notes
+      }
+    };
+  } catch (error) {
+    return {
+      walletRecord: options.walletRecord,
+      sync: {
+        attempted: true,
+        ok: false,
+        notes: [],
+        error:
+          error instanceof Error && error.message
+            ? error.message
+            : 'Automatic post-approval wallet sync failed.'
+      }
+    };
+  }
 }
 
 function formatDeploymentStatus(inspection: WalletInspectionResult): string {
@@ -2062,6 +2181,7 @@ export function buildWalletApprovalLines(
     ['account', displayAccountKind(walletRecord)],
     ['chain', `${walletRecord.chain} (${walletRecord.chainId})`],
     ['paymaster', displayPaymasterMode(walletRecord)],
+    ...(walletRecord.syncedAt ? [['synced', walletRecord.syncedAt] as [string, string]] : []),
     ...sessionPolicyLines(walletRecord.sessionPayload?.permissions),
     ['next', buildWalletNextRecommendedCommand(walletRecord.walletName)],
     ['status command', buildWalletStatusRecommendedCommand(walletRecord.walletName)]
@@ -2770,9 +2890,11 @@ async function finalizePublishedRelayWalletRequest(options: {
   promptCode: boolean;
   timeoutMs: number;
   intervalMs: number;
+  syncProvider?: Pick<ZkSyncWalletProvider, 'inspectWallet' | 'call'>;
 }): Promise<{
   payload: SessionPayload;
   walletRecord: WalletSessionRecord;
+  sync: WalletApprovalAutoSyncSummary;
 }> {
   let encryptedPayload: EncryptedPayload;
   try {
@@ -2825,10 +2947,15 @@ async function finalizePublishedRelayWalletRequest(options: {
   assertApprovedPayloadMatchesRequest(payload, options.walletRequest);
   const walletRecord = await importApprovedWalletSession(options.walletRequest.walletName, payload);
   await deleteWalletRequest(options.walletRequest.requestId);
+  const synced = await tryAutoSyncApprovedWallet({
+    walletRecord,
+    syncProvider: options.syncProvider
+  });
 
   return {
     payload,
-    walletRecord
+    walletRecord: synced.walletRecord,
+    sync: synced.sync
   };
 }
 
@@ -3033,11 +3160,13 @@ export async function awaitLocalWalletApproval(options: {
   host: string;
   requestedPort: number;
   timeoutSeconds: number;
+  syncProvider?: Pick<ZkSyncWalletProvider, 'inspectWallet' | 'call'>;
 }): Promise<{
   walletRecord: WalletSessionRecord;
   payload: SessionPayload;
   callbackUrl: string;
   approvalUrl: string;
+  sync: WalletApprovalAutoSyncSummary;
 }> {
   const { walletRequest, walletName, host, requestedPort, timeoutSeconds } = options;
 
@@ -3162,11 +3291,16 @@ export async function awaitLocalWalletApproval(options: {
     });
 
     const { walletRecord, payload } = await Promise.race([completion, timeoutPromise]);
-    return {
+    const synced = await tryAutoSyncApprovedWallet({
       walletRecord,
+      syncProvider: options.syncProvider
+    });
+    return {
+      walletRecord: synced.walletRecord,
       payload,
       callbackUrl: callbackUrl.toString(),
-      approvalUrl: approvalUrl.toString()
+      approvalUrl: approvalUrl.toString(),
+      sync: synced.sync
     };
   } finally {
     if (timeoutHandle) {
@@ -3529,10 +3663,11 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
 
       if (options.awaitLocal) {
         const listenerOptions = resolveLocalApprovalListenerOptions(options);
-        const { walletRecord, payload, callbackUrl, approvalUrl } =
+        const { walletRecord, payload, callbackUrl, approvalUrl, sync } =
           await awaitLocalWalletApproval({
             walletRequest: request,
             walletName: request.walletName,
+            syncProvider: resolvedDeps.provider,
             ...listenerOptions
           });
 
@@ -3550,6 +3685,7 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
             wallet: sanitizeWalletRecord(walletRecord),
             callbackUrl,
             approvalUrl,
+            sync,
             nextAction: buildWalletFollowUpNextAction(walletRecord),
             recommendedCommands: buildWalletFollowUpRecommendedCommands(walletRecord)
           }
@@ -3579,8 +3715,9 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
             )
           });
         }
-        const { payload, walletRecord } = await finalizePublishedRelayWalletRequest({
+        const { payload, walletRecord, sync } = await finalizePublishedRelayWalletRequest({
           walletRequest: request,
+          syncProvider: resolvedDeps.provider,
           ...relayWaitOptions
         });
 
@@ -3599,6 +3736,7 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
             wallet: sanitizeWalletRecord(walletRecord),
             relay,
             ...relayOutputAliases(relay),
+            sync,
             nextAction: buildWalletFollowUpNextAction(walletRecord),
             recommendedCommands: buildWalletFollowUpRecommendedCommands(walletRecord)
           }
@@ -3788,10 +3926,11 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
 
       if (options.awaitLocal) {
         const listenerOptions = resolveLocalApprovalListenerOptions(options);
-        const { walletRecord: approvedWallet, payload, callbackUrl, approvalUrl } =
+        const { walletRecord: approvedWallet, payload, callbackUrl, approvalUrl, sync } =
           await awaitLocalWalletApproval({
             walletRequest: request,
             walletName: request.walletName,
+            syncProvider: resolvedDeps.provider,
             ...listenerOptions
           });
 
@@ -3809,6 +3948,7 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
             wallet: sanitizeWalletRecord(approvedWallet),
             callbackUrl,
             approvalUrl,
+            sync,
             nextAction: buildWalletFollowUpNextAction(approvedWallet),
             recommendedCommands: buildWalletFollowUpRecommendedCommands(approvedWallet)
           }
@@ -3838,10 +3978,12 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
             )
           });
         }
-        const { payload, walletRecord: approvedWallet } = await finalizePublishedRelayWalletRequest({
-          walletRequest: request,
-          ...relayWaitOptions
-        });
+        const { payload, walletRecord: approvedWallet, sync } =
+          await finalizePublishedRelayWalletRequest({
+            walletRequest: request,
+            syncProvider: resolvedDeps.provider,
+            ...relayWaitOptions
+          });
 
         printResult(
           buildWalletApprovalLines(
@@ -3858,6 +4000,7 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
             wallet: sanitizeWalletRecord(approvedWallet),
             relay,
             ...relayOutputAliases(relay),
+            sync,
             nextAction: buildWalletFollowUpNextAction(approvedWallet),
             recommendedCommands: buildWalletFollowUpRecommendedCommands(approvedWallet)
           }
@@ -4458,10 +4601,11 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
         const walletRequest = await requireActiveWalletRequest(options.requestId);
         const walletName = options.name || walletRequest.walletName;
         const listenerOptions = resolveLocalApprovalListenerOptions(options);
-        const { walletRecord, payload, callbackUrl, approvalUrl } =
+        const { walletRecord, payload, callbackUrl, approvalUrl, sync } =
           await awaitLocalWalletApproval({
             walletRequest,
             walletName,
+            syncProvider: resolvedDeps.provider,
             ...listenerOptions
           });
 
@@ -4473,6 +4617,7 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
           wallet: sanitizeWalletRecord(walletRecord),
           callbackUrl,
           approvalUrl,
+          sync,
           nextAction: buildWalletFollowUpNextAction(walletRecord),
           recommendedCommands: buildWalletFollowUpRecommendedCommands(walletRecord)
         });
@@ -4691,6 +4836,10 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
 
       const walletRecord = await importApprovedWalletSession(walletRequest.walletName, payload);
       await deleteWalletRequest(walletRequest.requestId);
+      const synced = await tryAutoSyncApprovedWallet({
+        walletRecord,
+        syncProvider: resolvedDeps.provider
+      });
 
       printResult(
         buildWalletApprovalLines(
@@ -4698,21 +4847,22 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
             ? 'Wallet request approved from connector payload'
             : 'Wallet request approved from encrypted relay payload',
           walletRequest.requestId,
-          walletRecord
+          synced.walletRecord
         ),
         {
           ok: true,
           walletRequestId: walletRequest.requestId,
           request: sanitizeWalletRequestRecord(walletRequest),
           payload: sanitizeSessionPayload(payload),
-          wallet: sanitizeWalletRecord(walletRecord),
+          wallet: sanitizeWalletRecord(synced.walletRecord),
           approvalSource: options.payload
             ? 'payload'
             : options.encryptedPayload
               ? 'encrypted-payload'
               : 'relay-url',
-          nextAction: buildWalletFollowUpNextAction(walletRecord),
-          recommendedCommands: buildWalletFollowUpRecommendedCommands(walletRecord)
+          sync: synced.sync,
+          nextAction: buildWalletFollowUpNextAction(synced.walletRecord),
+          recommendedCommands: buildWalletFollowUpRecommendedCommands(synced.walletRecord)
         }
       );
     });
@@ -4774,17 +4924,26 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
         const walletName = options.name || walletRequest.walletName;
         const walletRecord = await importApprovedWalletSession(walletName, payload);
         await deleteWalletRequest(walletRequest.requestId);
+        const synced = await tryAutoSyncApprovedWallet({
+          walletRecord,
+          syncProvider: resolvedDeps.provider
+        });
 
         printResult(
-          buildWalletApprovalLines('Wallet request approved locally', walletRequest.requestId, walletRecord),
+          buildWalletApprovalLines(
+            'Wallet request approved locally',
+            walletRequest.requestId,
+            synced.walletRecord
+          ),
           {
             ok: true,
             walletRequestId: walletRequest.requestId,
             request: sanitizeWalletRequestRecord(walletRequest),
             payload: sanitizeSessionPayload(payload),
-            wallet: sanitizeWalletRecord(walletRecord),
-            nextAction: buildWalletFollowUpNextAction(walletRecord),
-            recommendedCommands: buildWalletFollowUpRecommendedCommands(walletRecord)
+            wallet: sanitizeWalletRecord(synced.walletRecord),
+            sync: synced.sync,
+            nextAction: buildWalletFollowUpNextAction(synced.walletRecord),
+            recommendedCommands: buildWalletFollowUpRecommendedCommands(synced.walletRecord)
           }
         );
       }

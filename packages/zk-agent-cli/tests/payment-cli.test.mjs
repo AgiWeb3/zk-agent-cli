@@ -100,11 +100,11 @@ test('payment help exposes the compact proof path and integration routing', asyn
     assert.match(help, /Fastest proof path:/);
     assert.match(help, /zk-agent submit --wallet main --to <address> --amount <amount>/);
     assert.match(help, /zk-agent payment next --request-id <id>/);
-    assert.match(help, /zk-agent payment approval --request-id <id>/);
+    assert.match(help, /zk-agent approval --request-id <id>/);
     assert.match(help, /zk-agent workspace/);
+    assert.match(help, /zk-agent handoff --request-id <id>/);
     assert.match(help, /Public start here:/);
-    assert.match(help, /zk-agent payment feed/);
-    assert.match(help, /zk-agent payment handoff --request-id <id>/);
+    assert.match(help, /zk-agent feed/);
     assert.match(help, /Operator views when the request layer gets broader:/);
     assert.match(help, /zk-agent payment dashboard/);
     assert.match(help, /zk-agent payment queue/);
@@ -175,14 +175,47 @@ test('top-level workspace help exposes the public shortcut', async () => {
     assert.match(help, /Stay on `suite` when the question is broader than the Agent Pay workbench\./);
     assert.match(
       help,
-      /Stay on `payment next`, `payment approval`, or `payment handoff` when the question is still one request lifecycle\./
+      /Stay on `payment next`, `approval`, or `handoff` when the question is still one request lifecycle\./
     );
     assert.match(help, /zk-agent workspace/);
     assert.match(help, /zk-agent submit --wallet main --to <address> --amount <amount>/);
     assert.match(help, /zk-agent payment next --request-id <id>/);
-    assert.match(help, /zk-agent payment approval --request-id <id>/);
-    assert.match(help, /zk-agent payment handoff --request-id <id>/);
-    assert.match(help, /zk-agent payment feed/);
+    assert.match(help, /zk-agent approval --request-id <request-id>/);
+    assert.match(help, /zk-agent handoff --request-id <request-id>/);
+    assert.match(help, /zk-agent feed/);
+  } finally {
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
+
+test('top-level handoff help exposes the public shortcut', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-handoff-help-'));
+
+  try {
+    const env = createCliEnv(homeDir);
+    const help = await runCliText(['handoff', '--help'], env);
+
+    assert.match(help, /Public handoff shortcut:/);
+    assert.match(
+      help,
+      /Use this when the current question is already the stable single-request Agent Pay export\./
+    );
+    assert.match(help, /This is the top-level shortcut for `zk-agent payment handoff`\./);
+    assert.match(
+      help,
+      /Stay on `workspace` when you still need the broader cross-request Agent Pay workbench\./
+    );
+    assert.match(
+      help,
+      /Stay on `feed` when the current question has already widened to the cross-request batch export\./
+    );
+    assert.match(help, /zk-agent handoff --request-id <request-id>/);
+    assert.match(help, /zk-agent workspace/);
+    assert.match(help, /zk-agent feed/);
+    assert.match(help, /zk-agent payment inspect --request-id <id>/);
+    assert.match(help, /zk-agent payment parties --request-id <id>/);
+    assert.match(help, /zk-agent payment share --request-id <id>/);
+    assert.match(help, /zk-agent payment settlement --request-id <id>/);
   } finally {
     await rm(homeDir, { recursive: true, force: true });
   }
@@ -208,10 +241,68 @@ test('top-level submit help exposes the public shortcut', async () => {
     );
     assert.match(help, /zk-agent submit --wallet main --to <address> --amount <amount>/);
     assert.match(help, /zk-agent payment next --request-id <id>/);
-    assert.match(help, /zk-agent payment approval --request-id <id>/);
+    assert.match(help, /zk-agent approval --request-id <id>/);
     assert.match(help, /zk-agent workspace/);
-    assert.match(help, /zk-agent payment handoff --request-id <id>/);
-    assert.match(help, /zk-agent payment feed/);
+    assert.match(help, /zk-agent handoff --request-id <request-id>/);
+    assert.match(help, /zk-agent feed/);
+  } finally {
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
+
+test('top-level approval help exposes the public shortcut', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-approval-help-'));
+
+  try {
+    const env = createCliEnv(homeDir);
+    const help = await runCliText(['approval', '--help'], env);
+
+    assert.match(help, /Public approval shortcut:/);
+    assert.match(
+      help,
+      /Use this when the current question is approval readiness for one stored Agent Pay request\./
+    );
+    assert.match(help, /This is the top-level shortcut for `zk-agent payment approval`\./);
+    assert.match(help, /Stay on `workspace` when the question has widened to the cross-request workbench\./);
+    assert.match(help, /Stay on `handoff` when you already need the stable single-request export bundle\./);
+    assert.match(help, /zk-agent approval --request-id <request-id>/);
+    assert.match(help, /zk-agent payment next --request-id <id>/);
+    assert.match(help, /zk-agent workspace/);
+    assert.match(help, /zk-agent handoff --request-id <id>/);
+    assert.match(help, /zk-agent payment sync-approval --request-id <id>/);
+  } finally {
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
+
+test('top-level feed help exposes the public shortcut', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-feed-help-'));
+
+  try {
+    const env = createCliEnv(homeDir);
+    const help = await runCliText(['feed', '--help'], env);
+
+    assert.match(help, /Public feed shortcut:/);
+    assert.match(
+      help,
+      /Use this when the current question is already the integration-ready cross-request Agent Pay export\./
+    );
+    assert.match(help, /This is the top-level shortcut for `zk-agent payment feed`\./);
+    assert.match(
+      help,
+      /Stay on `workspace` when you still need the broader cross-request Agent Pay workbench\./
+    );
+    assert.match(
+      help,
+      /Stay on `handoff` when the current question is still one single-request export\./
+    );
+    assert.match(help, /zk-agent feed/);
+    assert.match(help, /zk-agent workspace/);
+    assert.match(help, /zk-agent handoff --request-id <request-id>/);
+    assert.match(help, /zk-agent payment dashboard/);
+    assert.match(help, /zk-agent payment queue/);
+    assert.match(help, /zk-agent payment report/);
+    assert.match(help, /zk-agent submit --wallet main --to <address> --amount <amount>/);
   } finally {
     await rm(homeDir, { recursive: true, force: true });
   }
@@ -450,6 +541,20 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
 
     const handoff = await runCliJson(['payment', 'handoff', '--request-id', requestId], env);
     assert.equal(handoff.requestId, requestId);
+    assert.equal(handoff.productLayer.stage, 'local-first-workbench');
+    assert.equal(
+      handoff.productLayer.productClaim,
+      'compact ingress, wallet-aware follow-up, one cross-request workspace, and stable exports'
+    );
+    assert.equal(handoff.productLayer.surfaceRole, 'single-request-export');
+    assert.equal(
+      handoff.productLayer.platformDirection,
+      'handoff and feed are already shaped for external dashboards, agents, or backend ingestion'
+    );
+    assert.equal(
+      handoff.productLayer.boundary,
+      'local-first only today; not a hosted multi-tenant control plane'
+    );
     assert.equal(handoff.handoff.format, 'zk-agent-payment-handoff');
     assert.equal(handoff.handoff.source, 'local-first');
     assert.equal(handoff.handoff.summary.requestId, requestId);
@@ -458,6 +563,23 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
     assert.equal(handoff.handoff.share.requestId, requestId);
     assert.equal(handoff.handoff.next.requestId, requestId);
     assert.match(handoff.recommendedCommands.handoff, /zk-agent payment handoff --request-id/);
+
+    const handoffShortcut = await runCliJson(['handoff', '--request-id', requestId], env);
+    assert.equal(handoffShortcut.requestId, requestId);
+    assert.equal(handoffShortcut.handoff.format, 'zk-agent-payment-handoff');
+    assert.equal(handoffShortcut.handoff.requestId, requestId);
+    assert.equal(
+      handoffShortcut.recommendedCommands.handoff,
+      `zk-agent handoff --request-id ${requestId}`
+    );
+    assert.equal(
+      handoffShortcut.recommendedCommands.paymentHandoff,
+      `zk-agent payment handoff --request-id ${requestId}`
+    );
+    assert.equal(handoffShortcut.recommendedCommands.workspace, 'zk-agent workspace');
+    assert.equal(handoffShortcut.recommendedCommands.paymentWorkspace, 'zk-agent payment workspace');
+    assert.equal(handoffShortcut.recommendedCommands.feed, 'zk-agent feed');
+    assert.equal(handoffShortcut.recommendedCommands.paymentFeed, 'zk-agent payment feed');
 
     const parties = await runCliJson(['payment', 'parties', '--request-id', requestId], env);
     assert.equal(parties.requestId, requestId);
@@ -792,6 +914,21 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
     assert.equal(workspace.workspace.summary.queuedRequests, 2);
     assert.equal(workspace.workspace.summary.feedItems, 1);
     assert.equal(workspace.workspace.summary.recentActivityCount, 2);
+    assert.equal(workspace.productLayer.stage, 'local-first-workbench');
+    assert.equal(
+      workspace.productLayer.productClaim,
+      'compact ingress, wallet-aware follow-up, one cross-request workspace, and stable exports'
+    );
+    assert.equal(workspace.productLayer.surfaceRole, 'cross-request-workbench');
+    assert.equal(workspace.productLayer.publicShell, 'submit -> next -> approval -> workspace -> handoff -> feed');
+    assert.equal(
+      workspace.productLayer.platformDirection,
+      'handoff and feed are already shaped for external dashboards, agents, or backend ingestion'
+    );
+    assert.equal(
+      workspace.productLayer.boundary,
+      'local-first only today; not a hosted multi-tenant control plane'
+    );
     assert.equal(workspace.workspace.filters.walletName, 'main');
     assert.equal(workspace.workspace.filters.queueLimit, 2);
     assert.equal(workspace.workspace.filters.walletLimit, 1);
@@ -833,8 +970,21 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
     );
     assert.match(workspaceShortcut.recommendedCommands.workspace, /zk-agent workspace/);
     assert.match(
+      workspaceShortcut.recommendedCommands.approval,
+      /zk-agent approval --request-id <request-id>/
+    );
+    assert.match(
+      workspaceShortcut.recommendedCommands.paymentApproval,
+      /zk-agent payment approval --request-id <request-id>/
+    );
+    assert.match(workspaceShortcut.recommendedCommands.handoff, /zk-agent handoff --request-id <request-id>/);
+    assert.match(
       workspaceShortcut.recommendedCommands.paymentSubmit,
       /zk-agent payment submit --wallet main --to <address> --amount <amount>/
+    );
+    assert.match(
+      workspaceShortcut.recommendedCommands.paymentHandoff,
+      /zk-agent payment handoff --request-id <request-id>/
     );
     assert.match(
       workspaceShortcut.recommendedCommands.paymentWorkspace,
@@ -864,7 +1014,21 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
       workspaceText,
       /use when: request capture is no longer enough and you need one current operator view across requests/
     );
+    assert.match(workspaceText, /product stage: local-first-workbench/);
+    assert.match(
+      workspaceText,
+      /product claim: compact ingress, wallet-aware follow-up, one cross-request workspace, and stable exports/
+    );
+    assert.match(workspaceText, /surface role: cross-request-workbench/);
     assert.match(workspaceText, /public shell: submit -> next -> approval -> workspace -> handoff -> feed/);
+    assert.match(
+      workspaceText,
+      /platform direction: handoff and feed are already shaped for external dashboards, agents, or backend ingestion/
+    );
+    assert.match(
+      workspaceText,
+      /boundary: local-first only today; not a hosted multi-tenant control plane/
+    );
     assert.match(
       workspaceText,
       /submit: zk-agent payment submit --wallet main --to <address> --amount <amount>/
@@ -893,7 +1057,12 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
       workspaceShortcutText,
       /submit: zk-agent submit --wallet main --to <address> --amount <amount>/
     );
+    assert.match(
+      workspaceShortcutText,
+      /approval: zk-agent approval --request-id <request-id>/
+    );
     assert.match(workspaceShortcutText, /workspace: zk-agent workspace/);
+    assert.match(workspaceShortcutText, /handoff: zk-agent handoff --request-id <request-id>/);
 
     const dashboard = await runCliJson(
       [
@@ -940,11 +1109,55 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
     assert.equal(feed.feed.filters.walletName, 'main');
     assert.equal(feed.feed.filters.status, 'failed');
     assert.equal(feed.feed.filters.limit, 1);
+    assert.equal(feed.productLayer.stage, 'local-first-workbench');
+    assert.equal(feed.productLayer.surfaceRole, 'cross-request-export');
+    assert.equal(feed.productLayer.publicShell, 'submit -> next -> approval -> workspace -> handoff -> feed');
+    assert.equal(
+      feed.productLayer.boundary,
+      'local-first only today; not a hosted multi-tenant control plane'
+    );
     assert.equal(feed.feed.items.length, 1);
     assert.equal(feed.feed.items[0].requestId, requestId);
     assert.equal(feed.feed.items[0].nextAction, 'retry-payment');
     assert.equal(feed.feed.items[0].handoff.requestId, requestId);
     assert.match(feed.recommendedCommands.feed, /zk-agent payment feed/);
+
+    const publicFeed = await runCliJson(['feed', '--wallet', 'main', '--status', 'failed', '--limit', '1'], env);
+    assert.equal(publicFeed.feed.format, 'zk-agent-payment-feed');
+    assert.equal(publicFeed.feed.source, 'local-first');
+    assert.equal(publicFeed.feed.summary.totalRequests, 1);
+    assert.equal(publicFeed.feed.filters.walletName, 'main');
+    assert.equal(publicFeed.feed.filters.status, 'failed');
+    assert.equal(publicFeed.feed.filters.limit, 1);
+    assert.equal(publicFeed.feed.items.length, 1);
+    assert.equal(publicFeed.feed.items[0].requestId, requestId);
+    assert.equal(publicFeed.productLayer.surfaceRole, 'cross-request-export');
+    assert.equal(
+      publicFeed.recommendedCommands.feed,
+      'zk-agent feed'
+    );
+    assert.equal(
+      publicFeed.recommendedCommands.paymentFeed,
+      'zk-agent payment feed'
+    );
+    assert.equal(publicFeed.recommendedCommands.workspace, 'zk-agent workspace');
+    assert.equal(publicFeed.recommendedCommands.handoff, 'zk-agent handoff --request-id <request-id>');
+    assert.equal(
+      publicFeed.recommendedCommands.paymentWorkspace,
+      'zk-agent payment workspace'
+    );
+    assert.equal(
+      publicFeed.recommendedCommands.paymentHandoff,
+      'zk-agent payment handoff --request-id <request-id>'
+    );
+    assert.match(
+      publicFeed.recommendedCommands.submit,
+      /zk-agent submit --wallet main --to <address> --amount <amount>/
+    );
+    assert.match(
+      publicFeed.recommendedCommands.paymentSubmit,
+      /zk-agent payment submit --wallet main --to <address> --amount <amount>/
+    );
 
     const listed = await runCliJson(['payment', 'list', '--status', 'failed'], env);
     assert.equal(listed.count, 1);
@@ -1009,6 +1222,10 @@ test('top-level submit exposes the compact ingress contract with public recommen
     );
     assert.match(
       submitted.recommendedCommands.approval,
+      /zk-agent approval --request-id [a-z0-9-]+/
+    );
+    assert.match(
+      submitted.recommendedCommands.paymentApproval,
       /zk-agent payment approval --request-id [a-z0-9-]+/
     );
   } finally {
@@ -1412,10 +1629,11 @@ test('payment submit exposes the compact ingress contract and help text explains
     assert.match(help, /zk-agent submit --wallet main --to <address> --amount <amount>/);
     assert.match(help, /zk-agent workspace/);
     assert.match(help, /zk-agent payment dashboard/);
-    assert.match(help, /zk-agent payment feed/);
+    assert.match(help, /zk-agent feed/);
+    assert.match(help, /zk-agent handoff --request-id <id>/);
     assert.match(help, /zk-agent payment queue/);
     assert.match(help, /zk-agent payment report/);
-    assert.match(help, /zk-agent payment approval --request-id <id>/);
+    assert.match(help, /zk-agent approval --request-id <id>/);
     assert.match(help, /zk-agent payment sync-approval --request-id <id>/);
     assert.match(help, /`suite`: I still need the packaged catalog across requests, discovery, funding, paymaster, and remote recovery\./);
     assert.match(help, /pay`, `workflow pay`, and `send-token` still execute the transfer; `payment` stores the request record and status lifecycle around them/);
@@ -1423,6 +1641,7 @@ test('payment submit exposes the compact ingress contract and help text explains
     assert.match(help, /zk-agent payment next --request-id <id>/);
     assert.match(help, /zk-agent payment inspect --request-id <id>/);
     assert.match(help, /zk-agent payment intent --request-id <id>/);
+    assert.match(help, /zk-agent handoff --request-id <id>/);
     assert.match(help, /zk-agent payment handoff --request-id <id>/);
     assert.match(help, /zk-agent payment parties --request-id <id>/);
     assert.match(help, /zk-agent payment describe --request-id <id>/);

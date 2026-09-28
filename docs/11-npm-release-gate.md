@@ -7,6 +7,10 @@ If you only need the short operator runbook and current command order, use
 [17-release-checklist.md](./17-release-checklist.md) or
 `pnpm release:checklist`.
 
+If you only need the short actionable go/no-go list for the final
+`rc -> 1.0.0` decision, use
+[19-1.0.0-readiness-checklist.md](./19-1.0.0-readiness-checklist.md).
+
 The goal is not to prove that the project has "many features". The goal is to
 prove that:
 
@@ -28,7 +32,8 @@ Current judgment:
 - `zk-agent-cli` is already on the `rc` track
 - the current release-stage decision is no longer `beta -> rc`
 - the next release-stage decision is `rc -> 1.0.0`
-- the project is not ready to claim `1.0.0` yet
+- the project is not ready to claim `1.0.0` yet without a fresh final-cut
+  decision and final-release evidence
 
 Why it can now claim `rc` but not `1.0.0`:
 
@@ -133,6 +138,9 @@ Default output path:
 
 ### Gate: `rc -> 1.0.0`
 
+For the short actionable version of this gate, use
+[19-1.0.0-readiness-checklist.md](./19-1.0.0-readiness-checklist.md).
+
 Do not move from `rc` to `1.0.0` until all of the following are true:
 
 - every `rc` gate remains closed under repeated real release validation
@@ -142,6 +150,31 @@ Do not move from `rc` to `1.0.0` until all of the following are true:
   contract churn
 - no known release-blocking issue remains on packaged install, local-first
   wallet bootstrap/recovery, hosted approval, or flagship `workflow pay`
+
+### Final release rehearsal artifact
+
+When the release question is specifically the final `rc -> 1.0.0` path, run:
+
+```bash
+pnpm review:release --write
+```
+
+What this adds:
+
+- it reruns `validate:release` in JSON mode and records that machine gate as
+  one repo-tracked rehearsal artifact
+- it fingerprints the current public shell, release checklist/gate, and
+  operator JSON contract source files that define the current public release
+  boundary
+- it compares those fingerprints with the newest earlier final-release
+  rehearsal artifact under `docs/release-final-reviews/`
+- it makes the "two consecutive final rehearsals without contract churn" gate
+  explicit instead of leaving it to reviewer memory
+- it still does not promote the package to `1.0.0` by itself
+
+Default output path:
+
+- `docs/release-final-reviews/<YYYY-MM-DDTHH-mm-ss>-release.md`
 
 ### Not required for `1.0.0`
 
@@ -616,8 +649,8 @@ declares `devEngines.packageManager = pnpm`, and that can make `npm view` or
 
 Dist-tag policy:
 
-- publish beta cuts with `npm publish --tag beta`
-- publish RC cuts with `npm publish --tag rc`
+- if you drop below the supported wrapper, publish with the tag that matches
+  the intended release stage
 - promote `latest` explicitly with:
 
 ```bash
@@ -626,69 +659,32 @@ npm dist-tag add zk-agent-cli@<version> latest
 
 - only do that `latest` promotion after:
   - version readback is correct
-  - `beta` points at the expected version
   - at least one package-outside-the-repo smoke passes
 
-## Current prepared baseline
+## Current repo-backed baseline
 
-- current prepared release candidate baseline for `2026-09-21`:
-  `zk-agent-cli@0.1.0-rc.8`
-- intended post-publish npm readback:
-  - `npm view zk-agent-cli version -> 0.1.0-rc.8`
-  - `npm view zk-agent-cli@latest version -> 0.1.0-rc.8`
-  - `npm view zk-agent-cli@beta version -> 0.1.0-beta.11`
-  - `npm view zk-agent-cli@rc version -> 0.1.0-rc.8`
-  - `npm view zk-agent-cli dist-tags --json -> {"beta":"0.1.0-beta.11","rc":"0.1.0-rc.8","latest":"0.1.0-rc.8"}`
-- post-publish clean-machine smoke:
-  - `npx --yes zk-agent-cli@latest --help` ran successfully outside the repository
-  - the same readback was run from a host on Node `20.10.0`, so npm emitted
-    the expected `EBADENGINE` warnings because the package support floor
-    remains `node >=24`
-  - the first publish attempt through the host-default `npm` runtime also
-    failed for the same reason:
-    it executed under Node `20.10.0`, while the package now hard-fails
-    `release:check` below Node `24`
-  - rerunning `npm-cli.js publish` under the explicit supported runtime
-    `Node 24.14.1` succeeded and is now part of the practical publish
-    checklist for this repository
-  - the broader installed-package JSON smoke still came from the prepublish
-    `release:check` gate:
-    its clean-machine tarball install executed `zk-agent defaults --json` and
-    `zk-agent wallet smart-account profiles --json` outside the repository
-- current workspace gate additions since that publish:
-  - `release:check` now also rejects drift across package README, root README,
-    `skills/`, packed top-level help, packed `wallet --help`, packed
-    `workflow --help`, and active-version references in the repo state docs
-  - `release:sync-version` now also keeps `CHANGELOG.md` and
-    `docs/releases/<version>.md` in sync with the current version metadata
-  - `release:prepare` now wraps the supported version/doc prep path, so one
-    command can update public version references and refresh the git-derived
-    draft block for the target release note
-  - `release:prepare` and `release:publish` now also reject a dirty git
-    worktree by default, so version/doc edits and npm publishes do not
-    silently run on top of unrelated local changes
-  - `release:draft-notes` can now upsert a repo-owned `Draft Input` block in
-    `docs/releases/<version>.md` from a chosen git range before the final
-    editor pass
-  - `release:publish` now pins `npm` / `npx` resolution to the current Node
-    runtime, runs npm readback from a neutral temp directory, and can publish,
-    smoke, and optionally promote `latest` without repo-root cwd surprises
-  - `validate:release` now also executes the release-script unit tests, so
-    npm readback retry logic and clean-worktree preflight stay under the same
-    release gate instead of relying on manual script confidence
-  - `release:check` now rejects a missing or placeholder-filled versioned
-    release note for the current package version
-  - `release:check` also rejects Node `<24` and any `pnpm` version other than
-    the workspace-declared `pnpm@10.30.3`
+- the active package line and current release-stage judgment live in
+  [../PLANS.md](../PLANS.md) and [../PROJECT_STATE.md](../PROJECT_STATE.md)
+- the current RC evidence baseline lives under
+  [release-stage-reviews/README.md](./release-stage-reviews/README.md)
+- the current final-release rehearsal baseline lives under
+  [release-final-reviews/README.md](./release-final-reviews/README.md)
+- the supported release runtime remains `node >=24` with the
+  workspace-declared `pnpm@10.30.3`
+- `release:prepare` is the supported version/doc sync entrypoint before any
+  candidate cut
+- `release:publish` is the supported publish/readback/promote wrapper, and
+  `release:check` remains the packaging/doc-contract gate before any real npm
+  publish
 
 ## Historical lessons already baked into the gate
 
-- an earlier published beta exposed a hosted-relay packaging regression where
+- a previous published cut exposed a hosted-relay packaging regression where
   the public relay contract existed but the bundled connector UI was not
   actually available
-- the current `release:check` now prevents that class of failure by requiring
-  the installed tarball to pass hosted-relay readiness and share-link
-  entrypoint checks before publish
+- `release:check` now prevents that class of failure by requiring the
+  installed tarball to pass hosted-relay readiness and share-link entrypoint
+  checks before publish
 
 ## Post-release follow-up to keep
 

@@ -1,7 +1,7 @@
 {
   "name": "zk-agent-cli-workspace",
   "private": true,
-  "version": "0.1.0-rc.8",
+  "version": "0.1.0-rc.9",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.30.3",
@@ -37,7 +37,8 @@
     "release:prepare": "node ./scripts/release-prepare.mjs",
     "release:publish": "node ./scripts/release-publish.mjs",
     "release:check": "pnpm --filter zk-agent-cli release:check",
-    "test:release-scripts": "node --test ./scripts/release-git-state.test.mjs ./scripts/release-publish.test.mjs ./scripts/sync-release-version.test.mjs ./scripts/validate-release.test.mjs ./scripts/validate-rc.test.mjs ./scripts/review-rc.test.mjs ./scripts/release-checklist.test.mjs",
+    "test:release-scripts": "node --test ./scripts/release-git-state.test.mjs ./scripts/release-publish.test.mjs ./scripts/sync-release-version.test.mjs ./scripts/validate-release.test.mjs ./scripts/review-release.test.mjs ./scripts/validate-rc.test.mjs ./scripts/review-rc.test.mjs ./scripts/release-checklist.test.mjs",
+    "review:release": "node ./scripts/review-release.mjs",
     "review:rc": "node ./scripts/review-rc.mjs",
     "validate:rc": "node ./scripts/validate-rc.mjs",
     "validate:release": "node ./scripts/validate-release.mjs",

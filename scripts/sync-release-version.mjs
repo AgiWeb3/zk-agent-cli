@@ -340,31 +340,31 @@ function syncReleaseGateReferences(options) {
   const releaseGatePath = join(workspaceRoot, 'docs', '11-npm-release-gate.md');
   let releaseGate = readText(releaseGatePath);
 
-  releaseGate = replaceOne(
+  releaseGate = replaceOptionalOne(
     releaseGate,
     /(- current prepared [^\n]+ baseline for `)[^`]+(`:\n  )`zk-agent-cli@[^`]+`/,
     `$1${options.date || 'TBD'}$2\`zk-agent-cli@${options.version}\``,
     'Release gate current baseline package version'
   );
-  releaseGate = replaceOne(
+  releaseGate = replaceOptionalOne(
     releaseGate,
     /- current prepared [^\n]+ baseline for `[^`]+`:/,
     `- current prepared ${inferReleaseStage(options.version) === 'rc' ? 'release candidate' : inferReleaseStage(options.version)} baseline for \`${options.date || 'TBD'}\`:`,
     'Release gate current baseline date line'
   );
-  releaseGate = replaceOne(
+  releaseGate = replaceOptionalOne(
     releaseGate,
     /`npm view zk-agent-cli version -> [^`]+`/,
     `\`npm view zk-agent-cli version -> ${options.version}\``,
     'Release gate npm view version line'
   );
-  releaseGate = replaceOne(
+  releaseGate = replaceOptionalOne(
     releaseGate,
     /`npm view zk-agent-cli@latest version -> [^`]+`/,
     `\`npm view zk-agent-cli@latest version -> ${options.latestTag}\``,
     'Release gate npm view latest line'
   );
-  releaseGate = replaceOne(
+  releaseGate = replaceOptionalOne(
     releaseGate,
     /`npm view zk-agent-cli@beta version -> [^`]+`/,
     `\`npm view zk-agent-cli@beta version -> ${options.betaTag}\``,
@@ -376,7 +376,7 @@ function syncReleaseGateReferences(options) {
     `\`npm view zk-agent-cli@rc version -> ${resolveRcTag(options)}\``,
     'Release gate npm view rc line'
   );
-  releaseGate = replaceOne(
+  releaseGate = replaceOptionalOne(
     releaseGate,
     /`npm view zk-agent-cli dist-tags --json -> \{[^`]+\}`/,
     `\`npm view zk-agent-cli dist-tags --json -> ${formatDistTagJson(options)}\``,

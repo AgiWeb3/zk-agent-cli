@@ -14,7 +14,7 @@ zkSync-native, local-first CLI with:
 ## Current stage
 
 - release stage: `rc`
-- current package line: `0.1.0-rc.8`
+- current package line: `0.1.0-rc.9`
 - default AA path: `sed-lite`
 - broad DeFi expansion: deferred
 - current work: RC closeout, product-shell tightening, benchmark-gap closure,
@@ -49,9 +49,17 @@ zkSync-native, local-first CLI with:
   workbench anchor above `dashboard`, `queue`, `report`, and `feed`, while
   `payment workspace` remains the scoped subcommand and `suite` remains the
   broader post-flagship shell
+- `handoff` now exists as the public shortcut to the single-request
+  integration-ready Agent Pay export, while `payment handoff` remains the
+  scoped subcommand
+- `feed` now exists as the public shortcut to the integration-ready
+  cross-request Agent Pay export, while `payment feed` remains the scoped
+  subcommand
 - `suite` and `suiteHandoffSummary` now preserve their scoped machine
   commands while also exposing additive public-read command fields for the
-  shorter `pay` / `submit` / `workspace` product shell
+  shorter `pay` / `submit` / `workspace` / `handoff` product shell
+- Agent Pay now has an explicit product demo narrative centered on:
+  `submit -> next -> approval -> workspace -> handoff -> feed`
 - release validation and packaged install checks are in place
 - packaged release validation now emits stage progress and no longer spends
   minutes in silent operator-JSON regex backtracking before pack/install smoke
@@ -80,13 +88,19 @@ zkSync-native, local-first CLI with:
 
 ## Main remaining gaps
 
-- onboarding is still stronger technically than it is market-facing
-- hosted approval is correct but still longer to explain than it should be
+- onboarding is still stronger technically than it is market-facing; the
+  packaged release gate now covers the clean-machine `help -> start/next ->
+  setup -> start/next` shell contract, and one real local wallet-create plus
+  first-pay confirmation now completes on the local-first path
 - Agent Pay now has a stronger public local proof surface and a clearer
-  workbench anchor, but not yet a hosted control-plane proof
+  workbench anchor plus an explicit demo narrative, but not yet a hosted
+  control-plane proof
 - public differentiation versus `polygon-agent-cli` is still clearer in
   engineering terms than in first-screen product terms
-- `1.0.0` still needs less manual judgment on final release readiness
+- `1.0.0` still needs one explicit final-stage reviewer judgment
+- the tracked final-release rehearsal series is now green, so the remaining
+  release gap is manual product confirmation rather than release-contract
+  churn
 
 ## Release gates
 
@@ -120,29 +134,42 @@ zkSync-native, local-first CLI with:
 ### Milestone 1: tighten the product shell
 
 - keep first-run docs/help short
-  status: top-level help plus `setup` / `start` / `next` are now aligned on
-  the shorter default first-run path, with `pay` as the public flagship
-  shortcut and `workflow pay` retained as the scoped form; keep
-  README/package README/quickstart aligned as the shell continues to tighten
+  status: done on the current public shell; keep README/package
+  README/quickstart aligned as wording tightens
+- confirm that shell once on a true clean machine without relying on relay or
+  connector internals
+  status: done through `wallet create --await-local -> next -> pay`; the happy
+  path no longer depends on a manual `wallet sync`
 - keep `doctor -> next -> suite` wording aligned
 - keep the question-first `suite` entry layer visible everywhere
+- keep `suite` usable as the compact platform-facing readout, not only as a
+  command catalog
+  status: done; `suite --json` exposes `platformLayer` for wrappers, demos,
+  and docs without changing the scoped contract
 
 ### Milestone 2: make Agent Pay easier to demo
 
 - keep `payment` and `suite` routing obvious
 - expose the shortest public proof paths directly
-  status: `submit` now exposes the public shortcut to the compact Agent Pay
-  ingress path while `workspace` remains the public workbench shortcut;
-  `payment submit` and `payment workspace` remain the scoped surfaces; keep
-  README/help/skills/state docs/JSON contracts aligned around that split with
-  `suite`; `suite` / handoff JSON now also carry additive public-read fields
-  without breaking the scoped stable machine contract
+  status: done on `submit`, `workspace`, `handoff`, and `feed`; keep docs and
+  JSON contracts aligned around the public-vs-scoped split
+- keep one compact demo narrative attached to that surface
+  status: done on
+  `submit -> next -> approval -> workspace -> handoff -> feed`
+- keep the Agent Pay proof surfaces product-readable without turning them into
+  hosted claims
+  status: done; `workspace`, `handoff`, and `feed` carry additive
+  product-layer summaries without changing the stored-request contract
 - make the hosted Agent Pay direction legible without over-claiming
 
 ### Milestone 3: reduce release drift
 
 - keep docs, versioning, release notes, and dist-tags synchronized
 - keep packaged validation authoritative
+- keep the tracked final release rehearsal series green while the RC line
+  stays unchanged
+- use `pnpm review:release --write` as the tracked artifact for that final
+  rehearsal series
 - keep state docs short and restart-oriented
 
 ## Explicit non-goals for `1.0.0`
@@ -165,12 +192,10 @@ zkSync-native, local-first CLI with:
 - `docs/16-hosted-approval-operated-baseline.md`
 - `docs/17-release-checklist.md`
 - `docs/18-agent-pay-architecture.md`
+- `docs/19-1.0.0-readiness-checklist.md`
 - `packages/zk-agent-cli/src/commands/doctor.ts`
 - `packages/zk-agent-cli/src/commands/next.ts`
 - `packages/zk-agent-cli/src/commands/relay.ts`
 - `packages/zk-agent-cli/src/commands/suite.ts`
 - `packages/zk-agent-cli/src/commands/payment.ts`
-- `packages/zk-agent-cli/src/lib/operator-suite.ts`
-- `packages/zk-agent-cli/src/lib/suite-handoff.ts`
-- `packages/agent-pay/src/service.ts`
 - `packages/zk-agent-cli/scripts/release-check.mjs`

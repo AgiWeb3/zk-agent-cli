@@ -1,6 +1,6 @@
 ---
 name: zk-agent-cli
-description: Default-path routing guide for zk-agent-cli on zkSync Era and zkSync Sepolia. Use this skill whenever the current task needs the canonical path across setup, wallet create/reapprove, pay / workflow pay, payment, suite, relay-backed approval, funding follow-up, or direct zkSync command escape hatches. The preferred product path is setup -> next -> wallet create/reapprove -> next -> pay -> suite, with `workflow pay` kept as the scoped flagship form, payment used for the Agent Pay request layer, and `workspace` as the current public workbench shortcut.
+description: Default-path routing guide for zk-agent-cli on zkSync Era and zkSync Sepolia. Use this skill whenever the current task needs the canonical path across setup, wallet create/reapprove, pay / workflow pay, payment, suite, relay-backed approval, funding follow-up, or direct zkSync command escape hatches. The preferred product path is setup -> next -> wallet create/reapprove -> next -> pay -> suite, with `workflow pay` kept as the scoped flagship form, payment used for the Agent Pay request layer, `workspace` as the public workbench shortcut, and `handoff` / `feed` as the current public export shortcuts.
 ---
 
 # zk-agent-cli Skill
@@ -96,6 +96,12 @@ Start here by question:
 - `submit`
   execution is no longer the whole story and you want one compact Agent Pay
   ingress request now
+- `workspace`
+  the question is already the current cross-request Agent Pay workbench
+- `handoff`
+  the question is already one stable single-request Agent Pay export bundle
+- `feed`
+  the question is already the stable cross-request Agent Pay export
 - `suite`
   wallet readiness is clear and the question is broader than one immediate
   flagship step
@@ -153,6 +159,11 @@ zk-agent start
 form remains `zk-agent workflow pay`.
 `zk-agent submit` is the public shortcut for the compact Agent Pay ingress
 path. The scoped form remains `zk-agent payment submit`.
+`zk-agent handoff --request-id <id>` is the public shortcut for the
+single-request integration-ready Agent Pay export. The scoped form remains
+`zk-agent payment handoff`.
+`zk-agent feed` is the public shortcut for the integration-ready Agent Pay
+cross-request export. The scoped form remains `zk-agent payment feed`.
 
 For first-time onboarding, stop at the first successful
 `zk-agent pay`. Ignore remote approval and Agent Pay until that
@@ -197,10 +208,10 @@ Fastest Agent Pay proof path:
 ```bash
 zk-agent submit --wallet main --to <address> --amount <amount>
 zk-agent payment next --request-id <id>
-zk-agent payment approval --request-id <id>
+zk-agent approval --request-id <id>
 zk-agent workspace
-zk-agent payment handoff --request-id <id>
-zk-agent payment feed
+zk-agent handoff --request-id <id>
+zk-agent feed
 ```
 
 That path shows compact ingress, wallet-aware follow-up, approval readiness,
@@ -217,6 +228,15 @@ zk-agent workspace
 That is the current public shortcut to the Agent Pay workbench anchor above
 `dashboard`, `queue`, `report`, and `feed`. The scoped form remains
 `zk-agent payment workspace`.
+
+If the question is already one stable single-request export bundle, open:
+
+```bash
+zk-agent handoff --request-id <id>
+```
+
+That is the current public shortcut to the single-request Agent Pay export.
+The scoped form remains `zk-agent payment handoff`.
 
 Choose between the two Agent Pay-facing surfaces this way:
 
@@ -336,10 +356,10 @@ around the same wallet:
 zk-agent submit --wallet main --to <address> --amount <amount>
 zk-agent workspace
 zk-agent payment dashboard
-zk-agent payment feed
+zk-agent feed
 zk-agent payment queue
 zk-agent payment report
-zk-agent payment approval --request-id <id>
+zk-agent approval --request-id <id>
 ```
 
 `workspace` is the current public workbench shortcut when you want one

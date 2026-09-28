@@ -18,6 +18,8 @@ Open these only when the question is already narrower or different:
 
 - `zk-agent submit`
 - `zk-agent workspace`
+- `zk-agent handoff --request-id <id>`
+- `zk-agent feed`
 - `zk-agent relay baseline --relay-url <relay-url>`
 - `zk-agent doctor`
 
@@ -35,6 +37,10 @@ Open these only when the question is already narrower or different:
   [10-operator-json-contract.md](./10-operator-json-contract.md)
 - I need the hosted remote-approval fallback contract:
   [16-hosted-approval-operated-baseline.md](./16-hosted-approval-operated-baseline.md)
+- I need the shortest Agent Pay product demo narrative:
+  [20-agent-pay-demo-narrative.md](./20-agent-pay-demo-narrative.md)
+- I need the clean-machine first-run walkthrough:
+  [21-clean-machine-first-run-walkthrough.md](./21-clean-machine-first-run-walkthrough.md)
 
 ## Current Public Shell
 
@@ -42,7 +48,9 @@ The current public proof paths live in the root and package READMEs:
 
 - flagship zkSync-native pay through `pay` / `workflow pay`
 - Agent Pay request capture through `submit` / `payment submit`, plus
-  follow-up and the `workspace` / `payment workspace` workbench anchor
+  follow-up plus the `workspace` / `payment workspace` workbench anchor and
+  the `handoff` / `payment handoff` and `feed` / `payment feed` export
+  surfaces
 - hosted approval recovery
 
 Treat those three proof paths as the current public product shell before
@@ -54,12 +62,19 @@ dropping into the deeper reference docs below.
   `zk-agent submit`
 - public Agent Pay workbench:
   `zk-agent workspace`
+- public Agent Pay single-request export:
+  `zk-agent handoff --request-id <id>`
+- public Agent Pay cross-request export:
+  `zk-agent feed`
 - scoped equivalents:
   `zk-agent workflow pay`, `zk-agent payment submit`,
-  `zk-agent payment workspace`
+  `zk-agent payment workspace`, `zk-agent payment handoff`,
+  `zk-agent payment feed`
 
 The machine-readable contract for those same bounded routes lives in
 [10-operator-json-contract.md](./10-operator-json-contract.md).
+That `suite` contract now also includes a top-level `platformLayer` summary so
+product demos and wrappers can read the current product shell directly.
 
 ## Public Product Docs
 
@@ -73,6 +88,10 @@ The machine-readable contract for those same bounded routes lives in
   machine-readable product and routing contracts
 - [16-hosted-approval-operated-baseline.md](./16-hosted-approval-operated-baseline.md)
   current hosted approval claim and recovery contract
+- [20-agent-pay-demo-narrative.md](./20-agent-pay-demo-narrative.md)
+  shortest current Agent Pay product story and demo path
+- [21-clean-machine-first-run-walkthrough.md](./21-clean-machine-first-run-walkthrough.md)
+  exact clean-machine first-run walkthrough for `setup -> next -> wallet create -> pay`
 
 ## Release Docs
 
@@ -80,8 +99,15 @@ The machine-readable contract for those same bounded routes lives in
   full RC and `1.0.0` release policy
 - [17-release-checklist.md](./17-release-checklist.md)
   short release runbook
+- [19-1.0.0-readiness-checklist.md](./19-1.0.0-readiness-checklist.md)
+  short actionable `rc -> 1.0.0` go/no-go checklist
+- [21-clean-machine-first-run-walkthrough.md](./21-clean-machine-first-run-walkthrough.md)
+  exact clean-machine first-run walkthrough still needed for the final
+  first-screen `1.0.0` judgment
 - [release-stage-reviews/README.md](./release-stage-reviews/README.md)
   repo-tracked RC review artifacts
+- [release-final-reviews/README.md](./release-final-reviews/README.md)
+  repo-tracked final-release rehearsal artifacts for the `rc -> 1.0.0` path
 
 ## Architecture And Reference Docs
 
@@ -92,21 +118,24 @@ product steps:
 2. [11-npm-release-gate.md](./11-npm-release-gate.md)
 3. [16-hosted-approval-operated-baseline.md](./16-hosted-approval-operated-baseline.md)
 4. [17-release-checklist.md](./17-release-checklist.md)
-5. [release-stage-reviews/README.md](./release-stage-reviews/README.md)
-6. [18-agent-pay-architecture.md](./18-agent-pay-architecture.md)
-7. [01-core-differences.md](./01-core-differences.md)
-8. [02-aa-transactions.md](./02-aa-transactions.md)
-9. [03-paymasters.md](./03-paymasters.md)
-10. [04-sessions-and-accounts.md](./04-sessions-and-accounts.md)
-11. [05-bridging-and-network-model.md](./05-bridging-and-network-model.md)
-12. [06-sdk-and-tooling.md](./06-sdk-and-tooling.md)
-13. [07-source-map.md](./07-source-map.md)
-14. [08-daily-spend-limit-profile.md](./08-daily-spend-limit-profile.md)
-15. [09-sed-lite-profile.md](./09-sed-lite-profile.md)
-16. [12-hosted-relay-prototype.md](./12-hosted-relay-prototype.md)
-17. [13-session-key-separation.md](./13-session-key-separation.md)
-18. [14-best-session-model.md](./14-best-session-model.md)
-19. [15-codex-plugin-onboarding.md](./15-codex-plugin-onboarding.md)
+5. [19-1.0.0-readiness-checklist.md](./19-1.0.0-readiness-checklist.md)
+6. [21-clean-machine-first-run-walkthrough.md](./21-clean-machine-first-run-walkthrough.md)
+7. [release-stage-reviews/README.md](./release-stage-reviews/README.md)
+8. [release-final-reviews/README.md](./release-final-reviews/README.md)
+9. [18-agent-pay-architecture.md](./18-agent-pay-architecture.md)
+10. [01-core-differences.md](./01-core-differences.md)
+11. [02-aa-transactions.md](./02-aa-transactions.md)
+12. [03-paymasters.md](./03-paymasters.md)
+13. [04-sessions-and-accounts.md](./04-sessions-and-accounts.md)
+14. [05-bridging-and-network-model.md](./05-bridging-and-network-model.md)
+15. [06-sdk-and-tooling.md](./06-sdk-and-tooling.md)
+16. [07-source-map.md](./07-source-map.md)
+17. [08-daily-spend-limit-profile.md](./08-daily-spend-limit-profile.md)
+18. [09-sed-lite-profile.md](./09-sed-lite-profile.md)
+19. [12-hosted-relay-prototype.md](./12-hosted-relay-prototype.md)
+20. [13-session-key-separation.md](./13-session-key-separation.md)
+21. [14-best-session-model.md](./14-best-session-model.md)
+22. [15-codex-plugin-onboarding.md](./15-codex-plugin-onboarding.md)
 
 Use the root [README.md](../README.md) for the public front door and
 [packages/zk-agent-cli/README.md](../packages/zk-agent-cli/README.md) for the

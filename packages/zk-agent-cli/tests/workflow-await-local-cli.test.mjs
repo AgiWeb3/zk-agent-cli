@@ -14,7 +14,7 @@ const agentCoreStorageModuleUrl = pathToFileURL(
 ).href;
 const FIXTURE_CREATED_AT = '2099-06-28T00:00:00.000Z';
 const FIXTURE_EXPIRES_AT = '2099-06-29T00:00:00.000Z';
-const WORKFLOW_CLI_TIMEOUT_MS = 10_000;
+const WORKFLOW_CLI_TIMEOUT_MS = 20_000;
 
 function createCliEnv(homeDir) {
   return {
@@ -632,6 +632,7 @@ test('workflow pay executes the flagship native-send preview immediately when th
     assert.equal(result.result.stage, 'goal-executed');
     assert.equal(result.result.goal.mode, 'preview');
     assert.equal(result.result.goal.to, '0x3333333333333333333333333333333333333333');
+    assert.equal(result.result.goal.paymaster.mode, 'none');
     assert.equal(result.walletApproval, undefined);
     assert.deepEqual(result.recommendedCommands, {
       inspectDefaults: 'zk-agent defaults',
@@ -642,10 +643,7 @@ test('workflow pay executes the flagship native-send preview immediately when th
       resume: 'zk-agent workflow resume --request-id wf-pay-ready-001',
       delete: 'zk-agent workflow delete --request-id wf-pay-ready-001',
       walletStatus: 'zk-agent wallet status --name main',
-      nextAction: result.result.nextCommand,
-      discoverPaymasterTokens: 'zk-agent tokens --chain zksync-sepolia --role paymaster-fee-token',
-      inspectPaymasterToken:
-        'zk-agent resolve-token --chain zksync-sepolia --symbol <symbol> --role paymaster-fee-token'
+      nextAction: result.result.nextCommand
     });
 
     const storedCheckpoint = await storage.loadWorkflowCheckpoint('wf-pay-ready-001');

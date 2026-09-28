@@ -2,13 +2,15 @@
 
 ## Snapshot
 
-- updated: `2026-09-21`
+- updated: `2026-09-28`
 - branch: `main`
-- package stage: `0.1.0-rc.8`
-- current focus: RC closeout, benchmark-gap assessment versus
-  `polygon-agent-cli`, and Agent Pay platform planning
+- package stage: `0.1.0-rc.9`
+- current focus: final `rc -> 1.0.0` closeout, benchmark-gap assessment
+  versus `polygon-agent-cli`, and Agent Pay platform planning
 - latest RC review artifact:
-  `docs/release-stage-reviews/2026-09-11-main-rc.md`
+  `docs/release-stage-reviews/2026-09-23-main-rc.md`
+- latest final release rehearsal artifact:
+  `docs/release-final-reviews/2026-09-23T12-33-13-release.md`
 
 ## Current public baseline
 
@@ -39,9 +41,29 @@
   workbench anchor above `dashboard`, `queue`, `report`, and `feed`, while
   `payment workspace` remains the scoped subcommand and `suite` remains the
   broader post-flagship shell
+- `handoff` is now the public shortcut to the single-request
+  integration-ready Agent Pay export, while `payment handoff` remains the
+  scoped subcommand
+- `feed` is now the public shortcut to the integration-ready cross-request
+  Agent Pay export, while `payment feed` remains the scoped subcommand
+- the Agent Pay product demo story is now explicit as:
+  `submit -> next -> approval -> workspace -> handoff -> feed`
+- the Agent Pay `workspace`, `handoff`, and `feed` surfaces now expose one
+  additive product-layer summary for direct product demos and external-facing
+  readouts:
+  - current stage: local-first workbench
+  - product claim: compact ingress + wallet-aware follow-up + cross-request
+    workspace + stable exports
+  - boundary: not yet a hosted multi-tenant control plane
 - `suite` and `suiteHandoffSummary` now keep the scoped machine command
   contract while also exposing additive public-read command fields for the
-  shorter `pay` / `submit` / `workspace` shell
+  shorter `pay` / `submit` / `workspace` / `handoff` shell
+- `suite --json` now also exposes a top-level `platformLayer` summary so
+  wrappers and demos can read the current product shell directly:
+  - stage: `local-first-product-shell`
+  - proof surfaces: flagship pay, Agent Pay requests, hosted approval recovery
+  - explicit boundary: Agent Pay is still local-first, not yet a hosted
+    multi-tenant control plane
 - packaged validation now checks docs, JSON contracts, help text, install
   shape, and release-stage invariants
 - packaged release validation now emits stage progress, and the pre-pack
@@ -54,29 +76,39 @@
 
 ## Current priorities
 
-1. Keep the hosted approval operated baseline explicit, repeatable, and short
+1. Keep the first-run shell and README obvious enough for a true clean-machine
+   public user.
+2. Keep the hosted approval operated baseline explicit, repeatable, and short
    enough to explain as a remote-browser fallback.
-2. Keep the post-flagship product surface centered on `suite`, with one
+3. Keep the post-flagship product surface centered on `suite`, with one
    obvious question-first default after wallet readiness and clear `submit`
    and `workspace` shortcuts for the Agent Pay ingress and workbench.
-3. Keep the benchmark work versus `polygon-agent-cli` explicit and tied to
+4. Keep the benchmark work versus `polygon-agent-cli` explicit and tied to
    release-critical product gaps instead of broad parity language.
-4. Keep Agent Pay moving from a strong local request layer toward a believable
+5. Keep Agent Pay moving from a strong local request layer toward a believable
    hosted platform direction.
-5. Keep release validation and dist-tag behavior repeatable with minimal
+6. Keep release validation and dist-tag behavior repeatable with minimal
    manual judgment.
 
 ## Main remaining gaps
 
-- first-run onboarding is now shorter and more explicit, but the broader
-  market-facing shell still needs stronger differentiation
-- hosted approval framing is correct but still longer than it should be for a
-  public first screen
+- first-run onboarding is now shorter and more explicit, and the packaged
+  release gate now covers the clean-machine `help -> start/next -> setup ->
+  start/next` shell contract, and one real local wallet-create plus first-pay
+  walkthrough now completes on the local-first path; the remaining gap is
+  stronger market-facing differentiation
 - Agent Pay now has a stronger public local proof surface and clearer
-  workbench anchor, but still lacks a hosted control-plane proof surface
+  workbench anchor plus an explicit demo narrative, but still lacks a hosted
+  control-plane proof surface
 - public differentiation versus `polygon-agent-cli` is still clearer in
   engineering terms than in first-screen product terms
-- final `1.0.0` promotion still needs less human judgment
+- final `1.0.0` promotion still needs one explicit reviewer decision
+- the tracked final-release rehearsal series is now green with two
+  consecutive stable artifacts, so the remaining gap is manual product
+  confirmation rather than release-contract drift
+- the clean-machine local-first walkthrough now completes through
+  `setup -> next -> wallet create --await-local -> next -> pay`; keep that
+  happy path stable as docs and defaults tighten
 
 ## Benchmark view versus `polygon-agent-cli`
 
@@ -94,7 +126,8 @@ Current `zk-agent-cli` advantages:
 - stronger zkSync-native AA posture with `sed-lite` as the default profile
 - explicit session-scope and paymaster-aware approval semantics
 - stronger local-first recovery and signer repair flows
-- explicit hosted relay recovery with repeated public operated evidence
+- explicit hosted relay recovery with repeated public operated evidence and a
+  refreshed RC review artifact on the current supported baseline
 - cleaner internal separation across session protocol, wallet provider, DeFi
   provider, connector UI, Agent Pay, and CLI surfaces
 
@@ -114,23 +147,20 @@ Release interpretation:
 
 ## Agent Pay platform status
 
-Architecture source of truth:
+Source of truth:
 
 - `docs/18-agent-pay-architecture.md`
 
-Foundation already present:
+Current baseline:
 
-- local-first request records and service orchestration in `packages/agent-pay`
-- payment ingress, workspace, queue, dashboard, report, approval, feed,
-  handoff, quote, settlement, and reconcile surfaces
-- `workspace` as the current public shortcut to the workbench anchor above
-  the narrower dashboard, queue, report, and feed views
-- wallet-aware follow-up routing through the existing session and workflow
-  foundation
-- relay-backed approval and workflow checkpoint primitives already available
-  underneath the payment layer
+- local-first request records and service orchestration already live in
+  `packages/agent-pay`
+- the current public shell is
+  `submit -> next -> approval -> workspace -> handoff -> feed`
+- wallet-aware follow-up and relay-backed approval primitives already exist
+  underneath the request layer
 
-Still missing for the platform layer:
+Still missing:
 
 - hosted control plane and multi-tenant persistence
 - simpler public narrative for why Agent Pay matters

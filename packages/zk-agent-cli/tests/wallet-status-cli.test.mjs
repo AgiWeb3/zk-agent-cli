@@ -1,4 +1,5 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,7 +12,8 @@ const fixtureEntry = path.join(packageRoot, 'tests', 'fixtures', 'wallet-cli-run
 const agentCoreStorageModuleUrl = pathToFileURL(
   path.resolve(packageRoot, '../agent-core/dist/storage.js')
 ).href;
-const WALLET_CLI_TIMEOUT_MS = 10_000;
+const WALLET_APPROVAL_TIMEOUT_MS = 15_000;
+const WALLET_CLI_TIMEOUT_MS = 20_000;
 
 function createCliEnv(homeDir) {
   return {
@@ -41,6 +43,73 @@ async function waitForExit(child, timeoutMs) {
       setTimeout(() => reject(new Error(`Process did not exit within ${timeoutMs}ms`)), timeoutMs);
     })
   ]);
+}
+
+async function getFreePort() {
+  const server = net.createServer();
+
+  const port = await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address();
+      if (!address || typeof address === 'string') {
+        reject(new Error('Unable to resolve test port'));
+        return;
+      }
+
+      resolve(address.port);
+    });
+  });
+
+  await new Promise((resolve, reject) => {
+    server.close((error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      resolve();
+    });
+  });
+
+  return port;
+}
+
+async function waitForStoredRequestId(homeDir, timeoutMs = WALLET_APPROVAL_TIMEOUT_MS) {
+  const startedAt = Date.now();
+  const requestsDir = path.join(homeDir, '.zk-agent', 'requests');
+
+  while (Date.now() - startedAt < timeoutMs) {
+    try {
+      const entries = await readdir(requestsDir);
+      const requestEntry = entries.find((entry) => entry.endsWith('.json'));
+      if (requestEntry) {
+        return requestEntry.replace(/\.json$/, '');
+      }
+    } catch {}
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+
+  throw new Error(`No stored wallet request appeared within ${timeoutMs}ms`);
+}
+
+async function waitForApprovalListener(port, timeoutMs = 5000) {
+  const startedAt = Date.now();
+  const endpoint = `http://127.0.0.1:${port}/approve`;
+
+  while (Date.now() - startedAt < timeoutMs) {
+    try {
+      const response = await fetch(endpoint, { method: 'GET' });
+      if (response.status === 405) {
+        return endpoint;
+      }
+    } catch {}
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+
+  throw new Error(`Approval listener on port ${port} did not become ready within ${timeoutMs}ms`);
 }
 
 async function loadAgentCoreStorage(homeDir) {
@@ -201,6 +270,20 @@ async function runWalletCli(args, env) {
   return JSON.parse(stdout);
 }
 
+function spawnWalletCli(args, env) {
+  const child = spawn(process.execPath, ['--import', 'tsx', fixtureEntry, ...args], {
+    cwd: packageRoot,
+    env,
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+
+  return {
+    child,
+    readStdout: collectOutput(child.stdout),
+    readStderr: collectOutput(child.stderr)
+  };
+}
+
 test('wallet status exposes the same paymaster token discovery contract as wallet next', async () => {
   const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-wallet-status-cli-'));
 
@@ -272,6 +355,97 @@ test('wallet next includes approval-based paymaster token discovery commands', a
     assert.equal(result.tokenDiscoverySummary.includesPaymasterTokenDiscovery, true);
     assert.equal(result.tokenDiscoverySummary.includesPaymasterTokenInspection, true);
     assert.deepEqual(result.suiteHandoffSummary, expectedWalletSuiteHandoff(true));
+  } finally {
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
+
+test('wallet create --await-local auto-syncs the approved wallet before wallet next', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-wallet-create-autosync-'));
+
+  try {
+    const env = createCliEnv(homeDir);
+    const storage = await loadAgentCoreStorage(homeDir);
+    const port = await getFreePort();
+    const { child, readStdout, readStderr } = spawnWalletCli(
+      [
+        'create',
+        '--name',
+        'autosync-wallet',
+        '--chain',
+        'zksync-sepolia',
+        '--await-local',
+        '--port',
+        String(port),
+        '--timeout-seconds',
+        '15'
+      ],
+      env
+    );
+
+    const requestId = await waitForStoredRequestId(homeDir);
+    const request = await storage.loadWalletRequest(requestId);
+    assert.ok(request);
+    const endpoint = await waitForApprovalListener(port);
+
+    const callbackResponse = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        requestId,
+        payload: {
+          version: 1,
+          provider: request.provider,
+          chain: request.chain,
+          chainId: request.chainId,
+          walletAddress: '0x6666666666666666666666666666666666666666',
+          account: {
+            kind: request.requestedAccountKind,
+            address: '0x6666666666666666666666666666666666666666',
+            ownerAddress: '0x7777777777777777777777777777777777777777',
+            signerType: 'local'
+          },
+          sessionScope: request.requestedSessionScope,
+          capabilities: request.requestedCapabilities,
+          sessionExpiresAt: request.expiresAt,
+          paymaster: {
+            mode: request.requestedPaymasterMode,
+            address: null
+          },
+          sessionPublicKey: request.sessionPublicKey,
+          sessionPrivateKey: '0x' + '88'.repeat(32),
+          permissions: request.policies,
+          connectorUrl: request.connectorUrl,
+          connectorOrigin: 'http://localhost:4444',
+          paymasterAddress: null
+        }
+      })
+    });
+
+    assert.equal(callbackResponse.status, 200, await callbackResponse.text());
+
+    const exitCode = await waitForExit(child, WALLET_APPROVAL_TIMEOUT_MS);
+    const stdout = readStdout().trim();
+    const stderr = readStderr().trim();
+
+    assert.equal(exitCode, 0, stderr || stdout || `CLI exited with code ${exitCode}`);
+    assert.notEqual(stdout, '', 'wallet create --await-local JSON output was empty');
+
+    const result = JSON.parse(stdout);
+    assert.equal(result.ok, true);
+    assert.equal(result.sync.ok, true);
+    assert.ok(result.wallet.syncedAt);
+
+    const storedWallet = await storage.loadWalletSession('autosync-wallet');
+    assert.ok(storedWallet?.syncedAt);
+
+    const nextResult = await runWalletCli(['next', '--name', 'autosync-wallet'], env);
+    assert.equal(nextResult.ok, true);
+    assert.equal(nextResult.summary.status, 'ready');
+    assert.equal(nextResult.summary.recommendedCommand, undefined);
+    assert.deepEqual(nextResult.summary.actions, []);
   } finally {
     await rm(homeDir, { recursive: true, force: true });
   }

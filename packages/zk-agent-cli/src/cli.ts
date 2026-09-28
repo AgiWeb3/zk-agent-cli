@@ -23,7 +23,14 @@ import { createNextCommand, createStartCommand } from './commands/next.js';
 import { createDoctorCommand } from './commands/doctor.js';
 import { createAgentCommand } from './commands/agent.js';
 import { createDefaultsCommand } from './commands/defaults.js';
-import { createPaymentCommand, createSubmitCommand, createWorkspaceCommand } from './commands/payment.js';
+import {
+  createApprovalCommand,
+  createFeedCommand,
+  createHandoffCommand,
+  createPaymentCommand,
+  createSubmitCommand,
+  createWorkspaceCommand
+} from './commands/payment.js';
 import { createResolveTokenCommand } from './commands/resolve-token.js';
 import { createSuiteCommand } from './commands/suite.js';
 import { createTokensCommand } from './commands/tokens.js';
@@ -37,6 +44,7 @@ import {
   shouldJsonOutput
 } from './lib/io.js';
 import {
+  buildApprovalRecommendedCommand,
   buildSubmitRecommendedCommand,
   buildTopLevelPayRecommendedCommand
 } from './lib/recommended-commands.js';
@@ -55,10 +63,25 @@ function buildDefaultOperatorPathHelpText(): string {
     '  zkSync-native smart-account and paymaster path centered on sed-lite',
     '  Agent Pay request capture and follow-up surface around the same wallet runtime',
     '',
+    'Best fit:',
+    '  you want wallet and session control to stay local instead of starting with a managed browser product',
+    '  you want a zkSync-native pay and paymaster path instead of a generic multichain wrapper',
+    '  you want Agent Pay request capture and a workbench on the same wallet runtime',
+    '',
     'What makes zk-agent-cli different:',
     '  local-first by default, with hosted approval only as a fallback path',
     '  one zkSync-native path from wallet readiness to paymaster-aware execution',
     '  one Agent Pay layer that stays attached to the same wallet runtime instead of splitting into a separate product',
+    '',
+    'Current boundary:',
+    '  hosted relay is a fallback path, not the default onboarding story',
+    '  Agent Pay is a local-first workbench today, not a hosted multi-tenant control plane',
+    '',
+    'First command map:',
+    '  clean machine bootstrap -> zk-agent setup',
+    '  public first touch after setup -> zk-agent start',
+    '  canonical live routing contract -> zk-agent next',
+    '  if config is missing, start and next send you back to setup first',
     '',
     'Why Agent Pay instead of only direct execution:',
     '  capture one request before or after the write path',
@@ -66,14 +89,18 @@ function buildDefaultOperatorPathHelpText(): string {
     '  export stable handoff and feed views for external agents, dashboards, or backends',
     '  current request ingress: zk-agent submit',
     '  current workbench anchor: zk-agent workspace',
+    '  current single-request export: zk-agent handoff --request-id <id>',
+    '  current export surface: zk-agent feed',
     '',
-    'Start here first:',
+    'First proof from a clean machine:',
     '  zk-agent setup',
     '  zk-agent next',
     '  zk-agent wallet create --await-local',
     '  zk-agent next',
     `  ${buildTopLevelPayRecommendedCommand('main')}`,
-    '  Stop after the first successful workflow pay.',
+    '  Stop after the first successful pay.',
+    '  Approved wallets auto-sync local smart-account metadata when chain reads are available,',
+    '  so the default path does not depend on a separate manual wallet sync.',
     '',
     'Before that first success:',
     '  Ignore suite, payment, and relay unless the CLI points you there or the browser is remote.',
@@ -84,7 +111,10 @@ function buildDefaultOperatorPathHelpText(): string {
     '  pay          -> the wallet is ready and you want the flagship proof path now',
     '  submit       -> you want to capture one Agent Pay request now',
     '  suite        -> wallet readiness is clear and the question is broader than one immediate send',
+    '  approval    -> you need approval readiness for one Agent Pay request',
     '  workspace    -> you already know you need the current Agent Pay workbench anchor',
+    '  handoff      -> you already need the stable single-request Agent Pay export',
+    '  feed         -> you already need the integration-ready cross-request Agent Pay export',
     '  payment      -> execution is no longer the whole story and you need the Agent Pay request layer or workbench',
     '  relay baseline -> the browser is remote and approval must move to the hosted fallback path',
     '',
@@ -96,10 +126,10 @@ function buildDefaultOperatorPathHelpText(): string {
   '  Agent Pay requests:',
     `    ${buildSubmitRecommendedCommand('main')}`,
     '    zk-agent payment next --request-id <id>',
-    '    zk-agent payment approval --request-id <id>',
+    `    ${buildApprovalRecommendedCommand('<id>')}`,
     '    zk-agent workspace',
-    '    zk-agent payment handoff --request-id <id>',
-    '    zk-agent payment feed',
+    '    zk-agent handoff --request-id <id>',
+    '    zk-agent feed',
     '  hosted approval recovery:',
     '    zk-agent relay baseline --relay-url <url>',
     '    zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code',
@@ -108,7 +138,10 @@ function buildDefaultOperatorPathHelpText(): string {
     'Open these only when the default path is no longer the whole question:',
     '  zk-agent suite',
     `  ${buildSubmitRecommendedCommand('main')}`,
+    `  ${buildApprovalRecommendedCommand('<id>')}`,
     '  zk-agent workspace',
+    '  zk-agent handoff --request-id <id>',
+    '  zk-agent feed',
     '  zk-agent suite --include-onboarding',
     '  zk-agent doctor',
     '  zk-agent next --request-id <id>',
@@ -132,12 +165,15 @@ const ROOT_HELP_COMMAND_ORDER = [
   'next',
   'pay',
   'submit',
+  'approval',
   'doctor',
   'init',
   'wallet',
   'workflow',
   'suite',
   'workspace',
+  'handoff',
+  'feed',
   'payment',
   'assets',
   'balances',
@@ -191,11 +227,14 @@ function createProgram(): Command {
   program.addCommand(createNextCommand());
   program.addCommand(createPayCommand());
   program.addCommand(createSubmitCommand());
+  program.addCommand(createApprovalCommand());
   program.addCommand(createDoctorCommand());
   program.addCommand(createAgentCommand());
   program.addCommand(createDefaultsCommand());
   program.addCommand(createSuiteCommand());
   program.addCommand(createWorkspaceCommand());
+  program.addCommand(createHandoffCommand());
+  program.addCommand(createFeedCommand());
   program.addCommand(createPaymentCommand());
   program.addCommand(createTokensCommand());
   program.addCommand(createResolveTokenCommand());

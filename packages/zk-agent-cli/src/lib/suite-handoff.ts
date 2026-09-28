@@ -1,8 +1,11 @@
 import type { OperatorSuiteJourneyId, OperatorSuiteQuestionId } from './operator-suite.js';
 import { formatRecommendedPath } from './onboarding-paths.js';
 import {
+  buildApprovalRecommendedCommand,
   buildAssetsRecommendedCommand,
   buildDefaultsRecommendedCommand,
+  buildFeedRecommendedCommand,
+  buildHandoffRecommendedCommand,
   buildPaymentApprovalRecommendedCommand,
   buildPaymentDashboardRecommendedCommand,
   buildPaymentFeedRecommendedCommand,
@@ -113,10 +116,10 @@ function buildSuiteHandoffPublicJourneyProofPath(
       return [
         buildSubmitRecommendedCommand(walletName),
         buildPaymentNextRecommendedCommand('<request-id>'),
-        buildPaymentApprovalRecommendedCommand('<request-id>'),
+        buildApprovalRecommendedCommand('<request-id>'),
         buildWorkspaceRecommendedCommand(),
-        buildPaymentHandoffRecommendedCommand('<request-id>'),
-        buildPaymentFeedRecommendedCommand()
+        buildHandoffRecommendedCommand('<request-id>'),
+        buildFeedRecommendedCommand()
       ];
     case 'inspect-before-acting':
     case 'unstick-a-write':

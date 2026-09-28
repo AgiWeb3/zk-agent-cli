@@ -116,6 +116,15 @@ export function buildChecklist(options) {
       ]
     },
     {
+      id: 'final-release-rehearsal',
+      title: 'Record the final-release rehearsal artifact when the cut is on the 1.0.0 path',
+      required: options.tag === 'latest' || options.promoteLatest,
+      commands: ['pnpm review:release --write'],
+      notes: [
+        'This captures the current validate:release result, fingerprints the tracked public contract sources, and compares the current rehearsal against the newest earlier final-release artifact.'
+      ]
+    },
+    {
       id: 'rc-evidence',
       title: 'Refresh RC evidence when the cut still lives on the rc track',
       required: Boolean(options.wallet && options.relayUrl),

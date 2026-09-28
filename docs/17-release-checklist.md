@@ -19,16 +19,19 @@ Current practical rule:
 - if the package is still on the `rc` track, run both `validate:release` and
   `validate:rc`
 - if the package is moving on the final stable path later, keep
-  `validate:release` as the minimum machine gate and only keep `validate:rc`
-  when the RC contract still applies to that cut
+  `validate:release` as the minimum machine gate, add `review:release --write`
+  as the tracked final-rehearsal artifact, and only keep `validate:rc` when
+  the RC contract still applies to that cut
 
 ## Canonical order
 
 1. Prepare version references and release notes.
 2. Run the publish-safe machine gate.
-3. Refresh RC evidence when the cut still lives on the `rc` track.
-4. Confirm npm identity and dry-run packaging.
-5. Publish through the supported wrapper.
+3. Record the final-release rehearsal artifact when the cut is on the
+   `1.0.0` path.
+4. Refresh RC evidence when the cut still lives on the `rc` track.
+5. Confirm npm identity and dry-run packaging.
+6. Publish through the supported wrapper.
 
 ## Commands
 
@@ -42,6 +45,12 @@ Baseline release gate:
 
 ```bash
 pnpm validate:release
+```
+
+Tracked final-release rehearsal artifact when the cut is on the `1.0.0` path:
+
+```bash
+pnpm review:release --write
 ```
 
 RC evidence refresh when the cut still lives on the `rc` track:
@@ -93,11 +102,19 @@ provide the wallet and relay URL.
 ## Quick interpretation
 
 - `validate:release` answers: can this package still be built, packed, and
-  claimed safely?
+  claimed safely, including the packaged clean-machine `help -> start/next ->
+  setup -> start/next` shell contract?
+- `review:release` answers: did the current final-release rehearsal keep the
+  same tracked public contract as the newest earlier rehearsal artifact?
 - `validate:rc` answers: does the current RC hosted-approval contract still
   hold on the supported path?
 - `review:rc` answers: do we have one repo-tracked review artifact for the
   current RC evidence set?
+
+When the release question is specifically `rc -> 1.0.0`, also rerun the
+human-facing clean-machine walkthrough in:
+
+- [21-clean-machine-first-run-walkthrough.md](./21-clean-machine-first-run-walkthrough.md)
 
 ## What this document is not
 

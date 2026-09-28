@@ -26,30 +26,16 @@ It is not a claim of:
 - durable queue semantics
 - multi-tenant hosted service isolation
 
-## What this mode is for
+## Short contract
 
-Use this mode only when the browser is not colocated with the terminal and the
-local `--await-local` approval path is not viable.
+Use hosted approval only when the browser is remote and the local
+`--await-local` path cannot return directly to the waiting terminal.
 
-Compact product rule:
+Start with `relay baseline`. It is the packaged hosted-approval entrypoint and
+wraps the lower-level `relay inspect` readiness contract. Open `relay inspect`
+only when you need the raw readiness fields or lower-level debugging.
 
-- existing wallet on a remote browser path: `relay baseline -> wallet reapprove -> wallet status`
-- no saved wallet yet on a remote browser path:
-  `relay baseline -> wallet create -> zk-agent next`
-
-The public hosted path is:
-
-```bash
-zk-agent relay baseline --relay-url <url>
-zk-agent wallet create --relay-url <url> --wait-relay --prompt-code
-zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code
-```
-
-`relay baseline` is the packaged product entrypoint. It wraps the lower-level
-`relay inspect` readiness contract and then points to the supported hosted
-wallet commands.
-
-The shortest public proof path for the supported recovery baseline is:
+Existing wallet:
 
 ```bash
 zk-agent relay baseline --relay-url <url>
@@ -57,9 +43,15 @@ zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-co
 zk-agent wallet status --name main
 ```
 
-That is the compact route to prove relay readiness, one hosted reapproval, and
-the post-approval wallet-readiness result on the current single-host product
-claim.
+No saved wallet yet:
+
+```bash
+zk-agent relay baseline --relay-url <url>
+zk-agent wallet create --relay-url <url> --wait-relay --prompt-code
+zk-agent next
+```
+
+That is the entire supported remote-browser recovery story today.
 
 ## Current Supported Deployment Profile
 

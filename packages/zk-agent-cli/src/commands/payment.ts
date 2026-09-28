@@ -59,6 +59,9 @@ import type { PaymasterMode } from '@zk-agent/agent-session-protocol';
 
 import { printResult } from '../lib/io.js';
 import {
+  buildApprovalRecommendedCommand,
+  buildFeedRecommendedCommand,
+  buildHandoffRecommendedCommand,
   buildPaymentApprovalRecommendedCommand,
   buildPaymentDashboardRecommendedCommand,
   buildPaymentFeedRecommendedCommand,
@@ -382,8 +385,13 @@ function buildPaymentExecuteCommand(plan: PaymentExecutionPlan): string {
 
 function buildPaymentRecommendedCommands(
   record: PaymentRequestRecord,
-  executionPlan: PaymentExecutionPlan
+  executionPlan: PaymentExecutionPlan,
+  options: {
+    topLevel?: boolean;
+  } = {}
 ) {
+  const walletName = executionPlan.walletName;
+  const topLevel = options.topLevel ?? false;
   const markPaidCommand = buildPaymentSetStatusRecommendedCommand(
     record.requestId,
     'paid',
@@ -391,19 +399,40 @@ function buildPaymentRecommendedCommands(
   );
 
   return {
-    submit: buildPaymentSubmitRecommendedCommand(),
-    workspace: buildPaymentWorkspaceRecommendedCommand(),
+    submit: topLevel
+      ? buildSubmitRecommendedCommand(walletName)
+      : buildPaymentSubmitRecommendedCommand(walletName),
+    workspace: topLevel
+      ? buildWorkspaceRecommendedCommand()
+      : buildPaymentWorkspaceRecommendedCommand(),
     dashboard: buildPaymentDashboardRecommendedCommand(),
-    feed: buildPaymentFeedRecommendedCommand(),
+    feed: topLevel ? buildFeedRecommendedCommand() : buildPaymentFeedRecommendedCommand(),
     queue: buildPaymentQueueRecommendedCommand(),
     report: buildPaymentReportRecommendedCommand(),
-    approval: buildPaymentApprovalRecommendedCommand(record.requestId),
+    approval: topLevel
+      ? buildApprovalRecommendedCommand(record.requestId)
+      : buildPaymentApprovalRecommendedCommand(record.requestId),
+    ...(topLevel
+      ? {
+          paymentSubmit: buildPaymentSubmitRecommendedCommand(walletName),
+          paymentWorkspace: buildPaymentWorkspaceRecommendedCommand(),
+          paymentFeed: buildPaymentFeedRecommendedCommand(),
+          paymentApproval: buildPaymentApprovalRecommendedCommand(record.requestId)
+        }
+      : {}),
     syncApproval: buildPaymentSyncApprovalRecommendedCommand(record.requestId),
     list: buildPaymentListRecommendedCommand(),
     show: buildPaymentShowRecommendedCommand(record.requestId),
     inspect: buildPaymentInspectRecommendedCommand(record.requestId),
     next: buildPaymentNextRecommendedCommand(record.requestId),
-    handoff: buildPaymentHandoffRecommendedCommand(record.requestId),
+    handoff: topLevel
+      ? buildHandoffRecommendedCommand(record.requestId)
+      : buildPaymentHandoffRecommendedCommand(record.requestId),
+    ...(topLevel
+      ? {
+          paymentHandoff: buildPaymentHandoffRecommendedCommand(record.requestId)
+        }
+      : {}),
     intent: buildPaymentIntentRecommendedCommand(record.requestId),
     parties: buildPaymentPartiesRecommendedCommand(record.requestId),
     describe: buildPaymentDescribeRecommendedCommand(record.requestId),
@@ -759,6 +788,26 @@ function paymentIntentLines(
   return lines;
 }
 
+type AgentPayProductLayerSurface = 'workspace' | 'handoff' | 'feed';
+
+function buildAgentPayProductLayer(surface: AgentPayProductLayerSurface) {
+  return {
+    stage: 'local-first-workbench',
+    publicShell: 'submit -> next -> approval -> workspace -> handoff -> feed',
+    productClaim:
+      'compact ingress, wallet-aware follow-up, one cross-request workspace, and stable exports',
+    surfaceRole:
+      surface === 'workspace'
+        ? 'cross-request-workbench'
+        : surface === 'handoff'
+          ? 'single-request-export'
+          : 'cross-request-export',
+    platformDirection:
+      'handoff and feed are already shaped for external dashboards, agents, or backend ingestion',
+    boundary: 'local-first only today; not a hosted multi-tenant control plane'
+  } as const;
+}
+
 function paymentHandoffLines(
   handoff: PaymentRequestHandoffView,
   inspectCommand: string,
@@ -766,8 +815,14 @@ function paymentHandoffLines(
   shareCommand: string,
   settlementCommand: string
 ): Array<[string, string]> {
+  const productLayer = buildAgentPayProductLayer('handoff');
   const lines: Array<[string, string]> = [
     ['request', handoff.requestId],
+    ['product stage', productLayer.stage],
+    ['product claim', productLayer.productClaim],
+    ['surface role', productLayer.surfaceRole],
+    ['platform direction', productLayer.platformDirection],
+    ['boundary', productLayer.boundary],
     ['source', handoff.source],
     ['chain', `${handoff.chain} (${handoff.chainId})`],
     ['status', handoff.summary.settlementStatus],
@@ -1152,22 +1207,31 @@ function paymentIngressLines(input: {
 function paymentWorkspaceLines(
   workspace: PaymentRequestsWorkspaceView,
   workspaceCommand = buildDefaultPaymentWorkspaceCommand(),
-  submitCommand = buildDefaultPaymentSubmitCommand()
+  submitCommand = buildDefaultPaymentSubmitCommand(),
+  approvalCommand = buildPaymentApprovalRecommendedCommand('<request-id>'),
+  handoffCommand = buildPaymentHandoffRecommendedCommand('<request-id>'),
+  feedCommand = buildPaymentFeedRecommendedCommand()
 ): Array<[string, string]> {
   const walletName = workspace.filters.walletName || 'main';
+  const productLayer = buildAgentPayProductLayer('workspace');
   const lines: Array<[string, string]> = [
     ['surface', 'cross-request Agent Pay workspace'],
     [
       'use when',
       'request capture is no longer enough and you need one current operator view across requests'
     ],
-    ['public shell', 'submit -> next -> approval -> workspace -> handoff -> feed'],
+    ['product stage', productLayer.stage],
+    ['product claim', productLayer.productClaim],
+    ['surface role', productLayer.surfaceRole],
+    ['public shell', productLayer.publicShell],
+    ['platform direction', productLayer.platformDirection],
+    ['boundary', productLayer.boundary],
     ['generated', workspace.generatedAt],
     ['source', workspace.source],
     ['submit', submitCommand || buildPaymentSubmitRecommendedCommand(walletName)],
     ['payment next', buildPaymentNextRecommendedCommand('<request-id>')],
-    ['approval', buildPaymentApprovalRecommendedCommand('<request-id>')],
-    ['handoff', buildPaymentHandoffRecommendedCommand('<request-id>')],
+    ['approval', approvalCommand],
+    ['handoff', handoffCommand],
     ['requests', String(workspace.summary.totalRequests)],
     ['wallet groups', String(workspace.summary.distinctWalletCount)],
     ['actionable', String(workspace.summary.actionableRequests)],
@@ -1182,7 +1246,7 @@ function paymentWorkspaceLines(
     ['recent activity', String(workspace.summary.recentActivityCount)],
     ['workspace', workspaceCommand],
     ['dashboard', buildPaymentDashboardRecommendedCommand()],
-    ['feed', buildPaymentFeedRecommendedCommand()],
+    ['feed', feedCommand],
     ['queue', buildPaymentQueueRecommendedCommand()],
     ['report', buildPaymentReportRecommendedCommand()]
   ];
@@ -1237,6 +1301,9 @@ function buildDefaultPaymentSubmitCommand(): string {
 function buildWorkspaceSurfaceHelpText(options: {
   workspaceCommand: string;
   submitCommand: string;
+  approvalCommand: string;
+  handoffCommand: string;
+  feedCommand: string;
   topLevel: boolean;
 }): string {
   if (options.topLevel) {
@@ -1246,15 +1313,15 @@ function buildWorkspaceSurfaceHelpText(options: {
       '    Use this when you already know the current question is the cross-request Agent Pay workbench.',
       '    This is the top-level shortcut for `zk-agent payment workspace`.',
       '    Stay on `suite` when the question is broader than the Agent Pay workbench.',
-      '    Stay on `payment next`, `payment approval`, or `payment handoff` when the question is still one request lifecycle.',
+      '    Stay on `payment next`, `approval`, or `handoff` when the question is still one request lifecycle.',
       '',
       '  Common commands:',
       `    ${options.workspaceCommand}`,
       `    ${options.submitCommand}`,
       '    zk-agent payment next --request-id <id>',
-      '    zk-agent payment approval --request-id <id>',
-      '    zk-agent payment handoff --request-id <id>',
-      '    zk-agent payment feed'
+      `    ${options.approvalCommand}`,
+      `    ${options.handoffCommand}`,
+      `    ${options.feedCommand}`
     ].join('\n');
   }
 
@@ -1273,7 +1340,7 @@ function buildWorkspaceSurfaceHelpText(options: {
     '    zk-agent payment next --request-id <id>',
     '    zk-agent payment approval --request-id <id>',
     '    zk-agent payment handoff --request-id <id>',
-    '    zk-agent payment feed'
+    `    ${options.feedCommand}`
   ].join('\n');
 }
 
@@ -1282,6 +1349,9 @@ function addWorkspaceSurfaceCommand(
   options: {
     workspaceCommand: string;
     submitCommand: string;
+    approvalCommand: string;
+    handoffCommand: string;
+    feedCommand: string;
     topLevel: boolean;
   }
 ): Command {
@@ -1300,6 +1370,9 @@ function addWorkspaceSurfaceCommand(
       buildWorkspaceSurfaceHelpText({
         workspaceCommand: options.workspaceCommand,
         submitCommand: options.submitCommand,
+        approvalCommand: options.approvalCommand,
+        handoffCommand: options.handoffCommand,
+        feedCommand: options.feedCommand,
         topLevel: options.topLevel
       })
     )
@@ -1327,11 +1400,26 @@ function addWorkspaceSurfaceCommand(
       const submitCommand = options.topLevel
         ? buildSubmitRecommendedCommand(walletName)
         : buildPaymentSubmitRecommendedCommand(walletName);
+      const feedCommand = options.topLevel
+        ? buildFeedRecommendedCommand()
+        : buildPaymentFeedRecommendedCommand();
 
       printResult(
-        paymentWorkspaceLines(result.workspace, options.workspaceCommand, submitCommand),
+        paymentWorkspaceLines(
+          result.workspace,
+          options.workspaceCommand,
+          submitCommand,
+          options.topLevel
+            ? buildApprovalRecommendedCommand('<request-id>')
+            : buildPaymentApprovalRecommendedCommand('<request-id>'),
+          options.topLevel
+            ? buildHandoffRecommendedCommand('<request-id>')
+            : buildPaymentHandoffRecommendedCommand('<request-id>'),
+          feedCommand
+        ),
         {
           ok: true,
+          productLayer: buildAgentPayProductLayer('workspace'),
           workspace: {
             ...result.workspace,
             queue: {
@@ -1347,18 +1435,25 @@ function addWorkspaceSurfaceCommand(
             workspace: options.workspaceCommand,
             ...(options.topLevel
               ? {
+                  approval: buildApprovalRecommendedCommand('<request-id>'),
+                  paymentApproval: buildPaymentApprovalRecommendedCommand('<request-id>'),
+                  handoff: buildHandoffRecommendedCommand('<request-id>'),
+                  paymentHandoff: buildPaymentHandoffRecommendedCommand('<request-id>'),
+                  feed: buildFeedRecommendedCommand(),
+                  paymentFeed: buildPaymentFeedRecommendedCommand(),
                   paymentSubmit: buildPaymentSubmitRecommendedCommand(walletName),
                   paymentWorkspace: buildPaymentWorkspaceRecommendedCommand()
                 }
-              : {}),
+              : {
+                  approval: buildPaymentApprovalRecommendedCommand('<request-id>'),
+                  handoff: buildPaymentHandoffRecommendedCommand('<request-id>'),
+                  feed: buildPaymentFeedRecommendedCommand()
+                }),
             dashboard: buildPaymentDashboardRecommendedCommand(),
-            feed: buildPaymentFeedRecommendedCommand(),
             queue: buildPaymentQueueRecommendedCommand(),
             report: buildPaymentReportRecommendedCommand(),
             submit: submitCommand,
-            next: buildPaymentNextRecommendedCommand('<request-id>'),
-            approval: buildPaymentApprovalRecommendedCommand('<request-id>'),
-            handoff: buildPaymentHandoffRecommendedCommand('<request-id>')
+            next: buildPaymentNextRecommendedCommand('<request-id>')
           }
         }
       );
@@ -1373,6 +1468,9 @@ export function createWorkspaceCommand(): Command {
     {
       workspaceCommand: buildWorkspaceRecommendedCommand(),
       submitCommand: buildSubmitRecommendedCommand(),
+      approvalCommand: buildApprovalRecommendedCommand('<request-id>'),
+      handoffCommand: buildHandoffRecommendedCommand('<request-id>'),
+      feedCommand: buildFeedRecommendedCommand(),
       topLevel: true
     }
   );
@@ -1380,6 +1478,8 @@ export function createWorkspaceCommand(): Command {
 
 function buildSubmitSurfaceHelpText(options: {
   submitCommand: string;
+  handoffCommand: string;
+  feedCommand: string;
   topLevel: boolean;
 }): string {
   if (options.topLevel) {
@@ -1394,10 +1494,10 @@ function buildSubmitSurfaceHelpText(options: {
       '  Common commands:',
       `    ${options.submitCommand}`,
       '    zk-agent payment next --request-id <id>',
-      '    zk-agent payment approval --request-id <id>',
+      '    zk-agent approval --request-id <id>',
       '    zk-agent workspace',
-      '    zk-agent payment handoff --request-id <id>',
-      '    zk-agent payment feed'
+      `    ${options.handoffCommand}`,
+      `    ${options.feedCommand}`
     ].join('\n');
   }
 
@@ -1415,7 +1515,7 @@ function buildSubmitSurfaceHelpText(options: {
     '    zk-agent payment approval --request-id <id>',
     '    zk-agent workspace',
     '    zk-agent payment handoff --request-id <id>',
-    '    zk-agent payment feed'
+    `    ${options.feedCommand}`
   ].join('\n');
 }
 
@@ -1454,17 +1554,9 @@ async function executePaymentSubmitSurface(
       next: result.next,
       nextCommand,
       recommendedCommands: {
-        ...buildPaymentRecommendedCommands(result.paymentRequest, result.executionPlan),
-        submit: topLevel
-          ? buildSubmitRecommendedCommand(walletName)
-          : buildPaymentSubmitRecommendedCommand(walletName),
-        ...(topLevel
-          ? {
-              workspace: buildWorkspaceRecommendedCommand(),
-              paymentWorkspace: buildPaymentWorkspaceRecommendedCommand(),
-              paymentSubmit: buildPaymentSubmitRecommendedCommand(walletName)
-            }
-          : {})
+        ...buildPaymentRecommendedCommands(result.paymentRequest, result.executionPlan, {
+          topLevel
+        })
       }
     }
   );
@@ -1474,6 +1566,8 @@ function addSubmitSurfaceCommand(
   command: Command,
   options: {
     submitCommand: string;
+    handoffCommand: string;
+    feedCommand: string;
     topLevel: boolean;
   }
 ): Command {
@@ -1499,6 +1593,8 @@ function addSubmitSurfaceCommand(
       'after',
       buildSubmitSurfaceHelpText({
         submitCommand: options.submitCommand,
+        handoffCommand: options.handoffCommand,
+        feedCommand: options.feedCommand,
         topLevel: options.topLevel
       })
     )
@@ -1517,6 +1613,8 @@ export function createSubmitCommand(): Command {
     ),
     {
       submitCommand: buildSubmitRecommendedCommand(),
+      handoffCommand: buildHandoffRecommendedCommand('<request-id>'),
+      feedCommand: buildFeedRecommendedCommand(),
       topLevel: true
     }
   );
@@ -1583,8 +1681,22 @@ function paymentDashboardLines(
   return lines;
 }
 
-function paymentFeedLines(feed: PaymentRequestsFeedView): Array<[string, string]> {
+function paymentFeedLines(
+  feed: PaymentRequestsFeedView,
+  options: {
+    workspaceCommand?: string;
+    feedCommand?: string;
+  } = {}
+): Array<[string, string]> {
+  const productLayer = buildAgentPayProductLayer('feed');
+  const workspaceCommand = options.workspaceCommand ?? buildPaymentWorkspaceRecommendedCommand();
+  const feedCommand = options.feedCommand ?? buildPaymentFeedRecommendedCommand();
   const lines: Array<[string, string]> = [
+    ['product stage', productLayer.stage],
+    ['product claim', productLayer.productClaim],
+    ['surface role', productLayer.surfaceRole],
+    ['platform direction', productLayer.platformDirection],
+    ['boundary', productLayer.boundary],
     ['generated', feed.generatedAt],
     ['source', feed.source],
     ['requests', String(feed.summary.totalRequests)],
@@ -1597,8 +1709,8 @@ function paymentFeedLines(feed: PaymentRequestsFeedView): Array<[string, string]
     ['awaiting confirmation', String(feed.summary.awaitingConfirmationRequests)],
     ['retryable', String(feed.summary.retryableRequests)],
     ['items shown', String(feed.items.length)],
-    ['workspace', buildPaymentWorkspaceRecommendedCommand()],
-    ['feed', buildPaymentFeedRecommendedCommand()],
+    ['workspace', workspaceCommand],
+    ['feed', feedCommand],
     ['dashboard', buildPaymentDashboardRecommendedCommand()],
     ['queue', buildPaymentQueueRecommendedCommand()],
     ['report', buildPaymentReportRecommendedCommand()]
@@ -1623,6 +1735,352 @@ function paymentFeedLines(feed: PaymentRequestsFeedView): Array<[string, string]
   }
 
   return lines;
+}
+
+function buildFeedSurfaceHelpText(options: {
+  feedCommand: string;
+  workspaceCommand: string;
+  handoffCommand: string;
+  submitCommand: string;
+  topLevel: boolean;
+}): string {
+  if (options.topLevel) {
+    return [
+      '',
+      '  Public feed shortcut:',
+      '    Use this when the current question is already the integration-ready cross-request Agent Pay export.',
+      '    This is the top-level shortcut for `zk-agent payment feed`.',
+      '    Stay on `workspace` when you still need the broader cross-request Agent Pay workbench.',
+      '    Stay on `handoff` when the current question is still one single-request export.',
+      '',
+      '  Common commands:',
+      `    ${options.feedCommand}`,
+      `    ${options.workspaceCommand}`,
+      `    ${options.handoffCommand}`,
+      '    zk-agent payment dashboard',
+      '    zk-agent payment queue',
+      '    zk-agent payment report',
+      `    ${options.submitCommand}`
+    ].join('\n');
+  }
+
+  return [
+    '',
+    '  Integration-ready feed surface:',
+    '    Use this when you need the stable cross-request Agent Pay batch export for dashboards, agents, or backend ingestion.',
+    '    Public shortcut: zk-agent feed.',
+    '    Stay on `payment workspace` when you still need the broader cross-request workbench first.',
+    '    Stay on `payment handoff` when the current question is still one single-request export.',
+    '',
+    '  Common commands:',
+    `    ${options.feedCommand}`,
+    `    ${options.workspaceCommand}`,
+    '    zk-agent payment handoff --request-id <id>',
+    '    zk-agent payment dashboard',
+    '    zk-agent payment queue',
+    '    zk-agent payment report',
+    `    ${options.submitCommand}`
+  ].join('\n');
+}
+
+function addFeedSurfaceCommand(
+  command: Command,
+  options: {
+    feedCommand: string;
+    workspaceCommand: string;
+    handoffCommand: string;
+    submitCommand: string;
+    topLevel: boolean;
+  }
+): Command {
+  return command
+    .option('--wallet <name>', 'Optional payer wallet filter')
+    .option(
+      '--status <status>',
+      'Optional status filter: draft, approval_pending, ready, paid, failed, expired, or cancelled'
+    )
+    .option('--limit <count>', 'Optional maximum number of feed items to return')
+    .addHelpText(
+      'after',
+      buildFeedSurfaceHelpText({
+        feedCommand: options.feedCommand,
+        workspaceCommand: options.workspaceCommand,
+        handoffCommand: options.handoffCommand,
+        submitCommand: options.submitCommand,
+        topLevel: options.topLevel
+      })
+    )
+    .action(async (feedOptions: PaymentFeedOptions) => {
+      const statusFilter = feedOptions.status ? resolvePaymentStatus(feedOptions.status) : undefined;
+      const limit = resolvePositiveInteger(feedOptions.limit, '--limit');
+      const result = await buildStoredPaymentRequestsFeed({
+        walletName: feedOptions.wallet,
+        status: statusFilter,
+        limit
+      });
+      const walletName = result.feed.filters.walletName || 'main';
+      const workspaceCommand = options.topLevel
+        ? buildWorkspaceRecommendedCommand()
+        : buildPaymentWorkspaceRecommendedCommand();
+      const feedCommand = options.topLevel
+        ? buildFeedRecommendedCommand()
+        : buildPaymentFeedRecommendedCommand();
+      const submitCommand = options.topLevel
+        ? buildSubmitRecommendedCommand(walletName)
+        : buildPaymentSubmitRecommendedCommand(walletName);
+
+      printResult(
+        paymentFeedLines(result.feed, { workspaceCommand, feedCommand }),
+        {
+          ok: true,
+          productLayer: buildAgentPayProductLayer('feed'),
+          feed: result.feed,
+          recommendedCommands: {
+            workspace: workspaceCommand,
+            ...(options.topLevel
+              ? {
+                  handoff: buildHandoffRecommendedCommand('<request-id>'),
+                  paymentHandoff: buildPaymentHandoffRecommendedCommand('<request-id>'),
+                  feed: buildFeedRecommendedCommand(),
+                  paymentFeed: buildPaymentFeedRecommendedCommand(),
+                  paymentWorkspace: buildPaymentWorkspaceRecommendedCommand(),
+                  paymentSubmit: buildPaymentSubmitRecommendedCommand(walletName)
+                }
+              : {
+                  feed: buildPaymentFeedRecommendedCommand()
+                }),
+            dashboard: buildPaymentDashboardRecommendedCommand(),
+            queue: buildPaymentQueueRecommendedCommand(),
+            report: buildPaymentReportRecommendedCommand(),
+            submit: submitCommand
+          }
+        }
+      );
+    });
+}
+
+export function createFeedCommand(): Command {
+  return addFeedSurfaceCommand(
+    new Command('feed').description(
+      'Public shortcut for the integration-ready cross-request Agent Pay feed export'
+    ),
+    {
+      feedCommand: buildFeedRecommendedCommand(),
+      workspaceCommand: buildWorkspaceRecommendedCommand(),
+      handoffCommand: buildHandoffRecommendedCommand('<request-id>'),
+      submitCommand: buildSubmitRecommendedCommand(),
+      topLevel: true
+    }
+  );
+}
+
+function buildHandoffSurfaceHelpText(options: {
+  handoffCommand: string;
+  workspaceCommand: string;
+  feedCommand: string;
+  topLevel: boolean;
+}): string {
+  if (options.topLevel) {
+    return [
+      '',
+      '  Public handoff shortcut:',
+      '    Use this when the current question is already the stable single-request Agent Pay export.',
+      '    This is the top-level shortcut for `zk-agent payment handoff`.',
+      '    Stay on `workspace` when you still need the broader cross-request Agent Pay workbench.',
+      '    Stay on `feed` when the current question has already widened to the cross-request batch export.',
+      '',
+      '  Common commands:',
+      `    ${options.handoffCommand}`,
+      `    ${options.workspaceCommand}`,
+      `    ${options.feedCommand}`,
+      '    zk-agent payment inspect --request-id <id>',
+      '    zk-agent payment parties --request-id <id>',
+      '    zk-agent payment share --request-id <id>',
+      '    zk-agent payment settlement --request-id <id>'
+    ].join('\n');
+  }
+
+  return [
+    '',
+    '  Integration-ready handoff surface:',
+    '    Use this when you need one stable local-first Agent Pay export bundle for an external dashboard, agent, or backend.',
+    '    Public shortcut: zk-agent handoff.',
+    '    Stay on `payment inspect` when you still need the broader single-request aggregate view.',
+    '    Stay on `payment share` or `payment parties` when the question has already narrowed to one projection.',
+    '',
+    '  Common commands:',
+    `    ${options.handoffCommand}`,
+    '    zk-agent payment inspect --request-id <id>',
+    '    zk-agent payment parties --request-id <id>',
+    '    zk-agent payment share --request-id <id>',
+    '    zk-agent payment settlement --request-id <id>',
+    `    ${options.workspaceCommand}`,
+    `    ${options.feedCommand}`
+  ].join('\n');
+}
+
+async function executePaymentHandoffSurface(
+  requestId: string,
+  topLevel: boolean
+): Promise<void> {
+  const result = await getStoredPaymentRequestHandoff(requestId);
+
+  printResult(
+    paymentHandoffLines(
+      result.handoff,
+      buildPaymentInspectRecommendedCommand(result.paymentRequest.requestId),
+      buildPaymentPartiesRecommendedCommand(result.paymentRequest.requestId),
+      buildPaymentShareRecommendedCommand(result.paymentRequest.requestId),
+      buildPaymentSettlementRecommendedCommand(result.paymentRequest.requestId)
+    ),
+    {
+      ok: true,
+      requestId: result.paymentRequest.requestId,
+      productLayer: buildAgentPayProductLayer('handoff'),
+      handoff: result.handoff,
+      recommendedCommands: buildPaymentRecommendedCommands(
+        result.paymentRequest,
+        result.executionPlan,
+        { topLevel }
+      )
+    }
+  );
+}
+
+function addHandoffSurfaceCommand(
+  command: Command,
+  options: {
+    handoffCommand: string;
+    workspaceCommand: string;
+    feedCommand: string;
+    topLevel: boolean;
+  }
+): Command {
+  return command
+    .requiredOption('--request-id <id>', 'Stored payment request id')
+    .addHelpText(
+      'after',
+      buildHandoffSurfaceHelpText({
+        handoffCommand: options.handoffCommand,
+        workspaceCommand: options.workspaceCommand,
+        feedCommand: options.feedCommand,
+        topLevel: options.topLevel
+      })
+    )
+    .action(async (optionsWithRequest: PaymentHandoffOptions) => {
+      await executePaymentHandoffSurface(optionsWithRequest.requestId, options.topLevel);
+    });
+}
+
+export function createHandoffCommand(): Command {
+  return addHandoffSurfaceCommand(
+    new Command('handoff').description(
+      'Public shortcut for the stable single-request Agent Pay export bundle'
+    ),
+    {
+      handoffCommand: buildHandoffRecommendedCommand('<request-id>'),
+      workspaceCommand: buildWorkspaceRecommendedCommand(),
+      feedCommand: buildFeedRecommendedCommand(),
+      topLevel: true
+    }
+  );
+}
+
+function buildApprovalSurfaceHelpText(options: {
+  approvalCommand: string;
+  topLevel: boolean;
+}): string {
+  if (options.topLevel) {
+    return [
+      '',
+      '  Public approval shortcut:',
+      '    Use this when the current question is approval readiness for one stored Agent Pay request.',
+      '    This is the top-level shortcut for `zk-agent payment approval`.',
+      '    Stay on `workspace` when the question has widened to the cross-request workbench.',
+      '    Stay on `handoff` when you already need the stable single-request export bundle.',
+      '',
+      '  Common commands:',
+      `    ${options.approvalCommand}`,
+      '    zk-agent payment next --request-id <id>',
+      '    zk-agent workspace',
+      '    zk-agent handoff --request-id <id>',
+      '    zk-agent payment sync-approval --request-id <id>'
+    ].join('\n');
+  }
+
+  return [
+    '',
+    '  Approval readiness surface:',
+    '    Use this when you need the request-linked wallet approval state before moving back to execution or export.',
+    '    Public shortcut: zk-agent approval.',
+    '    Stay on `payment sync-approval` when you want to reconcile the local request status with the current wallet approval state.',
+    '',
+    '  Common commands:',
+    `    ${options.approvalCommand}`,
+    '    zk-agent payment next --request-id <id>',
+    '    zk-agent payment sync-approval --request-id <id>',
+    '    zk-agent payment inspect --request-id <id>',
+    '    zk-agent payment history --request-id <id>'
+  ].join('\n');
+}
+
+async function executePaymentApprovalSurface(
+  requestId: string,
+  topLevel: boolean
+): Promise<void> {
+  const result = await getStoredPaymentRequestApproval(requestId);
+  const nextCommand = buildPaymentApprovalCommand(result.approval);
+
+  printResult(
+    paymentApprovalLines({
+      approval: result.approval,
+      nextCommand
+    }),
+    {
+      ok: true,
+      requestId: result.paymentRequest.requestId,
+      approval: result.approval,
+      nextCommand,
+      recommendedCommands: buildPaymentRecommendedCommands(
+        result.paymentRequest,
+        result.executionPlan,
+        { topLevel }
+      )
+    }
+  );
+}
+
+function addApprovalSurfaceCommand(
+  command: Command,
+  options: {
+    approvalCommand: string;
+    topLevel: boolean;
+  }
+): Command {
+  return command
+    .requiredOption('--request-id <id>', 'Stored payment request id')
+    .addHelpText(
+      'after',
+      buildApprovalSurfaceHelpText({
+        approvalCommand: options.approvalCommand,
+        topLevel: options.topLevel
+      })
+    )
+    .action(async (approvalOptions: PaymentApprovalOptions) => {
+      await executePaymentApprovalSurface(approvalOptions.requestId, options.topLevel);
+    });
+}
+
+export function createApprovalCommand(): Command {
+  return addApprovalSurfaceCommand(
+    new Command('approval').description(
+      'Public shortcut for approval readiness on one stored Agent Pay request'
+    ),
+    {
+      approvalCommand: buildApprovalRecommendedCommand('<request-id>'),
+      topLevel: true
+    }
+  );
 }
 
 function paymentReportLines(report: PaymentRequestsReportView): Array<[string, string]> {
@@ -1876,19 +2334,19 @@ export function createPaymentCommand(): Command {
       '  Fastest proof path:',
       '    zk-agent submit --wallet main --to <address> --amount <amount>',
       '    zk-agent payment next --request-id <id>',
-      '    zk-agent payment approval --request-id <id>',
+      '    zk-agent approval --request-id <id>',
       '    zk-agent workspace',
-      '    zk-agent payment handoff --request-id <id>',
-      '    zk-agent payment feed',
+      '    zk-agent handoff --request-id <id>',
+      '    zk-agent feed',
       '    This proves compact ingress -> wallet-aware follow-up -> approval readiness -> cross-request workspace -> integration-ready export.',
       '',
       '  Public start here:',
       '    zk-agent submit --wallet main --to <address> --amount <amount>',
       '    zk-agent workspace',
-      '    zk-agent payment feed',
-      '    zk-agent payment approval --request-id <id>',
+      '    zk-agent handoff --request-id <id>',
+      '    zk-agent feed',
+      '    zk-agent approval --request-id <id>',
       '    zk-agent payment next --request-id <id>',
-      '    zk-agent payment handoff --request-id <id>',
       '',
       '  Operator views when the request layer gets broader:',
       '    zk-agent payment dashboard',
@@ -1932,10 +2390,10 @@ export function createPaymentCommand(): Command {
       '  Stored request management:',
       '    zk-agent workspace',
       '    zk-agent payment dashboard',
-      '    zk-agent payment feed',
+      '    zk-agent feed',
       '    zk-agent payment queue',
       '    zk-agent payment report',
-      '    zk-agent payment approval --request-id <id>',
+      '    zk-agent approval --request-id <id>',
       '    zk-agent payment sync-approval --request-id <id>',
       '    zk-agent payment list',
       '    zk-agent payment history --request-id <id>',
@@ -1949,6 +2407,8 @@ export function createPaymentCommand(): Command {
     ),
     {
       submitCommand: buildPaymentSubmitRecommendedCommand(),
+      handoffCommand: buildPaymentHandoffRecommendedCommand('<request-id>'),
+      feedCommand: buildPaymentFeedRecommendedCommand(),
       topLevel: false
     }
   );
@@ -2051,6 +2511,9 @@ export function createPaymentCommand(): Command {
       {
         workspaceCommand: buildPaymentWorkspaceRecommendedCommand(),
         submitCommand: buildPaymentSubmitRecommendedCommand(),
+        approvalCommand: buildPaymentApprovalRecommendedCommand('<request-id>'),
+        handoffCommand: buildPaymentHandoffRecommendedCommand('<request-id>'),
+        feedCommand: buildPaymentFeedRecommendedCommand(),
         topLevel: false
       }
     )
@@ -2099,39 +2562,20 @@ export function createPaymentCommand(): Command {
       });
     });
 
-  payment
-    .command('feed')
-    .description(
-      'Build the integration-ready feed slice inside the cross-request Agent Pay workspace'
+  payment.addCommand(
+    addFeedSurfaceCommand(
+      new Command('feed').description(
+        'Build the integration-ready feed slice inside the cross-request Agent Pay workspace'
+      ),
+      {
+        feedCommand: buildPaymentFeedRecommendedCommand(),
+        workspaceCommand: buildPaymentWorkspaceRecommendedCommand(),
+        handoffCommand: buildPaymentHandoffRecommendedCommand('<request-id>'),
+        submitCommand: buildPaymentSubmitRecommendedCommand(),
+        topLevel: false
+      }
     )
-    .option('--wallet <name>', 'Optional payer wallet filter')
-    .option(
-      '--status <status>',
-      'Optional status filter: draft, approval_pending, ready, paid, failed, expired, or cancelled'
-    )
-    .option('--limit <count>', 'Optional maximum number of feed items to return')
-    .action(async (options: PaymentFeedOptions) => {
-      const statusFilter = options.status ? resolvePaymentStatus(options.status) : undefined;
-      const limit = resolvePositiveInteger(options.limit, '--limit');
-      const result = await buildStoredPaymentRequestsFeed({
-        walletName: options.wallet,
-        status: statusFilter,
-        limit
-      });
-
-      printResult(paymentFeedLines(result.feed), {
-        ok: true,
-        feed: result.feed,
-        recommendedCommands: {
-          workspace: buildPaymentWorkspaceRecommendedCommand(),
-          dashboard: buildPaymentDashboardRecommendedCommand(),
-          feed: buildPaymentFeedRecommendedCommand(),
-          queue: buildPaymentQueueRecommendedCommand(),
-          report: buildPaymentReportRecommendedCommand(),
-          submit: buildPaymentSubmitRecommendedCommand()
-        }
-      });
-    });
+  );
 
   payment
     .command('queue')
@@ -2208,31 +2652,17 @@ export function createPaymentCommand(): Command {
       });
     });
 
-  payment
-    .command('approval')
-    .description('Inspect linked wallet approval readiness for one stored payment request')
-    .requiredOption('--request-id <id>', 'Stored payment request id')
-    .action(async (options: PaymentApprovalOptions) => {
-      const result = await getStoredPaymentRequestApproval(options.requestId);
-      const nextCommand = buildPaymentApprovalCommand(result.approval);
-
-      printResult(
-        paymentApprovalLines({
-          approval: result.approval,
-          nextCommand
-        }),
-        {
-          ok: true,
-          requestId: result.paymentRequest.requestId,
-          approval: result.approval,
-          nextCommand,
-          recommendedCommands: buildPaymentRecommendedCommands(
-            result.paymentRequest,
-            result.executionPlan
-          )
-        }
-      );
-    });
+  payment.addCommand(
+    addApprovalSurfaceCommand(
+      new Command('approval').description(
+        'Inspect linked wallet approval readiness for one stored payment request'
+      ),
+      {
+        approvalCommand: buildPaymentApprovalRecommendedCommand('<request-id>'),
+        topLevel: false
+      }
+    )
+  );
 
   payment
     .command('sync-approval')
@@ -2435,34 +2865,19 @@ export function createPaymentCommand(): Command {
       );
     });
 
-  payment
-    .command('handoff')
-    .description(
-      'Render one stored payment request as an integration-ready bundle for external dashboards, agents, or backend ingestion'
+  payment.addCommand(
+    addHandoffSurfaceCommand(
+      new Command('handoff').description(
+        'Render one stored payment request as an integration-ready bundle for external dashboards, agents, or backend ingestion'
+      ),
+      {
+        handoffCommand: buildPaymentHandoffRecommendedCommand('<request-id>'),
+        workspaceCommand: buildPaymentWorkspaceRecommendedCommand(),
+        feedCommand: buildPaymentFeedRecommendedCommand(),
+        topLevel: false
+      }
     )
-    .requiredOption('--request-id <id>', 'Stored payment request id')
-    .action(async (options: PaymentHandoffOptions) => {
-      const result = await getStoredPaymentRequestHandoff(options.requestId);
-
-      printResult(
-        paymentHandoffLines(
-          result.handoff,
-          buildPaymentInspectRecommendedCommand(result.paymentRequest.requestId),
-          buildPaymentPartiesRecommendedCommand(result.paymentRequest.requestId),
-          buildPaymentShareRecommendedCommand(result.paymentRequest.requestId),
-          buildPaymentSettlementRecommendedCommand(result.paymentRequest.requestId)
-        ),
-        {
-          ok: true,
-          requestId: result.paymentRequest.requestId,
-          handoff: result.handoff,
-          recommendedCommands: buildPaymentRecommendedCommands(
-            result.paymentRequest,
-            result.executionPlan
-          )
-        }
-      );
-    });
+  );
 
   payment
     .command('parties')

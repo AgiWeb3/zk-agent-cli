@@ -387,6 +387,18 @@ export function buildWorkspaceRecommendedCommand(): string {
   return 'zk-agent workspace';
 }
 
+export function buildApprovalRecommendedCommand(requestId: string): string {
+  return `zk-agent approval --request-id ${requestId}`;
+}
+
+export function buildHandoffRecommendedCommand(requestId: string): string {
+  return `zk-agent handoff --request-id ${requestId}`;
+}
+
+export function buildFeedRecommendedCommand(): string {
+  return 'zk-agent feed';
+}
+
 export function buildPaymentWorkspaceRecommendedCommand(): string {
   return 'zk-agent payment workspace';
 }

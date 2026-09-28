@@ -85,6 +85,20 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
     assert.equal(result.summary.chain, 'zksync-sepolia');
     assert.equal(result.summary.stage, 'wallet-ready-post-flagship');
     assert.match(result.summary.useWhen, /Use suite after wallet readiness/);
+    assert.deepEqual(result.platformLayer, {
+      stage: 'local-first-product-shell',
+      productClaim:
+        'flagship pay, Agent Pay request routing, and hosted approval recovery already read like one product shell',
+      flagshipSurface: 'zk-agent pay --wallet main --to <address> --amount <amount>',
+      agentPaySurface:
+        'zk-agent submit --wallet main --to <address> --amount <amount> -> zk-agent approval --request-id <request-id> -> zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed',
+      hostedRecoverySurface: 'zk-agent relay baseline --relay-url <url>',
+      proofSurfaceIds: ['flagship-pay', 'agent-pay-requests', 'hosted-approval-recovery'],
+      nextMaturityTarget:
+        'add one stronger hosted/platform-facing proof surface above the current local-first request workbench',
+      boundary:
+        'local-first by default today; Agent Pay is not yet a hosted multi-tenant control plane'
+    });
     assert.deepEqual(result.summary.entryModes, ['local-first', 'hosted-recovery']);
     assert.equal(result.summary.startHereJourneyId, 'send-value-now');
     assert.deepEqual(result.summary.journeyOrder, [
@@ -154,10 +168,10 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
         publicProofPath: [
           'zk-agent submit --wallet main --to <address> --amount <amount>',
           'zk-agent payment next --request-id <request-id>',
-          'zk-agent payment approval --request-id <request-id>',
+          'zk-agent approval --request-id <request-id>',
           'zk-agent workspace',
-          'zk-agent payment handoff --request-id <request-id>',
-          'zk-agent payment feed'
+          'zk-agent handoff --request-id <request-id>',
+          'zk-agent feed'
         ]
       },
       {
@@ -473,7 +487,10 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
       payment: 'zk-agent payment submit --wallet main --to <address> --amount <amount>',
       publicFlagship: 'zk-agent pay --wallet main --to <address> --amount <amount>',
       publicPayment: 'zk-agent submit --wallet main --to <address> --amount <amount>',
+      publicApproval: 'zk-agent approval --request-id <request-id>',
       publicWorkspace: 'zk-agent workspace',
+      publicHandoff: 'zk-agent handoff --request-id <request-id>',
+      publicFeed: 'zk-agent feed',
       discovery: 'zk-agent assets --wallet main',
       paymaster:
         'zk-agent workflow pay --wallet main --to <address> --amount <amount> --paymaster-mode approval-based',
@@ -567,10 +584,10 @@ test('suite command preserves wallet and chain context across the packaged contr
         publicProofPath: [
           'zk-agent submit --wallet ops-wallet --to <address> --amount <amount>',
           'zk-agent payment next --request-id <request-id>',
-          'zk-agent payment approval --request-id <request-id>',
+          'zk-agent approval --request-id <request-id>',
           'zk-agent workspace',
-          'zk-agent payment handoff --request-id <request-id>',
-          'zk-agent payment feed'
+          'zk-agent handoff --request-id <request-id>',
+          'zk-agent feed'
         ]
       },
       {
@@ -748,7 +765,10 @@ test('suite command preserves wallet and chain context across the packaged contr
       payment: 'zk-agent payment submit --wallet ops-wallet --to <address> --amount <amount>',
       publicFlagship: 'zk-agent pay --wallet ops-wallet --to <address> --amount <amount>',
       publicPayment: 'zk-agent submit --wallet ops-wallet --to <address> --amount <amount>',
+      publicApproval: 'zk-agent approval --request-id <request-id>',
       publicWorkspace: 'zk-agent workspace',
+      publicHandoff: 'zk-agent handoff --request-id <request-id>',
+      publicFeed: 'zk-agent feed',
       discovery: 'zk-agent assets --wallet ops-wallet',
       paymaster:
         'zk-agent workflow pay --wallet ops-wallet --to <address> --amount <amount> --paymaster-mode approval-based',
@@ -812,11 +832,11 @@ test('suite help exposes the packaged suite entrypoint', async () => {
     assert.match(help, /zk-agent pay --wallet main --to <address> --amount <amount>/);
     assert.match(help, /zk-agent submit --wallet main --to <address> --amount <amount>/);
     assert.match(help, /zk-agent payment next --request-id <id>/);
-    assert.match(help, /zk-agent payment approval --request-id <id>/);
+    assert.match(help, /zk-agent approval --request-id <id>/);
     assert.match(help, /zk-agent workspace/);
     assert.match(help, /zk-agent payment dashboard/);
-    assert.match(help, /zk-agent payment handoff --request-id <id>/);
-    assert.match(help, /zk-agent payment feed/);
+    assert.match(help, /zk-agent handoff --request-id <id>/);
+    assert.match(help, /zk-agent feed/);
     assert.match(help, /zk-agent assets --wallet main/);
     assert.match(
       help,
@@ -827,6 +847,7 @@ test('suite help exposes the packaged suite entrypoint', async () => {
     assert.match(help, /Pass `--wallet` or `--chain` to retarget the entire suite contract\./);
     assert.match(help, /Pass `--include-onboarding` when you want setup, doctor, and wallet bootstrap/);
     assert.match(help, /summary\.catalogView/);
+    assert.match(help, /platformLayer/);
     assert.match(help, /summary\.entryModes/);
     assert.match(help, /summary\.startHereJourneyId/);
     assert.match(help, /summary\.journeyOrder/);
@@ -911,6 +932,32 @@ test('suite text output explains when to use each packaged slice', async () => {
 
     assert.match(output, /stage: wallet-ready-post-flagship/);
     assert.match(output, /use when: Use suite after wallet readiness/);
+    assert.match(output, /platform stage: local-first-product-shell/);
+    assert.match(
+      output,
+      /platform claim: flagship pay, Agent Pay request routing, and hosted approval recovery already read like one product shell/
+    );
+    assert.match(
+      output,
+      /platform flagship surface: zk-agent pay --wallet main --to <address> --amount <amount>/
+    );
+    assert.match(
+      output,
+      /platform agent pay surface: zk-agent submit --wallet main --to <address> --amount <amount> -> zk-agent approval --request-id <request-id> -> zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed/
+    );
+    assert.match(output, /platform hosted recovery surface: zk-agent relay baseline --relay-url <url>/);
+    assert.match(
+      output,
+      /platform proof surfaces: flagship-pay -> agent-pay-requests -> hosted-approval-recovery/
+    );
+    assert.match(
+      output,
+      /platform next maturity: add one stronger hosted\/platform-facing proof surface above the current local-first request workbench/
+    );
+    assert.match(
+      output,
+      /platform boundary: local-first by default today; Agent Pay is not yet a hosted multi-tenant control plane/
+    );
     assert.match(
       output,
       /journey order: send-value-now -> capture-and-track-payments -> inspect-before-acting -> unstick-a-write -> recover-remote-approval/
@@ -945,7 +992,7 @@ test('suite text output explains when to use each packaged slice', async () => {
     assert.match(output, /proof flagship-pay surface: workflow/);
     assert.match(
       output,
-      /proof agent-pay-requests: zk-agent submit --wallet main --to <address> --amount <amount> -> zk-agent payment next --request-id <request-id> -> zk-agent payment approval --request-id <request-id> -> zk-agent workspace -> zk-agent payment handoff --request-id <request-id> -> zk-agent payment feed/
+      /proof agent-pay-requests: zk-agent submit --wallet main --to <address> --amount <amount> -> zk-agent payment next --request-id <request-id> -> zk-agent approval --request-id <request-id> -> zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed/
     );
     assert.match(output, /proof agent-pay-requests journey: capture-and-track-payments/);
     assert.match(output, /proof agent-pay-requests surface: payment/);
@@ -983,11 +1030,11 @@ test('suite text output explains when to use each packaged slice', async () => {
     assert.match(output, /agent pay requests when: Use this when the packaged question has already narrowed to a durable local request, follow-up, sharing, export, or approval repair flow around the same wallet write path\./);
     assert.match(
       output,
-      /agent pay requests: zk-agent submit --wallet main --to <address> --amount <amount> -> zk-agent payment next --request-id <request-id> -> zk-agent payment approval --request-id <request-id> -> zk-agent workspace -> zk-agent payment dashboard -> zk-agent payment handoff --request-id <request-id> -> zk-agent payment feed -> zk-agent payment report/
+      /agent pay requests: zk-agent submit --wallet main --to <address> --amount <amount> -> zk-agent payment next --request-id <request-id> -> zk-agent approval --request-id <request-id> -> zk-agent workspace -> zk-agent payment dashboard -> zk-agent handoff --request-id <request-id> -> zk-agent feed -> zk-agent payment report/
     );
     assert.match(
       output,
-      /agent pay requests proof path: zk-agent submit --wallet main --to <address> --amount <amount> -> zk-agent payment next --request-id <request-id> -> zk-agent payment approval --request-id <request-id> -> zk-agent workspace -> zk-agent payment handoff --request-id <request-id> -> zk-agent payment feed/
+      /agent pay requests proof path: zk-agent submit --wallet main --to <address> --amount <amount> -> zk-agent payment next --request-id <request-id> -> zk-agent approval --request-id <request-id> -> zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed/
     );
     assert.match(output, /discovery \/ defaults category: discover/);
     assert.match(output, /discovery \/ defaults surface: discovery/);

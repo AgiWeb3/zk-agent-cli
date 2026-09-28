@@ -3,6 +3,9 @@ import { Command } from 'commander';
 import { printResult } from '../lib/io.js';
 import { buildOperatorSuitePayload, operatorSuiteLines } from '../lib/operator-suite.js';
 import {
+  buildApprovalRecommendedCommand,
+  buildFeedRecommendedCommand,
+  buildHandoffRecommendedCommand,
   buildSubmitRecommendedCommand,
   buildTopLevelPayRecommendedCommand
 } from '../lib/recommended-commands.js';
@@ -71,11 +74,11 @@ export function createSuiteCommand(): Command {
         `    ${buildTopLevelPayRecommendedCommand('main')}`,
         `    ${buildSubmitRecommendedCommand('main')}`,
         '    zk-agent payment next --request-id <id>',
-        '    zk-agent payment approval --request-id <id>',
+        `    ${buildApprovalRecommendedCommand('<id>')}`,
         '    zk-agent workspace',
         '    zk-agent payment dashboard',
-        '    zk-agent payment handoff --request-id <id>',
-        '    zk-agent payment feed',
+        `    ${buildHandoffRecommendedCommand('<id>')}`,
+        `    ${buildFeedRecommendedCommand()}`,
         '    zk-agent assets --wallet main',
         `    ${buildTopLevelPayRecommendedCommand('main', 'approval-based')}`,
         '    zk-agent workflow fund --wallet main',
@@ -85,7 +88,7 @@ export function createSuiteCommand(): Command {
         '  Pass `--include-onboarding` when you want setup, doctor, and wallet bootstrap',
         '  guidance in the same packaged readout.',
         '',
-        '  In JSON mode, `summary.catalogView`, `summary.entryModes`,',
+        '  In JSON mode, top-level `platformLayer` plus `summary.catalogView`, `summary.entryModes`,',
         '  `summary.startHereJourneyId`, `summary.journeyOrder`,',
         '  `summary.surfaceOrder`, top-level `recommendedJourney`, top-level',
         '  `proofPaths[]`, top-level `questions[]`, top-level `journeys[]`, top-level `surfaces[]`, `summary.categoryOrder`,',
@@ -98,14 +101,14 @@ export function createSuiteCommand(): Command {
         '  proof routes: flagship pay, Agent Pay, and hosted approval recovery.',
         '  Stable machine command fields remain scoped; optional additive',
         '  public-read fields may also appear as `publicStartCommand`,',
-        '  `publicProofPath`, `publicFlagship`, `publicPayment`, and',
-        '  `publicWorkspace` when the same payload wants a shorter',
+        '  `publicProofPath`, `publicFlagship`, `publicPayment`, `publicApproval`, and',
+        '  `publicWorkspace`, `publicHandoff`, and `publicFeed` when the same payload wants a shorter',
         '  product-facing command layer without breaking the scoped contract.',
         '  `proofPath` appears selectively on entries and on the top-level',
         '  `recommendedJourney` when one bounded public demo route exists.',
         '  `recommendedCommands.workflowSurface|paymentSurface|discoverySurface|relaySurface`',
         '  expose the direct deeper-surface entry commands while the optional',
-        '  `recommendedCommands.publicFlagship|publicPayment|publicWorkspace`',
+        '  `recommendedCommands.publicFlagship|publicPayment|publicApproval|publicWorkspace|publicHandoff|publicFeed`',
         '  fields expose the shorter public shell.'
       ].join('\n')
     )

@@ -29,6 +29,11 @@ const provider = {
   async inspectWallet(wallet) {
     return buildInspection(wallet);
   },
+  async call() {
+    return {
+      result: '0x'
+    };
+  },
   async getBalances(input) {
     return {
       walletName: input.walletName,

@@ -47,9 +47,9 @@ the whole question:
 zk-agent submit --wallet main --to <address> --amount <amount>
 zk-agent workspace
 zk-agent payment dashboard
-zk-agent payment feed
+zk-agent feed
 zk-agent payment report
-zk-agent payment approval --request-id <id>
+zk-agent approval --request-id <id>
 ```
 
 Interpretation:
@@ -69,9 +69,13 @@ Interpretation:
 - `approval`
   linked-wallet approval readiness for one stored request
 
-The scoped equivalents remain `zk-agent payment submit` and
-`zk-agent payment workspace`. If the task is only “send native value now,”
-stay on `pay` instead.
+The public shortcuts on this product shell are `zk-agent submit`,
+`zk-agent approval --request-id <id>`, `zk-agent workspace`,
+`zk-agent handoff --request-id <id>`, and `zk-agent feed`.
+The scoped equivalents remain `zk-agent payment submit`,
+`zk-agent payment workspace`, `zk-agent payment handoff`,
+`zk-agent payment feed`, and `zk-agent payment approval`. If the task is only
+“send native value now,” stay on `pay` instead.
 
 ## Preferred Agent Pay order
 
@@ -80,10 +84,10 @@ Use Agent Pay in this order when the request layer is the real question:
 ```bash
 zk-agent submit --wallet main --to <address> --amount <amount>
 zk-agent payment next --request-id <id>
-zk-agent payment approval --request-id <id>
+zk-agent approval --request-id <id>
 zk-agent workspace
-zk-agent payment handoff --request-id <id>
-zk-agent payment feed
+zk-agent handoff --request-id <id>
+zk-agent feed
 ```
 
 Interpretation:
@@ -98,9 +102,9 @@ Interpretation:
 - `dashboard`
   higher-level dashboard summary
 - `handoff`
-  integration-ready single-request bundle
+  public integration-ready single-request bundle
 - `feed`
-  higher-level integration-ready batch export
+  public higher-level integration-ready batch export
 
 Use `payment queue` when the task is specifically about actionable stored
 requests, and `payment history` when the task is specifically about audit
@@ -111,7 +115,7 @@ events.
 Use these when the payment request is blocked on linked-wallet approval:
 
 ```bash
-zk-agent payment approval --request-id <id>
+zk-agent approval --request-id <id>
 zk-agent payment sync-approval --request-id <id>
 zk-agent payment next --request-id <id>
 ```

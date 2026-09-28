@@ -42,15 +42,17 @@ Current implementation status:
 - that local report now also emits wallet-level aggregates suitable for a
   later dashboard or platform reporting layer
 - a first product-style cross-request Agent Pay workspace now exists through
-  `zk-agent payment workspace`, packaging the current report, dashboard,
-  actionable queue, and feed into one higher-level public surface
+  `zk-agent payment workspace`, with `zk-agent workspace` as the public
+  shortcut, packaging the current report, dashboard, actionable queue, and
+  feed into one higher-level public surface
 - a first cross-request Agent Pay dashboard summary now exists through
   `zk-agent payment dashboard`, exposing the dashboard slice inside that
   larger workspace surface
 - a first integration-ready cross-request Agent Pay feed now exists through
-  `zk-agent payment feed`, so a later external dashboard, agent, or backend
-  can ingest one stable batch contract instead of rebuilding it from `report`, `queue`, and
-  repeated per-request `handoff` reads
+  `zk-agent payment feed`, with `zk-agent feed` as the public shortcut, so a
+  later external dashboard, agent, or backend can ingest one stable batch
+  contract instead of rebuilding it from `report`, `queue`, and repeated
+  per-request `handoff` reads
 - a first dedicated payment-approval inspection surface now exists through
   `zk-agent payment approval`
 - a first dedicated local approval-orchestration write surface now exists
@@ -61,8 +63,10 @@ Current implementation status:
   `zk-agent payment parties`, separating local payer linkage snapshots from
   the share-safe payer projection
 - a first integration-ready payment handoff bundle now exists through
-  `zk-agent payment handoff`, so a later external dashboard, agent, or backend can ingest one
-  stable handoff object instead of rebuilding it from several local reads
+  `zk-agent payment handoff`, with `zk-agent handoff --request-id <id>` as the
+  public shortcut, so a later external dashboard, agent, or backend can
+  ingest one stable handoff object instead of rebuilding it from several
+  local reads
 - a first share-safe payee-facing request view now exists through
   `zk-agent payment share`
 - a first dedicated payment execution read surface now exists through
@@ -111,9 +115,11 @@ The public product split must stay explicit:
 - `workflow pay` remains the default direct execution surface for "send value now"
 - `payment` is the request, follow-up, export, and repair layer around that
   execution surface
-- `payment submit` is the public Agent Pay ingress; the eventual write path
-  still resolves back to execution adapters such as `workflow pay` or
-  `send-token`
+- `submit` / `workspace` / `handoff` / `feed` are the current public Agent
+  Pay shortcuts, while `payment submit` / `payment workspace` /
+  `payment handoff` / `payment feed` remain the scoped subcommands
+- the eventual write path still resolves back to execution adapters such as
+  `workflow pay` or `send-token`
 
 Do not let `payment` drift into a second competing direct-send surface. The
 product rule is execution path first, request layer around it.

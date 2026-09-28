@@ -22,6 +22,15 @@ Equivalent entrypoints:
 contract as `zk-agent next`. Keep `next` as the canonical operator/runtime
 contract in scripts and JSON examples.
 
+First command map:
+
+- `zk-agent setup`: clean-machine bootstrap that writes local defaults once
+- `zk-agent start`: public first touch after setup
+- `zk-agent next`: same routing contract, kept as the canonical live/runtime
+  surface
+- if config does not exist yet, both `start` and `next` still send you back to
+  `setup` first
+
 ## Start here by question
 
 - `start`: you want the shortest obvious first-touch command
@@ -93,6 +102,11 @@ zk-agent start
 form remains `zk-agent workflow pay`.
 `zk-agent submit` is the public shortcut for the compact Agent Pay ingress
 path. The scoped form remains `zk-agent payment submit`.
+`zk-agent handoff --request-id <id>` is the public shortcut for the
+single-request integration-ready Agent Pay export. The scoped form remains
+`zk-agent payment handoff`.
+`zk-agent feed` is the public shortcut for the integration-ready Agent Pay
+cross-request export. The scoped form remains `zk-agent payment feed`.
 
 If you are new, stop at the first successful `zk-agent pay`. Ignore
 `suite`, `payment`, and `relay` until that baseline path works once, unless
@@ -135,10 +149,10 @@ The fastest Agent Pay proof path is:
 ```bash
 zk-agent submit --wallet main --to <address> --amount <amount>
 zk-agent payment next --request-id <id>
-zk-agent payment approval --request-id <id>
+zk-agent approval --request-id <id>
 zk-agent workspace
-zk-agent payment handoff --request-id <id>
-zk-agent payment feed
+zk-agent handoff --request-id <id>
+zk-agent feed
 ```
 
 That path shows compact ingress, wallet-aware follow-up, approval readiness,
@@ -155,6 +169,15 @@ zk-agent workspace
 That is the current public shortcut to the Agent Pay workbench anchor above
 `dashboard`, `queue`, `report`, and `feed`. The scoped form remains
 `zk-agent payment workspace`.
+
+If the question is already one stable single-request export bundle, open:
+
+```bash
+zk-agent handoff --request-id <id>
+```
+
+That is the current public shortcut to the single-request Agent Pay export.
+The scoped form remains `zk-agent payment handoff`.
 
 Choose between the two Agent Pay-facing surfaces this way:
 
@@ -183,6 +206,10 @@ Choose the surface by question:
   path now
 - `submit`: execution is no longer the whole story and you want one compact
   Agent Pay ingress request now
+- `workspace`: you already know the current question is the cross-request
+  Agent Pay workbench
+- `handoff`: you already need one stable single-request Agent Pay export
+- `feed`: you already need the stable cross-request Agent Pay export
 - `suite`: wallet readiness is already clear and you want the packaged
   question-first post-flagship product catalog
 - `payment`: you need a durable local request plus follow-up, sharing, reporting, export, or
@@ -295,10 +322,10 @@ For the clearest Agent Pay proof path inside `suite`, follow:
 ```bash
 zk-agent submit --wallet main --to <address> --amount <amount>
 zk-agent payment next --request-id <id>
-zk-agent payment approval --request-id <id>
+zk-agent approval --request-id <id>
 zk-agent workspace
-zk-agent payment handoff --request-id <id>
-zk-agent payment feed
+zk-agent handoff --request-id <id>
+zk-agent feed
 ```
 
 That is the shortest packaged route from one local request write into
@@ -321,7 +348,7 @@ rather than the broader question-first packaged surface, prefer:
 zk-agent submit --wallet main --to <address> --amount <amount>
 zk-agent payment queue
 zk-agent payment report
-zk-agent payment approval --request-id <id>
+zk-agent approval --request-id <id>
 ```
 
 ## 6. Fund only when the CLI tells you to

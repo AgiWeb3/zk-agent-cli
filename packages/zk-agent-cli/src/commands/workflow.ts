@@ -978,6 +978,7 @@ interface EnsureWorkflowWalletSessionDeps {
     host: string;
     requestedPort: number;
     timeoutSeconds: number;
+    syncProvider?: WalletProvider;
   }): Promise<{
     walletRecord: WalletSessionRecord;
     payload: SessionPayload;
@@ -1663,8 +1664,31 @@ function applyWorkflowPayDefaults(options: WorkflowCommandOptions): WorkflowComm
     createCheckpoint: true,
     executeWhenReady: true,
     ensureWalletSession: true,
-    sessionPreset: options.sessionPreset?.trim() || 'intent',
-    paymasterMode: options.paymasterMode?.trim() || 'approval-based'
+    sessionPreset: options.sessionPreset?.trim() || 'intent'
+  };
+}
+
+async function applyWorkflowPayRuntimeDefaults(
+  options: WorkflowCommandOptions
+): Promise<WorkflowCommandOptions> {
+  const requestedId = options.requestId?.trim();
+  let walletName = options.wallet;
+
+  if (requestedId) {
+    const checkpoint = await loadWorkflowCheckpoint(requestedId);
+    if (checkpoint?.walletName) {
+      walletName = checkpoint.walletName;
+    }
+  }
+
+  const wallet = await requireWalletRecord(walletName || 'main');
+  const inheritedPaymasterMode =
+    wallet.sessionPayload?.paymaster?.mode || wallet.paymasterMode || 'approval-based';
+
+  return {
+    ...options,
+    wallet: wallet.walletName,
+    paymasterMode: options.paymasterMode?.trim() || inheritedPaymasterMode
   };
 }
 
@@ -1708,7 +1732,11 @@ async function executeWorkflowAutoCommand(
         findReusableWalletRequest,
         createWalletReapprovalRequest,
         publishWalletRequestToRelay: deps.publishWalletRequestToRelay,
-        awaitLocalWalletApproval,
+        awaitLocalWalletApproval: (options) =>
+          awaitLocalWalletApproval({
+            ...options,
+            syncProvider: provider
+          }),
         inspectWorkflowStatus: async (input) =>
           inspectWorkflowStatus(input, {
             provider,
@@ -2666,7 +2694,11 @@ async function inspectWorkflowExecutionState(
       findReusableWalletRequest,
       createWalletReapprovalRequest,
       publishWalletRequestToRelay: deps.publishWalletRequestToRelay,
-      awaitLocalWalletApproval,
+      awaitLocalWalletApproval: (approvalOptions) =>
+        awaitLocalWalletApproval({
+          ...approvalOptions,
+          syncProvider: provider
+        }),
       inspectWorkflowStatus: async (input) =>
         inspectWorkflowStatus(input, {
           provider,
@@ -2854,7 +2886,7 @@ function configureWorkflowPayCommand(
     includeLocalApproval: true
   }).action(withWorkflowInputErrorHandling(async (options: WorkflowCommandOptions) => {
     const execution = await executeWorkflowAutoCommand(
-      applyWorkflowPayDefaults(options),
+      await applyWorkflowPayRuntimeDefaults(applyWorkflowPayDefaults(options)),
       resolvedDeps
     );
     await printWorkflowAutoCommandResult(execution, 'pay');

@@ -1,7 +1,10 @@
 import { buildSetupRecommendedPaths, formatRecommendedPath } from './onboarding-paths.js';
 import {
+  buildApprovalRecommendedCommand,
   buildAssetsRecommendedCommand,
   buildDefaultsRecommendedCommand,
+  buildFeedRecommendedCommand,
+  buildHandoffRecommendedCommand,
   buildPaymentApprovalRecommendedCommand,
   buildPaymentDashboardRecommendedCommand,
   buildPaymentFeedRecommendedCommand,
@@ -163,9 +166,21 @@ export interface OperatorSuiteProofPathSummary {
   publicProofPath?: string[];
 }
 
+export interface OperatorSuitePlatformLayer {
+  stage: 'local-first-product-shell';
+  productClaim: string;
+  flagshipSurface: string;
+  agentPaySurface: string;
+  hostedRecoverySurface: string;
+  proofSurfaceIds: OperatorSuiteProofPathSummary['id'][];
+  nextMaturityTarget: string;
+  boundary: string;
+}
+
 export interface OperatorSuitePayload {
   ok: true;
   summary: OperatorSuiteSummary;
+  platformLayer: OperatorSuitePlatformLayer;
   preflight?: OperatorSuitePreflight;
   recommendedJourney: OperatorSuiteRecommendedJourney;
   proofPaths: OperatorSuiteProofPathSummary[];
@@ -184,7 +199,10 @@ export interface OperatorSuitePayload {
     payment: string;
     publicFlagship?: string;
     publicPayment?: string;
+    publicApproval?: string;
     publicWorkspace?: string;
+    publicHandoff?: string;
+    publicFeed?: string;
     discovery: string;
     paymaster: string;
     funding: string;
@@ -215,6 +233,8 @@ export function buildOperatorSuitePayload(
   const paymentCommand = buildPaymentSubmitRecommendedCommand(walletName);
   const publicPaymentCommand = buildSubmitRecommendedCommand(walletName);
   const publicWorkspaceCommand = buildWorkspaceRecommendedCommand();
+  const publicHandoffCommand = buildHandoffRecommendedCommand('<request-id>');
+  const publicFeedCommand = buildFeedRecommendedCommand();
   const paymasterCommand = buildWorkflowPayRecommendedCommand(walletName, 'approval-based');
   const fundingCommand = buildWorkflowFundRecommendedCommand(walletName);
   const nextCommand = buildTopLevelNextRecommendedCommand(undefined, undefined, walletName);
@@ -466,10 +486,10 @@ export function buildOperatorSuitePayload(
         return [
           publicPaymentCommand,
           buildPaymentNextRecommendedCommand('<request-id>'),
-          buildPaymentApprovalRecommendedCommand('<request-id>'),
+          buildApprovalRecommendedCommand('<request-id>'),
           publicWorkspaceCommand,
-          buildPaymentHandoffRecommendedCommand('<request-id>'),
-          buildPaymentFeedRecommendedCommand()
+          publicHandoffCommand,
+          publicFeedCommand
         ];
       case 'inspect-before-acting':
       case 'unstick-a-write':
@@ -636,6 +656,19 @@ export function buildOperatorSuitePayload(
       proofPath: slices[4].proofPath ?? [slices[4].primaryCommand]
     }
   ];
+  const platformLayer: OperatorSuitePlatformLayer = {
+    stage: 'local-first-product-shell',
+    productClaim:
+      'flagship pay, Agent Pay request routing, and hosted approval recovery already read like one product shell',
+    flagshipSurface: publicFlagshipCommand,
+    agentPaySurface: `${publicPaymentCommand} -> ${buildApprovalRecommendedCommand('<request-id>')} -> ${publicWorkspaceCommand} -> ${publicHandoffCommand} -> ${publicFeedCommand}`,
+    hostedRecoverySurface: hostedRelayBaselineCommand,
+    proofSurfaceIds: proofPaths.map((entry) => entry.id),
+    nextMaturityTarget:
+      'add one stronger hosted/platform-facing proof surface above the current local-first request workbench',
+    boundary:
+      'local-first by default today; Agent Pay is not yet a hosted multi-tenant control plane'
+  };
 
   return {
     ok: true,
@@ -657,6 +690,7 @@ export function buildOperatorSuitePayload(
       recommendedOrder: [flagship.id, ...slices.map((entry) => entry.id)],
       nextAction: flagship.primaryCommand
     },
+    platformLayer,
     ...(preflight ? { preflight } : {}),
     recommendedJourney,
     proofPaths,
@@ -675,7 +709,10 @@ export function buildOperatorSuitePayload(
       payment: paymentCommand,
       publicFlagship: publicFlagshipCommand,
       publicPayment: publicPaymentCommand,
+      publicApproval: buildApprovalRecommendedCommand('<request-id>'),
       publicWorkspace: publicWorkspaceCommand,
+      publicHandoff: publicHandoffCommand,
+      publicFeed: publicFeedCommand,
       discovery: discoveryCommand,
       paymaster: paymasterCommand,
       funding: fundingCommand,
@@ -704,9 +741,15 @@ export function operatorSuiteLines(payload: OperatorSuitePayload): Array<[string
     }
 
     return entry.supportingCommands.map((command) =>
-      command === buildPaymentWorkspaceRecommendedCommand()
+      command === buildPaymentApprovalRecommendedCommand('<request-id>')
+        ? (payload.recommendedCommands.publicApproval ?? command)
+        : command === buildPaymentWorkspaceRecommendedCommand()
         ? (payload.recommendedCommands.publicWorkspace ?? command)
-        : command
+        : command === buildPaymentHandoffRecommendedCommand('<request-id>')
+          ? (payload.recommendedCommands.publicHandoff ?? command)
+        : command === buildPaymentFeedRecommendedCommand()
+          ? (payload.recommendedCommands.publicFeed ?? command)
+          : command
     );
   };
 
@@ -723,8 +766,17 @@ export function operatorSuiteLines(payload: OperatorSuitePayload): Array<[string
       if (command === entry.primaryCommand) {
         return payload.recommendedCommands.publicPayment ?? command;
       }
+      if (command === buildPaymentApprovalRecommendedCommand('<request-id>')) {
+        return payload.recommendedCommands.publicApproval ?? command;
+      }
       if (command === buildPaymentWorkspaceRecommendedCommand()) {
         return payload.recommendedCommands.publicWorkspace ?? command;
+      }
+      if (command === buildPaymentHandoffRecommendedCommand('<request-id>')) {
+        return payload.recommendedCommands.publicHandoff ?? command;
+      }
+      if (command === buildPaymentFeedRecommendedCommand()) {
+        return payload.recommendedCommands.publicFeed ?? command;
       }
       return command;
     });
@@ -799,6 +851,14 @@ export function operatorSuiteLines(payload: OperatorSuitePayload): Array<[string
     ['chain', payload.summary.chain],
     ['stage', payload.summary.stage],
     ['use when', payload.summary.useWhen],
+    ['platform stage', payload.platformLayer.stage],
+    ['platform claim', payload.platformLayer.productClaim],
+    ['platform flagship surface', payload.platformLayer.flagshipSurface],
+    ['platform agent pay surface', payload.platformLayer.agentPaySurface],
+    ['platform hosted recovery surface', payload.platformLayer.hostedRecoverySurface],
+    ['platform proof surfaces', payload.platformLayer.proofSurfaceIds.join(' -> ')],
+    ['platform next maturity', payload.platformLayer.nextMaturityTarget],
+    ['platform boundary', payload.platformLayer.boundary],
     ['entry modes', payload.summary.entryModes.join(' -> ')],
     ['start here journey', payload.summary.startHereJourneyId],
     ['start here', payload.recommendedJourney.publicStartCommand ?? payload.recommendedJourney.startCommand],

@@ -1937,6 +1937,25 @@ Current stable `surfaces[]` fields:
 - `categoryIds`
 - `entryIds`
 
+Current stable top-level `platformLayer` fields:
+
+- `stage`
+- `productClaim`
+- `flagshipSurface`
+- `agentPaySurface`
+- `hostedRecoverySurface`
+- `proofSurfaceIds`
+- `nextMaturityTarget`
+- `boundary`
+
+`platformLayer` is the compact product-shell summary for `suite`.
+Use it when the caller wants one direct answer to:
+
+- what product stage this packaged surface represents
+- which public flagship / Agent Pay / hosted-recovery routes define it today
+- what the next maturity target is
+- which hosted/platform boundary still remains explicit
+
 Current stable `questions[]` fields:
 
 - `id`
@@ -1980,7 +1999,10 @@ changing the stable scoped command contract:
 - `proofPaths[].publicProofPath`
 - `recommendedCommands.publicFlagship`
 - `recommendedCommands.publicPayment`
+- `recommendedCommands.publicApproval`
 - `recommendedCommands.publicWorkspace`
+- `recommendedCommands.publicHandoff`
+- `recommendedCommands.publicFeed`
 
 These optional fields expose the same routing intent through the shorter
 product-facing command layer while preserving the scoped machine-readable
@@ -3242,6 +3264,10 @@ surface. It exposes one stable summary plus one stable per-request handoff
 envelope per item, so external dashboards, agents, or backend services can ingest many
 stored requests without rebuilding that batch contract from `report`, `queue`,
 and repeated per-request `handoff` reads.
+
+`feed` is also exposed as a top-level public shortcut to `payment feed`. The
+scoped machine-readable contract stays anchored on `payment feed`, while the
+public shell can surface the shorter `zk-agent feed` entrypoint.
 
 Current stable `feed` fields:
 

@@ -4,7 +4,7 @@
 approval, flagship pay execution, hosted relay recovery, and Agent Pay request
 routing.
 
-Current public stage: `0.1.0-rc.8`.
+Current public stage: `0.1.0-rc.9`.
 
 This README is only the project front door.
 
@@ -24,10 +24,33 @@ This README is only the project front door.
 - one Agent Pay layer that stays attached to the same wallet runtime instead
   of splitting into a separate product
 
+## Use It When
+
+- you want wallet and session control to stay local instead of starting with a
+  managed browser product
+- you want a zkSync-native AA and paymaster-aware path instead of a generic
+  multichain wrapper
+- you want Agent Pay request capture and workbench follow-up on top of the
+  same wallet runtime
+
+## Current Boundary
+
+- hosted relay is the fallback path, not the default onboarding story
+- Agent Pay is a strong local-first workbench today, not yet a hosted
+  multi-tenant control plane
+
+## Choose Your First Command
+
+- `zk-agent setup`: run this once on a clean machine to write local defaults
+- `zk-agent start`: use this after setup when you want one obvious public
+  first-touch command
+- `zk-agent next`: same routing contract, but keep this as the canonical
+  live/runtime command in scripts and JSON examples
+
 ## Fastest Path
 
 The current flagship path is a `sed-lite` smart-account workflow on zkSync
-Sepolia:
+Sepolia. This is the first proof from a clean machine:
 
 ```bash
 zk-agent setup
@@ -37,15 +60,25 @@ zk-agent next
 zk-agent pay --wallet main --to <address> --amount <amount>
 ```
 
+On the default local-first path, the approved wallet now auto-syncs its local
+smart-account metadata when chain reads are available, so the happy path does
+not depend on a separate manual `zk-agent wallet sync`.
+
 `zk-agent start` is the public onboarding command that keeps the same output
 contract as `zk-agent next`. Use `start` when you want the shortest obvious
 first-touch command. Keep `next` as the canonical operator/runtime contract in
-scripts and JSON examples.
+scripts and JSON examples. If local defaults do not exist yet, both `start`
+and `next` still send you through `zk-agent setup` first.
 
 `zk-agent pay` is the public shortcut for the flagship send path. The scoped
 form remains `zk-agent workflow pay`.
 `zk-agent submit` is the public shortcut for the compact Agent Pay ingress
 path. The scoped form remains `zk-agent payment submit`.
+`zk-agent handoff --request-id <id>` is the public shortcut for the
+single-request integration-ready Agent Pay export. The scoped form remains
+`zk-agent payment handoff`.
+`zk-agent feed` is the public shortcut for the integration-ready Agent Pay
+cross-request export. The scoped form remains `zk-agent payment feed`.
 
 If you are evaluating the product for the first time, stop at the first
 successful `zk-agent pay`. Ignore `suite`, `payment`, and `relay`
@@ -92,6 +125,10 @@ blocked.
   the Agent Pay request layer
 - `zk-agent workspace`: you already know the question is the current Agent Pay
   workbench
+- `zk-agent handoff --request-id <id>`: you already need one stable
+  single-request Agent Pay export bundle
+- `zk-agent feed`: you already need the integration-ready Agent Pay
+  cross-request export
 - `zk-agent suite`: wallet readiness is clear and the question is broader than
   one immediate send
 - `zk-agent relay baseline --relay-url <relay-url>`: the browser is remote and
@@ -120,10 +157,22 @@ The fastest Agent Pay proof path is:
 ```bash
 zk-agent submit --wallet main --to <address> --amount <amount>
 zk-agent payment next --request-id <id>
-zk-agent payment approval --request-id <id>
+zk-agent approval --request-id <id>
 zk-agent workspace
-zk-agent payment handoff --request-id <id>
-zk-agent payment feed
+zk-agent handoff --request-id <id>
+zk-agent feed
+```
+
+The shortest way to think about Agent Pay today is:
+`submit` for ingress, `workspace` for the current operator workbench,
+`handoff` for one stable single-request bundle, and `feed` for the stable
+cross-request export.
+
+If the question is already the export itself, open the public export surface
+directly:
+
+```bash
+zk-agent feed
 ```
 
 If request capture is no longer enough and you need one current cross-request
@@ -136,6 +185,15 @@ zk-agent workspace
 That is the current public shortcut to the Agent Pay workbench anchor above
 dashboard, queue, report, and feed. The scoped form remains
 `zk-agent payment workspace`.
+
+If the question is already one stable single-request export bundle, open:
+
+```bash
+zk-agent handoff --request-id <id>
+```
+
+That is the current public shortcut to the single-request Agent Pay export.
+The scoped form remains `zk-agent payment handoff`.
 
 When the browser is remote, the fastest hosted approval proof path on the
 current supported recovery baseline is:
@@ -197,6 +255,10 @@ machine or cannot return directly to the waiting terminal.
   [docs/15-codex-plugin-onboarding.md](./docs/15-codex-plugin-onboarding.md)
 - hosted remote approval contract:
   [docs/16-hosted-approval-operated-baseline.md](./docs/16-hosted-approval-operated-baseline.md)
+- Agent Pay product demo narrative:
+  [docs/20-agent-pay-demo-narrative.md](./docs/20-agent-pay-demo-narrative.md)
+- clean-machine first-run walkthrough:
+  [docs/21-clean-machine-first-run-walkthrough.md](./docs/21-clean-machine-first-run-walkthrough.md)
 - reference docs:
   [docs/README.md](./docs/README.md)
 
