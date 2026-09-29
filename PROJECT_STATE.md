@@ -2,15 +2,15 @@
 
 ## Snapshot
 
-- updated: `2026-09-28`
+- updated: `2026-09-29`
 - branch: `main`
 - package stage: `0.1.0-rc.9`
-- current focus: final `rc -> 1.0.0` closeout, benchmark-gap assessment
-  versus `polygon-agent-cli`, and Agent Pay platform planning
+- current focus: final `rc -> 1.0.0` promotion judgment, benchmark-gap
+  assessment versus `polygon-agent-cli`, and Agent Pay platform planning
 - latest RC review artifact:
-  `docs/release-stage-reviews/2026-09-23-main-rc.md`
+  `docs/release-stage-reviews/2026-09-29-main-rc.md`
 - latest final release rehearsal artifact:
-  `docs/release-final-reviews/2026-09-23T12-33-13-release.md`
+  `docs/release-final-reviews/2026-09-29T02-32-30-release.md`
 
 ## Current public baseline
 
@@ -103,9 +103,9 @@
 - public differentiation versus `polygon-agent-cli` is still clearer in
   engineering terms than in first-screen product terms
 - final `1.0.0` promotion still needs one explicit reviewer decision
-- the tracked final-release rehearsal series is now green with two
-  consecutive stable artifacts, so the remaining gap is manual product
-  confirmation rather than release-contract drift
+- the tracked final-release rehearsal series is green again with two
+  consecutive stable artifacts; the remaining release gap is now the explicit
+  final promotion judgment rather than contract drift
 - the clean-machine local-first walkthrough now completes through
   `setup -> next -> wallet create --await-local -> next -> pay`; keep that
   happy path stable as docs and defaults tighten

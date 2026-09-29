@@ -98,9 +98,9 @@ zkSync-native, local-first CLI with:
 - public differentiation versus `polygon-agent-cli` is still clearer in
   engineering terms than in first-screen product terms
 - `1.0.0` still needs one explicit final-stage reviewer judgment
-- the tracked final-release rehearsal series is now green, so the remaining
-  release gap is manual product confirmation rather than release-contract
-  churn
+- the tracked final-release rehearsal series is green again with two
+  consecutive stable artifacts, so the remaining release gap is explicit
+  final-stage judgment rather than release-contract churn
 
 ## Release gates
 
@@ -117,6 +117,8 @@ zkSync-native, local-first CLI with:
 ### Ready for `1.0.0`
 
 - every RC gate remains green across repeated rehearsals
+- the tracked final-release review pair is stable again with two consecutive
+  no-churn artifacts
 - first-run onboarding is short enough for a new public user to understand
   without learning connector or relay internals first
 - the post-flagship product surface centered on `suite` is clear enough to use
