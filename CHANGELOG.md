@@ -11,15 +11,16 @@ Every shipped version should have:
 ## Current Release
 
 <!-- release-current:start -->
-- version: `0.1.0-rc.9`
-- date: `2026-09-28`
-- dist-tags: `beta -> 0.1.0-beta.11`, `rc -> 0.1.0-rc.9`, `latest -> 0.1.0-rc.9`
-- notes: [0.1.0-rc.9](./docs/releases/0.1.0-rc.9.md)
+- version: `1.0.0`
+- date: `2026-09-29`
+- dist-tags: `beta -> 0.1.0-beta.11`, `latest -> 1.0.0`
+- notes: [1.0.0](./docs/releases/1.0.0.md)
 <!-- release-current:end -->
 
 ## History
 
 <!-- release-history:start -->
+- `1.0.0` (`2026-09-29`) - [release notes](./docs/releases/1.0.0.md)
 - `0.1.0-rc.9` (`2026-09-28`) - [release notes](./docs/releases/0.1.0-rc.9.md)
 - `0.1.0-rc.8` (`2026-09-21`) - [release notes](./docs/releases/0.1.0-rc.8.md)
 - `0.1.0-rc.7` (`2026-09-15`) - [release notes](./docs/releases/0.1.0-rc.7.md)

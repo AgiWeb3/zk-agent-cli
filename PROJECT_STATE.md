@@ -4,13 +4,13 @@
 
 - updated: `2026-09-29`
 - branch: `main`
-- package stage: `0.1.0-rc.9`
-- current focus: final `rc -> 1.0.0` promotion judgment, benchmark-gap
-  assessment versus `polygon-agent-cli`, and Agent Pay platform planning
+- package stage: `1.0.0`
+- current focus: final `rc -> 1.0.0` closeout, benchmark-gap assessment
+  versus `polygon-agent-cli`, and Agent Pay platform planning
 - latest RC review artifact:
   `docs/release-stage-reviews/2026-09-29-main-rc.md`
 - latest final release rehearsal artifact:
-  `docs/release-final-reviews/2026-09-29T02-32-30-release.md`
+  `docs/release-final-reviews/2026-09-29T04-13-01-release.md`
 
 ## Current public baseline
 

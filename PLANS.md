@@ -13,7 +13,7 @@ zkSync-native, local-first CLI with:
 
 ## Current stage
 
-- release stage: `rc`
+- release stage: `stable`
 - current package line: `0.1.0-rc.9`
 - default AA path: `sed-lite`
 - broad DeFi expansion: deferred
