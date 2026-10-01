@@ -3,6 +3,12 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+  releaseNotesRelativeDir,
+  releaseNotesRelativePath,
+  resolveReleaseNotesPath
+} from './release-doc-paths.mjs';
+
 const rootDir = dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = resolve(rootDir, '..');
 
@@ -75,7 +81,7 @@ function printHelp() {
       'Behavior:',
       '  Builds a release-notes draft input block from git history and changed files.',
       '  Without --apply it prints the generated markdown to stdout.',
-      '  With --apply it upserts the Draft Input block in docs/releases/<version>.md.',
+      `  With --apply it upserts the Draft Input block in ${releaseNotesRelativeDir}/<version>.md.`,
       '',
       'Notes:',
       '  --version defaults to the current workspace version.',
@@ -98,7 +104,7 @@ function writeText(path, value) {
 }
 
 function releaseNotesPath(version) {
-  return join(workspaceRoot, 'docs', 'releases', `${version}.md`);
+  return resolveReleaseNotesPath(workspaceRoot, version);
 }
 
 function runGit(args) {
@@ -329,7 +335,7 @@ function main() {
       'Updated release-notes draft block:',
       `  version: ${version}`,
       `  range: ${args.from}..${args.to}`,
-      `  file: docs/releases/${version}.md`
+      `  file: ${releaseNotesRelativePath(version)}`
     ].join('\n') + '\n'
   );
 }

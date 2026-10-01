@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { releaseNotesRelativePath } from './release-doc-paths.mjs';
 import { ensureCleanWorktree, summarizeDirtyWorktree } from './release-git-state.mjs';
 
 test('summarizeDirtyWorktree truncates long git status output', () => {
@@ -30,7 +31,7 @@ test('ensureCleanWorktree rejects a dirty worktree by default', () => {
     () =>
       ensureCleanWorktree({
         commandLabel: 'release:prepare',
-        run: () => ' M README.md\n?? docs/releases/0.2.0.md\n'
+        run: () => ` M README.md\n?? ${releaseNotesRelativePath('0.2.0')}\n`
       }),
     /release:prepare requires a clean git worktree before it runs\./
   );

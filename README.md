@@ -39,6 +39,14 @@ This README is only the project front door.
 - Agent Pay is a strong local-first workbench today, not yet a hosted
   multi-tenant control plane
 
+## What Gets Better Next
+
+- make the first-screen story more market-facing for brand-new npm users
+- give Agent Pay a clearer integration and hosted-direction proof without
+  pretending the current local store is already a control plane
+- make the zkSync-native and local-first value proposition more visible beside
+  generic multichain CLIs and `polygon-agent-cli`
+
 ## Choose Your First Command
 
 - `zk-agent setup`: run this once on a clean machine to write local defaults

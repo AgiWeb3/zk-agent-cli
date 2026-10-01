@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { releaseFinalReviewRelativePath } from './release-doc-paths.mjs';
 import {
   buildMarkdown,
   buildReview,
@@ -22,13 +23,13 @@ test('parseArgs keeps review:release flags explicit', () => {
       '--previous',
       '/tmp/earlier.md',
       '--output',
-      'docs/release-final-reviews/example.md',
+      releaseFinalReviewRelativePath('example'),
       '--write',
       '--json'
     ]),
     {
       previous: '/tmp/earlier.md',
-      output: 'docs/release-final-reviews/example.md',
+      output: releaseFinalReviewRelativePath('example'),
       write: true,
       json: true
     }
@@ -89,7 +90,7 @@ test('review:release markdown embeds machine-readable metadata and final-rehears
   const review = buildReview(
     {
       previous: '',
-      output: 'docs/release-final-reviews/example.md',
+      output: releaseFinalReviewRelativePath('example'),
       write: false,
       json: false
     },

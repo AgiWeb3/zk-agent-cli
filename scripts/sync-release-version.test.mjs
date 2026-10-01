@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { releaseNotesRelativePath } from './release-doc-paths.mjs';
 import {
   syncPlansVersionText,
   syncReadmeVersionText
@@ -12,7 +13,7 @@ test('syncReadmeVersionText updates the current public stage line', () => {
     '',
     'Current public stage: `0.1.0-rc.2`.',
     '',
-    '- release notes live in [CHANGELOG.md](./CHANGELOG.md) and [docs/releases/0.1.0-rc.2.md](./docs/releases/0.1.0-rc.2.md)'
+    `- release notes live in [CHANGELOG.md](./CHANGELOG.md) and [${releaseNotesRelativePath('0.1.0-rc.2')}](${releaseNotesRelativePath('0.1.0-rc.2', { dotSlash: true })})`
   ].join('\n');
 
   const output = syncReadmeVersionText(input, {
@@ -23,7 +24,10 @@ test('syncReadmeVersionText updates the current public stage line', () => {
   });
 
   assert.match(output, /Current public stage: `0\.1\.0-rc\.3`\./);
-  assert.match(output, /\[docs\/releases\/0\.1\.0-rc\.3\.md\]/);
+  assert.match(
+    output,
+    new RegExp(`\\[${releaseNotesRelativePath('0.1.0-rc.3').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\]`)
+  );
 });
 
 test('syncPlansVersionText keeps semantic release stage instead of full version', () => {

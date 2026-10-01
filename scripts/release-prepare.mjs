@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ensureCleanWorktree } from './release-git-state.mjs';
+import { releaseNotesRelativeDir } from './release-doc-paths.mjs';
 
 const rootDir = dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = resolve(rootDir, '..');
@@ -122,7 +123,7 @@ function printHelp() {
       'Behavior:',
       '  Runs release:sync-version and release:draft-notes in one supported step.',
       '  By default it also applies the generated Draft Input block into',
-      '  docs/releases/<version>.md.',
+      `  ${releaseNotesRelativeDir}/<version>.md.`,
       '',
       'Notes:',
       '  --version and --from are required.',

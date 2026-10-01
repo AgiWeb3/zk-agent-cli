@@ -5,12 +5,12 @@
 - updated: `2026-09-29`
 - branch: `main`
 - package stage: `1.0.0`
-- current focus: final `rc -> 1.0.0` closeout, benchmark-gap assessment
-  versus `polygon-agent-cli`, and Agent Pay platform planning
+- current focus: post-`1.0.0` product-shell tightening, benchmark-gap closure
+  versus `polygon-agent-cli`, and Agent Pay platform shaping
 - latest RC review artifact:
-  `docs/release-stage-reviews/2026-09-29-main-rc.md`
+  `docs/evidence/release-stage-reviews/2026-09-29-main-rc.md`
 - latest final release rehearsal artifact:
-  `docs/release-final-reviews/2026-09-29T04-13-01-release.md`
+  `docs/evidence/release-final-reviews/2026-09-29T04-13-01-release.md`
 
 ## Current public baseline
 
@@ -77,14 +77,14 @@
 ## Current priorities
 
 1. Keep the first-run shell and README obvious enough for a true clean-machine
-   public user.
+   public user after the stable release.
 2. Keep the hosted approval operated baseline explicit, repeatable, and short
    enough to explain as a remote-browser fallback.
 3. Keep the post-flagship product surface centered on `suite`, with one
    obvious question-first default after wallet readiness and clear `submit`
    and `workspace` shortcuts for the Agent Pay ingress and workbench.
 4. Keep the benchmark work versus `polygon-agent-cli` explicit and tied to
-   release-critical product gaps instead of broad parity language.
+   visible product gaps instead of broad parity language.
 5. Keep Agent Pay moving from a strong local request layer toward a believable
    hosted platform direction.
 6. Keep release validation and dist-tag behavior repeatable with minimal
@@ -102,10 +102,8 @@
   control-plane proof surface
 - public differentiation versus `polygon-agent-cli` is still clearer in
   engineering terms than in first-screen product terms
-- final `1.0.0` promotion still needs one explicit reviewer decision
-- the tracked final-release rehearsal series is green again with two
-  consecutive stable artifacts; the remaining release gap is now the explicit
-  final promotion judgment rather than contract drift
+- root README, package README, help, and npm presentation still need to keep
+  converging on one sharper market-facing story
 - the clean-machine local-first walkthrough now completes through
   `setup -> next -> wallet create --await-local -> next -> pay`; keep that
   happy path stable as docs and defaults tighten
@@ -139,11 +137,13 @@ Current `polygon-agent-cli` advantages:
 - public identity/reputation surface
 - visible ecosystem verticals
 
-Release interpretation:
+Post-`1.0.0` interpretation:
 
-- `zk-agent-cli` does not need Polygon-specific vertical parity for `1.0.0`
-- it does need a comparably clear public shell, a stronger payment narrative,
-  and a more obvious post-flagship path
+- the stable release is shipped; the next question is product competitiveness,
+  not release readiness
+- `zk-agent-cli` still does not need Polygon-specific vertical parity, but it
+  does need a clearer first-screen story, a stronger payment narrative, and a
+  more obvious post-flagship path
 
 ## Agent Pay platform status
 

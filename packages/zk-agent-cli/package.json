@@ -1,7 +1,7 @@
 {
   "name": "zk-agent-cli",
   "version": "1.0.0",
-  "description": "Local-first zkSync Era and ZK Stack agent CLI with wallet session recovery, workflow orchestration, relay-backed approval, and SED smart-account support.",
+  "description": "Local-first zkSync-native CLI for wallet readiness, flagship pay, hosted approval fallback, and Agent Pay follow-up.",
   "license": "MIT",
   "type": "module",
   "homepage": "https://github.com/AgiWeb3/zk-agent-cli/tree/main/packages/zk-agent-cli",
@@ -16,10 +16,16 @@
   "keywords": [
     "zksync",
     "zksync-era",
+    "zkstack",
     "aa",
     "account-abstraction",
     "agent",
+    "agent-pay",
     "cli",
+    "local-first",
+    "paymaster",
+    "relay",
+    "sed-lite",
     "wallet",
     "workflow"
   ],

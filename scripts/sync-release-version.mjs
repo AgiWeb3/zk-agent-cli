@@ -2,6 +2,12 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+  releaseNotesRelativeDir,
+  releaseNotesRelativePath as buildReleaseNotesRelativePath,
+  resolveReleaseNotesPath
+} from './release-doc-paths.mjs';
+
 const rootDir = dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = resolve(rootDir, '..');
 
@@ -76,7 +82,7 @@ function printHelp() {
       '  Syncs workspace/package/plugin manifest versions plus current public-version references,',
       '  changelog metadata, and the versioned release-notes scaffold.',
       '  Files updated include README.md, PLANS.md, PROJECT_STATE.md,',
-      '  docs/11-npm-release-gate.md, CHANGELOG.md, and docs/releases/<version>.md.',
+      `  docs/11-npm-release-gate.md, CHANGELOG.md, and ${releaseNotesRelativeDir}/<version>.md.`,
       '',
       'Notes:',
       '  --date only updates the current published-release date references.',
@@ -196,11 +202,11 @@ function formatReleaseNotesTagLines(options) {
 }
 
 function releaseNotesRelativePath(version) {
-  return `./docs/releases/${version}.md`;
+  return buildReleaseNotesRelativePath(version, { dotSlash: true });
 }
 
 function releaseNotesPath(version) {
-  return join(workspaceRoot, 'docs', 'releases', `${version}.md`);
+  return resolveReleaseNotesPath(workspaceRoot, version);
 }
 
 function isDirectExecution(metaUrl) {
@@ -249,6 +255,7 @@ function syncJsonVersions(options) {
 
 export function syncReadmeVersionText(readme, options) {
   let nextReadme = readme;
+  const releaseNotesPathPattern = 'docs\\/(?:history\\/)?releases\\/[^)]+';
 
   nextReadme = replaceOptionalOne(
     nextReadme,
@@ -270,8 +277,10 @@ export function syncReadmeVersionText(readme, options) {
   );
   nextReadme = replaceOptionalOne(
     nextReadme,
-    /- release notes live in \[CHANGELOG\.md\]\(\.\/CHANGELOG\.md\) and \[docs\/releases\/[^)]+\]\(\.\/docs\/releases\/[^)]+\)/,
-    `- release notes live in [CHANGELOG.md](./CHANGELOG.md) and [docs/releases/${options.version}.md](./docs/releases/${options.version}.md)`,
+    new RegExp(
+      `- release notes live in \\[CHANGELOG\\.md\\]\\(\\.\\/CHANGELOG\\.md\\) and \\[${releaseNotesPathPattern}\\]\\(\\.\\/${releaseNotesPathPattern}\\)`
+    ),
+    `- release notes live in [CHANGELOG.md](./CHANGELOG.md) and [${buildReleaseNotesRelativePath(options.version)}](${releaseNotesRelativePath(options.version)})`,
     'README release notes line'
   );
 
@@ -411,7 +420,7 @@ function syncChangelog(options) {
       '',
       'Every shipped version should have:',
       '',
-      '- one versioned release note under `docs/releases/`',
+      `- one versioned release note under \`${releaseNotesRelativeDir}/\``,
       '- one current-release pointer here',
       '- dates/dist-tags aligned with `README.md` and `docs/11-npm-release-gate.md`',
       '',
@@ -515,9 +524,9 @@ function syncReleaseNotes(options) {
       '',
       '## References',
       '',
-      '- [CHANGELOG.md](../../CHANGELOG.md)',
-      '- [docs/11-npm-release-gate.md](../11-npm-release-gate.md)',
-      '- [docs/16-hosted-approval-operated-baseline.md](../16-hosted-approval-operated-baseline.md)',
+      '- [CHANGELOG.md](../../../CHANGELOG.md)',
+      '- [docs/11-npm-release-gate.md](../../11-npm-release-gate.md)',
+      '- [docs/16-hosted-approval-operated-baseline.md](../../16-hosted-approval-operated-baseline.md)',
       ''
     ].join('\n');
     writeText(path, content);
@@ -579,7 +588,7 @@ function main() {
       `  plugin cache version: ${options.pluginCacheVersion}`,
       `  date: ${options.date || '(unchanged)'}`,
       `  changelog: CHANGELOG.md`,
-      `  release notes: docs/releases/${options.version}.md`
+      `  release notes: ${buildReleaseNotesRelativePath(options.version)}`
     ].join('\n') + '\n'
   );
 }

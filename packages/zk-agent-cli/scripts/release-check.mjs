@@ -13,6 +13,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+  releaseFinalReviewsRelativeDir,
+  releaseNotesRelativePath,
+  releaseStageReviewsRelativeDir,
+  resolveReleaseNotesPath
+} from '../../../scripts/release-doc-paths.mjs';
+import { assertNoBrokenMarkdownLinks } from '../../../scripts/check-doc-links.mjs';
+
 const packageDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const workspaceRoot = resolve(packageDir, '../..');
 const packDir = join(packageDir, '.release-pack');
@@ -28,6 +36,12 @@ const standaloneEnvKeys = [
   'ZKSYNC_SYNCSWAP_CLASSIC_FACTORY_ADDRESS',
   'ZKSYNC_SYNCSWAP_ROUTER_ADDRESS'
 ];
+
+export const plansReleaseStageGatePattern =
+  /(?:## Release gates[\s\S]*### Ready for the next RC refresh[\s\S]*validate:release[\s\S]*validate:rc[\s\S]*### Ready for `1\.0\.0`|## Next stable gate[\s\S]*validate:release[\s\S]*validate:rc)/;
+
+export const projectStateReleaseStageAssessmentPattern =
+  /## Snapshot[\s\S]*package stage: `[^`]+`[\s\S]*current focus: (?:(?:final `rc -> 1\.0\.0` closeout|RC closeout)[\s\S]*benchmark-gap assessment[\s\S]*`polygon-agent-cli`[\s\S]*Agent Pay platform planning|post-`1\.0\.0` product-shell tightening[\s\S]*benchmark-gap closure[\s\S]*`polygon-agent-cli`[\s\S]*Agent Pay platform shaping)/;
 
 function readPackageJson() {
   return JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
@@ -93,7 +107,7 @@ function readCleanMachineWalkthroughDoc() {
 }
 
 function readReleaseNotes(version) {
-  return readFileSync(join(workspaceRoot, 'docs', 'releases', `${version}.md`), 'utf8');
+  return readFileSync(resolveReleaseNotesPath(workspaceRoot, version), 'utf8');
 }
 
 function readSkillQuickstart() {
@@ -660,6 +674,7 @@ function assertCurrentVersionDocs({
   releaseGateDoc
 }) {
   const escapedVersion = escapeRegExp(version);
+  const releaseNotesLinkPath = escapeRegExp(releaseNotesRelativePath(version, { dotSlash: true }));
   const releaseStage = version.includes('-rc')
     ? 'rc'
     : version.includes('-beta')
@@ -679,17 +694,17 @@ function assertCurrentVersionDocs({
     ],
     [
       changelog,
-      new RegExp(`- notes: \\[${escapedVersion}\\]\\(\\.\\/docs\\/releases\\/${escapedVersion}\\.md\\)`),
+      new RegExp(`- notes: \\[${escapedVersion}\\]\\(${releaseNotesLinkPath}\\)`),
       'CHANGELOG.md must point at the current versioned release-notes file.'
     ],
     [
       changelog,
       new RegExp(
-        '- `' +
+        '- \\`' +
           escapedVersion +
-          '` \\(\\`[^\\`]+\\`\\) - \\[release notes\\]\\(\\.\\/docs\\/releases\\/' +
-          escapedVersion +
-          '\\.md\\)'
+          '\\` \\(\\`[^\\`]+\\`\\) - \\[release notes\\]\\(' +
+          releaseNotesLinkPath +
+          '\\)'
       ),
       'CHANGELOG.md history must include the current release.'
     ],
@@ -739,6 +754,10 @@ function assertReleaseStageDocs({
   hostedBaselineDoc,
   agentPayDemoDoc
 }) {
+  const releaseStageReviewArtifactPattern = escapeRegExp(
+    `${releaseStageReviewsRelativeDir}/<YYYY-MM-DD>-<wallet>-rc.md`
+  );
+  const releaseFinalReviewDirectoryPattern = escapeRegExp(`${releaseFinalReviewsRelativeDir}/`);
   const requiredChecks = [
     [
       releaseGateDoc,
@@ -752,7 +771,9 @@ function assertReleaseStageDocs({
     ],
     [
       releaseGateDoc,
-      /### Machine-checkable RC subset[\s\S]*pnpm validate:rc[\s\S]*--report-file <path>[\s\S]*pnpm validate:release[\s\S]*smoke:hosted-operated-baseline[\s\S]*smoke:hosted-recovery[\s\S]*auto-detects the newest matching public hosted evidence report[\s\S]*~\/\.zk-agent\/reports\/hosted-operated-baseline\/[\s\S]*--report-file <path>[\s\S]*necessary for ongoing `rc` maintenance[\s\S]*does not replace the real public browser\/manual rehearsal[\s\S]*--save-report[\s\S]*~\/\.zk-agent\/reports\/hosted-operated-baseline\/[\s\S]*### RC review artifact[\s\S]*pnpm review:rc[\s\S]*repo-tracked file[\s\S]*does not promote the package to `1\.0\.0` by itself[\s\S]*docs\/release-stage-reviews\/<YYYY-MM-DD>-<wallet>-rc\.md/,
+      new RegExp(
+        `### Machine-checkable RC subset[\\s\\S]*pnpm validate:rc[\\s\\S]*--report-file <path>[\\s\\S]*pnpm validate:release[\\s\\S]*smoke:hosted-operated-baseline[\\s\\S]*smoke:hosted-recovery[\\s\\S]*auto-detects the newest matching public hosted evidence report[\\s\\S]*~\\/\\.zk-agent\\/reports\\/hosted-operated-baseline\\/[\\s\\S]*--report-file <path>[\\s\\S]*necessary for ongoing \`rc\` maintenance[\\s\\S]*does not replace the real public browser\\/manual rehearsal[\\s\\S]*--save-report[\\s\\S]*~\\/\\.zk-agent\\/reports\\/hosted-operated-baseline\\/[\\s\\S]*### RC review artifact[\\s\\S]*pnpm review:rc[\\s\\S]*repo-tracked file[\\s\\S]*does not promote the package to \`1\\.0\\.0\` by itself[\\s\\S]*${releaseStageReviewArtifactPattern}`
+      ),
       'Release gate doc must keep the machine-checkable RC subset and its manual boundary explicit.'
     ],
     [
@@ -762,7 +783,9 @@ function assertReleaseStageDocs({
     ],
     [
       releaseGateDoc,
-      /### Final release rehearsal artifact[\s\S]*pnpm review:release --write[\s\S]*docs\/release-final-reviews\//,
+      new RegExp(
+        `### Final release rehearsal artifact[\\s\\S]*pnpm review:release --write[\\s\\S]*${releaseFinalReviewDirectoryPattern}`
+      ),
       'Release gate doc must keep the final-release rehearsal artifact explicit.'
     ],
     [
@@ -837,7 +860,7 @@ function assertReleaseStageDocs({
     ],
     [
       plans,
-      /## Release gates[\s\S]*### Ready for the next RC refresh[\s\S]*validate:release[\s\S]*validate:rc[\s\S]*### Ready for `1\.0\.0`/,
+      plansReleaseStageGatePattern,
       'PLANS.md must keep the release-stage gates explicit.'
     ],
     [
@@ -847,7 +870,7 @@ function assertReleaseStageDocs({
     ],
     [
       projectState,
-      /## Snapshot[\s\S]*package stage: `[^`]+`[\s\S]*current focus: (?:final `rc -> 1\.0\.0` closeout|RC closeout)[\s\S]*benchmark-gap assessment[\s\S]*`polygon-agent-cli`[\s\S]*Agent Pay platform planning/,
+      projectStateReleaseStageAssessmentPattern,
       'PROJECT_STATE.md must keep the release-stage assessment explicit.'
     ],
     [
@@ -4575,6 +4598,9 @@ async function main() {
   assertPackageReadme(readme);
   assertRepositoryDocs(rootReadme, quickstart, skillGuide, cleanMachineWalkthroughDoc);
 
+  logReleaseCheckStep('Checking repository markdown link integrity.');
+  assertNoBrokenMarkdownLinks(workspaceRoot);
+
   logReleaseCheckStep('Checking release-stage and hosted-baseline contracts.');
   assertReleaseStageDocs({
     packageReadme: readme,
@@ -4630,4 +4656,6 @@ async function main() {
   process.stdout.write(`Release check passed: ${tarballName}\n`);
 }
 
-await main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await main();
+}

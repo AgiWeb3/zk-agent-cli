@@ -134,7 +134,7 @@ What this adds:
 
 Default output path:
 
-- `docs/release-stage-reviews/<YYYY-MM-DD>-<wallet>-rc.md`
+- `docs/evidence/release-stage-reviews/<YYYY-MM-DD>-<wallet>-rc.md`
 
 ### Gate: `rc -> 1.0.0`
 
@@ -167,14 +167,14 @@ What this adds:
   operator JSON contract source files that define the current public release
   boundary
 - it compares those fingerprints with the newest earlier final-release
-  rehearsal artifact under `docs/release-final-reviews/`
+  rehearsal artifact under `docs/evidence/release-final-reviews/`
 - it makes the "two consecutive final rehearsals without contract churn" gate
   explicit instead of leaving it to reviewer memory
 - it still does not promote the package to `1.0.0` by itself
 
 Default output path:
 
-- `docs/release-final-reviews/<YYYY-MM-DDTHH-mm-ss>-release.md`
+- `docs/evidence/release-final-reviews/<YYYY-MM-DDTHH-mm-ss>-release.md`
 
 ### Not required for `1.0.0`
 
@@ -614,7 +614,7 @@ Only after Gate 0-8 all pass should the actual release happen.
 - [ ] `CHANGELOG.md` points at the current versioned release note
 - [ ] the versioned release note draft input has been regenerated from the
       intended git range when release copy is being refreshed
-- [ ] `docs/releases/<version>.md` exists and is filled in without placeholder text
+- [ ] `docs/history/releases/<version>.md` exists and is filled in without placeholder text
 - [ ] the publish tag matches the intended release stage (`beta` or `rc`)
 - [ ] `latest` is only promoted after post-publish readback succeeds
 - [ ] real `npm publish` executed
@@ -666,9 +666,9 @@ npm dist-tag add zk-agent-cli@<version> latest
 - the active package line and current release-stage judgment live in
   [../PLANS.md](../PLANS.md) and [../PROJECT_STATE.md](../PROJECT_STATE.md)
 - the current RC evidence baseline lives under
-  [release-stage-reviews/README.md](./release-stage-reviews/README.md)
+  [evidence/release-stage-reviews/README.md](./evidence/release-stage-reviews/README.md)
 - the current final-release rehearsal baseline lives under
-  [release-final-reviews/README.md](./release-final-reviews/README.md)
+  [evidence/release-final-reviews/README.md](./evidence/release-final-reviews/README.md)
 - the supported release runtime remains `node >=24` with the
   workspace-declared `pnpm@10.30.3`
 - `release:prepare` is the supported version/doc sync entrypoint before any

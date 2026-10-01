@@ -2,23 +2,23 @@
 
 ## Objective
 
-Ship `zk-agent-cli` from the current `rc` line to `1.0.0` as a
-zkSync-native, local-first CLI with:
+Strengthen `zk-agent-cli` after `1.0.0` into a more competitive
+zkSync-native, local-first product shell with:
 
 - a clear first-run path
 - an obvious post-flagship product surface
 - an Agent Pay story that reads like a product layer, not only local tooling
-- explicit benchmark closure against `polygon-agent-cli` on product packaging,
-  not Polygon-specific vertical parity
+- explicit benchmark closure against `polygon-agent-cli` on product packaging
+  and first-screen clarity, not Polygon-specific vertical parity
 
 ## Current stage
 
 - release stage: `stable`
-- current package line: `0.1.0-rc.9`
+- current package line: `1.0.0`
 - default AA path: `sed-lite`
 - broad DeFi expansion: deferred
-- current work: RC closeout, product-shell tightening, benchmark-gap closure,
-  and Agent Pay platform shaping
+- current work: post-`1.0.0` product-shell tightening, onboarding
+  differentiation, benchmark-gap closure, and Agent Pay platform shaping
 
 ## Landed baseline
 
@@ -79,8 +79,8 @@ zkSync-native, local-first CLI with:
 4. Keep the post-flagship product surface centered on `suite`, while keeping
    `submit` and `workspace` explicit as the current public Agent Pay ingress
    and workbench shortcuts under that broader shell.
-5. Turn the `polygon-agent-cli` comparison into explicit release-critical
-   decisions instead of vague parity language.
+5. Turn the `polygon-agent-cli` comparison into explicit product decisions
+   instead of vague parity language.
 6. Keep Agent Pay moving toward a hosted platform layer without pretending the
    current local request store is already that platform.
 7. Keep release validation, docs, dist-tags, and packaged behavior aligned so
@@ -97,28 +97,30 @@ zkSync-native, local-first CLI with:
   control-plane proof
 - public differentiation versus `polygon-agent-cli` is still clearer in
   engineering terms than in first-screen product terms
-- `1.0.0` still needs one explicit final-stage reviewer judgment
-- the tracked final-release rehearsal series is green again with two
-  consecutive stable artifacts, so the remaining release gap is explicit
-  final-stage judgment rather than release-contract churn
+- root README, package README, npm presentation, and top-level help still need
+  to converge on one sharper market-facing story
 
 ## Release gates
 
 ### Ready for the next RC refresh
 
 - `validate:release` passes
-- `validate:rc` passes
+- `validate:rc` passes whenever hosted approval or relay behavior changes
 - packaged install, flagship path, and hosted approval path stay green
-- README, help, skills, JSON contracts, `PLANS.md`, and `PROJECT_STATE.md`
+- README, package README, help, skills, JSON contracts, `PLANS.md`, and
+  `PROJECT_STATE.md`
   stay aligned on the same product story
 - no known blocker exists on `sed-lite`, `workflow pay`, local recovery, or
   hosted reapprove
 
 ### Ready for `1.0.0`
 
+- historical gate reference: the first stable cut already shipped; keep this
+  section so the packaged release contract and future reviews can compare
+  against the original stable threshold
 - every RC gate remains green across repeated rehearsals
-- the tracked final-release review pair is stable again with two consecutive
-  no-churn artifacts
+- the tracked final-release review pair stays readable as the historical
+  stable-cut evidence set
 - first-run onboarding is short enough for a new public user to understand
   without learning connector or relay internals first
 - the post-flagship product surface centered on `suite` is clear enough to use
@@ -133,7 +135,7 @@ zkSync-native, local-first CLI with:
 
 ## Next execution cycle
 
-### Milestone 1: tighten the product shell
+### Milestone 1: sharpen the first screen
 
 - keep first-run docs/help short
   status: done on the current public shell; keep README/package
@@ -148,6 +150,9 @@ zkSync-native, local-first CLI with:
   command catalog
   status: done; `suite --json` exposes `platformLayer` for wrappers, demos,
   and docs without changing the scoped contract
+- tighten the market-facing message on the first screen
+  status: next; make the zkSync-native, local-first, and Agent Pay value
+  proposition more obvious from npm/README/help without adding new commands
 
 ### Milestone 2: make Agent Pay easier to demo
 
@@ -163,18 +168,24 @@ zkSync-native, local-first CLI with:
   status: done; `workspace`, `handoff`, and `feed` carry additive
   product-layer summaries without changing the stored-request contract
 - make the hosted Agent Pay direction legible without over-claiming
+  status: next; add a clearer integration-facing proof story above the
+  current local-first workbench baseline
 
-### Milestone 3: reduce release drift
+### Milestone 3: tighten benchmark closure
+
+- keep the comparison versus `polygon-agent-cli` anchored in visible product
+  wins instead of internal architecture language
+- make the hosted fallback story feel shorter and more understandable to new
+  users
+- keep the payment-first narrative clearer on the first screen than it is now
+
+### Milestone 4: keep release discipline low-drift
 
 - keep docs, versioning, release notes, and dist-tags synchronized
 - keep packaged validation authoritative
-- keep the tracked final release rehearsal series green while the RC line
-  stays unchanged
-- use `pnpm review:release --write` as the tracked artifact for that final
-  rehearsal series
 - keep state docs short and restart-oriented
 
-## Explicit non-goals for `1.0.0`
+## Current non-goals
 
 - Polygon-specific chain breadth or browser-login semantics
 - Polymarket parity

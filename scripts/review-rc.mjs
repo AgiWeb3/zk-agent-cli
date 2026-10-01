@@ -4,6 +4,11 @@ import fs from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+  releaseStageReviewRelativePath,
+  releaseStageReviewsRelativeDir
+} from './release-doc-paths.mjs';
+
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = resolve(scriptDir, '..');
 const preferredBinDir = dirname(process.execPath);
@@ -26,7 +31,7 @@ function printHelp() {
       'Defaults:',
       '  --wallet defaults to main.',
       '  --relay-url is required because RC review must name the real hosted relay target.',
-      '  --output defaults to docs/release-stage-reviews/<YYYY-MM-DD>-<wallet>-rc.md when --write is used.',
+      `  --output defaults to ${releaseStageReviewsRelativeDir}/<YYYY-MM-DD>-<wallet>-rc.md when --write is used.`,
       '',
       'Notes:',
       '  Use --report-file <path> when you want to pin one exact hosted-operated-baseline evidence artifact.',
@@ -119,7 +124,7 @@ function parseArgs(argv) {
 
 function reviewOutputPath(options) {
   const date = new Date().toISOString().slice(0, 10);
-  const relative = options.output || `docs/release-stage-reviews/${date}-${options.walletName}-rc.md`;
+  const relative = options.output || releaseStageReviewRelativePath(date, options.walletName);
   return resolve(workspaceRoot, relative);
 }
 

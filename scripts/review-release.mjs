@@ -5,6 +5,12 @@ import fs from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import {
+  releaseFinalReviewRelativePath,
+  releaseFinalReviewsRelativeDir,
+  resolveReleaseFinalReviewsDir
+} from './release-doc-paths.mjs';
+
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const workspaceRoot = resolve(scriptDir, '..');
 const preferredBinDir = dirname(process.execPath);
@@ -69,8 +75,8 @@ function printHelp() {
       '  4. Writes one repo-tracked final-release rehearsal artifact when --write is used.',
       '',
       'Defaults:',
-      '  --output defaults to docs/release-final-reviews/<YYYY-MM-DDTHH-mm-ss>-release.md when --write is used.',
-      '  --previous defaults to the newest earlier artifact under docs/release-final-reviews/.',
+      `  --output defaults to ${releaseFinalReviewsRelativeDir}/<YYYY-MM-DDTHH-mm-ss>-release.md when --write is used.`,
+      `  --previous defaults to the newest earlier artifact under ${releaseFinalReviewsRelativeDir}/.`,
       '',
       'Notes:',
       '  This script does not promote the package to 1.0.0 by itself.',
@@ -159,7 +165,7 @@ function formatPnpmReviewCommand(options, write) {
 
 function reviewOutputPath(options) {
   const stamp = new Date().toISOString().replace(/:/g, '-').replace(/\..+$/, '');
-  const relativePath = options.output || `docs/release-final-reviews/${stamp}-release.md`;
+  const relativePath = options.output || releaseFinalReviewRelativePath(stamp);
   return resolve(workspaceRoot, relativePath);
 }
 
@@ -249,7 +255,7 @@ function extractEmbeddedMetadata(markdown) {
 }
 
 function releaseReviewDirectory() {
-  return join(workspaceRoot, 'docs', 'release-final-reviews');
+  return resolveReleaseFinalReviewsDir(workspaceRoot);
 }
 
 function locatePreviousArtifact(options, currentOutputPath) {

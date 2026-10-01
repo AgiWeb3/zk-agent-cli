@@ -4,7 +4,7 @@ Public release index for `zk-agent-cli`.
 
 Every shipped version should have:
 
-- one versioned release note under `docs/releases/`
+- one versioned release note under `docs/history/releases/`
 - one current-release pointer here
 - dates/dist-tags aligned with `README.md` and `docs/11-npm-release-gate.md`
 
@@ -14,24 +14,24 @@ Every shipped version should have:
 - version: `1.0.0`
 - date: `2026-09-29`
 - dist-tags: `beta -> 0.1.0-beta.11`, `latest -> 1.0.0`
-- notes: [1.0.0](./docs/releases/1.0.0.md)
+- notes: [1.0.0](./docs/history/releases/1.0.0.md)
 <!-- release-current:end -->
 
 ## History
 
 <!-- release-history:start -->
-- `1.0.0` (`2026-09-29`) - [release notes](./docs/releases/1.0.0.md)
-- `0.1.0-rc.9` (`2026-09-28`) - [release notes](./docs/releases/0.1.0-rc.9.md)
-- `0.1.0-rc.8` (`2026-09-21`) - [release notes](./docs/releases/0.1.0-rc.8.md)
-- `0.1.0-rc.7` (`2026-09-15`) - [release notes](./docs/releases/0.1.0-rc.7.md)
-- `0.1.0-rc.6` (`2026-09-14`) - [release notes](./docs/releases/0.1.0-rc.6.md)
-- `0.1.0-rc.5` (`2026-09-12`) - [release notes](./docs/releases/0.1.0-rc.5.md)
-- `0.1.0-rc.4` (`2026-09-09`) - [release notes](./docs/releases/0.1.0-rc.4.md)
-- `0.1.0-rc.3` (`2026-09-05`) - [release notes](./docs/releases/0.1.0-rc.3.md)
-- `0.1.0-rc.2` (`2026-09-03`) - [release notes](./docs/releases/0.1.0-rc.2.md)
-- `0.1.0-rc.1` (`2026-09-01`) - [release notes](./docs/releases/0.1.0-rc.1.md)
-- `0.1.0-rc.0` (`2026-08-30`) - [release notes](./docs/releases/0.1.0-rc.0.md)
-- `0.1.0-beta.11` (`2026-08-27`) - [release notes](./docs/releases/0.1.0-beta.11.md)
-- `0.1.0-beta.10` (`2026-08-23`) - [release notes](./docs/releases/0.1.0-beta.10.md)
-- `0.1.0-beta.9` (`2026-08-15`) - [release notes](./docs/releases/0.1.0-beta.9.md)
+- `1.0.0` (`2026-09-29`) - [release notes](./docs/history/releases/1.0.0.md)
+- `0.1.0-rc.9` (`2026-09-28`) - [release notes](./docs/history/releases/0.1.0-rc.9.md)
+- `0.1.0-rc.8` (`2026-09-21`) - [release notes](./docs/history/releases/0.1.0-rc.8.md)
+- `0.1.0-rc.7` (`2026-09-15`) - [release notes](./docs/history/releases/0.1.0-rc.7.md)
+- `0.1.0-rc.6` (`2026-09-14`) - [release notes](./docs/history/releases/0.1.0-rc.6.md)
+- `0.1.0-rc.5` (`2026-09-12`) - [release notes](./docs/history/releases/0.1.0-rc.5.md)
+- `0.1.0-rc.4` (`2026-09-09`) - [release notes](./docs/history/releases/0.1.0-rc.4.md)
+- `0.1.0-rc.3` (`2026-09-05`) - [release notes](./docs/history/releases/0.1.0-rc.3.md)
+- `0.1.0-rc.2` (`2026-09-03`) - [release notes](./docs/history/releases/0.1.0-rc.2.md)
+- `0.1.0-rc.1` (`2026-09-01`) - [release notes](./docs/history/releases/0.1.0-rc.1.md)
+- `0.1.0-rc.0` (`2026-08-30`) - [release notes](./docs/history/releases/0.1.0-rc.0.md)
+- `0.1.0-beta.11` (`2026-08-27`) - [release notes](./docs/history/releases/0.1.0-beta.11.md)
+- `0.1.0-beta.10` (`2026-08-23`) - [release notes](./docs/history/releases/0.1.0-beta.10.md)
+- `0.1.0-beta.9` (`2026-08-15`) - [release notes](./docs/history/releases/0.1.0-beta.9.md)
 <!-- release-history:end -->

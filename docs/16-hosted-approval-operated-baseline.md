@@ -256,7 +256,7 @@ The following shapes are outside the current supported baseline:
 
 ## Relationship to Existing Docs
 
-- [12-hosted-relay-prototype.md](./12-hosted-relay-prototype.md)
+- [archive/12-hosted-relay-prototype.md](./archive/12-hosted-relay-prototype.md)
   explains how the current prototype works and how to validate it
 - [10-operator-json-contract.md](./10-operator-json-contract.md)
   defines the stable machine-readable relay and recovery surfaces

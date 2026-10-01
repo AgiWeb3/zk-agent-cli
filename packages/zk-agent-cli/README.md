@@ -1,12 +1,19 @@
 # zk-agent-cli
 
-`zk-agent-cli` is the packaged terminal CLI for the default zk-agent product path on
-zkSync Era and zkSync Sepolia.
+`zk-agent-cli` is the packaged terminal CLI for the default zk-agent product
+path on zkSync Era and zkSync Sepolia.
 
 This is the packaged CLI manual for the public product shell:
 `start -> next -> wallet create/reapprove -> next -> pay -> suite`,
 with `submit`, `workspace`, `handoff`, and `feed` as the current Agent Pay
 shortcuts.
+
+For npm users evaluating it quickly, the product claim is simple:
+
+- keep wallet and session control local-first
+- keep the default execution path zkSync-native and `sed-lite`-first
+- keep Agent Pay request follow-up on the same runtime instead of splitting it
+  into another product
 
 ## Why This CLI Exists
 
@@ -23,6 +30,14 @@ shortcuts.
 - one Agent Pay layer that stays attached to the same wallet runtime instead
   of splitting into a separate product
 
+## Why It Is Competitive
+
+- stronger zkSync-native wallet/session posture than a generic multichain CLI
+- clearer recovery story when approval, signer state, or remote-browser access
+  is the real blocker
+- a payment-first shell that can grow into Agent Pay instead of forcing a
+  separate workflow surface first
+
 ## Best Fit
 
 - local-first wallet and session control on zkSync is the real need
@@ -36,6 +51,13 @@ shortcuts.
 - hosted relay is still the fallback path, not the default onboarding story
 - Agent Pay is a local-first workbench today, not yet a hosted multi-tenant
   control plane
+
+## What Gets Better Next
+
+- make the first-screen npm story even shorter and more market-facing
+- give Agent Pay a clearer integration-facing and hosted-direction proof
+- keep making the zkSync-native and local-first value proposition more obvious
+  beside `polygon-agent-cli` and generic multichain CLIs
 
 Use:
 
