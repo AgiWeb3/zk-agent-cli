@@ -3,7 +3,15 @@
 This document defines the shortest current product demo for Agent Pay in
 `zk-agent-cli`.
 
-It is the current public Agent Pay story for `1.0.0` readiness.
+Use this document when you need the product story, demo route, or public
+boundary for Agent Pay.
+
+Do not use this document as the architecture source of truth. For package
+boundaries, service layering, and long-term platform design, use
+[18-agent-pay-architecture.md](./18-agent-pay-architecture.md).
+
+This is the current public Agent Pay story on the stable line and the
+`1.0.1` patch scope.
 
 It is not a claim that Agent Pay is already a hosted control plane.
 
@@ -19,12 +27,14 @@ attached to the same zkSync wallet runtime:
 
 The public shell for that story is:
 
-`submit -> next -> approval -> workspace -> handoff -> feed`
+`submit -> payment next -> approval -> workspace -> handoff -> feed`
 
 ## Use this demo when
 
 Use this demo when:
 
+- you already proved the first direct send path or already know execution
+  alone is not the whole question
 - execution is no longer the whole story
 - you need a durable payment request before or after the write path
 - you need one current operator workbench plus export surfaces around the same
@@ -65,6 +75,23 @@ The current Agent Pay product claim is:
 - one cross-request workbench on the same runtime
 - stable handoff and feed exports for external agents, dashboards, or
   backends
+
+## Current hosted-preview proof
+
+The current public hosted-preview proof above that same request/export layer
+is:
+
+```bash
+zk-agent payment publish --public-base-url <https-url>
+zk-agent payment serve --public-origin <https-url>
+```
+
+Interpret it this way:
+
+- `payment publish` is the static half of the proof
+- `payment serve` is the hosted half of the proof
+- this proves one operator-controlled hosted-preview boundary, not a
+  multi-tenant control plane
 
 ## Current boundary
 

@@ -6,6 +6,17 @@ This document is the architectural source of truth for the Agent Pay layer in
 It exists to prevent drift while the project evolves from a local-first CLI
 payment primitive into a broader Agent Pay platform.
 
+Use this document when deciding package boundaries, service layering, or what
+must stay inside the Agent Pay domain.
+
+Do not use this document as the first-run product story. For the public
+front-door path, use:
+
+- [README.md](../README.md)
+- [packages/zk-agent-cli/README.md](../packages/zk-agent-cli/README.md)
+- [skills/QUICKSTART.md](../skills/QUICKSTART.md)
+- [20-agent-pay-demo-narrative.md](./20-agent-pay-demo-narrative.md)
+
 Use this document when deciding:
 
 - what belongs in `agent-pay` versus `agent-core`
@@ -13,6 +24,14 @@ Use this document when deciding:
 - how payment records should relate to wallets, workflow, relay, and providers
 - which future refactors are required before the platform layer is considered
   stable
+
+Current public product shell, before the architecture details:
+
+- first proof stays `setup -> start -> wallet create --await-local -> next -> pay`
+- Agent Pay stays `submit -> payment next -> approval -> workspace -> handoff -> feed`
+- current public hosted-preview proof stays
+  `payment publish -> payment serve`
+- this document exists to keep the implementation behind that shell coherent
 
 ## Status
 
@@ -53,6 +72,16 @@ Current implementation status:
   later external dashboard, agent, or backend can ingest one stable batch
   contract instead of rebuilding it from `report`, `queue`, and repeated
   per-request `handoff` reads
+- the current `workspace`, `handoff`, and `feed` surfaces now also expose one
+  shared integration-layer preview so the operator-controlled hosted direction
+  is explicit without claiming a hosted control plane yet
+- a first static publish surface now exists through `zk-agent payment publish`
+  so the current `workspace` / `feed` / `handoff` bundle can be materialized
+  as one hostable export directory with stable JSON contracts plus a simple
+  static entrypoint
+- a first hosted preview surface now exists through `zk-agent payment serve`
+  so that same export bundle can be served from one operator-controlled
+  endpoint without inventing a control plane first
 - a first dedicated payment-approval inspection surface now exists through
   `zk-agent payment approval`
 - a first dedicated local approval-orchestration write surface now exists
@@ -112,7 +141,9 @@ That means:
 
 The public product split must stay explicit:
 
-- `workflow pay` remains the default direct execution surface for "send value now"
+- `pay` remains the public direct execution surface for "send value now"
+- `workflow pay` remains the scoped workflow execution form behind that public
+  surface
 - `payment` is the request, follow-up, export, and repair layer around that
   execution surface
 - `submit` / `workspace` / `handoff` / `feed` are the current public Agent
@@ -120,6 +151,26 @@ The public product split must stay explicit:
   `payment handoff` / `payment feed` remain the scoped subcommands
 - the eventual write path still resolves back to execution adapters such as
   `workflow pay` or `send-token`
+
+Current hosted-direction rule:
+
+- today, stable `workspace`, `feed`, and `handoff` exports may be consumed by
+  an external dashboard, agent, or backend on the same runtime or one
+  operator-controlled host, `payment publish` may snapshot those same
+  contracts into one static export bundle, and `payment serve` may host that
+  bundle from one operator-controlled endpoint
+- the repeated hosted-preview proof command for that current direction is
+  `smoke:payment-hosted-preview`, which validates `/health`,
+  `manifest.json`, `workspace.json`, `feed.json`, and one published handoff
+  from the advertised public URL
+- the current saved public proof is the repeated run against
+  `https://zk.frp.meroar.fun`, recorded at
+  `~/.zk-agent/reports/payment-hosted-preview/2026-10-02T10-48-12.949Z-zk.frp.meroar.fun.json`
+- next, preserve that public hosted-preview proof while growing toward
+  clearer hosted platform semantics and multi-tenant persistence
+- do not describe that as a hosted multi-tenant control plane until
+  multi-tenant persistence, service boundaries, and control-plane semantics
+  actually exist
 
 Do not let `payment` drift into a second competing direct-send surface. The
 product rule is execution path first, request layer around it.

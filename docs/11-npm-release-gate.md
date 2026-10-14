@@ -3,6 +3,16 @@
 This checklist is the release gate for current beta, rc, or stable cuts of
 `zk-agent-cli`.
 
+Do not use this document as the public product story or onboarding guide. For
+the front-door product shell, use:
+
+- [README.md](../README.md)
+- [packages/zk-agent-cli/README.md](../packages/zk-agent-cli/README.md)
+- [skills/QUICKSTART.md](../skills/QUICKSTART.md)
+
+Use this document only when the question is release safety, release evidence,
+or publish gating.
+
 If you only need the short operator runbook and current command order, use
 [17-release-checklist.md](./17-release-checklist.md) or
 `pnpm release:checklist`.
@@ -29,13 +39,15 @@ This gate now serves two related but distinct decisions:
 
 Current judgment:
 
-- `zk-agent-cli` is already on the `rc` track
-- the current release-stage decision is no longer `beta -> rc`
-- the next release-stage decision is `rc -> 1.0.0`
-- the project is not ready to claim `1.0.0` yet without a fresh final-cut
-  decision and final-release evidence
+- `1.0.1` is already shipped as the current stable line
+- the active release question is no longer `beta -> rc` or `rc -> 1.0.0`
+- the next planned stable-line cut is the `1.0.2` patch scope
+- the `rc` sections below remain as historical gate context and as supported
+  maintenance flow when older RC evidence still matters
+- the current stable-line question is narrower: can the next cut be published
+  safely without drifting from the shipped public shell or machine contract
 
-Why it can now claim `rc` but not `1.0.0`:
+Historical reason it could claim `rc` before `1.0.0`:
 
 - one canonical operator path is now aligned across the root README, package
   README, CLI help, skills, and the machine-readable onboarding/workflow
@@ -46,7 +58,18 @@ Why it can now claim `rc` but not `1.0.0`:
   `release:prepare`, `validate:release`, `validate:rc`, and `review:rc`
 - the public machine-readable JSON contracts are now explicit release
   boundaries under `release:check`
-- the remaining release-stage gap is now only `rc -> 1.0.0`
+- that remaining release-stage gap is now historical because `1.0.0` has
+  already shipped
+
+Current stable-line interpretation after `1.0.1`:
+
+- keep `validate:release` as the minimum machine gate
+- add `review:release --write` when the cut needs one tracked stable-line
+  rehearsal artifact
+- add `smoke:payment-hosted-preview` only when the public Agent Pay hosted
+  preview is part of the release claim
+- use the `rc` sections below only when an RC-era hosted-approval evidence
+  question still needs to be reopened
 
 For the current hosted deployment boundary, see
 [16-hosted-approval-operated-baseline.md](./16-hosted-approval-operated-baseline.md).
@@ -145,11 +168,12 @@ Do not move from `rc` to `1.0.0` until all of the following are true:
 
 - every `rc` gate remains closed under repeated real release validation
 - at least one additional zkSync-native product slice exists beyond the current
-  flagship `workflow pay` path
+  public flagship `pay` path
 - two consecutive end-to-end release rehearsals complete without public
   contract churn
 - no known release-blocking issue remains on packaged install, local-first
-  wallet bootstrap/recovery, hosted approval, or flagship `workflow pay`
+  wallet bootstrap/recovery, hosted approval, or the flagship `pay` /
+  scoped `workflow pay` path
 
 ### Final release rehearsal artifact
 
@@ -298,7 +322,7 @@ Before release, it must cover:
 - [ ] prerequisites
 - [ ] installation paths: `npx` and `npm install -g`
 - [ ] the shortest success path:
-      `setup -> next -> wallet create/reapprove -> next -> workflow pay`
+      `setup -> start -> wallet create --await-local -> next -> pay`
 - [ ] the local storage path `~/.zk-agent/`
 - [ ] the minimum required environment variables, or when `.env` / RPC values
       are actually needed

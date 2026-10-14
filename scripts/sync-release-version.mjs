@@ -317,32 +317,35 @@ function syncPlansVersionReferences(version) {
   writeText(plansPath, syncPlansVersionText(plans, version));
 }
 
-function syncProjectStateVersionReferences(options) {
-  const projectStatePath = join(workspaceRoot, 'PROJECT_STATE.md');
-  let projectState = readText(projectStatePath);
-
-  projectState = replaceOne(
+export function syncProjectStateVersionText(projectState, options) {
+  let nextProjectState = replaceOne(
     projectState,
-    /- package stage: `[^`]+`/,
-    `- package stage: \`${options.version}\``,
-    'PROJECT_STATE package stage line'
+    /- (?:package stage|current stable release): `[^`]+`/,
+    `- current stable release: \`${options.version}\``,
+    'PROJECT_STATE current stable release line'
   );
   if (options.date) {
-    projectState = replaceOne(
-      projectState,
+    nextProjectState = replaceOne(
+      nextProjectState,
       /- updated: `[^`]+`/,
       `- updated: \`${options.date}\``,
       'PROJECT_STATE updated date line'
     );
   }
-  projectState = replaceOptionalOne(
-    projectState,
+  nextProjectState = replaceOptionalOne(
+    nextProjectState,
     /\/Users\/mac\/\.codex\/plugins\/cache\/personal\/zk-agent-cli\/[^`]+`,/,
     `/Users/mac/.codex/plugins/cache/personal/zk-agent-cli/${options.pluginCacheVersion}\`,`,
     'PROJECT_STATE plugin cache path'
   );
 
-  writeText(projectStatePath, projectState);
+  return nextProjectState;
+}
+
+function syncProjectStateVersionReferences(options) {
+  const projectStatePath = join(workspaceRoot, 'PROJECT_STATE.md');
+  const projectState = readText(projectStatePath);
+  writeText(projectStatePath, syncProjectStateVersionText(projectState, options));
 }
 
 function syncReleaseGateReferences(options) {

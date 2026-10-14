@@ -9,27 +9,30 @@ import {
 test('release-check accepts the stable PLANS gate wording', () => {
   const plans = `# zk-agent-cli Plan
 
-## Current stage
+## Current baseline
 
-- release stage: \`stable\`
+- \`validate:release\` is the stable-line minimum machine gate
 
-## Next stable gate
+## Default restart checks
 
-- \`validate:release\` passes
-- \`validate:rc\` passes whenever hosted approval or relay behavior changes
+- public-shell or packaged-surface changes:
+  \`pnpm validate:release\`
+- hosted-approval behavior changes:
+  \`pnpm validate:rc\`
 `;
 
   assert.match(plans, plansReleaseStageGatePattern);
 });
 
-test('release-check accepts the post-1.0.0 PROJECT_STATE focus wording', () => {
+test('release-check accepts the stable-line PROJECT_STATE focus wording', () => {
   const projectState = `# zk-agent-cli Project State
 
 ## Snapshot
 
-- package stage: \`1.0.0\`
-- current focus: post-\`1.0.0\` product-shell tightening, benchmark-gap closure
-  versus \`polygon-agent-cli\`, and Agent Pay platform shaping
+- current stable release: \`1.0.1\`
+- next patch target: \`1.0.2\`
+- current focus: tighten the public shell, keep release/docs low-drift, and
+  make the Agent Pay hosted-preview proof easier to understand
 `;
 
   assert.match(projectState, projectStateReleaseStageAssessmentPattern);

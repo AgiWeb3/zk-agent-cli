@@ -1,10 +1,13 @@
 import { randomBytes } from 'node:crypto';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 
 import { Command } from 'commander';
 
 import {
   AgentError,
   loadWalletSession,
+  storageDir,
 } from '@zk-agent/agent-core';
 import {
   buildStoredPaymentRequestsDashboard,
@@ -73,6 +76,8 @@ import {
   buildPaymentHistoryRecommendedCommand,
   buildPaymentIntentRecommendedCommand,
   buildPaymentPartiesRecommendedCommand,
+  buildPaymentPublishRecommendedCommand,
+  buildPaymentServeRecommendedCommand,
   buildPaymentListRecommendedCommand,
   buildPaymentQueueRecommendedCommand,
   buildPaymentQuoteRecommendedCommand,
@@ -95,6 +100,7 @@ import {
   buildSendTokenRecommendedCommand,
   buildWorkflowPayRecommendedCommand
 } from '../lib/recommended-commands.js';
+import { startStaticServer } from '../lib/static-server.js';
 import { resolveRequiredTokenInput } from '../lib/token-input.js';
 
 interface PaymentCreateOptions {
@@ -154,6 +160,47 @@ interface PaymentWorkspaceOptions {
   walletLimit?: string;
   activityLimit?: string;
   feedLimit?: string;
+}
+
+interface PaymentPublishOptions extends PaymentWorkspaceOptions {
+  dir?: string;
+  publicBaseUrl?: string;
+}
+
+interface PaymentServeOptions extends PaymentWorkspaceOptions {
+  dir?: string;
+  host?: string;
+  port?: string;
+  publicOrigin?: string;
+}
+
+type PaymentServePublicOriginSource = 'configured' | 'bind-origin-default';
+
+interface PaymentPublishLoadedData {
+  outputDir: string;
+  workspace: PaymentRequestsWorkspaceView;
+  requests: PaymentRequestRecord[];
+  handoffResults: Array<{
+    paymentRequest: PaymentRequestRecord;
+    executionPlan: PaymentExecutionPlan;
+    handoff: PaymentRequestHandoffView;
+  }>;
+}
+
+interface PaymentPublishBundleHandoffPayload {
+  requestId: string;
+  status: PaymentRequestStatus;
+  relativePath: string;
+  payload: unknown;
+}
+
+interface PaymentPublishBundle {
+  outputDir: string;
+  publicBaseUrl: string | null;
+  workspacePayload: unknown;
+  feedPayload: unknown;
+  handoffPayloads: PaymentPublishBundleHandoffPayload[];
+  manifest: PaymentPublishManifest;
 }
 
 interface PaymentApprovalOptions {
@@ -793,7 +840,7 @@ type AgentPayProductLayerSurface = 'workspace' | 'handoff' | 'feed';
 function buildAgentPayProductLayer(surface: AgentPayProductLayerSurface) {
   return {
     stage: 'local-first-workbench',
-    publicShell: 'submit -> next -> approval -> workspace -> handoff -> feed',
+    publicShell: 'submit -> payment next -> approval -> workspace -> handoff -> feed',
     productClaim:
       'compact ingress, wallet-aware follow-up, one cross-request workspace, and stable exports',
     surfaceRole:
@@ -808,6 +855,589 @@ function buildAgentPayProductLayer(surface: AgentPayProductLayerSurface) {
   } as const;
 }
 
+function buildAgentPayIntegrationLayer() {
+  return {
+    stage: 'operator-controlled-export',
+    currentMode: 'same-runtime, static export, or operator-controlled hosted preview',
+    currentProof:
+      'stable workspace/feed/handoff JSON can already be published and served as a static bundle for external dashboards, agents, or backends from the same runtime or one operator-controlled host',
+    workbenchSurface: buildWorkspaceRecommendedCommand(),
+    singleRequestSurface: buildHandoffRecommendedCommand('<request-id>'),
+    batchSurface: buildFeedRecommendedCommand(),
+    publishSurface: buildPaymentPublishRecommendedCommand(),
+    serveSurface: buildPaymentServeRecommendedCommand(),
+    nextHostedStep:
+      'prove the served static workspace/feed/handoff bundle behind one externally reachable operator URL before adding multi-tenant persistence',
+    boundary: 'not yet a hosted multi-tenant control plane'
+  } as const;
+}
+
+interface PaymentPublishArtifactLink {
+  path: string;
+  publicUrl: string | null;
+}
+
+interface PaymentPublishManifest {
+  format: 'zk-agent-payment-publish-manifest';
+  version: 1;
+  generatedAt: string;
+  source: 'local-first';
+  mode: 'operator-controlled-static-export';
+  productLayer: ReturnType<typeof buildAgentPayProductLayer>;
+  integrationLayer: ReturnType<typeof buildAgentPayIntegrationLayer>;
+  filters: {
+    walletName: string | null;
+    status: PaymentRequestStatus | null;
+    recentActivityLimit: number | null;
+    queueLimit: number | null;
+    walletLimit: number | null;
+    feedLimit: number | null;
+  };
+  summary: {
+    totalRequests: number;
+    workspaceRequests: number;
+    feedItems: number;
+    queueItems: number;
+    recentActivityCount: number;
+    handoffCount: number;
+  };
+  output: {
+    directory: string;
+    publicBaseUrl: string | null;
+  };
+  entrypoints: {
+    index: PaymentPublishArtifactLink;
+    manifest: PaymentPublishArtifactLink;
+    workspace: PaymentPublishArtifactLink;
+    feed: PaymentPublishArtifactLink;
+    handoffs: PaymentPublishArtifactLink;
+  };
+  handoffs: Array<{
+    requestId: string;
+    status: PaymentRequestStatus;
+    path: string;
+    publicUrl: string | null;
+  }>;
+}
+
+function sanitizePublishSegment(value: string): string {
+  const normalized = value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return normalized || 'all';
+}
+
+function defaultPaymentPublishDir(
+  filters: Pick<PaymentRequestsWorkspaceView['filters'], 'walletName' | 'status'>
+): string {
+  const generatedAt = new Date().toISOString().replace(/[:]/g, '-');
+  const walletSegment = sanitizePublishSegment(filters.walletName || 'all-wallets');
+  const statusSegment = sanitizePublishSegment(filters.status || 'all-statuses');
+  return path.join(
+    storageDir(),
+    'exports',
+    'agent-pay',
+    `${generatedAt}-${walletSegment}-${statusSegment}`
+  );
+}
+
+function resolvePaymentPublishDir(
+  dir: string | undefined,
+  filters: Pick<PaymentRequestsWorkspaceView['filters'], 'walletName' | 'status'>
+): string {
+  const trimmed = dir?.trim();
+  return trimmed ? path.resolve(trimmed) : defaultPaymentPublishDir(filters);
+}
+
+function resolvePaymentPublishPublicBaseUrl(value: string | undefined): string | null {
+  return resolvePaymentAbsoluteHttpUrl(
+    value,
+    '--public-base-url',
+    'PAYMENT_PUBLISH_PUBLIC_BASE_URL_INVALID'
+  );
+}
+
+function resolvePaymentServePublicOrigin(value: string | undefined): string | null {
+  return resolvePaymentAbsoluteHttpUrl(
+    value,
+    '--public-origin',
+    'PAYMENT_SERVE_PUBLIC_ORIGIN_INVALID'
+  );
+}
+
+function resolvePaymentAbsoluteHttpUrl(
+  value: string | undefined,
+  optionLabel: string,
+  errorCode: string
+): string | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new AgentError(
+      errorCode,
+      `Invalid ${optionLabel} value: ${value}. Use an absolute http(s) URL.`
+    );
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new AgentError(
+      errorCode,
+      `Invalid ${optionLabel} value: ${value}. Use an absolute http(s) URL.`
+    );
+  }
+
+  return parsed.href.replace(/\/+$/, '');
+}
+
+function paymentPublicOriginLooksLocal(origin: string): boolean {
+  try {
+    const { hostname } = new URL(origin);
+    return (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '0.0.0.0' ||
+      hostname === '::1' ||
+      hostname === '[::1]'
+    );
+  } catch {
+    return false;
+  }
+}
+
+function resolvePaymentServePort(value: string | undefined): number {
+  const parsed = Number.parseInt(value?.trim() || '4495', 10);
+  if (!Number.isInteger(parsed) || parsed < 0 || parsed > 65535) {
+    throw new AgentError(
+      'PAYMENT_SERVE_PORT_INVALID',
+      `Invalid payment serve port: ${value}. Use an integer between 0 and 65535.`
+    );
+  }
+
+  return parsed;
+}
+
+function buildPaymentPublishArtifactLink(
+  relativePath: string,
+  publicBaseUrl: string | null
+): PaymentPublishArtifactLink {
+  const normalizedPath = relativePath.replace(/\\/g, '/');
+  return {
+    path: normalizedPath,
+    publicUrl: publicBaseUrl ? `${publicBaseUrl}/${normalizedPath}` : null
+  };
+}
+
+async function writePublishJsonFile(filePath: string, payload: unknown): Promise<void> {
+  await mkdir(path.dirname(filePath), { recursive: true, mode: 0o700 });
+  await writeFile(filePath, `${JSON.stringify(payload, null, 2)}\n`, { mode: 0o600 });
+}
+
+async function writePublishTextFile(filePath: string, content: string): Promise<void> {
+  await mkdir(path.dirname(filePath), { recursive: true, mode: 0o700 });
+  await writeFile(filePath, content, { mode: 0o600 });
+}
+
+function resolvePaymentPublishSelection(options: PaymentWorkspaceOptions): {
+  walletName?: string;
+  status?: PaymentRequestStatus;
+  queueLimit?: number;
+  walletLimit?: number;
+  recentActivityLimit?: number;
+  feedLimit?: number;
+} {
+  return {
+    walletName: options.wallet,
+    status: options.status ? resolvePaymentStatus(options.status) : undefined,
+    queueLimit: resolvePositiveInteger(options.queueLimit, '--queue-limit'),
+    walletLimit: resolvePositiveInteger(options.walletLimit, '--wallet-limit'),
+    recentActivityLimit: resolvePositiveInteger(options.activityLimit, '--activity-limit'),
+    feedLimit: resolvePositiveInteger(options.feedLimit, '--feed-limit')
+  };
+}
+
+async function loadPaymentPublishData(input: {
+  walletName?: string;
+  status?: PaymentRequestStatus;
+  queueLimit?: number;
+  walletLimit?: number;
+  recentActivityLimit?: number;
+  feedLimit?: number;
+  dir?: string;
+}): Promise<PaymentPublishLoadedData> {
+  const workspaceResult = await buildStoredPaymentRequestsWorkspace({
+    walletName: input.walletName,
+    status: input.status,
+    queueLimit: input.queueLimit,
+    walletLimit: input.walletLimit,
+    recentActivityLimit: input.recentActivityLimit,
+    feedLimit: input.feedLimit
+  });
+  const requests = await listStoredPaymentRequests({
+    walletName: input.walletName,
+    status: input.status
+  });
+  const handoffResults = await Promise.all(
+    requests.map((record) => getStoredPaymentRequestHandoff(record.requestId))
+  );
+
+  return {
+    outputDir: resolvePaymentPublishDir(input.dir, workspaceResult.workspace.filters),
+    workspace: workspaceResult.workspace,
+    requests,
+    handoffResults
+  };
+}
+
+function buildPaymentPublishBundle(input: {
+  data: PaymentPublishLoadedData;
+  publicBaseUrl: string | null;
+}): PaymentPublishBundle {
+  const workspaceRelativePath = 'workspace.json';
+  const feedRelativePath = 'feed.json';
+  const manifestRelativePath = 'manifest.json';
+  const indexRelativePath = 'index.html';
+  const handoffsRelativeDir = 'handoffs';
+  const workspacePayload = buildPublishedWorkspacePayload(input.data.workspace);
+  const feedPayload = buildPublishedFeedPayload(input.data.workspace.feed);
+  const handoffPayloads = input.data.handoffResults.map((result) => {
+    const relativePath = `${handoffsRelativeDir}/${result.paymentRequest.requestId}.json`;
+    return {
+      requestId: result.paymentRequest.requestId,
+      status: result.paymentRequest.settlement.status,
+      relativePath,
+      payload: buildPublishedHandoffPayload(result)
+    };
+  });
+
+  const manifest: PaymentPublishManifest = {
+    format: 'zk-agent-payment-publish-manifest',
+    version: 1,
+    generatedAt: new Date().toISOString(),
+    source: 'local-first',
+    mode: 'operator-controlled-static-export',
+    productLayer: buildAgentPayProductLayer('workspace'),
+    integrationLayer: buildAgentPayIntegrationLayer(),
+    filters: {
+      walletName: input.data.workspace.filters.walletName,
+      status: input.data.workspace.filters.status,
+      recentActivityLimit: input.data.workspace.filters.recentActivityLimit,
+      queueLimit: input.data.workspace.filters.queueLimit,
+      walletLimit: input.data.workspace.filters.walletLimit,
+      feedLimit: input.data.workspace.filters.feedLimit
+    },
+    summary: {
+      totalRequests: input.data.requests.length,
+      workspaceRequests: input.data.workspace.summary.totalRequests,
+      feedItems: input.data.workspace.feed.items.length,
+      queueItems: input.data.workspace.queue.items.length,
+      recentActivityCount: input.data.workspace.summary.recentActivityCount,
+      handoffCount: handoffPayloads.length
+    },
+    output: {
+      directory: input.data.outputDir,
+      publicBaseUrl: input.publicBaseUrl
+    },
+    entrypoints: {
+      index: buildPaymentPublishArtifactLink(indexRelativePath, input.publicBaseUrl),
+      manifest: buildPaymentPublishArtifactLink(manifestRelativePath, input.publicBaseUrl),
+      workspace: buildPaymentPublishArtifactLink(workspaceRelativePath, input.publicBaseUrl),
+      feed: buildPaymentPublishArtifactLink(feedRelativePath, input.publicBaseUrl),
+      handoffs: buildPaymentPublishArtifactLink(`${handoffsRelativeDir}/`, input.publicBaseUrl)
+    },
+    handoffs: handoffPayloads.map((entry) => ({
+      requestId: entry.requestId,
+      status: entry.status,
+      path: entry.relativePath,
+      publicUrl: buildPaymentPublishArtifactLink(entry.relativePath, input.publicBaseUrl).publicUrl
+    }))
+  };
+
+  return {
+    outputDir: input.data.outputDir,
+    publicBaseUrl: input.publicBaseUrl,
+    workspacePayload,
+    feedPayload,
+    handoffPayloads,
+    manifest
+  };
+}
+
+async function writePaymentPublishBundle(bundle: PaymentPublishBundle): Promise<void> {
+  await mkdir(bundle.outputDir, { recursive: true, mode: 0o700 });
+  await rm(path.join(bundle.outputDir, 'handoffs'), { recursive: true, force: true });
+  await Promise.all([
+    writePublishJsonFile(path.join(bundle.outputDir, 'workspace.json'), bundle.workspacePayload),
+    writePublishJsonFile(path.join(bundle.outputDir, 'feed.json'), bundle.feedPayload),
+    writePublishJsonFile(path.join(bundle.outputDir, 'manifest.json'), bundle.manifest),
+    writePublishTextFile(
+      path.join(bundle.outputDir, 'index.html'),
+      buildPaymentPublishIndexHtml({
+        manifest: bundle.manifest,
+        workspaceLink: bundle.manifest.entrypoints.workspace,
+        feedLink: bundle.manifest.entrypoints.feed
+      })
+    ),
+    ...bundle.handoffPayloads.map((entry) =>
+      writePublishJsonFile(path.join(bundle.outputDir, entry.relativePath), entry.payload)
+    )
+  ]);
+}
+
+function buildPaymentPublishPayload(bundle: PaymentPublishBundle) {
+  return {
+    productLayer: bundle.manifest.productLayer,
+    integrationLayer: bundle.manifest.integrationLayer,
+    publish: {
+      format: 'zk-agent-payment-publish',
+      version: 1,
+      generatedAt: bundle.manifest.generatedAt,
+      source: bundle.manifest.source,
+      mode: bundle.manifest.mode,
+      outputDir: bundle.outputDir,
+      publicBaseUrl: bundle.publicBaseUrl,
+      filters: bundle.manifest.filters,
+      summary: bundle.manifest.summary,
+      entrypoints: bundle.manifest.entrypoints
+    },
+    manifest: bundle.manifest
+  };
+}
+
+function buildPaymentServeRecommendedCommands(options: {
+  publicOriginLooksLocal: boolean;
+}): {
+  serve: string;
+  publish: string;
+  workspace: string;
+  handoff: string;
+  feed: string;
+  restartWithPublicOrigin?: string;
+} {
+  return {
+    serve: buildPaymentServeRecommendedCommand(),
+    publish: buildPaymentPublishRecommendedCommand(),
+    workspace: buildPaymentWorkspaceRecommendedCommand(),
+    handoff: buildPaymentHandoffRecommendedCommand('<request-id>'),
+    feed: buildPaymentFeedRecommendedCommand(),
+    ...(options.publicOriginLooksLocal
+      ? {
+          restartWithPublicOrigin:
+            'zk-agent payment serve --public-origin https://pay.example.com'
+        }
+      : {})
+  };
+}
+
+function buildPaymentServeNotes(options: {
+  publicOrigin: string;
+  publicOriginLooksLocal: boolean;
+}): string[] {
+  if (!options.publicOriginLooksLocal) {
+    return [];
+  }
+
+  return [
+    options.publicOrigin.startsWith('http://127.0.0.1') ||
+    options.publicOrigin.startsWith('http://localhost')
+      ? 'Static bundle is still advertising a local bind origin. Set --public-origin to the externally reachable URL before using this as an externally hosted Agent Pay preview.'
+      : 'Static bundle is still advertising a local-only public origin. Set --public-origin to the externally reachable URL before using this as an externally hosted Agent Pay preview.'
+  ];
+}
+
+function buildPaymentPublishIndexHtml(input: {
+  manifest: PaymentPublishManifest;
+  workspaceLink: PaymentPublishArtifactLink;
+  feedLink: PaymentPublishArtifactLink;
+}): string {
+  const handoffItems =
+    input.manifest.handoffs.length === 0
+      ? '<li>No handoff files were published for the current filter.</li>'
+      : input.manifest.handoffs
+          .slice(0, 20)
+          .map(
+            (entry) =>
+              `<li><a href="./${entry.path}">${entry.requestId}</a> <span>${entry.status}</span></li>`
+          )
+          .join('\n');
+
+  const publicBaseUrl = input.manifest.output.publicBaseUrl
+    ? `<p><strong>Public base URL:</strong> <code>${input.manifest.output.publicBaseUrl}</code></p>`
+    : '';
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>zk-agent Agent Pay Publish Bundle</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f1e8;
+        --panel: #fffaf2;
+        --text: #1f2a22;
+        --muted: #5e675f;
+        --line: #d6c9b4;
+        --accent: #0d7a52;
+      }
+      body {
+        margin: 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+        background:
+          radial-gradient(circle at top right, rgba(13, 122, 82, 0.08), transparent 28rem),
+          linear-gradient(180deg, #fcf8f1 0%, var(--bg) 100%);
+        color: var(--text);
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 48px 20px 72px;
+      }
+      section {
+        background: rgba(255, 250, 242, 0.92);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 24px;
+        margin-top: 20px;
+        box-shadow: 0 18px 40px rgba(52, 45, 29, 0.08);
+      }
+      h1, h2 {
+        margin: 0 0 12px;
+        font-weight: 600;
+      }
+      p, li {
+        line-height: 1.5;
+      }
+      ul {
+        padding-left: 20px;
+      }
+      a {
+        color: var(--accent);
+      }
+      code {
+        background: rgba(31, 42, 34, 0.06);
+        padding: 0.1rem 0.35rem;
+        border-radius: 0.35rem;
+      }
+      .meta {
+        color: var(--muted);
+      }
+      .grid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 16px;
+        background: rgba(255, 255, 255, 0.72);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section>
+        <p class="meta">zk-agent Agent Pay static export</p>
+        <h1>Operator-controlled publish bundle</h1>
+        <p>This directory is the current static export proof for Agent Pay. It snapshots the stable <code>workspace</code>, <code>feed</code>, and per-request <code>handoff</code> contracts without claiming a hosted multi-tenant control plane.</p>
+        <p class="meta">Generated at ${input.manifest.generatedAt}</p>
+        ${publicBaseUrl}
+      </section>
+      <section>
+        <h2>Bundle summary</h2>
+        <div class="grid">
+          <div class="card"><strong>${input.manifest.summary.totalRequests}</strong><br />requests</div>
+          <div class="card"><strong>${input.manifest.summary.feedItems}</strong><br />feed items</div>
+          <div class="card"><strong>${input.manifest.summary.queueItems}</strong><br />queue items</div>
+          <div class="card"><strong>${input.manifest.summary.handoffCount}</strong><br />handoff files</div>
+        </div>
+      </section>
+      <section>
+        <h2>Entry points</h2>
+        <ul>
+          <li><a href="./manifest.json">manifest.json</a></li>
+          <li><a href="./${input.workspaceLink.path}">${input.workspaceLink.path}</a></li>
+          <li><a href="./${input.feedLink.path}">${input.feedLink.path}</a></li>
+        </ul>
+      </section>
+      <section>
+        <h2>Published handoffs</h2>
+        <ul>
+${handoffItems}
+        </ul>
+      </section>
+    </main>
+  </body>
+</html>
+`;
+}
+
+function paymentPublishLines(input: {
+  manifest: PaymentPublishManifest;
+  outputDir: string;
+}): Array<[string, string]> {
+  return [
+    ['mode', input.manifest.mode],
+    ['output dir', input.outputDir],
+    ['requests', String(input.manifest.summary.totalRequests)],
+    ['feed items', String(input.manifest.summary.feedItems)],
+    ['handoffs', String(input.manifest.summary.handoffCount)],
+    ['workspace', input.manifest.entrypoints.workspace.path],
+    ['feed', input.manifest.entrypoints.feed.path],
+    ['manifest', input.manifest.entrypoints.manifest.path],
+    ['index', input.manifest.entrypoints.index.path],
+    ['publish', buildPaymentPublishRecommendedCommand()],
+    ['serve', buildPaymentServeRecommendedCommand()],
+    ['workspace command', buildPaymentWorkspaceRecommendedCommand()],
+    ['feed command', buildPaymentFeedRecommendedCommand()]
+  ];
+}
+
+function paymentServeLines(input: {
+  origin: string;
+  publicOrigin: string;
+  publicOriginSource: PaymentServePublicOriginSource;
+  bundle: PaymentPublishBundle;
+}): Array<[string, string]> {
+  return [
+    ['status', 'payment-serving'],
+    ['origin', input.origin],
+    ['public origin', input.publicOrigin],
+    ['public origin source', input.publicOriginSource],
+    ['output dir', input.bundle.outputDir],
+    [
+      'workspace',
+      input.bundle.manifest.entrypoints.workspace.publicUrl ||
+        input.bundle.manifest.entrypoints.workspace.path
+    ],
+    [
+      'feed',
+      input.bundle.manifest.entrypoints.feed.publicUrl ||
+        input.bundle.manifest.entrypoints.feed.path
+    ],
+    [
+      'manifest',
+      input.bundle.manifest.entrypoints.manifest.publicUrl ||
+        input.bundle.manifest.entrypoints.manifest.path
+    ],
+    [
+      'index',
+      input.bundle.manifest.entrypoints.index.publicUrl ||
+        input.bundle.manifest.entrypoints.index.path
+    ],
+    ['health', `${input.origin}/health`],
+    ['publish', buildPaymentPublishRecommendedCommand()],
+    ['serve', buildPaymentServeRecommendedCommand()]
+  ];
+}
+
 function paymentHandoffLines(
   handoff: PaymentRequestHandoffView,
   inspectCommand: string,
@@ -816,6 +1446,7 @@ function paymentHandoffLines(
   settlementCommand: string
 ): Array<[string, string]> {
   const productLayer = buildAgentPayProductLayer('handoff');
+  const integrationLayer = buildAgentPayIntegrationLayer();
   const lines: Array<[string, string]> = [
     ['request', handoff.requestId],
     ['product stage', productLayer.stage],
@@ -823,6 +1454,15 @@ function paymentHandoffLines(
     ['surface role', productLayer.surfaceRole],
     ['platform direction', productLayer.platformDirection],
     ['boundary', productLayer.boundary],
+    ['integration stage', integrationLayer.stage],
+    ['integration mode', integrationLayer.currentMode],
+    ['integration proof', integrationLayer.currentProof],
+    [
+      'integration surfaces',
+      `${integrationLayer.workbenchSurface} -> ${integrationLayer.singleRequestSurface} -> ${integrationLayer.batchSurface}`
+    ],
+    ['hosted direction', integrationLayer.nextHostedStep],
+    ['integration boundary', integrationLayer.boundary],
     ['source', handoff.source],
     ['chain', `${handoff.chain} (${handoff.chainId})`],
     ['status', handoff.summary.settlementStatus],
@@ -1214,6 +1854,7 @@ function paymentWorkspaceLines(
 ): Array<[string, string]> {
   const walletName = workspace.filters.walletName || 'main';
   const productLayer = buildAgentPayProductLayer('workspace');
+  const integrationLayer = buildAgentPayIntegrationLayer();
   const lines: Array<[string, string]> = [
     ['surface', 'cross-request Agent Pay workspace'],
     [
@@ -1226,6 +1867,15 @@ function paymentWorkspaceLines(
     ['public shell', productLayer.publicShell],
     ['platform direction', productLayer.platformDirection],
     ['boundary', productLayer.boundary],
+    ['integration stage', integrationLayer.stage],
+    ['integration mode', integrationLayer.currentMode],
+    ['integration proof', integrationLayer.currentProof],
+    [
+      'integration surfaces',
+      `${integrationLayer.workbenchSurface} -> ${integrationLayer.singleRequestSurface} -> ${integrationLayer.batchSurface}`
+    ],
+    ['hosted direction', integrationLayer.nextHostedStep],
+    ['integration boundary', integrationLayer.boundary],
     ['generated', workspace.generatedAt],
     ['source', workspace.source],
     ['submit', submitCommand || buildPaymentSubmitRecommendedCommand(walletName)],
@@ -1298,6 +1948,100 @@ function buildDefaultPaymentSubmitCommand(): string {
   return buildPaymentSubmitRecommendedCommand();
 }
 
+function buildPublishedWorkspacePayload(
+  workspace: PaymentRequestsWorkspaceView
+): {
+  ok: true;
+  productLayer: ReturnType<typeof buildAgentPayProductLayer>;
+  integrationLayer: ReturnType<typeof buildAgentPayIntegrationLayer>;
+  workspace: PaymentRequestsWorkspaceView;
+  recommendedCommands: Record<string, string>;
+} {
+  const walletName = workspace.filters.walletName || 'main';
+  return {
+    ok: true,
+    productLayer: buildAgentPayProductLayer('workspace'),
+    integrationLayer: buildAgentPayIntegrationLayer(),
+    workspace: {
+      ...workspace,
+      queue: {
+        ...workspace.queue,
+        items: workspace.queue.items.map((item) => ({
+          descriptor: item.descriptor,
+          executionPlan: buildPaymentExecutionPlanJson(item.executionPlan),
+          next: item.next
+        }))
+      }
+    },
+    recommendedCommands: {
+      workspace: buildPaymentWorkspaceRecommendedCommand(),
+      approval: buildPaymentApprovalRecommendedCommand('<request-id>'),
+      handoff: buildPaymentHandoffRecommendedCommand('<request-id>'),
+      feed: buildPaymentFeedRecommendedCommand(),
+      dashboard: buildPaymentDashboardRecommendedCommand(),
+      queue: buildPaymentQueueRecommendedCommand(),
+      report: buildPaymentReportRecommendedCommand(),
+      submit: buildPaymentSubmitRecommendedCommand(walletName),
+      next: buildPaymentNextRecommendedCommand('<request-id>'),
+      publish: buildPaymentPublishRecommendedCommand(),
+      serve: buildPaymentServeRecommendedCommand()
+    }
+  };
+}
+
+function buildPublishedFeedPayload(feed: PaymentRequestsFeedView): {
+  ok: true;
+  productLayer: ReturnType<typeof buildAgentPayProductLayer>;
+  integrationLayer: ReturnType<typeof buildAgentPayIntegrationLayer>;
+  feed: PaymentRequestsFeedView;
+  recommendedCommands: Record<string, string>;
+} {
+  const walletName = feed.filters.walletName || 'main';
+  return {
+    ok: true,
+    productLayer: buildAgentPayProductLayer('feed'),
+    integrationLayer: buildAgentPayIntegrationLayer(),
+    feed,
+    recommendedCommands: {
+      workspace: buildPaymentWorkspaceRecommendedCommand(),
+      handoff: buildPaymentHandoffRecommendedCommand('<request-id>'),
+      feed: buildPaymentFeedRecommendedCommand(),
+      dashboard: buildPaymentDashboardRecommendedCommand(),
+      queue: buildPaymentQueueRecommendedCommand(),
+      report: buildPaymentReportRecommendedCommand(),
+      submit: buildPaymentSubmitRecommendedCommand(walletName),
+      publish: buildPaymentPublishRecommendedCommand(),
+      serve: buildPaymentServeRecommendedCommand()
+    }
+  };
+}
+
+function buildPublishedHandoffPayload(input: {
+  paymentRequest: PaymentRequestRecord;
+  executionPlan: PaymentExecutionPlan;
+  handoff: PaymentRequestHandoffView;
+}): {
+  ok: true;
+  requestId: string;
+  productLayer: ReturnType<typeof buildAgentPayProductLayer>;
+  integrationLayer: ReturnType<typeof buildAgentPayIntegrationLayer>;
+  handoff: PaymentRequestHandoffView;
+  recommendedCommands: Record<string, string>;
+} {
+  return {
+    ok: true,
+    requestId: input.paymentRequest.requestId,
+    productLayer: buildAgentPayProductLayer('handoff'),
+    integrationLayer: buildAgentPayIntegrationLayer(),
+    handoff: input.handoff,
+    recommendedCommands: {
+      ...buildPaymentRecommendedCommands(input.paymentRequest, input.executionPlan),
+      publish: buildPaymentPublishRecommendedCommand(),
+      serve: buildPaymentServeRecommendedCommand()
+    }
+  };
+}
+
 function buildWorkspaceSurfaceHelpText(options: {
   workspaceCommand: string;
   submitCommand: string;
@@ -1312,6 +2056,10 @@ function buildWorkspaceSurfaceHelpText(options: {
       '  Public workspace shortcut:',
       '    Use this when you already know the current question is the cross-request Agent Pay workbench.',
       '    This is the top-level shortcut for `zk-agent payment workspace`.',
+      '    Today this same workspace -> handoff -> feed chain already gives one operator-controlled external export path.',
+      '    `zk-agent payment publish` now materializes that same workspace/feed/handoff bundle as a hostable static export.',
+      '    `zk-agent payment serve` now turns that same bundle into the current operator-controlled hosted preview.',
+      '    The next hosted step is to keep that served bundle stable behind one externally reachable operator URL without claiming a multi-tenant control plane yet.',
       '    Stay on `suite` when the question is broader than the Agent Pay workbench.',
       '    Stay on `payment next`, `approval`, or `handoff` when the question is still one request lifecycle.',
       '',
@@ -1327,13 +2075,17 @@ function buildWorkspaceSurfaceHelpText(options: {
 
   return [
     '',
-    '  Product workspace surface:',
-    '    Use this when you need one cross-request Agent Pay workspace instead of stitching dashboard, queue, report, and feed together manually.',
-    '    Public shortcut: zk-agent workspace.',
-    '    Shortest route into workspace: submit -> next -> approval -> workspace.',
-    '    Stay on `dashboard`, `queue`, `report`, or `feed` only when the workspace question has already narrowed to one slice.',
-    '    Stay on `payment next`, `payment approval`, or `payment handoff` when the question is still one request lifecycle.',
-    '',
+      '  Product workspace surface:',
+      '    Use this when you need one cross-request Agent Pay workspace instead of stitching dashboard, queue, report, and feed together manually.',
+      '    Public shortcut: zk-agent workspace.',
+      '    Shortest route into workspace: submit -> payment next -> approval -> workspace.',
+      '    Today this same workspace -> handoff -> feed chain already gives one operator-controlled external export path.',
+      '    `zk-agent payment publish` now materializes that same workspace/feed/handoff bundle as a hostable static export.',
+      '    `zk-agent payment serve` now turns that same bundle into the current operator-controlled hosted preview.',
+      '    The next hosted step is to keep that served bundle stable behind one externally reachable operator URL without claiming a multi-tenant control plane yet.',
+      '    Stay on `dashboard`, `queue`, `report`, or `feed` only when the workspace question has already narrowed to one slice.',
+      '    Stay on `payment next`, `payment approval`, or `payment handoff` when the question is still one request lifecycle.',
+      '',
     '  Common commands:',
     `    ${options.workspaceCommand}`,
     `    ${options.submitCommand}`,
@@ -1420,6 +2172,7 @@ function addWorkspaceSurfaceCommand(
         {
           ok: true,
           productLayer: buildAgentPayProductLayer('workspace'),
+          integrationLayer: buildAgentPayIntegrationLayer(),
           workspace: {
             ...result.workspace,
             queue: {
@@ -1689,6 +2442,7 @@ function paymentFeedLines(
   } = {}
 ): Array<[string, string]> {
   const productLayer = buildAgentPayProductLayer('feed');
+  const integrationLayer = buildAgentPayIntegrationLayer();
   const workspaceCommand = options.workspaceCommand ?? buildPaymentWorkspaceRecommendedCommand();
   const feedCommand = options.feedCommand ?? buildPaymentFeedRecommendedCommand();
   const lines: Array<[string, string]> = [
@@ -1697,6 +2451,15 @@ function paymentFeedLines(
     ['surface role', productLayer.surfaceRole],
     ['platform direction', productLayer.platformDirection],
     ['boundary', productLayer.boundary],
+    ['integration stage', integrationLayer.stage],
+    ['integration mode', integrationLayer.currentMode],
+    ['integration proof', integrationLayer.currentProof],
+    [
+      'integration surfaces',
+      `${integrationLayer.workbenchSurface} -> ${integrationLayer.singleRequestSurface} -> ${integrationLayer.batchSurface}`
+    ],
+    ['hosted direction', integrationLayer.nextHostedStep],
+    ['integration boundary', integrationLayer.boundary],
     ['generated', feed.generatedAt],
     ['source', feed.source],
     ['requests', String(feed.summary.totalRequests)],
@@ -1750,6 +2513,10 @@ function buildFeedSurfaceHelpText(options: {
       '  Public feed shortcut:',
       '    Use this when the current question is already the integration-ready cross-request Agent Pay export.',
       '    This is the top-level shortcut for `zk-agent payment feed`.',
+      '    This already works as the current operator-controlled external export proof on the same runtime or host.',
+      '    `zk-agent payment publish` now snapshots the same feed/handoff bundle as a hostable static export.',
+      '    `zk-agent payment serve` now turns that same bundle into the current operator-controlled hosted preview.',
+      '    The next hosted step is to keep that served bundle stable behind one externally reachable operator URL before claiming a control plane.',
       '    Stay on `workspace` when you still need the broader cross-request Agent Pay workbench.',
       '    Stay on `handoff` when the current question is still one single-request export.',
       '',
@@ -1769,6 +2536,10 @@ function buildFeedSurfaceHelpText(options: {
     '  Integration-ready feed surface:',
     '    Use this when you need the stable cross-request Agent Pay batch export for dashboards, agents, or backend ingestion.',
     '    Public shortcut: zk-agent feed.',
+    '    This already works as the current operator-controlled external export proof on the same runtime or host.',
+    '    `zk-agent payment publish` now snapshots the same feed/handoff bundle as a hostable static export.',
+    '    `zk-agent payment serve` now turns that same bundle into the current operator-controlled hosted preview.',
+    '    The next hosted step is to keep that served bundle stable behind one externally reachable operator URL before claiming a control plane.',
     '    Stay on `payment workspace` when you still need the broader cross-request workbench first.',
     '    Stay on `payment handoff` when the current question is still one single-request export.',
     '',
@@ -1834,6 +2605,7 @@ function addFeedSurfaceCommand(
         {
           ok: true,
           productLayer: buildAgentPayProductLayer('feed'),
+          integrationLayer: buildAgentPayIntegrationLayer(),
           feed: result.feed,
           recommendedCommands: {
             workspace: workspaceCommand,
@@ -1886,6 +2658,10 @@ function buildHandoffSurfaceHelpText(options: {
       '  Public handoff shortcut:',
       '    Use this when the current question is already the stable single-request Agent Pay export.',
       '    This is the top-level shortcut for `zk-agent payment handoff`.',
+      '    This is already the single-request export proof for the current operator-controlled hosted direction.',
+      '    `zk-agent payment publish` now snapshots this handoff alongside workspace/feed as a hostable static export bundle.',
+      '    `zk-agent payment serve` now turns that same bundle into the current operator-controlled hosted preview.',
+      '    The next hosted step is to keep that served bundle stable behind one externally reachable operator URL before claiming a control plane.',
       '    Stay on `workspace` when you still need the broader cross-request Agent Pay workbench.',
       '    Stay on `feed` when the current question has already widened to the cross-request batch export.',
       '',
@@ -1905,6 +2681,10 @@ function buildHandoffSurfaceHelpText(options: {
     '  Integration-ready handoff surface:',
     '    Use this when you need one stable local-first Agent Pay export bundle for an external dashboard, agent, or backend.',
     '    Public shortcut: zk-agent handoff.',
+    '    This is already the single-request export proof for the current operator-controlled hosted direction.',
+    '    `zk-agent payment publish` now snapshots this handoff alongside workspace/feed as a hostable static export bundle.',
+    '    `zk-agent payment serve` now turns that same bundle into the current operator-controlled hosted preview.',
+    '    The next hosted step is to keep that served bundle stable behind one externally reachable operator URL before claiming a control plane.',
     '    Stay on `payment inspect` when you still need the broader single-request aggregate view.',
     '    Stay on `payment share` or `payment parties` when the question has already narrowed to one projection.',
     '',
@@ -1937,6 +2717,7 @@ async function executePaymentHandoffSurface(
       ok: true,
       requestId: result.paymentRequest.requestId,
       productLayer: buildAgentPayProductLayer('handoff'),
+      integrationLayer: buildAgentPayIntegrationLayer(),
       handoff: result.handoff,
       recommendedCommands: buildPaymentRecommendedCommands(
         result.paymentRequest,
@@ -2313,7 +3094,10 @@ export function createPaymentCommand(): Command {
       '    `workspace`: review the cross-request operator view.',
       '    `handoff`: export one stable single-request integration bundle.',
       '    `feed`: export the stable cross-request batch view.',
-      '    If you only remember one route: submit -> next -> approval -> workspace -> handoff -> feed.',
+      '    `publish`: materialize the same stable workspace/feed/handoff bundle as a hostable static export.',
+      '    `serve`: host that same bundle from one operator-controlled endpoint.',
+      '    If you only remember one route: submit -> payment next -> approval -> workspace -> handoff -> feed.',
+      '    Current public hosted proof: publish -> serve the same workspace/feed/handoff bundle behind one operator-controlled URL.',
       '',
       '  Payment request surface:',
       '    Use this layer when execution is not the whole story and you need request capture, follow-up, sharing, reporting, or approval repair around the write path.',
@@ -2338,13 +3122,21 @@ export function createPaymentCommand(): Command {
       '    zk-agent workspace',
       '    zk-agent handoff --request-id <id>',
       '    zk-agent feed',
+      '    zk-agent payment publish --public-base-url <https-url>',
+      '    zk-agent payment serve --public-origin <https-url>',
       '    This proves compact ingress -> wallet-aware follow-up -> approval readiness -> cross-request workspace -> integration-ready export.',
+      '    `payment publish` turns those same exports into one static bundle that can be hosted by the operator.',
+      '    `payment serve` turns that same bundle into the current operator-controlled hosted preview.',
+      '    Together, publish -> serve is the current public Agent Pay proof on the hosted-preview boundary.',
+      '    The next hosted step is to keep that served bundle stable behind one externally reachable operator URL before claiming a multi-tenant control plane.',
       '',
       '  Public start here:',
       '    zk-agent submit --wallet main --to <address> --amount <amount>',
       '    zk-agent workspace',
       '    zk-agent handoff --request-id <id>',
       '    zk-agent feed',
+      '    zk-agent payment publish --public-base-url <https-url>',
+      '    zk-agent payment serve --public-origin <https-url>',
       '    zk-agent approval --request-id <id>',
       '    zk-agent payment next --request-id <id>',
       '',
@@ -2352,6 +3144,8 @@ export function createPaymentCommand(): Command {
       '    zk-agent payment dashboard',
       '    zk-agent payment queue',
       '    zk-agent payment report',
+      '    zk-agent payment publish',
+      '    zk-agent payment serve',
       '    zk-agent payment sync-approval --request-id <id>',
       '    zk-agent payment inspect --request-id <id>',
       '    zk-agent payment parties --request-id <id>',
@@ -2363,6 +3157,8 @@ export function createPaymentCommand(): Command {
       '    `dashboard`: what is the current dashboard summary across requests?',
       '    `handoff`: what is the stable single-request integration bundle?',
       '    `feed`: what is the stable cross-request integration feed?',
+      '    `publish`: what is the hostable static export bundle for the current Agent Pay surface?',
+      '    `serve`: what is the operator-controlled hosted preview for the current Agent Pay surface?',
       '    `suite`: I still need the packaged catalog across requests, discovery, funding, paymaster, and remote recovery.',
       '',
       '  Deeper per-request reads and writes:',
@@ -2393,6 +3189,8 @@ export function createPaymentCommand(): Command {
       '    zk-agent feed',
       '    zk-agent payment queue',
       '    zk-agent payment report',
+      '    zk-agent payment publish',
+      '    zk-agent payment serve',
       '    zk-agent approval --request-id <id>',
       '    zk-agent payment sync-approval --request-id <id>',
       '    zk-agent payment list',
@@ -2576,6 +3374,191 @@ export function createPaymentCommand(): Command {
       }
     )
   );
+
+  payment
+    .command('publish')
+    .description(
+      'Materialize the current Agent Pay workspace/feed/handoff bundle as a hostable static export'
+    )
+    .option('--wallet <name>', 'Optional payer wallet filter')
+    .option(
+      '--status <status>',
+      'Optional status filter: draft, approval_pending, ready, paid, failed, expired, or cancelled'
+    )
+    .option('--queue-limit <count>', 'Optional maximum number of queue items to include in workspace.json')
+    .option('--wallet-limit <count>', 'Optional maximum number of wallet summaries in workspace.json')
+    .option('--activity-limit <count>', 'Optional recent-activity limit in workspace.json')
+    .option('--feed-limit <count>', 'Optional maximum number of feed items in workspace.json and feed.json')
+    .option('--dir <path>', 'Optional explicit output directory for the static export bundle')
+    .option(
+      '--public-base-url <url>',
+      'Optional absolute public base URL used to precompute public artifact URLs in the manifest'
+    )
+    .addHelpText(
+      'after',
+      [
+        '',
+        '  Hosted static export surface:',
+        '    Use this when the current Agent Pay question is no longer just local inspection and you need one hostable static bundle.',
+        '    This command writes `index.html`, `manifest.json`, `workspace.json`, `feed.json`, and one `handoffs/<request-id>.json` file per matching request.',
+        '    This is the static half of the current public Agent Pay proof.',
+        '    It does not start a service or claim a hosted multi-tenant control plane.',
+        '    Pass `--public-base-url` when you already know where the bundle will be hosted and you want absolute artifact URLs in the manifest.',
+        '',
+        '  Common commands:',
+        `    ${buildPaymentPublishRecommendedCommand()}`,
+        '    zk-agent payment publish --wallet main --public-base-url <https-url>',
+        '    zk-agent payment workspace',
+        '    zk-agent payment handoff --request-id <id>',
+        '    zk-agent payment feed'
+      ].join('\n')
+    )
+    .action(async (options: PaymentPublishOptions) => {
+      const selection = resolvePaymentPublishSelection(options);
+      const publicBaseUrl = resolvePaymentPublishPublicBaseUrl(options.publicBaseUrl);
+      const data = await loadPaymentPublishData({
+        ...selection,
+        dir: options.dir
+      });
+      const bundle = buildPaymentPublishBundle({
+        data,
+        publicBaseUrl
+      });
+      await writePaymentPublishBundle(bundle);
+
+      printResult(paymentPublishLines({ manifest: bundle.manifest, outputDir: bundle.outputDir }), {
+        ok: true,
+        ...buildPaymentPublishPayload(bundle),
+        recommendedCommands: {
+          publish: buildPaymentPublishRecommendedCommand(),
+          serve: buildPaymentServeRecommendedCommand(),
+          workspace: buildPaymentWorkspaceRecommendedCommand(),
+          handoff: buildPaymentHandoffRecommendedCommand('<request-id>'),
+          feed: buildPaymentFeedRecommendedCommand()
+        }
+      });
+    });
+
+  payment
+    .command('serve')
+    .description(
+      'Serve the current Agent Pay workspace/feed/handoff bundle from one operator-controlled static endpoint'
+    )
+    .option('--wallet <name>', 'Optional payer wallet filter')
+    .option(
+      '--status <status>',
+      'Optional status filter: draft, approval_pending, ready, paid, failed, expired, or cancelled'
+    )
+    .option('--queue-limit <count>', 'Optional maximum number of queue items to include in workspace.json')
+    .option('--wallet-limit <count>', 'Optional maximum number of wallet summaries in workspace.json')
+    .option('--activity-limit <count>', 'Optional recent-activity limit in workspace.json')
+    .option('--feed-limit <count>', 'Optional maximum number of feed items in workspace.json and feed.json')
+    .option('--dir <path>', 'Optional explicit output directory for the static export bundle')
+    .option('--host <host>', 'Host to bind', '127.0.0.1')
+    .option('--port <port>', 'Port to bind (0 = choose a free port)', '4495')
+    .option(
+      '--public-origin <url>',
+      'Optional absolute public origin to advertise when this static bundle is behind a tunnel or reverse proxy'
+    )
+    .addHelpText(
+      'after',
+      [
+        '',
+        '  Hosted preview surface:',
+        '    Use this when the static Agent Pay bundle is no longer enough on disk and you need one operator-controlled hosted endpoint.',
+        '    This command regenerates the same `index.html`, `manifest.json`, `workspace.json`, `feed.json`, and `handoffs/<request-id>.json` bundle before serving it.',
+        '    This is the hosted half of the current public Agent Pay proof.',
+        '    Pass `--public-origin` when the bind origin is not the externally reachable URL.',
+        '',
+        '  Common commands:',
+        `    ${buildPaymentServeRecommendedCommand()}`,
+        '    zk-agent payment serve --public-origin <https-url>',
+        '    zk-agent payment publish --public-base-url <https-url>',
+        '    zk-agent workspace',
+        '    zk-agent feed'
+      ].join('\n')
+    )
+    .action(async (options: PaymentServeOptions) => {
+      const selection = resolvePaymentPublishSelection(options);
+      const host = options.host?.trim() || '127.0.0.1';
+      const port = resolvePaymentServePort(options.port);
+      const data = await loadPaymentPublishData({
+        ...selection,
+        dir: options.dir
+      });
+
+      let origin = '';
+      let publicOrigin = '';
+      const server = await startStaticServer({
+        rootDir: data.outputDir,
+        host,
+        port,
+        healthPayload: () => ({
+          ok: true,
+          service: 'zk-agent-payment-static',
+          mode: 'operator-controlled-static-export',
+          origin,
+          publicOrigin,
+          outputDir: data.outputDir
+        })
+      });
+      origin = server.origin;
+      publicOrigin = resolvePaymentServePublicOrigin(options.publicOrigin) || server.origin;
+      const publicOriginSource: PaymentServePublicOriginSource = options.publicOrigin?.trim()
+        ? 'configured'
+        : 'bind-origin-default';
+      const publicOriginLooksLocal = paymentPublicOriginLooksLocal(publicOrigin);
+      const bundle = buildPaymentPublishBundle({
+        data,
+        publicBaseUrl: publicOrigin
+      });
+      await writePaymentPublishBundle(bundle);
+      const recommendedCommands = buildPaymentServeRecommendedCommands({
+        publicOriginLooksLocal
+      });
+      const notes = buildPaymentServeNotes({
+        publicOrigin,
+        publicOriginLooksLocal
+      });
+
+      printResult(
+        paymentServeLines({
+          origin,
+          publicOrigin,
+          publicOriginSource,
+          bundle
+        }),
+        {
+          ok: true,
+          status: 'payment-serving',
+          origin,
+          publicOrigin,
+          publicOriginSource,
+          publicOriginLooksLocal,
+          port: server.port,
+          outputDir: bundle.outputDir,
+          healthUrl: `${origin}/health`,
+          publicHealthUrl: `${publicOrigin}/health`,
+          ...buildPaymentPublishPayload(bundle),
+          recommendedCommands,
+          notes
+        }
+      );
+
+      const shutdown = async () => {
+        process.off('SIGINT', handleSignal);
+        process.off('SIGTERM', handleSignal);
+        await server.close();
+        process.exit(0);
+      };
+      const handleSignal = () => {
+        void shutdown();
+      };
+
+      process.on('SIGINT', handleSignal);
+      process.on('SIGTERM', handleSignal);
+      await new Promise(() => {});
+    });
 
   payment
     .command('queue')

@@ -171,8 +171,10 @@ export interface OperatorSuitePlatformLayer {
   productClaim: string;
   flagshipSurface: string;
   agentPaySurface: string;
+  agentPayExportSurface: string;
   hostedRecoverySurface: string;
   proofSurfaceIds: OperatorSuiteProofPathSummary['id'][];
+  hostedDirection: string;
   nextMaturityTarget: string;
   boundary: string;
 }
@@ -662,10 +664,13 @@ export function buildOperatorSuitePayload(
       'flagship pay, Agent Pay request routing, and hosted approval recovery already read like one product shell',
     flagshipSurface: publicFlagshipCommand,
     agentPaySurface: `${publicPaymentCommand} -> ${buildApprovalRecommendedCommand('<request-id>')} -> ${publicWorkspaceCommand} -> ${publicHandoffCommand} -> ${publicFeedCommand}`,
+    agentPayExportSurface: `${publicWorkspaceCommand} -> ${publicHandoffCommand} -> ${publicFeedCommand}`,
     hostedRecoverySurface: hostedRelayBaselineCommand,
     proofSurfaceIds: proofPaths.map((entry) => entry.id),
+    hostedDirection:
+      'current public proof is to publish and serve the stable workspace/feed/handoff bundle behind one operator-controlled hosted endpoint instead of claiming a multi-tenant control plane',
     nextMaturityTarget:
-      'add one stronger hosted/platform-facing proof surface above the current local-first request workbench',
+      'prove the hosted Agent Pay bundle repeatedly behind one externally reachable operator URL',
     boundary:
       'local-first by default today; Agent Pay is not yet a hosted multi-tenant control plane'
   };
@@ -855,8 +860,10 @@ export function operatorSuiteLines(payload: OperatorSuitePayload): Array<[string
     ['platform claim', payload.platformLayer.productClaim],
     ['platform flagship surface', payload.platformLayer.flagshipSurface],
     ['platform agent pay surface', payload.platformLayer.agentPaySurface],
+    ['platform agent pay export surface', payload.platformLayer.agentPayExportSurface],
     ['platform hosted recovery surface', payload.platformLayer.hostedRecoverySurface],
     ['platform proof surfaces', payload.platformLayer.proofSurfaceIds.join(' -> ')],
+    ['platform hosted direction', payload.platformLayer.hostedDirection],
     ['platform next maturity', payload.platformLayer.nextMaturityTarget],
     ['platform boundary', payload.platformLayer.boundary],
     ['entry modes', payload.summary.entryModes.join(' -> ')],

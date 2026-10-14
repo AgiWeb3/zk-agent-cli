@@ -4,6 +4,20 @@ This document only describes the machine-readable outputs that are already
 implemented, already covered by tests, and intended for operators or agent
 harnesses.
 
+Do not use this document as the public product story or first-run guide. For
+that, use:
+
+- [README.md](../README.md)
+- [packages/zk-agent-cli/README.md](../packages/zk-agent-cli/README.md)
+- [skills/QUICKSTART.md](../skills/QUICKSTART.md)
+- [20-agent-pay-demo-narrative.md](./20-agent-pay-demo-narrative.md)
+
+Use this document only when the question is:
+
+- which JSON fields are intentionally stable
+- which follow-up command surfaces are part of the machine contract
+- whether a change would break an operator or agent-harness integration
+
 The goal is not to restate every JSON payload field by field. The goal is to
 stabilize the most important contracts on the default product path.
 
@@ -12,7 +26,7 @@ stabilize the most important contracts on the default product path.
 This document is now the source of truth for the frozen machine-readable
 operator contract on the default product path.
 
-At the current `rc` stage, the intentionally frozen compatibility boundary is:
+On the current stable line, the intentionally frozen compatibility boundary is:
 
 - `onboardingSummary`
 - `workflowEntrySummary`
@@ -26,6 +40,13 @@ This boundary is intentionally narrower than "every JSON field emitted by the
 CLI". Fields and command surfaces that are not documented here as current
 stable contract are not frozen by default.
 
+Current practical rule on the stable line:
+
+- treat this file as the source of truth for machine consumers
+- do not pull public marketing or onboarding wording from this file
+- keep `1.0.1`-style patch releases low-drift by changing this file only when
+  the machine contract actually changed
+
 ### Change policy
 
 For the frozen contract set above:
@@ -36,7 +57,7 @@ For the frozen contract set above:
    command is a breaking change.
 3. New fields may be added only when they are optional for existing callers,
    documented in this file, and covered by the same change's validation/tests.
-4. If a breaking change is still required during `rc`, it must be called out
+4. If a breaking change is still required during the current stable line, it must be called out
    explicitly in release notes and updated across docs/tests in the same
    changeset.
 
@@ -1854,6 +1875,7 @@ Current stable top-level fields:
 
 - `ok`
 - `summary`
+- `platformLayer`
 - `preflight`
   appears only when `zk-agent suite --include-onboarding` is used
 - `recommendedJourney`
@@ -1943,8 +1965,10 @@ Current stable top-level `platformLayer` fields:
 - `productClaim`
 - `flagshipSurface`
 - `agentPaySurface`
+- `agentPayExportSurface`
 - `hostedRecoverySurface`
 - `proofSurfaceIds`
+- `hostedDirection`
 - `nextMaturityTarget`
 - `boundary`
 
@@ -2708,6 +2732,7 @@ Current stable subcommands on this surface are:
 - `submit`
 - `dashboard`
 - `feed`
+- `publish`
 - `queue`
 - `report`
 - `create`
@@ -3095,6 +3120,8 @@ applied, not only the raw settlement lifecycle.
 Current stable top-level fields:
 
 - `ok`
+- `productLayer`
+- `integrationLayer`
 - `workspace`
 - `recommendedCommands`
 
@@ -3109,7 +3136,7 @@ and top-level forms share the same JSON payload shape.
 It is also the current packaged Agent Pay workbench surface. The stable
 recommended route into that workbench remains:
 
-- `submit -> next -> approval -> workspace -> handoff -> feed`
+- `submit -> payment next -> approval -> workspace -> handoff -> feed`
 
 Current stable `workspace` fields:
 
@@ -3123,6 +3150,28 @@ Current stable `workspace` fields:
 - `dashboard`
 - `feed`
 - `queue`
+
+Current stable `productLayer` fields on this surface:
+
+- `stage`
+- `publicShell`
+- `productClaim`
+- `surfaceRole`
+- `platformDirection`
+- `boundary`
+
+Current stable `integrationLayer` fields on this surface:
+
+- `stage`
+- `currentMode`
+- `currentProof`
+- `workbenchSurface`
+- `singleRequestSurface`
+- `batchSurface`
+- `publishSurface`
+- `serveSurface`
+- `nextHostedStep`
+- `boundary`
 
 Current stable `workspace.filters` fields:
 
@@ -3256,6 +3305,8 @@ Current stable `dashboard.queue[]` fields:
 Current stable top-level fields:
 
 - `ok`
+- `productLayer`
+- `integrationLayer`
 - `feed`
 - `recommendedCommands`
 
@@ -3306,6 +3357,28 @@ Current stable `feed.summary` fields:
 - `cancelledRequests`
 - `latestActivityAt`
 
+Current stable `productLayer` fields on this surface:
+
+- `stage`
+- `publicShell`
+- `productClaim`
+- `surfaceRole`
+- `platformDirection`
+- `boundary`
+
+Current stable `integrationLayer` fields on this surface:
+
+- `stage`
+- `currentMode`
+- `currentProof`
+- `workbenchSurface`
+- `singleRequestSurface`
+- `batchSurface`
+- `publishSurface`
+- `serveSurface`
+- `nextHostedStep`
+- `boundary`
+
 Current stable `feed.items[]` fields:
 
 - `requestId`
@@ -3323,6 +3396,132 @@ Current stable `feed.items[]` fields:
 
 `feed.items[].handoff` reuses the same stable `payment handoff` contract
 documented below.
+
+### `payment publish`
+
+Current stable top-level fields:
+
+- `ok`
+- `productLayer`
+- `integrationLayer`
+- `publish`
+- `manifest`
+- `recommendedCommands`
+
+`payment publish` is the first stable Agent Pay static-export surface. It
+materializes the current `workspace`, `feed`, and per-request `handoff`
+contracts into one operator-controlled bundle on disk, with optional absolute
+public URLs when `--public-base-url` is supplied.
+
+Current stable `publish` fields:
+
+- `format`
+- `version`
+- `generatedAt`
+- `source`
+- `mode`
+- `outputDir`
+- `publicBaseUrl`
+- `filters`
+- `summary`
+- `entrypoints`
+
+Current stable `publish.filters` fields:
+
+- `walletName`
+- `status`
+- `recentActivityLimit`
+- `queueLimit`
+- `walletLimit`
+- `feedLimit`
+
+Current stable `publish.summary` fields:
+
+- `totalRequests`
+- `workspaceRequests`
+- `feedItems`
+- `queueItems`
+- `recentActivityCount`
+- `handoffCount`
+
+Current stable `publish.entrypoints` fields:
+
+- `index`
+- `manifest`
+- `workspace`
+- `feed`
+- `handoffs`
+
+Each `publish.entrypoints.*` object currently includes:
+
+- `path`
+- `publicUrl`
+
+Current stable `manifest` fields:
+
+- `format`
+- `version`
+- `generatedAt`
+- `source`
+- `mode`
+- `productLayer`
+- `integrationLayer`
+- `filters`
+- `summary`
+- `output`
+- `entrypoints`
+- `handoffs`
+
+Current stable `manifest.output` fields:
+
+- `directory`
+- `publicBaseUrl`
+
+Current stable `manifest.handoffs[]` fields:
+
+- `requestId`
+- `status`
+- `path`
+- `publicUrl`
+
+The generated `workspace.json`, `feed.json`, and `handoffs/<request-id>.json`
+files reuse the same stable `payment workspace`, `payment feed`, and
+`payment handoff` payload shapes documented in this file.
+
+### `payment serve`
+
+Current stable top-level fields:
+
+- `ok`
+- `status`
+- `origin`
+- `publicOrigin`
+- `publicOriginSource`
+- `publicOriginLooksLocal`
+- `port`
+- `outputDir`
+- `healthUrl`
+- `publicHealthUrl`
+- `productLayer`
+- `integrationLayer`
+- `publish`
+- `manifest`
+- `recommendedCommands`
+- `notes`
+
+`payment serve` is the first stable Agent Pay hosted-preview surface. It
+regenerates the same operator-controlled static bundle as `payment publish`
+and then serves it from one local static endpoint, with optional advertised
+public origin support when `--public-origin` is supplied.
+
+Current stable `recommendedCommands` fields on this surface:
+
+- `serve`
+- `publish`
+- `workspace`
+- `handoff`
+- `feed`
+- optional `restartWithPublicOrigin`
 
 ### `payment approval`
 
@@ -3573,6 +3772,8 @@ Current stable top-level fields:
 
 - `ok`
 - `requestId`
+- `productLayer`
+- `integrationLayer`
 - `handoff`
 - `recommendedCommands`
 
@@ -3600,6 +3801,28 @@ Current stable `handoff` fields:
 Current stable `handoff.source` values are:
 
 - `local-first`
+
+Current stable `productLayer` fields on this surface:
+
+- `stage`
+- `publicShell`
+- `productClaim`
+- `surfaceRole`
+- `platformDirection`
+- `boundary`
+
+Current stable `integrationLayer` fields on this surface:
+
+- `stage`
+- `currentMode`
+- `currentProof`
+- `workbenchSurface`
+- `singleRequestSurface`
+- `batchSurface`
+- `publishSurface`
+- `serveSurface`
+- `nextHostedStep`
+- `boundary`
 
 ### `payment parties`
 

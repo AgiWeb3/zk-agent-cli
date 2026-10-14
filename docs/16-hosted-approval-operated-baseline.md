@@ -5,8 +5,8 @@ for `zk-agent-cli`.
 
 It is intentionally narrower than a generic "production relay" claim.
 
-The point is to keep the supportable baseline explicit while the project is on
-the `rc` track and working toward `1.0.0`.
+The point is to keep the supportable baseline explicit on the current stable
+line, without overstating the relay as a broader hosted service.
 
 ## One-line product claim
 
@@ -264,19 +264,20 @@ The following shapes are outside the current supported baseline:
 This document adds the missing product judgment:
 
 - which deployment shape is actually supportable now
-- which assumptions are safe for the current `rc` baseline
-- which deployment assumptions still block `1.0.0`
+- which assumptions are safe for the current stable-line hosted baseline
+- which deployment assumptions still block a broader hosted-service claim
 
-## Release-stage Meaning
+## Stable-line Meaning
 
-This document is enough to define the current hosted operated baseline used on
-the `rc` track.
+This document is enough to define the current supported hosted operated
+baseline on the stable line.
 
-It is not, by itself, enough to justify `1.0.0`.
+It is not, by itself, enough to justify a broader hosted-service claim.
 
-Moving from `rc` to `1.0.0` still requires:
+Stable-line cuts that mention hosted approval still require:
 
-- repeated real smoke coverage on this exact operated mode
+- repeated real smoke coverage on this exact operated mode when the hosted
+  path is part of the release claim
 - a release flow that keeps the relay/UI/package contract synchronized
 - stable recovery semantics with no known blocker on the default hosted path
 
@@ -284,5 +285,6 @@ Interpretation after the latest public rehearsal:
 
 - repeated real smoke coverage on this exact operated mode now exists for the
   browser/manual hosted reapprove path
-- this document is now part of the current `rc` baseline, but it is still not
-  sufficient by itself to close the `rc -> 1.0.0` gate
+- this document now defines the supported hosted operated baseline, but it is
+  still not sufficient by itself to claim a broader hosted control plane or
+  multi-tenant relay service

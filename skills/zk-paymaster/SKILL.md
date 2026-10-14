@@ -1,6 +1,6 @@
 ---
 name: zk-paymaster
-description: Paymaster-specific decision guide for zk-agent-cli on zkSync. Covers validated `none|sponsored|approval-based` mode selection, tracked paymaster defaults from `zk-agent defaults`, approval-based fee-token recovery through the discovery surface, the flagship paymaster-backed `workflow pay` path, and the bounded `smoke:paymaster-success` validation smoke. Use this skill only when the task is specifically about paymaster-backed execution, fee-token compatibility, or paymaster fallback interpretation rather than default product routing, broad discovery, or generic DeFi breadth.
+description: Paymaster-specific decision guide for zk-agent-cli on zkSync. Covers validated `none|sponsored|approval-based` mode selection, tracked paymaster defaults from `zk-agent defaults`, approval-based fee-token recovery through the discovery surface, the public paymaster-backed `pay` path with scoped `workflow pay`, and the bounded `smoke:paymaster-success` validation smoke. Use this skill only when the task is specifically about paymaster-backed execution, fee-token compatibility, or paymaster fallback interpretation rather than default product routing, broad discovery, or generic DeFi breadth.
 ---
 
 # zk-agent-cli Paymaster Skill
@@ -42,22 +42,25 @@ Enter this skill only after paymaster readiness is already the active concern:
 ```bash
 zk-agent defaults
 zk-agent next --paymaster-mode approval-based
-zk-agent workflow pay --wallet main --to <address> --amount <amount>
+zk-agent pay --wallet main --to <address> --amount <amount> --paymaster-mode approval-based
 ```
 
 Sponsored variant:
 
 ```bash
-zk-agent workflow pay --wallet main --to <address> --amount <amount> --paymaster-mode sponsored
+zk-agent pay --wallet main --to <address> --amount <amount> --paymaster-mode sponsored
 ```
 
 Diagnostic no-paymaster retry:
 
 ```bash
-zk-agent workflow pay --wallet main --to <address> --amount <amount> --paymaster-mode none
+zk-agent pay --wallet main --to <address> --amount <amount> --paymaster-mode none
 ```
 
 If `--paymaster-mode none` succeeds, the blocker is on the paymaster or fee-token side.
+Use `pay` for the public product proof. Drop to `workflow pay` once you are
+already inside workflow checkpoint control or need the exact scoped execution
+shape for debugging.
 
 ## Fee-token recovery
 

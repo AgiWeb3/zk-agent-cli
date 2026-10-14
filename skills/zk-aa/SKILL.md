@@ -1,6 +1,6 @@
 ---
 name: zk-aa
-description: AA-specific decision guide for zk-agent-cli on zkSync. Covers smart-account readiness, flagship `workflow pay`, relay-backed AA reapproval, sponsored-vs-default paymaster variants, built-in smart-account profiles, and the bounded AA smoke surface. Use this skill only when the task is clearly about AA readiness or the flagship AA path rather than broader operator routing, relay operations, or DeFi coverage.
+description: AA-specific decision guide for zk-agent-cli on zkSync. Covers smart-account readiness, the public flagship `pay` path with scoped `workflow pay`, relay-backed AA reapproval, sponsored-vs-default paymaster variants, built-in smart-account profiles, and the bounded AA smoke surface. Use this skill only when the task is clearly about AA readiness or the flagship AA path rather than broader operator routing, relay operations, or DeFi coverage.
 ---
 
 # zk-agent-cli AA Skill
@@ -10,9 +10,9 @@ description: AA-specific decision guide for zk-agent-cli on zkSync. Covers smart
 Use this skill when the task is specifically about:
 
 - smart-account readiness
-- wallet create/reapprove for the flagship AA path
+- wallet create or reapprove for the flagship AA path
 - relay-backed reapproval before execution
-- `workflow pay` on the AA path
+- public `pay` or scoped `workflow pay` on the AA path
 - built-in smart-account profiles
 
 If the task is mainly about relay health, use [../zk-relay/SKILL.md](../zk-relay/SKILL.md).
@@ -29,7 +29,8 @@ Role boundary:
 
 - `sed-lite` is the default AA/operator baseline
 - `daily-spend-limit` remains available only for narrower policy testing
-- `workflow pay` is the flagship zkSync-native AA native-send path
+- `pay` is the public flagship zkSync-native AA native-send path
+- `workflow pay` remains the scoped AA execution form
 - relay-backed reapproval exists and is the normal remote-browser fallback
 
 Do not assume multisig, passkey, or broad AA-module support.
@@ -45,7 +46,7 @@ Local AA path:
 ```bash
 zk-agent wallet create --await-local
 zk-agent next
-zk-agent workflow pay --wallet main --to <address> --amount <amount>
+zk-agent pay --wallet main --to <address> --amount <amount>
 ```
 
 Remote-browser fallback:
@@ -54,7 +55,7 @@ Remote-browser fallback:
 zk-agent relay inspect --relay-url <url>
 zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code
 zk-agent next
-zk-agent workflow pay --wallet main --to <address> --amount <amount>
+zk-agent pay --wallet main --to <address> --amount <amount>
 ```
 
 If approval is still present but the local execution signer is missing, repair
@@ -69,7 +70,11 @@ If the task becomes broader than the flagship AA write path, hand back to
 `zk-agent suite` or the core skill instead of expanding this skill into general
 discovery/funding routing.
 
-## Flagship execution
+## Scoped flagship execution
+
+Use `pay` for the public proof path. Drop to `workflow pay` once you are
+already inside the workflow surface or when you need the exact AA execution
+shape for checkpoint follow-up or diagnostics.
 
 Preview:
 
@@ -89,8 +94,7 @@ Sponsored variant:
 zk-agent workflow pay --wallet main --to <address> --amount <amount> --paymaster-mode sponsored
 ```
 
-Use `workflow pay` for the flagship native-send story. Keep `workflow auto` for
-broader guided intent execution.
+Keep `workflow auto` for broader guided intent execution.
 
 ## Built-in profiles
 

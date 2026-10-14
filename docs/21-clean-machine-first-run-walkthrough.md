@@ -1,8 +1,8 @@
 # Clean-Machine First-Run Walkthrough
 
 This document defines the exact first-run walkthrough still needed before
-`zk-agent-cli` should claim that its public shell is fully self-explanatory for
-`1.0.0`.
+`zk-agent-cli` should claim that its current stable-line public shell is fully
+self-explanatory.
 
 Use it as the final human-facing walkthrough for:
 
@@ -71,7 +71,7 @@ Expected readout:
 - the CLI explains `start` as public first touch
 - the CLI explains `next` as the canonical live/runtime routing contract
 - the first proof from a clean machine is still:
-  `setup -> next -> wallet create --await-local -> next -> pay`
+  `setup -> start -> wallet create --await-local -> next -> pay`
 
 ### 2. Bootstrap local defaults once
 
@@ -161,7 +161,7 @@ If the walkthrough is successful, the user should be able to understand without
 extra explanation that:
 
 - `setup` is the one-time local bootstrap
-- `start` is the public first-touch alias for the same routing contract
+- `start` is the public first-touch command on the same routing contract
 - `next` is the canonical routing surface that should stay stable in scripts
 - local wallet creation is the default baseline
 - hosted relay approval is not part of the default first-run story

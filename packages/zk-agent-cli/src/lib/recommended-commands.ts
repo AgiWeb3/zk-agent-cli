@@ -415,6 +415,14 @@ export function buildPaymentFeedRecommendedCommand(): string {
   return 'zk-agent payment feed';
 }
 
+export function buildPaymentPublishRecommendedCommand(): string {
+  return 'zk-agent payment publish';
+}
+
+export function buildPaymentServeRecommendedCommand(): string {
+  return 'zk-agent payment serve';
+}
+
 export function buildPaymentApprovalRecommendedCommand(requestId: string): string {
   return `zk-agent payment approval --request-id ${requestId}`;
 }

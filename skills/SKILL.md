@@ -1,6 +1,6 @@
 ---
 name: zk-agent-cli
-description: Default-path routing guide for zk-agent-cli on zkSync Era and zkSync Sepolia. Use this skill whenever the current task needs the canonical path across setup, wallet create/reapprove, pay / workflow pay, payment, suite, relay-backed approval, funding follow-up, or direct zkSync command escape hatches. The preferred product path is setup -> next -> wallet create/reapprove -> next -> pay -> suite, with `workflow pay` kept as the scoped flagship form, payment used for the Agent Pay request layer, `workspace` as the public workbench shortcut, and `handoff` / `feed` as the current public export shortcuts.
+description: Default-path routing guide for zk-agent-cli on zkSync Era and zkSync Sepolia. Use this skill whenever the current task needs the canonical path across setup/start, wallet create --await-local or wallet reapprove, public `pay` with scoped `workflow pay`, Agent Pay `submit` / `workspace` / `handoff` / `feed`, hosted-preview `payment publish -> payment serve`, relay-backed approval, funding follow-up, or direct zkSync command escape hatches. The preferred public product path is setup -> start -> wallet create --await-local -> next -> pay -> suite, with `workflow pay` kept as the scoped flagship form and `payment` kept as the narrower Agent Pay request layer.
 ---
 
 # zk-agent-cli Skill
@@ -24,6 +24,7 @@ Current posture:
 
 - `sed-lite` is the default AA baseline
 - `daily-spend-limit` remains available only for narrower policy testing
+- current public hosted-preview proof is `payment publish -> payment serve`
 - do not assume Polygon-style identity, Polymarket, or x402 surfaces exist
 
 Role boundary:
@@ -142,12 +143,15 @@ Stay on this path unless the task explicitly needs a narrower surface:
 
 ```bash
 zk-agent setup
-zk-agent next
+zk-agent start
 zk-agent wallet create --await-local
 zk-agent next
 zk-agent pay --wallet main --to <address> --amount <amount>
 zk-agent suite
 ```
+
+If you are already inside the runtime contract or scripting the JSON follow-up
+surface, `zk-agent next` can replace `zk-agent start` on the same path.
 
 If you want the most obvious first-touch command, start with:
 
@@ -164,6 +168,10 @@ single-request integration-ready Agent Pay export. The scoped form remains
 `zk-agent payment handoff`.
 `zk-agent feed` is the public shortcut for the integration-ready Agent Pay
 cross-request export. The scoped form remains `zk-agent payment feed`.
+`zk-agent payment publish` materializes the current `workspace` / `feed` /
+`handoff` Agent Pay bundle as a hostable static export.
+`zk-agent payment serve` hosts that same bundle from one operator-controlled
+static endpoint.
 
 For first-time onboarding, stop at the first successful
 `zk-agent pay`. Ignore remote approval and Agent Pay until that
@@ -174,8 +182,10 @@ Interpret the steps like this:
 
 - `setup`
   write local defaults once
+- `start`
+  public first-touch onboarding with the same routing contract as `next`
 - `next`
-  ask the product for the shortest valid follow-up instead of guessing
+  ask the product for the shortest valid follow-up after setup or approval
 - `wallet create --await-local`
   preferred local approval path when browser and terminal are colocated
 - `pay`
@@ -199,6 +209,9 @@ the whole question:
   export one stable single-request integration bundle
 - `feed`
   export the stable cross-request batch view
+- `payment publish -> payment serve`
+  current hosted-preview proof on top of that same local-first request/export
+  surface
 
 Broader operator views still exist through `dashboard`, `queue`, `report`,
 and `approval` when the request layer matters more than one immediate send.
@@ -217,6 +230,14 @@ zk-agent feed
 That path shows compact ingress, wallet-aware follow-up, approval readiness,
 workspace summary, single-request handoff bundling, and cross-request feed
 export without leaving the local-first product surface.
+
+When you need the current hosted-preview proof on top of that same request
+layer, materialize and host the exported bundle like this:
+
+```bash
+zk-agent payment publish --public-base-url <https-url>
+zk-agent payment serve --public-origin <https-url>
+```
 
 If request capture is no longer enough and you need one current cross-request
 operator view, open:
@@ -311,7 +332,7 @@ zk-agent wallet request approve --request-id <id> --encrypted-payload @encrypted
 
 Use `relay baseline` as the packaged public hosted-approval entrypoint. Open
 `relay inspect` only when you need the lower-level readiness, URL-shape,
-persistence-mode, and exact create/reapprove follow-up detail.
+persistence-mode, and exact create or reapprove follow-up detail.
 
 ## Readiness, suite, funding, and payment
 

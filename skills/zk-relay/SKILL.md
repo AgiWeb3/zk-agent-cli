@@ -1,6 +1,6 @@
 ---
 name: zk-relay
-description: Relay-specific decision guide for zk-agent-cli on zkSync. Covers relay inspect/serve, hosted share-link readiness, relay-backed wallet create/reapprove, expiry recovery, operated-baseline smokes, and manual approval fallback commands. Use this skill only when the task is specifically about relay health, hosted approval entrypoints, or remote approval recovery rather than broader operator routing, AA execution, or DeFi actions.
+description: Relay-specific decision guide for zk-agent-cli on zkSync. Covers relay inspect/serve, hosted share-link readiness, relay-backed wallet create or reapprove flows, expiry recovery, operated-baseline smokes, and manual approval fallback commands. Use this skill only when the task is specifically about relay health, hosted approval entrypoints, or remote approval recovery rather than broader operator routing, AA execution, or DeFi actions.
 ---
 
 # zk-agent-cli Relay Skill
@@ -11,7 +11,7 @@ Use this skill when the task is specifically about:
 
 - relay health and compatibility
 - hosted share-link readiness
-- relay-backed wallet create/reapprove
+- relay-backed wallet create or reapprove
 - local relay serving behind a tunnel or reverse proxy
 - expired-request recovery or manual approval fallback
 

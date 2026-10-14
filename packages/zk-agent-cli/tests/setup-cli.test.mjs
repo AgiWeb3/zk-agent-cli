@@ -211,17 +211,21 @@ test('top-level help prints the default first-run path around zk-agent start and
 
     assert.match(
       help,
-      /Local-first zkSync-native CLI for wallet approval, flagship pay execution, Agent\s+Pay request routing, and\s+single-host hosted\s+relay recovery/
+      /Payment-first local-first zkSync-native CLI for flagship pay, Agent Pay\s+follow-up, and hosted approval fallback/
     );
     assert.match(help, /Public entrypoints:/);
     assert.match(help, /Public first touch:\s+zk-agent start/);
     assert.match(help, /npx skills add https:\/\/github\.com\/AgiWeb3\/zk-agent-cli/);
     assert.match(help, /npx zk-agent-cli --help/);
     assert.match(help, /npm install -g zk-agent-cli/);
+    assert.match(help, /Product shell in one line:/);
+    assert.match(help, /prove one local-first zkSync-native pay path first/);
+    assert.match(help, /grow into Agent Pay requests, workspace, handoff, and feed on the same wallet runtime/);
+    assert.match(help, /open hosted relay approval only when the browser is remote/);
     assert.match(help, /Why use it:/);
     assert.match(help, /local-first wallet and session control/);
     assert.match(help, /zkSync-native smart-account and paymaster path centered on sed-lite/);
-    assert.match(help, /Agent Pay request capture and follow-up surface around the same wallet runtime/);
+    assert.match(help, /payment-first public shell: prove pay first, then grow into Agent Pay on the same runtime/);
     assert.match(help, /Best fit:/);
     assert.match(help, /wallet and session control to stay local instead of starting with a managed browser product/);
     assert.match(help, /zkSync-native pay and paymaster path instead of a generic multichain wrapper/);
@@ -248,6 +252,7 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.match(help, /current export surface: zk-agent feed/);
     assert.match(help, /First proof from a clean machine:/);
     assert.match(help, /zk-agent setup/);
+    assert.match(help, /zk-agent start/);
     assert.match(help, /zk-agent next/);
     assert.match(help, /zk-agent wallet create --await-local/);
     assert.match(help, /Stop after the first successful pay/);

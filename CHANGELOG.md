@@ -8,18 +8,23 @@ Every shipped version should have:
 - one current-release pointer here
 - dates/dist-tags aligned with `README.md` and `docs/11-npm-release-gate.md`
 
+Unreleased drafts may also exist under `docs/history/releases/`, but they do
+not change the current-release pointer here until the real cut is prepared and
+published.
+
 ## Current Release
 
 <!-- release-current:start -->
-- version: `1.0.0`
-- date: `2026-09-29`
-- dist-tags: `beta -> 0.1.0-beta.11`, `latest -> 1.0.0`
-- notes: [1.0.0](./docs/history/releases/1.0.0.md)
+- version: `1.0.1`
+- date: `2026-10-10`
+- dist-tags: `beta -> 0.1.0-beta.11`, `latest -> 1.0.1`
+- notes: [1.0.1](./docs/history/releases/1.0.1.md)
 <!-- release-current:end -->
 
 ## History
 
 <!-- release-history:start -->
+- `1.0.1` (`2026-10-10`) - [release notes](./docs/history/releases/1.0.1.md)
 - `1.0.0` (`2026-09-29`) - [release notes](./docs/history/releases/1.0.0.md)
 - `0.1.0-rc.9` (`2026-09-28`) - [release notes](./docs/history/releases/0.1.0-rc.9.md)
 - `0.1.0-rc.8` (`2026-09-21`) - [release notes](./docs/history/releases/0.1.0-rc.8.md)

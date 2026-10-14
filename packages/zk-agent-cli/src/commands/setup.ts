@@ -42,7 +42,7 @@ function buildSetupHelpText(): string {
     '  zk-agent next   -> canonical live routing contract',
     '',
     'Then stay on the default local-first path:',
-    '  zk-agent next',
+    '  zk-agent start',
     '  zk-agent wallet create --await-local',
     '  zk-agent next',
     `  ${buildTopLevelPayRecommendedCommand('main')}`,

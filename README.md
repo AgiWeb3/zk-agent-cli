@@ -1,21 +1,62 @@
 # zk-agent-cli
 
-`zk-agent-cli` is a local-first zkSync-native toolkit for wallet
-approval, flagship pay execution, hosted relay recovery, and Agent Pay request
-routing.
+`zk-agent-cli` is a local-first, payment-first zkSync-native toolkit for
+wallet approval, flagship pay execution, hosted relay recovery, and Agent Pay
+request routing.
 
-Current public stage: `1.0.0`.
+**Prove one zkSync-native pay path in minutes, keep wallet control local, and
+grow into Agent Pay on the same runtime.**
+
+Current public stage: `1.0.1`.
 
 This README is only the project front door.
 
-## Why zk-agent-cli
+## Product Shell
 
-- local-first wallet and session control instead of managed-browser assumptions
-- zkSync-native smart-account and paymaster path centered on `sed-lite`
-- Agent Pay request capture and follow-up surface around the same wallet
-  runtime
+- pay first: prove one zkSync-native send path before learning the broader
+  surface
+- stay on one runtime: keep Agent Pay follow-up, workspace, handoff, and feed
+  on the same wallet runtime
+- current public hosted-preview proof:
+  `zk-agent payment publish` + `zk-agent payment serve`
+  already expose the current hosted-preview boundary without claiming a
+  multi-tenant control plane
 
-## What Makes It Different
+## Install in 30 Seconds
+
+Use the entrypoint that matches how you evaluate products:
+
+```bash
+npx skills add https://github.com/AgiWeb3/zk-agent-cli
+npx zk-agent-cli --help
+npm install -g zk-agent-cli
+```
+
+- `skills add`: install into an agent harness
+- `npx zk-agent-cli`: one-shot evaluation without a global install
+- `npm install -g zk-agent-cli`: keep `zk-agent` on your shell path
+
+## First Minute
+
+If you only want the shortest public proof, do this and stop at the first
+successful pay:
+
+```bash
+zk-agent setup
+zk-agent start
+zk-agent wallet create --await-local
+zk-agent next
+zk-agent pay --wallet main --to <address> --amount <amount>
+zk-agent suite
+```
+
+That is the current public product story in one minute:
+
+- install once
+- prove one zkSync-native pay path
+- open the broader packaged surface only after that first success
+
+## Why It Wins
 
 - local-first by default, with hosted approval only as a fallback path when
   the browser is remote
@@ -23,29 +64,27 @@ This README is only the project front door.
   execution
 - one Agent Pay layer that stays attached to the same wallet runtime instead
   of splitting into a separate product
+- one public hosted-preview proof on top of that same request/export layer:
+  `payment publish -> payment serve`
 
-## Use It When
+## Best Fit
 
 - you want wallet and session control to stay local instead of starting with a
   managed browser product
 - you want a zkSync-native AA and paymaster-aware path instead of a generic
   multichain wrapper
+- you want the shortest path to be "prove one pay route first" instead of
+  reading a broad command catalog first
 - you want Agent Pay request capture and workbench follow-up on top of the
-  same wallet runtime
+  same wallet runtime once direct execution is no longer the whole question
 
 ## Current Boundary
 
 - hosted relay is the fallback path, not the default onboarding story
 - Agent Pay is a strong local-first workbench today, not yet a hosted
   multi-tenant control plane
-
-## What Gets Better Next
-
-- make the first-screen story more market-facing for brand-new npm users
-- give Agent Pay a clearer integration and hosted-direction proof without
-  pretending the current local store is already a control plane
-- make the zkSync-native and local-first value proposition more visible beside
-  generic multichain CLIs and `polygon-agent-cli`
+- the hosted-preview proof is real, but it is still one operator-controlled
+  boundary rather than a hosted platform or control plane
 
 ## Choose Your First Command
 
@@ -62,7 +101,7 @@ Sepolia. This is the first proof from a clean machine:
 
 ```bash
 zk-agent setup
-zk-agent next
+zk-agent start
 zk-agent wallet create --await-local
 zk-agent next
 zk-agent pay --wallet main --to <address> --amount <amount>
@@ -74,9 +113,11 @@ not depend on a separate manual `zk-agent wallet sync`.
 
 `zk-agent start` is the public onboarding command that keeps the same output
 contract as `zk-agent next`. Use `start` when you want the shortest obvious
-first-touch command. Keep `next` as the canonical operator/runtime contract in
-scripts and JSON examples. If local defaults do not exist yet, both `start`
-and `next` still send you through `zk-agent setup` first.
+first-touch command after install. Keep `next` as the canonical
+operator/runtime contract in scripts and JSON examples. If local defaults do
+not exist yet, both `start` and `next` still send you through `zk-agent setup`
+first. On the public first-proof path, `start` is the front door and `next`
+is the follow-up step after wallet approval.
 
 `zk-agent pay` is the public shortcut for the flagship send path. The scoped
 form remains `zk-agent workflow pay`.
@@ -87,6 +128,10 @@ single-request integration-ready Agent Pay export. The scoped form remains
 `zk-agent payment handoff`.
 `zk-agent feed` is the public shortcut for the integration-ready Agent Pay
 cross-request export. The scoped form remains `zk-agent payment feed`.
+`zk-agent payment publish` materializes the current
+`workspace` / `feed` / `handoff` Agent Pay bundle as a hostable static export.
+`zk-agent payment serve` hosts that same bundle from one operator-controlled
+static endpoint.
 
 If you are evaluating the product for the first time, stop at the first
 successful `zk-agent pay`. Ignore `suite`, `payment`, and `relay`
@@ -175,6 +220,15 @@ The shortest way to think about Agent Pay today is:
 `submit` for ingress, `workspace` for the current operator workbench,
 `handoff` for one stable single-request bundle, and `feed` for the stable
 cross-request export.
+
+That same `workspace -> handoff -> feed` chain is also the current public
+Agent Pay proof on the hosted-preview boundary: an external dashboard, agent,
+or backend can consume the stable exports today from the same runtime or one
+operator-controlled host. `zk-agent payment publish` is the static half of
+that proof, and `zk-agent payment serve` is the hosted half. That preview is
+already proven on one stable public URL; the next step is to grow from that
+proof toward clearer hosted platform semantics without claiming a
+multi-tenant control plane too early.
 
 If the question is already the export itself, open the public export surface
 directly:

@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -14,6 +14,7 @@ const agentCoreStorageModuleUrl = pathToFileURL(
 const agentPayStorageModuleUrl = pathToFileURL(
   path.resolve(packageRoot, '../agent-pay/src/storage.ts')
 ).href;
+const CLI_TIMEOUT_MS = 15_000;
 
 function createCliEnv(homeDir) {
   return {
@@ -77,6 +78,72 @@ async function runCliText(args, env) {
   return stdout;
 }
 
+async function waitForJsonOutput(stream, timeoutMs = CLI_TIMEOUT_MS) {
+  return await new Promise((resolve, reject) => {
+    let output = '';
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error(`Timed out waiting for payment JSON output after ${timeoutMs}ms`));
+    }, timeoutMs);
+
+    const onData = (chunk) => {
+      output += chunk.toString('utf8');
+      try {
+        const parsed = JSON.parse(output);
+        cleanup();
+        resolve(parsed);
+      } catch {}
+    };
+
+    const onError = (error) => {
+      cleanup();
+      reject(error);
+    };
+
+    const onEnd = () => {
+      cleanup();
+      reject(new Error(`Payment process ended before emitting valid JSON: ${output}`));
+    };
+
+    const cleanup = () => {
+      clearTimeout(timer);
+      stream.off('data', onData);
+      stream.off('error', onError);
+      stream.off('end', onEnd);
+    };
+
+    stream.on('data', onData);
+    stream.once('error', onError);
+    stream.once('end', onEnd);
+  });
+}
+
+async function waitForExit(child, timeoutMs = CLI_TIMEOUT_MS) {
+  return await Promise.race([
+    new Promise((resolve, reject) => {
+      child.once('error', reject);
+      child.once('close', (code) => resolve(code));
+    }),
+    new Promise((_, reject) => {
+      setTimeout(() => reject(new Error(`Process did not exit within ${timeoutMs}ms`)), timeoutMs);
+    })
+  ]);
+}
+
+async function stopChild(child, timeoutMs = 5000) {
+  if (!child || child.exitCode !== null || child.killed) {
+    return;
+  }
+
+  child.kill('SIGTERM');
+  try {
+    await waitForExit(child, timeoutMs);
+  } catch {
+    child.kill('SIGKILL');
+    await waitForExit(child, timeoutMs).catch(() => {});
+  }
+}
+
 test('payment help exposes the compact proof path and integration routing', async () => {
   const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-payment-help-'));
 
@@ -89,7 +156,10 @@ test('payment help exposes the compact proof path and integration routing', asyn
     assert.match(help, /`workspace`: review the cross-request operator view/);
     assert.match(help, /`handoff`: export one stable single-request integration bundle/);
     assert.match(help, /`feed`: export the stable cross-request batch view/);
-    assert.match(help, /If you only remember one route: submit -> next -> approval -> workspace -> handoff -> feed/);
+    assert.match(help, /`publish`: materialize the same stable workspace\/feed\/handoff bundle as a hostable static export/);
+    assert.match(help, /`serve`: host that same bundle from one operator-controlled endpoint/);
+    assert.match(help, /If you only remember one route: submit -> payment next -> approval -> workspace -> handoff -> feed/);
+    assert.match(help, /Current public hosted proof: publish -> serve the same workspace\/feed\/handoff bundle behind one operator-controlled URL\./);
     assert.match(help, /Payment request surface:/);
     assert.match(help, /Use this layer when execution is not the whole story and you need request capture, follow-up, sharing, reporting, or approval repair around the write path/);
     assert.match(help, /Use `pay` when the wallet is ready and the goal is "send value now"/);
@@ -105,6 +175,8 @@ test('payment help exposes the compact proof path and integration routing', asyn
     assert.match(help, /zk-agent handoff --request-id <id>/);
     assert.match(help, /Public start here:/);
     assert.match(help, /zk-agent feed/);
+    assert.match(help, /zk-agent payment publish --public-base-url <https-url>/);
+    assert.match(help, /zk-agent payment serve --public-origin <https-url>/);
     assert.match(help, /Operator views when the request layer gets broader:/);
     assert.match(help, /zk-agent payment dashboard/);
     assert.match(help, /zk-agent payment queue/);
@@ -113,6 +185,7 @@ test('payment help exposes the compact proof path and integration routing', asyn
     assert.match(help, /zk-agent payment inspect --request-id <id>/);
     assert.match(help, /zk-agent payment parties --request-id <id>/);
     assert.match(help, /This proves compact ingress -> wallet-aware follow-up -> approval readiness -> cross-request workspace -> integration-ready export/);
+    assert.match(help, /Together, publish -> serve is the current public Agent Pay proof on the hosted-preview boundary\./);
     assert.match(help, /Choose by question:/);
     assert.match(help, /`submit`: I need to capture one payment request now\./);
     assert.match(help, /`next` \/ `approval`: what is blocking this one request right now\?/);
@@ -120,6 +193,8 @@ test('payment help exposes the compact proof path and integration routing', asyn
     assert.match(help, /`dashboard`: what is the current dashboard summary across requests\?/);
     assert.match(help, /`handoff`: what is the stable single-request integration bundle\?/);
     assert.match(help, /`feed`: what is the stable cross-request integration feed\?/);
+    assert.match(help, /`publish`: what is the hostable static export bundle for the current Agent Pay surface\?/);
+    assert.match(help, /`serve`: what is the operator-controlled hosted preview for the current Agent Pay surface\?/);
     assert.match(help, /`suite`: I still need the packaged catalog across requests, discovery, funding, paymaster, and remote recovery\./);
   } finally {
     await rm(homeDir, { recursive: true, force: true });
@@ -139,7 +214,23 @@ test('payment workspace help exposes the workbench route', async () => {
       /Use this when you need one cross-request Agent Pay workspace instead of stitching dashboard, queue, report, and feed together manually\./
     );
     assert.match(help, /Public shortcut: zk-agent workspace\./);
-    assert.match(help, /Shortest route into workspace: submit -> next -> approval -> workspace\./);
+    assert.match(help, /Shortest route into workspace: submit -> payment next -> approval -> workspace\./);
+    assert.match(
+      help,
+      /Today this same workspace -> handoff -> feed chain already gives one operator-controlled external export path\./
+    );
+    assert.match(
+      help,
+      /`zk-agent payment publish` now materializes that same workspace\/feed\/handoff bundle as a hostable static export\./
+    );
+    assert.match(
+      help,
+      /`zk-agent payment serve` now turns that same bundle into the current operator-controlled hosted preview\./
+    );
+    assert.match(
+      help,
+      /The next hosted step is to keep that served bundle stable behind one externally reachable operator URL without claiming a multi-tenant control plane yet\./
+    );
     assert.match(
       help,
       /Stay on `dashboard`, `queue`, `report`, or `feed` only when the workspace question has already narrowed to one slice\./
@@ -159,6 +250,69 @@ test('payment workspace help exposes the workbench route', async () => {
   }
 });
 
+test('payment publish help exposes the hostable static export route', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-payment-publish-help-'));
+
+  try {
+    const env = createCliEnv(homeDir);
+    const help = await runCliText(['payment', 'publish', '--help'], env);
+
+    assert.match(help, /Hosted static export surface:/);
+    assert.match(
+      help,
+      /Use this when the current Agent Pay question is no longer just local inspection and you need one hostable static bundle\./
+    );
+    assert.match(
+      help,
+      /This command writes `index\.html`, `manifest\.json`, `workspace\.json`, `feed\.json`, and one `handoffs\/<request-id>\.json` file per matching request\./
+    );
+    assert.match(help, /This is the static half of the current public Agent Pay proof\./);
+    assert.match(help, /It does not start a service or claim a hosted multi-tenant control plane\./);
+    assert.match(
+      help,
+      /Pass `--public-base-url` when you already know where the bundle will be hosted and you want absolute artifact URLs in the manifest\./
+    );
+    assert.match(help, /zk-agent payment publish/);
+    assert.match(help, /zk-agent payment publish --wallet main --public-base-url <https-url>/);
+    assert.match(help, /zk-agent payment workspace/);
+    assert.match(help, /zk-agent payment handoff --request-id <id>/);
+    assert.match(help, /zk-agent payment feed/);
+  } finally {
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
+
+test('payment serve help exposes the hosted preview route', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-payment-serve-help-'));
+
+  try {
+    const env = createCliEnv(homeDir);
+    const help = await runCliText(['payment', 'serve', '--help'], env);
+
+    assert.match(help, /Hosted preview surface:/);
+    assert.match(
+      help,
+      /Use this when the static Agent Pay bundle is no longer enough on disk and you need one operator-controlled hosted endpoint\./
+    );
+    assert.match(
+      help,
+      /This command regenerates the same `index\.html`, `manifest\.json`, `workspace\.json`, `feed\.json`, and `handoffs\/<request-id>\.json` bundle before serving it\./
+    );
+    assert.match(help, /This is the hosted half of the current public Agent Pay proof\./);
+    assert.match(
+      help,
+      /Pass `--public-origin` when the bind origin is not the externally reachable URL\./
+    );
+    assert.match(help, /zk-agent payment serve/);
+    assert.match(help, /zk-agent payment serve --public-origin <https-url>/);
+    assert.match(help, /zk-agent payment publish --public-base-url <https-url>/);
+    assert.match(help, /zk-agent workspace/);
+    assert.match(help, /zk-agent feed/);
+  } finally {
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
+
 test('top-level workspace help exposes the public shortcut', async () => {
   const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-workspace-help-'));
 
@@ -172,6 +326,22 @@ test('top-level workspace help exposes the public shortcut', async () => {
       /Use this when you already know the current question is the cross-request Agent Pay workbench\./
     );
     assert.match(help, /This is the top-level shortcut for `zk-agent payment workspace`\./);
+    assert.match(
+      help,
+      /Today this same workspace -> handoff -> feed chain already gives one operator-controlled external export path\./
+    );
+    assert.match(
+      help,
+      /`zk-agent payment publish` now materializes that same workspace\/feed\/handoff bundle as a hostable static export\./
+    );
+    assert.match(
+      help,
+      /`zk-agent payment serve` now turns that same bundle into the current operator-controlled hosted preview\./
+    );
+    assert.match(
+      help,
+      /The next hosted step is to keep that served bundle stable behind one externally reachable operator URL without claiming a multi-tenant control plane yet\./
+    );
     assert.match(help, /Stay on `suite` when the question is broader than the Agent Pay workbench\./);
     assert.match(
       help,
@@ -201,6 +371,22 @@ test('top-level handoff help exposes the public shortcut', async () => {
       /Use this when the current question is already the stable single-request Agent Pay export\./
     );
     assert.match(help, /This is the top-level shortcut for `zk-agent payment handoff`\./);
+    assert.match(
+      help,
+      /This is already the single-request export proof for the current operator-controlled hosted direction\./
+    );
+    assert.match(
+      help,
+      /`zk-agent payment publish` now snapshots this handoff alongside workspace\/feed as a hostable static export bundle\./
+    );
+    assert.match(
+      help,
+      /`zk-agent payment serve` now turns that same bundle into the current operator-controlled hosted preview\./
+    );
+    assert.match(
+      help,
+      /The next hosted step is to keep that served bundle stable behind one externally reachable operator URL before claiming a control plane\./
+    );
     assert.match(
       help,
       /Stay on `workspace` when you still need the broader cross-request Agent Pay workbench\./
@@ -288,6 +474,22 @@ test('top-level feed help exposes the public shortcut', async () => {
       /Use this when the current question is already the integration-ready cross-request Agent Pay export\./
     );
     assert.match(help, /This is the top-level shortcut for `zk-agent payment feed`\./);
+    assert.match(
+      help,
+      /This already works as the current operator-controlled external export proof on the same runtime or host\./
+    );
+    assert.match(
+      help,
+      /`zk-agent payment publish` now snapshots the same feed\/handoff bundle as a hostable static export\./
+    );
+    assert.match(
+      help,
+      /`zk-agent payment serve` now turns that same bundle into the current operator-controlled hosted preview\./
+    );
+    assert.match(
+      help,
+      /The next hosted step is to keep that served bundle stable behind one externally reachable operator URL before claiming a control plane\./
+    );
     assert.match(
       help,
       /Stay on `workspace` when you still need the broader cross-request Agent Pay workbench\./
@@ -412,6 +614,125 @@ async function saveWallet(homeDir, walletName = 'main', options = {}) {
       : {})
   });
 }
+
+test('payment serve hosts the current Agent Pay static bundle', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-payment-serve-'));
+  let child;
+
+  try {
+    await saveWallet(homeDir);
+    const env = createCliEnv(homeDir);
+    const created = await runCliJson(
+      [
+        'payment',
+        'create',
+        '--wallet',
+        'main',
+        '--to',
+        '0x3333333333333333333333333333333333333333',
+        '--amount',
+        '0.015',
+        '--description',
+        'Serve test payout'
+      ],
+      env
+    );
+    const requestId = created.paymentRequest.requestId;
+
+    child = spawn(
+      process.execPath,
+      [distEntry, '--json', 'payment', 'serve', '--wallet', 'main', '--port', '0'],
+      {
+        cwd: packageRoot,
+        env,
+        stdio: ['ignore', 'pipe', 'pipe']
+      }
+    );
+
+    const stderrChunks = [];
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (chunk) => {
+      stderrChunks.push(chunk);
+    });
+
+    const result = await waitForJsonOutput(child.stdout);
+
+    assert.equal(result.ok, true);
+    assert.equal(result.status, 'payment-serving');
+    assert.match(result.origin, /^http:\/\/127\.0\.0\.1:\d+$/);
+    assert.equal(result.publicOrigin, result.origin);
+    assert.equal(result.publicOriginSource, 'bind-origin-default');
+    assert.equal(result.publicOriginLooksLocal, true);
+    assert.equal(result.outputDir, result.publish.outputDir);
+    assert.equal(result.publish.publicBaseUrl, result.origin);
+    assert.equal(result.manifest.output.publicBaseUrl, result.origin);
+    assert.equal(result.publish.entrypoints.index.publicUrl, `${result.origin}/index.html`);
+    assert.equal(result.publish.entrypoints.workspace.publicUrl, `${result.origin}/workspace.json`);
+    assert.equal(result.publish.entrypoints.feed.publicUrl, `${result.origin}/feed.json`);
+    assert.equal(
+      result.publish.entrypoints.handoffs.publicUrl,
+      `${result.origin}/handoffs/`
+    );
+    assert.equal(result.recommendedCommands.serve, 'zk-agent payment serve');
+    assert.equal(result.recommendedCommands.publish, 'zk-agent payment publish');
+    assert.equal(
+      result.recommendedCommands.restartWithPublicOrigin,
+      'zk-agent payment serve --public-origin https://pay.example.com'
+    );
+    assert.equal(Array.isArray(result.notes), true);
+    assert.equal(
+      result.notes.some((note) => note.includes('Set --public-origin')),
+      true
+    );
+
+    const healthResponse = await fetch(`${result.origin}/health`);
+    assert.equal(healthResponse.status, 200);
+    assert.match(healthResponse.headers.get('content-type') || '', /application\/json/);
+    const health = await healthResponse.json();
+    assert.equal(health.ok, true);
+    assert.equal(health.service, 'zk-agent-payment-static');
+    assert.equal(health.mode, 'operator-controlled-static-export');
+    assert.equal(health.origin, result.origin);
+    assert.equal(health.publicOrigin, result.origin);
+
+    const indexResponse = await fetch(`${result.origin}/`);
+    assert.equal(indexResponse.status, 200);
+    assert.match(indexResponse.headers.get('content-type') || '', /text\/html/);
+    const indexHtml = await indexResponse.text();
+    assert.match(indexHtml, /Operator-controlled publish bundle/);
+
+    const manifestResponse = await fetch(`${result.origin}/manifest.json`);
+    assert.equal(manifestResponse.status, 200);
+    assert.match(manifestResponse.headers.get('content-type') || '', /application\/json/);
+    const manifest = await manifestResponse.json();
+    assert.equal(manifest.output.publicBaseUrl, result.origin);
+    assert.equal(manifest.handoffs.length, 1);
+    assert.equal(manifest.handoffs[0].requestId, requestId);
+
+    const workspaceResponse = await fetch(`${result.origin}/workspace.json`);
+    assert.equal(workspaceResponse.status, 200);
+    const workspace = await workspaceResponse.json();
+    assert.equal(workspace.ok, true);
+    assert.equal(workspace.recommendedCommands.serve, 'zk-agent payment serve');
+
+    const handoffResponse = await fetch(`${result.origin}/handoffs/${requestId}.json`);
+    assert.equal(handoffResponse.status, 200);
+    const handoff = await handoffResponse.json();
+    assert.equal(handoff.ok, true);
+    assert.equal(handoff.requestId, requestId);
+    assert.equal(handoff.recommendedCommands.serve, 'zk-agent payment serve');
+
+    await stopChild(child);
+    assert.equal(
+      child.exitCode,
+      0,
+      stderrChunks.join('').trim() || `payment serve exited with code ${child.exitCode}`
+    );
+  } finally {
+    await stopChild(child);
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
 
 test('payment command creates, shows, updates, lists, and removes a local payment request', async () => {
   const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-payment-cli-'));
@@ -555,6 +876,28 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
       handoff.productLayer.boundary,
       'local-first only today; not a hosted multi-tenant control plane'
     );
+    assert.equal(handoff.integrationLayer.stage, 'operator-controlled-export');
+    assert.equal(
+      handoff.integrationLayer.currentMode,
+      'same-runtime, static export, or operator-controlled hosted preview'
+    );
+    assert.equal(
+      handoff.integrationLayer.currentProof,
+      'stable workspace/feed/handoff JSON can already be published and served as a static bundle for external dashboards, agents, or backends from the same runtime or one operator-controlled host'
+    );
+    assert.equal(handoff.integrationLayer.workbenchSurface, 'zk-agent workspace');
+    assert.equal(
+      handoff.integrationLayer.singleRequestSurface,
+      'zk-agent handoff --request-id <request-id>'
+    );
+    assert.equal(handoff.integrationLayer.batchSurface, 'zk-agent feed');
+    assert.equal(handoff.integrationLayer.publishSurface, 'zk-agent payment publish');
+    assert.equal(handoff.integrationLayer.serveSurface, 'zk-agent payment serve');
+    assert.equal(
+      handoff.integrationLayer.nextHostedStep,
+      'prove the served static workspace/feed/handoff bundle behind one externally reachable operator URL before adding multi-tenant persistence'
+    );
+    assert.equal(handoff.integrationLayer.boundary, 'not yet a hosted multi-tenant control plane');
     assert.equal(handoff.handoff.format, 'zk-agent-payment-handoff');
     assert.equal(handoff.handoff.source, 'local-first');
     assert.equal(handoff.handoff.summary.requestId, requestId);
@@ -920,7 +1263,7 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
       'compact ingress, wallet-aware follow-up, one cross-request workspace, and stable exports'
     );
     assert.equal(workspace.productLayer.surfaceRole, 'cross-request-workbench');
-    assert.equal(workspace.productLayer.publicShell, 'submit -> next -> approval -> workspace -> handoff -> feed');
+    assert.equal(workspace.productLayer.publicShell, 'submit -> payment next -> approval -> workspace -> handoff -> feed');
     assert.equal(
       workspace.productLayer.platformDirection,
       'handoff and feed are already shaped for external dashboards, agents, or backend ingestion'
@@ -928,6 +1271,31 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
     assert.equal(
       workspace.productLayer.boundary,
       'local-first only today; not a hosted multi-tenant control plane'
+    );
+    assert.equal(workspace.integrationLayer.stage, 'operator-controlled-export');
+    assert.equal(
+      workspace.integrationLayer.currentMode,
+      'same-runtime, static export, or operator-controlled hosted preview'
+    );
+    assert.equal(
+      workspace.integrationLayer.currentProof,
+      'stable workspace/feed/handoff JSON can already be published and served as a static bundle for external dashboards, agents, or backends from the same runtime or one operator-controlled host'
+    );
+    assert.equal(workspace.integrationLayer.workbenchSurface, 'zk-agent workspace');
+    assert.equal(
+      workspace.integrationLayer.singleRequestSurface,
+      'zk-agent handoff --request-id <request-id>'
+    );
+    assert.equal(workspace.integrationLayer.batchSurface, 'zk-agent feed');
+    assert.equal(workspace.integrationLayer.publishSurface, 'zk-agent payment publish');
+    assert.equal(workspace.integrationLayer.serveSurface, 'zk-agent payment serve');
+    assert.equal(
+      workspace.integrationLayer.nextHostedStep,
+      'prove the served static workspace/feed/handoff bundle behind one externally reachable operator URL before adding multi-tenant persistence'
+    );
+    assert.equal(
+      workspace.integrationLayer.boundary,
+      'not yet a hosted multi-tenant control plane'
     );
     assert.equal(workspace.workspace.filters.walletName, 'main');
     assert.equal(workspace.workspace.filters.queueLimit, 2);
@@ -1020,7 +1388,7 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
       /product claim: compact ingress, wallet-aware follow-up, one cross-request workspace, and stable exports/
     );
     assert.match(workspaceText, /surface role: cross-request-workbench/);
-    assert.match(workspaceText, /public shell: submit -> next -> approval -> workspace -> handoff -> feed/);
+    assert.match(workspaceText, /public shell: submit -> payment next -> approval -> workspace -> handoff -> feed/);
     assert.match(
       workspaceText,
       /platform direction: handoff and feed are already shaped for external dashboards, agents, or backend ingestion/
@@ -1028,6 +1396,27 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
     assert.match(
       workspaceText,
       /boundary: local-first only today; not a hosted multi-tenant control plane/
+    );
+    assert.match(workspaceText, /integration stage: operator-controlled-export/);
+    assert.match(
+      workspaceText,
+      /integration mode: same-runtime, static export, or operator-controlled hosted preview/
+    );
+    assert.match(
+      workspaceText,
+      /integration proof: stable workspace\/feed\/handoff JSON can already be published and served as a static bundle for external dashboards, agents, or backends from the same runtime or one operator-controlled host/
+    );
+    assert.match(
+      workspaceText,
+      /integration surfaces: zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed/
+    );
+    assert.match(
+      workspaceText,
+      /hosted direction: prove the served static workspace\/feed\/handoff bundle behind one externally reachable operator URL before adding multi-tenant persistence/
+    );
+    assert.match(
+      workspaceText,
+      /integration boundary: not yet a hosted multi-tenant control plane/
     );
     assert.match(
       workspaceText,
@@ -1111,11 +1500,27 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
     assert.equal(feed.feed.filters.limit, 1);
     assert.equal(feed.productLayer.stage, 'local-first-workbench');
     assert.equal(feed.productLayer.surfaceRole, 'cross-request-export');
-    assert.equal(feed.productLayer.publicShell, 'submit -> next -> approval -> workspace -> handoff -> feed');
+    assert.equal(feed.productLayer.publicShell, 'submit -> payment next -> approval -> workspace -> handoff -> feed');
     assert.equal(
       feed.productLayer.boundary,
       'local-first only today; not a hosted multi-tenant control plane'
     );
+    assert.equal(feed.integrationLayer.stage, 'operator-controlled-export');
+    assert.equal(feed.integrationLayer.currentMode, 'same-runtime, static export, or operator-controlled hosted preview');
+    assert.equal(
+      feed.integrationLayer.currentProof,
+      'stable workspace/feed/handoff JSON can already be published and served as a static bundle for external dashboards, agents, or backends from the same runtime or one operator-controlled host'
+    );
+    assert.equal(feed.integrationLayer.workbenchSurface, 'zk-agent workspace');
+    assert.equal(feed.integrationLayer.singleRequestSurface, 'zk-agent handoff --request-id <request-id>');
+    assert.equal(feed.integrationLayer.batchSurface, 'zk-agent feed');
+    assert.equal(feed.integrationLayer.publishSurface, 'zk-agent payment publish');
+    assert.equal(feed.integrationLayer.serveSurface, 'zk-agent payment serve');
+    assert.equal(
+      feed.integrationLayer.nextHostedStep,
+      'prove the served static workspace/feed/handoff bundle behind one externally reachable operator URL before adding multi-tenant persistence'
+    );
+    assert.equal(feed.integrationLayer.boundary, 'not yet a hosted multi-tenant control plane');
     assert.equal(feed.feed.items.length, 1);
     assert.equal(feed.feed.items[0].requestId, requestId);
     assert.equal(feed.feed.items[0].nextAction, 'retry-payment');
@@ -1132,6 +1537,7 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
     assert.equal(publicFeed.feed.items.length, 1);
     assert.equal(publicFeed.feed.items[0].requestId, requestId);
     assert.equal(publicFeed.productLayer.surfaceRole, 'cross-request-export');
+    assert.equal(publicFeed.integrationLayer.stage, 'operator-controlled-export');
     assert.equal(
       publicFeed.recommendedCommands.feed,
       'zk-agent feed'
@@ -1158,6 +1564,93 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
       publicFeed.recommendedCommands.paymentSubmit,
       /zk-agent payment submit --wallet main --to <address> --amount <amount>/
     );
+
+    const publishDir = path.join(homeDir, 'published-agent-pay');
+    const published = await runCliJson(
+      [
+        'payment',
+        'publish',
+        '--wallet',
+        'main',
+        '--queue-limit',
+        '2',
+        '--wallet-limit',
+        '1',
+        '--activity-limit',
+        '2',
+        '--feed-limit',
+        '1',
+        '--dir',
+        publishDir,
+        '--public-base-url',
+        'https://example.test/agent-pay'
+      ],
+      env
+    );
+    assert.equal(published.ok, true);
+    assert.equal(published.publish.format, 'zk-agent-payment-publish');
+    assert.equal(published.publish.mode, 'operator-controlled-static-export');
+    assert.equal(published.publish.outputDir, publishDir);
+    assert.equal(published.publish.publicBaseUrl, 'https://example.test/agent-pay');
+    assert.equal(published.publish.summary.totalRequests, 2);
+    assert.equal(published.publish.summary.feedItems, 1);
+    assert.equal(published.publish.summary.handoffCount, 2);
+    assert.equal(published.publish.entrypoints.index.path, 'index.html');
+    assert.equal(
+      published.publish.entrypoints.workspace.publicUrl,
+      'https://example.test/agent-pay/workspace.json'
+    );
+    assert.equal(
+      published.recommendedCommands.publish,
+      'zk-agent payment publish'
+    );
+
+    const manifest = JSON.parse(
+      await readFile(path.join(publishDir, 'manifest.json'), 'utf8')
+    );
+    assert.equal(manifest.format, 'zk-agent-payment-publish-manifest');
+    assert.equal(manifest.summary.totalRequests, 2);
+    assert.equal(manifest.summary.feedItems, 1);
+    assert.equal(manifest.summary.handoffCount, 2);
+    assert.equal(manifest.output.directory, publishDir);
+    assert.equal(manifest.output.publicBaseUrl, 'https://example.test/agent-pay');
+    assert.equal(manifest.entrypoints.feed.publicUrl, 'https://example.test/agent-pay/feed.json');
+    assert.equal(manifest.handoffs.length, 2);
+    assert.deepEqual(
+      manifest.handoffs.map((entry) => entry.requestId).sort(),
+      [requestId, secondRequest.requestId].sort()
+    );
+
+    const publishedWorkspace = JSON.parse(
+      await readFile(path.join(publishDir, 'workspace.json'), 'utf8')
+    );
+    assert.equal(publishedWorkspace.ok, true);
+    assert.equal(publishedWorkspace.workspace.format, 'zk-agent-payment-workspace');
+    assert.equal(publishedWorkspace.recommendedCommands.publish, 'zk-agent payment publish');
+    assert.equal(publishedWorkspace.recommendedCommands.serve, 'zk-agent payment serve');
+
+    const publishedFeed = JSON.parse(
+      await readFile(path.join(publishDir, 'feed.json'), 'utf8')
+    );
+    assert.equal(publishedFeed.ok, true);
+    assert.equal(publishedFeed.feed.format, 'zk-agent-payment-feed');
+    assert.equal(publishedFeed.feed.items.length, 1);
+    assert.equal(publishedFeed.recommendedCommands.publish, 'zk-agent payment publish');
+    assert.equal(publishedFeed.recommendedCommands.serve, 'zk-agent payment serve');
+
+    const publishedHandoff = JSON.parse(
+      await readFile(path.join(publishDir, 'handoffs', `${requestId}.json`), 'utf8')
+    );
+    assert.equal(publishedHandoff.ok, true);
+    assert.equal(publishedHandoff.requestId, requestId);
+    assert.equal(publishedHandoff.handoff.format, 'zk-agent-payment-handoff');
+    assert.equal(publishedHandoff.recommendedCommands.publish, 'zk-agent payment publish');
+    assert.equal(publishedHandoff.recommendedCommands.serve, 'zk-agent payment serve');
+
+    const indexHtml = await readFile(path.join(publishDir, 'index.html'), 'utf8');
+    assert.match(indexHtml, /Operator-controlled publish bundle/);
+    assert.match(indexHtml, /manifest\.json/);
+    assert.match(indexHtml, new RegExp(requestId));
 
     const listed = await runCliJson(['payment', 'list', '--status', 'failed'], env);
     assert.equal(listed.count, 1);
@@ -1611,7 +2104,7 @@ test('payment submit exposes the compact ingress contract and help text explains
     assert.match(help, /`workspace`: review the cross-request operator view/);
     assert.match(help, /`handoff`: export one stable single-request integration bundle/);
     assert.match(help, /`feed`: export the stable cross-request batch view/);
-    assert.match(help, /If you only remember one route: submit -> next -> approval -> workspace -> handoff -> feed/);
+    assert.match(help, /If you only remember one route: submit -> payment next -> approval -> workspace -> handoff -> feed/);
     assert.match(help, /Payment request surface:/);
     assert.match(help, /Use this layer when execution is not the whole story and you need request capture, follow-up, sharing, reporting, or approval repair around the write path/);
     assert.match(help, /Use `pay` when the wallet is ready and the goal is "send value now"/);
@@ -1631,6 +2124,18 @@ test('payment submit exposes the compact ingress contract and help text explains
     assert.match(help, /zk-agent payment dashboard/);
     assert.match(help, /zk-agent feed/);
     assert.match(help, /zk-agent handoff --request-id <id>/);
+    assert.match(
+      help,
+      /`payment publish` turns those same exports into one static bundle that can be hosted by the operator\./
+    );
+    assert.match(
+      help,
+      /`payment serve` turns that same bundle into the current operator-controlled hosted preview\./
+    );
+    assert.match(
+      help,
+      /The next hosted step is to keep that served bundle stable behind one externally reachable operator URL before claiming a multi-tenant control plane\./
+    );
     assert.match(help, /zk-agent payment queue/);
     assert.match(help, /zk-agent payment report/);
     assert.match(help, /zk-agent approval --request-id <id>/);

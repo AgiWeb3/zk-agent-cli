@@ -1,6 +1,6 @@
 {
   "name": "zk-agent-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Local-first zkSync-native CLI for wallet readiness, flagship pay, hosted approval fallback, and Agent Pay follow-up.",
   "license": "MIT",
   "type": "module",
@@ -47,6 +47,7 @@
     "release:check": "node scripts/assert-release-runtime.mjs && pnpm run build && pnpm run typecheck && pnpm run pack:check",
     "prepublishOnly": "pnpm run release:check",
     "smoke:discovery": "node --import tsx ./src/smoke-discovery.ts",
+    "smoke:payment-hosted-preview": "node --import tsx ./src/smoke-payment-hosted-preview.ts",
     "smoke:hosted-recovery": "node --import tsx ./src/smoke-hosted-recovery.ts",
     "smoke:hosted-relay": "node --import tsx ./src/smoke-hosted-relay.ts",
     "smoke:hosted-operated-baseline": "node --import tsx ./src/smoke-hosted-operated-baseline.ts",

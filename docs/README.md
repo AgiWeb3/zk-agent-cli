@@ -16,10 +16,12 @@ It is not the primary first-run path for ordinary CLI users.
 
 Current public shell:
 
-1. `zk-agent start`
-2. `zk-agent next`
-3. `zk-agent pay --wallet main --to <address> --amount <amount>`
-4. `zk-agent suite`
+1. `zk-agent setup`
+2. `zk-agent start`
+3. `zk-agent wallet create --await-local`
+4. `zk-agent next`
+5. `zk-agent pay --wallet main --to <address> --amount <amount>`
+6. `zk-agent suite`
 
 Only branch off earlier when the question is already narrower:
 
@@ -27,6 +29,8 @@ Only branch off earlier when the question is already narrower:
 - `zk-agent workspace`
 - `zk-agent handoff --request-id <id>`
 - `zk-agent feed`
+- `zk-agent payment publish --public-base-url <https-url>`
+- `zk-agent payment serve --public-origin <https-url>`
 - `zk-agent relay baseline --relay-url <relay-url>`
 - `zk-agent doctor`
 

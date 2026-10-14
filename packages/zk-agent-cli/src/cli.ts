@@ -58,14 +58,30 @@ function buildDefaultOperatorPathHelpText(): string {
     '  One-shot CLI:  npx zk-agent-cli --help',
     '  Global CLI:    npm install -g zk-agent-cli',
     '',
+    'Install -> first proof -> broader follow-up:',
+    '  install once -> pick skills, npx, or npm -g',
+    '  prove once   -> zk-agent setup -> zk-agent start -> zk-agent wallet create --await-local -> zk-agent next -> zk-agent pay --wallet main --to <address> --amount <amount>',
+    '  broaden only after that first success -> zk-agent suite',
+    '',
+    'Product shell in one line:',
+    '  prove one local-first zkSync-native pay path first',
+    '  grow into Agent Pay requests, workspace, handoff, and feed on the same wallet runtime',
+    '  open hosted relay approval only when the browser is remote',
+    '',
+    'Payment-first product story:',
+    '  first proof -> get one wallet ready and send value once',
+    '  first expansion -> keep the same wallet runtime and add Agent Pay follow-up, workspace, handoff, and feed',
+    '  hosted fallback -> move approval to relay only when the browser is remote',
+    '',
     'Why use it:',
     '  local-first wallet and session control',
     '  zkSync-native smart-account and paymaster path centered on sed-lite',
-    '  Agent Pay request capture and follow-up surface around the same wallet runtime',
+    '  payment-first public shell: prove pay first, then grow into Agent Pay on the same runtime',
     '',
     'Best fit:',
     '  you want wallet and session control to stay local instead of starting with a managed browser product',
     '  you want a zkSync-native pay and paymaster path instead of a generic multichain wrapper',
+    '  you want to prove one pay route before reading a broad command catalog',
     '  you want Agent Pay request capture and a workbench on the same wallet runtime',
     '',
     'What makes zk-agent-cli different:',
@@ -94,7 +110,7 @@ function buildDefaultOperatorPathHelpText(): string {
     '',
     'First proof from a clean machine:',
     '  zk-agent setup',
-    '  zk-agent next',
+    '  zk-agent start',
     '  zk-agent wallet create --await-local',
     '  zk-agent next',
     `  ${buildTopLevelPayRecommendedCommand('main')}`,
@@ -214,7 +230,7 @@ function createProgram(): Command {
   const program = new Command()
     .name('zk-agent')
     .description(
-      'Local-first zkSync-native CLI for wallet approval, flagship pay execution, Agent Pay request routing, and single-host hosted relay recovery'
+      'Payment-first local-first zkSync-native CLI for flagship pay, Agent Pay follow-up, and hosted approval fallback'
     )
     .showHelpAfterError()
     .option('--json', 'Force JSON output for agent harnesses', false)

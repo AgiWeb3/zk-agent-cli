@@ -1,6 +1,6 @@
 ---
 name: zk-agent-pay
-description: Agent Pay-specific decision guide for zk-agent-cli on zkSync. Covers local-first payment request capture, dashboard/feed/report routing, approval repair, stable per-request reads such as handoff/share/parties/quote/settlement, and when to choose `payment` instead of direct workflow execution. Use this skill only when the task is specifically about the Agent Pay request layer rather than broader operator routing, flagship AA execution, relay health, or DeFi writes.
+description: Agent Pay-specific decision guide for zk-agent-cli on zkSync. Covers local-first payment request capture, workspace/dashboard/feed/report routing, approval repair, stable per-request reads such as handoff/share/parties/quote/settlement, the current hosted-preview proof through `payment publish -> payment serve`, and when to choose `payment` instead of direct workflow execution. Use this skill only when the task is specifically about the Agent Pay request layer rather than broader operator routing, flagship AA execution, relay health, or DeFi writes.
 ---
 
 # zk-agent-cli Agent Pay Skill
@@ -32,6 +32,7 @@ Role boundary:
 - Agent Pay is local-first today
 - it provides stable request capture, routing, read models, and approval
   repair above the wallet/workflow layers
+- the current hosted-preview proof is `payment publish -> payment serve`
 - it does not yet provide a hosted multi-tenant control plane or remote
   persistence above the local request store
 
@@ -172,6 +173,20 @@ zk-agent payment remove --request-id <id>
 Prefer `reconcile` for explicit settlement correction and `sync-approval` for
 approval-state repair. Do not use `set-status` as a substitute for wallet
 recovery when the real blocker is missing approval or signer readiness.
+
+## Hosted-preview proof
+
+Use this only when you need to materialize or host the local-first request
+layer without implying a hosted control plane:
+
+```bash
+zk-agent payment publish --public-base-url <https-url>
+zk-agent payment serve --public-origin <https-url>
+```
+
+`payment publish` materializes the current `workspace` / `feed` / `handoff`
+bundle as a hostable static export. `payment serve` hosts that same bundle
+from one operator-controlled endpoint.
 
 ## Related guides
 

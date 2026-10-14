@@ -92,10 +92,14 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
       flagshipSurface: 'zk-agent pay --wallet main --to <address> --amount <amount>',
       agentPaySurface:
         'zk-agent submit --wallet main --to <address> --amount <amount> -> zk-agent approval --request-id <request-id> -> zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed',
+      agentPayExportSurface:
+        'zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed',
       hostedRecoverySurface: 'zk-agent relay baseline --relay-url <url>',
       proofSurfaceIds: ['flagship-pay', 'agent-pay-requests', 'hosted-approval-recovery'],
+      hostedDirection:
+        'current public proof is to publish and serve the stable workspace/feed/handoff bundle behind one operator-controlled hosted endpoint instead of claiming a multi-tenant control plane',
       nextMaturityTarget:
-        'add one stronger hosted/platform-facing proof surface above the current local-first request workbench',
+        'prove the hosted Agent Pay bundle repeatedly behind one externally reachable operator URL',
       boundary:
         'local-first by default today; Agent Pay is not yet a hosted multi-tenant control plane'
     });
@@ -806,7 +810,7 @@ test('suite help exposes the packaged suite entrypoint', async () => {
     assert.match(help, /The browser is remote and approval must move to relay: recover remote approval/);
     assert.match(help, /Most common product journeys:/);
     assert.match(help, /send value now: go straight to the flagship pay path/);
-    assert.match(help, /capture and track payments: follow submit -> next -> approval -> workspace -> handoff -> feed/);
+    assert.match(help, /capture and track payments: follow submit -> payment next -> approval -> workspace -> handoff -> feed/);
     assert.match(help, /inspect before acting: open assets\/defaults\/token inspection first/);
     assert.match(help, /unstick a write: recover paymaster\/funding readiness on the workflow path/);
     assert.match(help, /recover remote approval: move approval to the hosted relay path/);
@@ -819,7 +823,24 @@ test('suite help exposes the packaged suite entrypoint', async () => {
     assert.match(help, /`workspace`: review the cross-request operator surface/);
     assert.match(help, /`handoff`: export one stable single-request bundle/);
     assert.match(help, /`feed`: export the stable cross-request batch view/);
-    assert.match(help, /shortest tracked route: submit -> next -> approval -> workspace -> handoff -> feed/);
+    assert.match(help, /shortest tracked route: submit -> payment next -> approval -> workspace -> handoff -> feed/);
+    assert.match(help, /Hosted\/platform direction inside suite:/);
+    assert.match(
+      help,
+      /current export proof: zk-agent workspace -> zk-agent handoff --request-id <id> -> zk-agent feed/
+    );
+    assert.match(
+      help,
+      /hostable bundle: zk-agent payment publish --public-base-url <https-url>/
+    );
+    assert.match(
+      help,
+      /current public hosted proof: zk-agent payment publish --public-base-url <https-url> -> zk-agent payment serve --public-origin <https-url>/
+    );
+    assert.match(
+      help,
+      /next hosted step: keep one served bundle stable behind one externally reachable operator URL before claiming a multi-tenant control plane/
+    );
     assert.match(help, /If you only need one default starting point inside suite:/);
     assert.match(help, /send value now/);
     assert.match(help, /Where `suite` hands you off next:/);
@@ -945,6 +966,10 @@ test('suite text output explains when to use each packaged slice', async () => {
       output,
       /platform agent pay surface: zk-agent submit --wallet main --to <address> --amount <amount> -> zk-agent approval --request-id <request-id> -> zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed/
     );
+    assert.match(
+      output,
+      /platform agent pay export surface: zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed/
+    );
     assert.match(output, /platform hosted recovery surface: zk-agent relay baseline --relay-url <url>/);
     assert.match(
       output,
@@ -952,7 +977,11 @@ test('suite text output explains when to use each packaged slice', async () => {
     );
     assert.match(
       output,
-      /platform next maturity: add one stronger hosted\/platform-facing proof surface above the current local-first request workbench/
+      /platform hosted direction: current public proof is to publish and serve the stable workspace\/feed\/handoff bundle behind one operator-controlled hosted endpoint instead of claiming a multi-tenant control plane/
+    );
+    assert.match(
+      output,
+      /platform next maturity: prove the hosted Agent Pay bundle repeatedly behind one externally reachable operator URL/
     );
     assert.match(
       output,

@@ -8,6 +8,14 @@ root [README.md](../README.md), the package
 [README.md](../packages/zk-agent-cli/README.md), or
 [skills/QUICKSTART.md](../skills/QUICKSTART.md).
 
+The plugin path only changes how Codex loads the local checkout. It does not
+change the product story after install:
+
+- pay first on the default zkSync-native local-first path
+- grow into Agent Pay follow-up on the same runtime
+- treat `payment publish -> payment serve` as the current hosted-preview proof,
+  not as a multi-tenant hosting claim
+
 ## What this path assumes
 
 This checkout already includes:
@@ -61,6 +69,27 @@ desktop app, enter:
 Then install `zk-agent-cli` from the Personal marketplace.
 
 4. Start a new Codex session before testing the installed plugin.
+
+## First proof after plugin install
+
+Once the plugin is installed, use the same first proof as the normal CLI path:
+
+```bash
+zk-agent setup
+zk-agent start
+zk-agent wallet create --await-local
+zk-agent next
+zk-agent pay --wallet main --to <address> --amount <amount>
+```
+
+After that first successful pay:
+
+- use `zk-agent suite` when the question is broader than one send
+- use
+  `zk-agent submit -> zk-agent payment next --request-id <id> -> zk-agent approval --request-id <id> -> zk-agent workspace -> zk-agent handoff --request-id <id> -> zk-agent feed`
+  when the question is specifically Agent Pay
+- use `zk-agent payment publish -> zk-agent payment serve` when you want the
+  current public hosted-preview proof
 
 ## What the helper changes
 

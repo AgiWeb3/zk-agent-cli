@@ -2,188 +2,111 @@
 
 ## Objective
 
-Strengthen `zk-agent-cli` after `1.0.0` into a more competitive
-zkSync-native, local-first product shell with:
+Keep `zk-agent-cli` on a clear post-`1.0.0` path:
 
-- a clear first-run path
-- an obvious post-flagship product surface
-- an Agent Pay story that reads like a product layer, not only local tooling
-- explicit benchmark closure against `polygon-agent-cli` on product packaging
-  and first-screen clarity, not Polygon-specific vertical parity
+- prove one obvious local-first zkSync-native pay path first
+- keep Agent Pay readable as the next product layer on the same runtime
+- make the current hosted-preview proof legible without over-claiming a
+  control plane
+- tighten the public product shell and release/docs discipline until the next
+  stable-line cut is low-drift
 
 ## Current stage
 
 - release stage: `stable`
-- current package line: `1.0.0`
+- current package line: `1.0.1`
+- next patch target: `1.0.2`
 - default AA path: `sed-lite`
 - broad DeFi expansion: deferred
-- current work: post-`1.0.0` product-shell tightening, onboarding
-  differentiation, benchmark-gap closure, and Agent Pay platform shaping
+- active work: front-door tightening, benchmark-gap closure versus
+  `polygon-agent-cli`, Agent Pay hosted-preview framing, and low-drift release
+  docs
 
-## Landed baseline
+## Current baseline
 
-- flagship path is validated:
-  `setup -> next -> wallet create|reapprove -> next -> pay`
-- `pay` now exists as the public shortcut to the flagship native-send surface,
-  while `workflow pay` remains the scoped workflow form
-- `start` exists as the public first-touch command; `next` remains the
-  canonical operator/runtime contract
-- top-level help plus `setup` / `start` / `next` now share one shorter
-  first-run public shell centered on:
-  `setup -> next -> wallet create/reapprove -> next -> pay`
-- `doctor`, `next`, `wallet`, `workflow`, and `suite` now share one
-  question-first routing story
-- hosted approval is documented and exercised as the current single-host
-  operated baseline
-- `suite` is now the default post-flagship packaged surface
-- `suite` now exposes:
-  - question-first entry layer
-  - journeys
-  - deeper-surface handoff
-  - bounded proof paths
-- Agent Pay is now a first-class packaged slice through `payment` and
+- first proof path:
+  `setup -> start -> wallet create --await-local -> next -> pay`
+- post-flagship packaged surface:
   `suite`
-- `submit` now exists as the public shortcut to the compact Agent Pay ingress
-  path, while `payment submit` remains the scoped subcommand
-- `workspace` now exists as the public shortcut to the current Agent Pay
-  workbench anchor above `dashboard`, `queue`, `report`, and `feed`, while
-  `payment workspace` remains the scoped subcommand and `suite` remains the
-  broader post-flagship shell
-- `handoff` now exists as the public shortcut to the single-request
-  integration-ready Agent Pay export, while `payment handoff` remains the
-  scoped subcommand
-- `feed` now exists as the public shortcut to the integration-ready
-  cross-request Agent Pay export, while `payment feed` remains the scoped
-  subcommand
-- `suite` and `suiteHandoffSummary` now preserve their scoped machine
-  commands while also exposing additive public-read command fields for the
-  shorter `pay` / `submit` / `workspace` / `handoff` product shell
-- Agent Pay now has an explicit product demo narrative centered on:
-  `submit -> next -> approval -> workspace -> handoff -> feed`
-- release validation and packaged install checks are in place
-- packaged release validation now emits stage progress and no longer spends
-  minutes in silent operator-JSON regex backtracking before pack/install smoke
-- pre-pack release-contract checks now stay in the sub-second range on the
-  current RC line, with no remaining operator-contract regex hotspot above
-  the 50 ms profiling threshold; the remaining gate time is mostly packaged
-  smoke coverage rather than doc-regex overhead
+- Agent Pay public shell:
+  `submit -> payment next -> approval -> workspace -> handoff -> feed`
+- current public hosted-preview proof:
+  `payment publish -> payment serve`
+- hosted approval remains the single-host fallback path, not the default
+  onboarding story
+- `validate:release` is the stable-line minimum machine gate
 
-## Current priorities
+## `1.0.1` shipped patch scope
 
-1. Keep the first screen short and obvious:
-   `start -> next -> wallet create/reapprove -> next -> pay -> suite`.
-2. Keep one canonical product story across README, package README, help,
-   skills, JSON contracts, `PLANS.md`, and `PROJECT_STATE.md`.
-3. Keep the hosted approval operated baseline explicit, supportable, and easy
-   to explain as a fallback path rather than baseline complexity.
-4. Keep the post-flagship product surface centered on `suite`, while keeping
-   `submit` and `workspace` explicit as the current public Agent Pay ingress
-   and workbench shortcuts under that broader shell.
-5. Turn the `polygon-agent-cli` comparison into explicit product decisions
-   instead of vague parity language.
-6. Keep Agent Pay moving toward a hosted platform layer without pretending the
-   current local request store is already that platform.
-7. Keep release validation, docs, dist-tags, and packaged behavior aligned so
-   RC refreshes stay low-drift.
+Patch-release rule that defined `1.0.1`:
 
-## Main remaining gaps
+- do not turn `1.0.1` into a feature train
+- use it to stabilize and clarify the shipped `1.0.0` product shell
+- keep larger product surfaces for a later minor release
 
-- onboarding is still stronger technically than it is market-facing; the
-  packaged release gate now covers the clean-machine `help -> start/next ->
-  setup -> start/next` shell contract, and one real local wallet-create plus
-  first-pay confirmation now completes on the local-first path
-- Agent Pay now has a stronger public local proof surface and a clearer
-  workbench anchor plus an explicit demo narrative, but not yet a hosted
-  control-plane proof
-- public differentiation versus `polygon-agent-cli` is still clearer in
-  engineering terms than in first-screen product terms
-- root README, package README, npm presentation, and top-level help still need
-  to converge on one sharper market-facing story
+### Landed
 
-## Release gates
+- keep root README, package README, CLI help, quickstart, and state docs on
+  the same product story
+- keep the first-minute path explicit as:
+  install -> setup/start -> wallet create -> pay -> suite
+- keep the payment-first split obvious:
+  `pay` for first proof, Agent Pay for follow-up/workspace/export through
+  `submit -> payment next -> approval -> workspace -> handoff -> feed`
+- keep the current hosted-preview proof readable as:
+  `payment publish -> payment serve`
+- keep packaged install, release validation, and release-note framing
+  aligned with the public claim
 
-### Ready for the next RC refresh
+### Still worth tightening after `1.0.1`
+
+- compress `suite` wording further around post-flagship routing
+- make the hosted direction easier to understand from the first screen
+- tighten benchmark wording versus `polygon-agent-cli` without claiming
+  missing Polygon-specific surfaces
+
+### Kept out of scope
+
+- hosted multi-tenant control plane
+- identity or reputation product surfaces
+- Polygon-style `x402` or browser-login parity
+- broad DeFi expansion beyond the current validated operator path
+- broader AA/profile expansion beyond the current `sed-lite` default path
+- large new command families or deep architectural refactors
+
+### Gate that closed the patch
 
 - `validate:release` passes
-- `validate:rc` passes whenever hosted approval or relay behavior changes
-- packaged install, flagship path, and hosted approval path stay green
-- README, package README, help, skills, JSON contracts, `PLANS.md`, and
-  `PROJECT_STATE.md`
-  stay aligned on the same product story
-- no known blocker exists on `sed-lite`, `workflow pay`, local recovery, or
-  hosted reapprove
+- packaged install and first-run shell remain green
+- README/package README/help/quickstart/state docs match the shipped path
+- hosted-preview proof remains readable as current release evidence
+- no new config burden or behavioral regression lands on the default
+  local-first path
 
-### Ready for `1.0.0`
+## Current gaps after `1.0.1`
 
-- historical gate reference: the first stable cut already shipped; keep this
-  section so the packaged release contract and future reviews can compare
-  against the original stable threshold
-- every RC gate remains green across repeated rehearsals
-- the tracked final-release review pair stays readable as the historical
-  stable-cut evidence set
-- first-run onboarding is short enough for a new public user to understand
-  without learning connector or relay internals first
-- the post-flagship product surface centered on `suite` is clear enough to use
-  without reading deep docs
-- Agent Pay is visibly more than a local helper and has at least one easy
-  platform-facing proof surface
-- hosted approval and local-first recovery remain stable under repetition
-- the public shell explains zkSync-native value clearly enough beside
-  `polygon-agent-cli`
-- no release-blocking issue remains on install, onboarding, approval,
-  flagship pay, or release scripts
+- front-door differentiation versus `polygon-agent-cli` is still clearer in
+  engineering language than in first-screen product language
+- the hosted-preview proof is real, but the next hosted-platform step still
+  reads more clearly in architecture docs than in the product front door
+- stable-line state/release docs still need continued compression so restart
+  context stays short and current
 
 ## Next execution cycle
 
-### Milestone 1: sharpen the first screen
+1. Keep the front door aligned across README, package README, help, quickstart,
+   onboarding docs, and state docs.
+2. Keep `pay` versus Agent Pay split explicit at every public entrypoint.
+3. Keep `payment publish -> payment serve` visible as the current hosted-proof
+   boundary.
+4. Keep release, contract, and state documents short enough that operators do
+   not need historical context to restart.
 
-- keep first-run docs/help short
-  status: done on the current public shell; keep README/package
-  README/quickstart aligned as wording tightens
-- confirm that shell once on a true clean machine without relying on relay or
-  connector internals
-  status: done through `wallet create --await-local -> next -> pay`; the happy
-  path no longer depends on a manual `wallet sync`
-- keep `doctor -> next -> suite` wording aligned
-- keep the question-first `suite` entry layer visible everywhere
-- keep `suite` usable as the compact platform-facing readout, not only as a
-  command catalog
-  status: done; `suite --json` exposes `platformLayer` for wrappers, demos,
-  and docs without changing the scoped contract
-- tighten the market-facing message on the first screen
-  status: next; make the zkSync-native, local-first, and Agent Pay value
-  proposition more obvious from npm/README/help without adding new commands
+## After `1.0.1`
 
-### Milestone 2: make Agent Pay easier to demo
-
-- keep `payment` and `suite` routing obvious
-- expose the shortest public proof paths directly
-  status: done on `submit`, `workspace`, `handoff`, and `feed`; keep docs and
-  JSON contracts aligned around the public-vs-scoped split
-- keep one compact demo narrative attached to that surface
-  status: done on
-  `submit -> next -> approval -> workspace -> handoff -> feed`
-- keep the Agent Pay proof surfaces product-readable without turning them into
-  hosted claims
-  status: done; `workspace`, `handoff`, and `feed` carry additive
-  product-layer summaries without changing the stored-request contract
-- make the hosted Agent Pay direction legible without over-claiming
-  status: next; add a clearer integration-facing proof story above the
-  current local-first workbench baseline
-
-### Milestone 3: tighten benchmark closure
-
-- keep the comparison versus `polygon-agent-cli` anchored in visible product
-  wins instead of internal architecture language
-- make the hosted fallback story feel shorter and more understandable to new
-  users
-- keep the payment-first narrative clearer on the first screen than it is now
-
-### Milestone 4: keep release discipline low-drift
-
-- keep docs, versioning, release notes, and dist-tags synchronized
-- keep packaged validation authoritative
-- keep state docs short and restart-oriented
+- hosted platform semantics above the current preview
+- stronger market-facing comparison points versus `polygon-agent-cli`
+- broader product-surface expansion only after the patch line is stable
 
 ## Current non-goals
 
@@ -198,17 +121,25 @@ zkSync-native, local-first product shell with:
 
 - `README.md`
 - `packages/zk-agent-cli/README.md`
+- `skills/QUICKSTART.md`
 - `PLANS.md`
 - `PROJECT_STATE.md`
 - `docs/10-operator-json-contract.md`
 - `docs/11-npm-release-gate.md`
-- `docs/16-hosted-approval-operated-baseline.md`
 - `docs/17-release-checklist.md`
 - `docs/18-agent-pay-architecture.md`
-- `docs/19-1.0.0-readiness-checklist.md`
-- `packages/zk-agent-cli/src/commands/doctor.ts`
-- `packages/zk-agent-cli/src/commands/next.ts`
-- `packages/zk-agent-cli/src/commands/relay.ts`
-- `packages/zk-agent-cli/src/commands/suite.ts`
+- `docs/20-agent-pay-demo-narrative.md`
+- `packages/zk-agent-cli/src/commands/setup.ts`
 - `packages/zk-agent-cli/src/commands/payment.ts`
+- `packages/zk-agent-cli/src/commands/suite.ts`
+- `packages/zk-agent-cli/src/lib/operator-suite.ts`
 - `packages/zk-agent-cli/scripts/release-check.mjs`
+
+## Default restart checks
+
+- doc-only changes:
+  `git diff --check`
+- public-shell or packaged-surface changes:
+  `pnpm validate:release`
+- hosted-approval behavior changes:
+  `pnpm validate:rc`

@@ -6,6 +6,17 @@ details.
 Use the plugin onboarding note only when you intentionally want the native
 Codex plugin path instead of the CLI path.
 
+## Product shell
+
+- pay first: prove one zkSync-native send path before learning the broader
+  surface
+- stay on one runtime: keep Agent Pay follow-up, workspace, handoff, and feed
+  on the same wallet runtime
+- current public hosted-preview proof:
+  `zk-agent payment publish` + `zk-agent payment serve`
+  already mark the hosted-preview boundary without claiming a multi-tenant
+  control plane
+
 Use the packaged CLI form:
 
 ```bash
@@ -86,16 +97,10 @@ pnpm codex:plugin:install-local
 
 ```bash
 zk-agent setup
-zk-agent next
+zk-agent start
 zk-agent wallet create --await-local
 zk-agent next
 zk-agent pay --wallet main --to <address> --amount <amount>
-```
-
-If you want the most obvious first-touch command, start with:
-
-```bash
-zk-agent start
 ```
 
 `zk-agent pay` is the public shortcut for the flagship send path. The scoped
@@ -158,6 +163,16 @@ zk-agent feed
 That path shows compact ingress, wallet-aware follow-up, approval readiness,
 workspace summary, single-request handoff bundling, and cross-request feed
 export without leaving the local-first surface.
+
+The current public hosted-preview proof above that same request/export layer is:
+
+```bash
+zk-agent payment publish --public-base-url <https-url>
+zk-agent payment serve --public-origin <https-url>
+```
+
+`payment publish` is the static half of that proof. `payment serve` is the
+hosted half.
 
 If request capture is no longer enough and you need one current cross-request
 operator view, open:

@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { releaseNotesRelativePath } from './release-doc-paths.mjs';
 import {
+  syncProjectStateVersionText,
   syncPlansVersionText,
   syncReadmeVersionText
 } from './sync-release-version.mjs';
@@ -43,4 +44,24 @@ test('syncPlansVersionText keeps semantic release stage instead of full version'
 
   assert.match(output, /- release stage: `rc`/);
   assert.doesNotMatch(output, /- release stage: `0\.1\.0-rc\.3`/);
+});
+
+test('syncProjectStateVersionText updates the stable release line', () => {
+  const input = [
+    '# zk-agent-cli Project State',
+    '',
+    '## Snapshot',
+    '',
+    '- updated: `2026-10-08`',
+    '- current stable release: `1.0.0`'
+  ].join('\n');
+
+  const output = syncProjectStateVersionText(input, {
+    version: '1.0.1',
+    date: '2026-10-10',
+    pluginCacheVersion: '1.0.1'
+  });
+
+  assert.match(output, /- updated: `2026-10-10`/);
+  assert.match(output, /- current stable release: `1\.0\.1`/);
 });
