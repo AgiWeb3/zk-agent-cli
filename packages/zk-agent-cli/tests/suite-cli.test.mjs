@@ -88,16 +88,23 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
     assert.deepEqual(result.platformLayer, {
       stage: 'local-first-product-shell',
       productClaim:
-        'flagship pay, Agent Pay request routing, and hosted approval recovery already read like one product shell',
+        'flagship pay, Agent Pay request routing, hosted Agent Pay preview, and hosted approval recovery already read like one product shell',
       flagshipSurface: 'zk-agent pay --wallet main --to <address> --amount <amount>',
       agentPaySurface:
         'zk-agent submit --wallet main --to <address> --amount <amount> -> zk-agent approval --request-id <request-id> -> zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed',
       agentPayExportSurface:
         'zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed',
+      hostedPreviewSurface:
+        'zk-agent payment publish --public-base-url <https-url> -> zk-agent payment serve --public-origin <https-url> -> zk-agent payment verify-preview --url <https-url>',
       hostedRecoverySurface: 'zk-agent relay baseline --relay-url <url>',
-      proofSurfaceIds: ['flagship-pay', 'agent-pay-requests', 'hosted-approval-recovery'],
+      proofSurfaceIds: [
+        'flagship-pay',
+        'agent-pay-requests',
+        'hosted-agent-pay-preview',
+        'hosted-approval-recovery'
+      ],
       hostedDirection:
-        'current public proof is to publish and serve the stable workspace/feed/handoff bundle behind one operator-controlled hosted endpoint instead of claiming a multi-tenant control plane',
+        'current public proof is to publish, serve, and validate the stable workspace/feed/handoff bundle behind one operator-controlled hosted endpoint instead of claiming a multi-tenant control plane',
       nextMaturityTarget:
         'prove the hosted Agent Pay bundle repeatedly behind one externally reachable operator URL',
       boundary:
@@ -108,6 +115,7 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
     assert.deepEqual(result.summary.journeyOrder, [
       'send-value-now',
       'capture-and-track-payments',
+      'host-current-agent-pay-preview',
       'inspect-before-acting',
       'unstick-a-write',
       'recover-remote-approval'
@@ -179,6 +187,26 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
         ]
       },
       {
+        id: 'hosted-agent-pay-preview',
+        title: 'Hosted Agent Pay Preview',
+        journeyId: 'host-current-agent-pay-preview',
+        surface: 'payment',
+        useWhen:
+          'Use this when local Agent Pay exports are already clear and the next product question is to publish, serve, and validate the current bundle behind one operator-controlled URL.',
+        startCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        publicStartCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        proofPath: [
+          'zk-agent payment publish --public-base-url <https-url>',
+          'zk-agent payment serve --public-origin <https-url>',
+          'zk-agent payment verify-preview --url <https-url>'
+        ],
+        publicProofPath: [
+          'zk-agent payment publish --public-base-url <https-url>',
+          'zk-agent payment serve --public-origin <https-url>',
+          'zk-agent payment verify-preview --url <https-url>'
+        ]
+      },
+      {
         id: 'hosted-approval-recovery',
         title: 'Hosted Approval Recovery',
         journeyId: 'recover-remote-approval',
@@ -215,6 +243,17 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
         publicStartCommand: 'zk-agent submit --wallet main --to <address> --amount <amount>',
         useWhen:
           'Use this when the packaged question has already narrowed to a durable Agent Pay request, follow-up, sharing, approval repair, or integration-ready export.'
+      },
+      {
+        id: 'host-preview',
+        title: 'Host Preview',
+        question: 'I need one externally reachable hosted preview of the current Agent Pay bundle.',
+        journeyId: 'host-current-agent-pay-preview',
+        surface: 'payment',
+        startCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        publicStartCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        useWhen:
+          'Use this when local Agent Pay exports are already clear and the next product question is to publish, serve, and validate the current bundle behind one operator-controlled URL.'
       },
       {
         id: 'inspect-before-token-action',
@@ -301,6 +340,19 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
         entryIds: ['agent-pay-requests']
       },
       {
+        id: 'host-current-agent-pay-preview',
+        title: 'Host Current Agent Pay Preview',
+        operatorQuestion:
+          'I need one externally reachable hosted preview of the current Agent Pay bundle so an external dashboard, agent, or backend can read the current exports.',
+        useWhen:
+          'Use this when local Agent Pay exports are already clear and the next product question is to publish, serve, and validate the current bundle behind one operator-controlled URL.',
+        startCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        publicStartCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        surface: 'payment',
+        categoryIds: ['request'],
+        entryIds: ['agent-pay-requests']
+      },
+      {
         id: 'inspect-before-acting',
         title: 'Inspect Before Acting',
         operatorQuestion:
@@ -352,7 +404,7 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
         surface: 'payment',
         title: 'Payment Surface',
         useWhen:
-          'Use this when the question is about request capture, workspace summary, queueing, reporting, share-safe handoff, or approval repair around the write path.',
+          'Use this when the question is about request capture, workspace summary, queueing, reporting, share-safe handoff, hosted preview, or approval repair around the write path.',
         command: 'zk-agent payment --help',
         categoryIds: ['request'],
         entryIds: ['agent-pay-requests']
@@ -489,6 +541,7 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
       discoverySurface: 'zk-agent defaults',
       relaySurface: 'zk-agent relay --help',
       payment: 'zk-agent payment submit --wallet main --to <address> --amount <amount>',
+      hostedPreview: 'zk-agent payment publish --public-base-url <https-url>',
       publicFlagship: 'zk-agent pay --wallet main --to <address> --amount <amount>',
       publicPayment: 'zk-agent submit --wallet main --to <address> --amount <amount>',
       publicApproval: 'zk-agent approval --request-id <request-id>',
@@ -524,6 +577,7 @@ test('suite command preserves wallet and chain context across the packaged contr
     assert.deepEqual(result.summary.journeyOrder, [
       'send-value-now',
       'capture-and-track-payments',
+      'host-current-agent-pay-preview',
       'inspect-before-acting',
       'unstick-a-write',
       'recover-remote-approval'
@@ -595,6 +649,26 @@ test('suite command preserves wallet and chain context across the packaged contr
         ]
       },
       {
+        id: 'hosted-agent-pay-preview',
+        title: 'Hosted Agent Pay Preview',
+        journeyId: 'host-current-agent-pay-preview',
+        surface: 'payment',
+        useWhen:
+          'Use this when local Agent Pay exports are already clear and the next product question is to publish, serve, and validate the current bundle behind one operator-controlled URL.',
+        startCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        publicStartCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        proofPath: [
+          'zk-agent payment publish --public-base-url <https-url>',
+          'zk-agent payment serve --public-origin <https-url>',
+          'zk-agent payment verify-preview --url <https-url>'
+        ],
+        publicProofPath: [
+          'zk-agent payment publish --public-base-url <https-url>',
+          'zk-agent payment serve --public-origin <https-url>',
+          'zk-agent payment verify-preview --url <https-url>'
+        ]
+      },
+      {
         id: 'hosted-approval-recovery',
         title: 'Hosted Approval Recovery',
         journeyId: 'recover-remote-approval',
@@ -631,6 +705,17 @@ test('suite command preserves wallet and chain context across the packaged contr
         publicStartCommand: 'zk-agent submit --wallet ops-wallet --to <address> --amount <amount>',
         useWhen:
           'Use this when the packaged question has already narrowed to a durable Agent Pay request, follow-up, sharing, approval repair, or integration-ready export.'
+      },
+      {
+        id: 'host-preview',
+        title: 'Host Preview',
+        question: 'I need one externally reachable hosted preview of the current Agent Pay bundle.',
+        journeyId: 'host-current-agent-pay-preview',
+        surface: 'payment',
+        startCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        publicStartCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        useWhen:
+          'Use this when local Agent Pay exports are already clear and the next product question is to publish, serve, and validate the current bundle behind one operator-controlled URL.'
       },
       {
         id: 'inspect-before-token-action',
@@ -670,6 +755,7 @@ test('suite command preserves wallet and chain context across the packaged contr
       [
         'send-value-now',
         'capture-and-track-payments',
+        'host-current-agent-pay-preview',
         'inspect-before-acting',
         'unstick-a-write',
         'recover-remote-approval'
@@ -767,6 +853,7 @@ test('suite command preserves wallet and chain context across the packaged contr
       discoverySurface: 'zk-agent defaults',
       relaySurface: 'zk-agent relay --help',
       payment: 'zk-agent payment submit --wallet ops-wallet --to <address> --amount <amount>',
+      hostedPreview: 'zk-agent payment publish --public-base-url <https-url>',
       publicFlagship: 'zk-agent pay --wallet ops-wallet --to <address> --amount <amount>',
       publicPayment: 'zk-agent submit --wallet ops-wallet --to <address> --amount <amount>',
       publicApproval: 'zk-agent approval --request-id <request-id>',
@@ -805,12 +892,17 @@ test('suite help exposes the packaged suite entrypoint', async () => {
     assert.match(help, /Start here by question inside suite:/);
     assert.match(help, /I want to send native value now: send now/);
     assert.match(help, /I need to capture, track, share, or repair payments: track payments/);
+    assert.match(
+      help,
+      /I need one externally reachable hosted preview of the current Agent Pay bundle: host preview/
+    );
     assert.match(help, /I need assets\/defaults\/token metadata before acting: inspect before token action/);
     assert.match(help, /The write path is blocked and I need recovery: unstick write/);
     assert.match(help, /The browser is remote and approval must move to relay: recover remote approval/);
     assert.match(help, /Most common product journeys:/);
     assert.match(help, /send value now: go straight to the flagship pay path/);
     assert.match(help, /capture and track payments: follow submit -> payment next -> approval -> workspace -> handoff -> feed/);
+    assert.match(help, /host one preview: follow payment publish -> payment serve -> payment verify-preview/);
     assert.match(help, /inspect before acting: open assets\/defaults\/token inspection first/);
     assert.match(help, /unstick a write: recover paymaster\/funding readiness on the workflow path/);
     assert.match(help, /recover remote approval: move approval to the hosted relay path/);
@@ -835,7 +927,11 @@ test('suite help exposes the packaged suite entrypoint', async () => {
     );
     assert.match(
       help,
-      /current public hosted proof: zk-agent payment publish --public-base-url <https-url> -> zk-agent payment serve --public-origin <https-url>/
+      /current public hosted proof: zk-agent payment publish --public-base-url <https-url> -> zk-agent payment serve --public-origin <https-url> -> zk-agent payment verify-preview --url <https-url>/
+    );
+    assert.match(
+      help,
+      /shortest hosted-preview route: zk-agent payment publish --public-base-url <https-url> -> zk-agent payment serve --public-origin <https-url> -> zk-agent payment verify-preview --url <https-url>/
     );
     assert.match(
       help,
@@ -845,7 +941,10 @@ test('suite help exposes the packaged suite entrypoint', async () => {
     assert.match(help, /send value now/);
     assert.match(help, /Where `suite` hands you off next:/);
     assert.match(help, /workflow: flagship pay, approval-based pay, and funding recovery/);
-    assert.match(help, /payment: request capture, follow-up, sharing, export, and approval repair/);
+    assert.match(
+      help,
+      /payment: request capture, follow-up, sharing, export, approval repair, and hosted preview/
+    );
     assert.match(help, /discovery: assets, defaults, and token inspection/);
     assert.match(help, /relay: hosted approval recovery and relay readiness/);
     assert.match(help, /zk-agent suite --include-onboarding/);
@@ -858,6 +957,9 @@ test('suite help exposes the packaged suite entrypoint', async () => {
     assert.match(help, /zk-agent payment dashboard/);
     assert.match(help, /zk-agent handoff --request-id <id>/);
     assert.match(help, /zk-agent feed/);
+    assert.match(help, /zk-agent payment publish --public-base-url <https-url>/);
+    assert.match(help, /zk-agent payment serve --public-origin <https-url>/);
+    assert.match(help, /zk-agent payment verify-preview --url <https-url>/);
     assert.match(help, /zk-agent assets --wallet main/);
     assert.match(
       help,
@@ -956,7 +1058,7 @@ test('suite text output explains when to use each packaged slice', async () => {
     assert.match(output, /platform stage: local-first-product-shell/);
     assert.match(
       output,
-      /platform claim: flagship pay, Agent Pay request routing, and hosted approval recovery already read like one product shell/
+      /platform claim: flagship pay, Agent Pay request routing, hosted Agent Pay preview, and hosted approval recovery already read like one product shell/
     );
     assert.match(
       output,
@@ -970,14 +1072,18 @@ test('suite text output explains when to use each packaged slice', async () => {
       output,
       /platform agent pay export surface: zk-agent workspace -> zk-agent handoff --request-id <request-id> -> zk-agent feed/
     );
+    assert.match(
+      output,
+      /platform hosted preview surface: zk-agent payment publish --public-base-url <https-url> -> zk-agent payment serve --public-origin <https-url> -> zk-agent payment verify-preview --url <https-url>/
+    );
     assert.match(output, /platform hosted recovery surface: zk-agent relay baseline --relay-url <url>/);
     assert.match(
       output,
-      /platform proof surfaces: flagship-pay -> agent-pay-requests -> hosted-approval-recovery/
+      /platform proof surfaces: flagship-pay -> agent-pay-requests -> hosted-agent-pay-preview -> hosted-approval-recovery/
     );
     assert.match(
       output,
-      /platform hosted direction: current public proof is to publish and serve the stable workspace\/feed\/handoff bundle behind one operator-controlled hosted endpoint instead of claiming a multi-tenant control plane/
+      /platform hosted direction: current public proof is to publish, serve, and validate the stable workspace\/feed\/handoff bundle behind one operator-controlled hosted endpoint instead of claiming a multi-tenant control plane/
     );
     assert.match(
       output,
@@ -989,7 +1095,7 @@ test('suite text output explains when to use each packaged slice', async () => {
     );
     assert.match(
       output,
-      /journey order: send-value-now -> capture-and-track-payments -> inspect-before-acting -> unstick-a-write -> recover-remote-approval/
+      /journey order: send-value-now -> capture-and-track-payments -> host-current-agent-pay-preview -> inspect-before-acting -> unstick-a-write -> recover-remote-approval/
     );
     assert.match(
       output,
@@ -997,10 +1103,13 @@ test('suite text output explains when to use each packaged slice', async () => {
     );
     assert.match(output, /catalog: operator-catalog/);
     assert.match(output, /entry modes: local-first -> hosted-recovery/);
-    assert.match(output, /proof path ids: flagship-pay -> agent-pay-requests -> hosted-approval-recovery/);
     assert.match(
       output,
-      /question ids: send-now -> track-payments -> inspect-before-token-action -> unstick-write -> recover-remote-approval/
+      /proof path ids: flagship-pay -> agent-pay-requests -> hosted-agent-pay-preview -> hosted-approval-recovery/
+    );
+    assert.match(
+      output,
+      /question ids: send-now -> track-payments -> host-preview -> inspect-before-token-action -> unstick-write -> recover-remote-approval/
     );
     assert.match(
       output,
@@ -1014,6 +1123,12 @@ test('suite text output explains when to use each packaged slice', async () => {
       /question send-now start: zk-agent pay --wallet main --to <address> --amount <amount>/
     );
     assert.match(output, /question track-payments journey: capture-and-track-payments/);
+    assert.match(output, /question host-preview journey: host-current-agent-pay-preview/);
+    assert.match(output, /question host-preview surface: payment/);
+    assert.match(
+      output,
+      /question host-preview start: zk-agent payment publish --public-base-url <https-url>/
+    );
     assert.match(output, /question inspect-before-token-action surface: discovery/);
     assert.match(output, /question unstick-write surface: workflow/);
     assert.match(output, /question recover-remote-approval surface: relay/);
@@ -1027,6 +1142,12 @@ test('suite text output explains when to use each packaged slice', async () => {
     assert.match(output, /proof agent-pay-requests surface: payment/);
     assert.match(
       output,
+      /proof hosted-agent-pay-preview: zk-agent payment publish --public-base-url <https-url> -> zk-agent payment serve --public-origin <https-url> -> zk-agent payment verify-preview --url <https-url>/
+    );
+    assert.match(output, /proof hosted-agent-pay-preview journey: host-current-agent-pay-preview/);
+    assert.match(output, /proof hosted-agent-pay-preview surface: payment/);
+    assert.match(
+      output,
       /proof hosted-approval-recovery: zk-agent relay baseline --relay-url <url> -> zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code -> zk-agent wallet status --name main/
     );
     assert.match(output, /proof hosted-approval-recovery journey: recover-remote-approval/);
@@ -1035,6 +1156,10 @@ test('suite text output explains when to use each packaged slice', async () => {
     assert.match(output, /category order: operate -> request -> discover -> pay -> fund -> recover/);
     assert.match(output, /journey send-value-now: zk-agent pay --wallet main --to <address> --amount <amount>/);
     assert.match(output, /journey capture-and-track-payments: zk-agent submit --wallet main --to <address> --amount <amount>/);
+    assert.match(
+      output,
+      /journey host-current-agent-pay-preview: zk-agent payment publish --public-base-url <https-url>/
+    );
     assert.match(output, /journey inspect-before-acting: zk-agent assets --wallet main/);
     assert.match(
       output,

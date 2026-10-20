@@ -72,6 +72,28 @@ async function runCliText(args, env) {
   return stdout;
 }
 
+async function runCliRaw(args, env) {
+  const child = spawn(process.execPath, [distEntry, ...args], {
+    cwd: packageRoot,
+    env,
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+
+  const readStdout = collectOutput(child.stdout);
+  const readStderr = collectOutput(child.stderr);
+
+  const exitCode = await new Promise((resolve, reject) => {
+    child.once('error', reject);
+    child.once('close', resolve);
+  });
+
+  return {
+    exitCode,
+    stdout: readStdout().trim(),
+    stderr: readStderr().trim()
+  };
+}
+
 test('setup command returns the default first-run recommendations', async () => {
   const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-setup-cli-'));
 
@@ -218,6 +240,10 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.match(help, /npx skills add https:\/\/github\.com\/AgiWeb3\/zk-agent-cli/);
     assert.match(help, /npx zk-agent-cli --help/);
     assert.match(help, /npm install -g zk-agent-cli/);
+    assert.match(help, /Machine-readable output:/);
+    assert.match(help, /zk-agent --json <command>/);
+    assert.match(help, /zk-agent --format json\|text <command>/);
+    assert.match(help, /ZK_AGENT_OUTPUT=json\|text/);
     assert.match(help, /Product shell in one line:/);
     assert.match(help, /prove one local-first zkSync-native pay path first/);
     assert.match(help, /grow into Agent Pay requests, workspace, handoff, and feed on the same wallet runtime/);
@@ -234,9 +260,14 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.match(help, /local-first by default, with hosted approval only as a fallback path/);
     assert.match(help, /one zkSync-native path from wallet readiness to paymaster-aware execution/);
     assert.match(help, /one Agent Pay layer that stays attached to the same wallet runtime instead of splitting into a separate product/);
+    assert.match(
+      help,
+      /one operator-controlled hosted preview proof for the current Agent Pay bundle before any control-plane claim/
+    );
     assert.match(help, /Current boundary:/);
     assert.match(help, /hosted relay is a fallback path, not the default onboarding story/);
     assert.match(help, /Agent Pay is a local-first workbench today, not a hosted multi-tenant control plane/);
+    assert.match(help, /hosted preview is one operator-controlled URL today, not a hosted platform control plane/);
     assert.match(help, /First command map:/);
     assert.match(help, /clean machine bootstrap -> zk-agent setup/);
     assert.match(help, /public first touch after setup -> zk-agent start/);
@@ -272,9 +303,10 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.match(help, /feed\s+-> you already need the integration-ready cross-request Agent Pay export/);
     assert.match(help, /payment\s+-> execution is no longer the whole story and you need the Agent Pay request layer or workbench/);
     assert.match(help, /relay baseline -> the browser is remote and approval must move to the hosted fallback path/);
-    assert.match(help, /Three public proof paths:/);
+    assert.match(help, /Four public proof paths:/);
     assert.match(help, /flagship pay:/);
     assert.match(help, /Agent Pay requests:/);
+    assert.match(help, /hosted Agent Pay preview:/);
     assert.match(help, /hosted approval recovery:/);
     assert.match(help, /zk-agent workflow next --request-id <id>/);
     assert.match(help, /zk-agent workflow status --request-id <id>/);
@@ -284,6 +316,9 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.match(help, /zk-agent workspace/);
     assert.match(help, /zk-agent handoff --request-id <id>/);
     assert.match(help, /zk-agent feed/);
+    assert.match(help, /zk-agent payment publish --public-base-url <https-url>/);
+    assert.match(help, /zk-agent payment serve --public-origin <https-url>/);
+    assert.match(help, /zk-agent payment verify-preview --url <https-url>/);
     assert.match(help, /zk-agent relay baseline --relay-url <url>/);
     assert.match(help, /zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code/);
     assert.match(help, /Open these only when the default path is no longer the whole question:/);
@@ -293,6 +328,9 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.match(help, /zk-agent workspace/);
     assert.match(help, /zk-agent handoff --request-id <id>/);
     assert.match(help, /zk-agent feed/);
+    assert.match(help, /zk-agent payment publish --public-base-url <https-url>/);
+    assert.match(help, /zk-agent payment serve --public-origin <https-url>/);
+    assert.match(help, /zk-agent payment verify-preview --url <https-url>/);
     assert.match(help, /zk-agent suite --include-onboarding/);
     assert.match(help, /zk-agent doctor/);
     assert.match(help, /zk-agent wallet --help/);
@@ -325,6 +363,62 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.ok(help.indexOf('\n  handoff') < help.indexOf('\n  feed'));
     assert.ok(help.indexOf('\n  feed') < help.indexOf('\n  payment'));
     assert.ok(help.indexOf('\n  payment') < help.indexOf('\n  assets'));
+  } finally {
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
+
+test('setup command accepts --format json as the explicit machine-readable mode', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-setup-format-json-'));
+
+  try {
+    const env = createCliEnv(homeDir);
+    const result = await runCliRaw(['--format', 'json', 'setup'], env);
+
+    assert.equal(result.exitCode, 0, result.stderr || result.stdout);
+    assert.equal(result.stderr, '');
+    assert.notEqual(result.stdout, '');
+
+    const payload = JSON.parse(result.stdout);
+    assert.equal(payload.ok, true);
+    assert.equal(payload.config.defaultChain, 'zksync-sepolia');
+    assert.equal(payload.recommendedCommands.next, 'zk-agent next');
+  } finally {
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
+
+test('setup command accepts --format text to override the non-TTY JSON default', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-setup-format-text-'));
+
+  try {
+    const env = createCliEnv(homeDir);
+    const result = await runCliRaw(['--format', 'text', 'setup'], env);
+
+    assert.equal(result.exitCode, 0, result.stderr || result.stdout);
+    assert.equal(result.stderr, '');
+    assert.match(result.stdout, /^status: Config saved/m);
+    assert.match(result.stdout, /^next: zk-agent next/m);
+    assert.doesNotMatch(result.stdout, /^\s*\{/m);
+  } finally {
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
+
+test('parse errors honor --json before commander reaches a command action', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-json-parse-error-'));
+
+  try {
+    const env = createCliEnv(homeDir);
+    const result = await runCliRaw(['--json', 'not-a-command'], env);
+
+    assert.equal(result.exitCode, 1, result.stderr || result.stdout);
+    assert.equal(result.stderr, '');
+    assert.notEqual(result.stdout, '');
+
+    const payload = JSON.parse(result.stdout);
+    assert.equal(payload.ok, false);
+    assert.match(payload.error, /unknown command/i);
   } finally {
     await rm(homeDir, { recursive: true, force: true });
   }

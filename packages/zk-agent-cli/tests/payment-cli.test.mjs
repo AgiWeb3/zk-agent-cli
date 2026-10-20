@@ -158,6 +158,7 @@ test('payment help exposes the compact proof path and integration routing', asyn
     assert.match(help, /`feed`: export the stable cross-request batch view/);
     assert.match(help, /`publish`: materialize the same stable workspace\/feed\/handoff bundle as a hostable static export/);
     assert.match(help, /`serve`: host that same bundle from one operator-controlled endpoint/);
+    assert.match(help, /`verify-preview`: validate that one hosted preview URL still matches the current public export contract/);
     assert.match(help, /If you only remember one route: submit -> payment next -> approval -> workspace -> handoff -> feed/);
     assert.match(help, /Current public hosted proof: publish -> serve the same workspace\/feed\/handoff bundle behind one operator-controlled URL\./);
     assert.match(help, /Payment request surface:/);
@@ -177,6 +178,7 @@ test('payment help exposes the compact proof path and integration routing', asyn
     assert.match(help, /zk-agent feed/);
     assert.match(help, /zk-agent payment publish --public-base-url <https-url>/);
     assert.match(help, /zk-agent payment serve --public-origin <https-url>/);
+    assert.match(help, /zk-agent payment verify-preview --url <https-url>/);
     assert.match(help, /Operator views when the request layer gets broader:/);
     assert.match(help, /zk-agent payment dashboard/);
     assert.match(help, /zk-agent payment queue/);
@@ -185,7 +187,8 @@ test('payment help exposes the compact proof path and integration routing', asyn
     assert.match(help, /zk-agent payment inspect --request-id <id>/);
     assert.match(help, /zk-agent payment parties --request-id <id>/);
     assert.match(help, /This proves compact ingress -> wallet-aware follow-up -> approval readiness -> cross-request workspace -> integration-ready export/);
-    assert.match(help, /Together, publish -> serve is the current public Agent Pay proof on the hosted-preview boundary\./);
+    assert.match(help, /`payment verify-preview` validates that one hosted URL still exposes the same health\/index\/manifest\/workspace\/feed\/handoff contract\./);
+    assert.match(help, /Together, publish -> serve -> verify-preview is the current public Agent Pay proof on the hosted-preview boundary\./);
     assert.match(help, /Choose by question:/);
     assert.match(help, /`submit`: I need to capture one payment request now\./);
     assert.match(help, /`next` \/ `approval`: what is blocking this one request right now\?/);
@@ -195,6 +198,7 @@ test('payment help exposes the compact proof path and integration routing', asyn
     assert.match(help, /`feed`: what is the stable cross-request integration feed\?/);
     assert.match(help, /`publish`: what is the hostable static export bundle for the current Agent Pay surface\?/);
     assert.match(help, /`serve`: what is the operator-controlled hosted preview for the current Agent Pay surface\?/);
+    assert.match(help, /`verify-preview`: does this hosted preview URL still match the current public contract\?/);
     assert.match(help, /`suite`: I still need the packaged catalog across requests, discovery, funding, paymaster, and remote recovery\./);
   } finally {
     await rm(homeDir, { recursive: true, force: true });
@@ -274,6 +278,7 @@ test('payment publish help exposes the hostable static export route', async () =
     );
     assert.match(help, /zk-agent payment publish/);
     assert.match(help, /zk-agent payment publish --wallet main --public-base-url <https-url>/);
+    assert.match(help, /zk-agent payment verify-preview --url <https-url>/);
     assert.match(help, /zk-agent payment workspace/);
     assert.match(help, /zk-agent payment handoff --request-id <id>/);
     assert.match(help, /zk-agent payment feed/);
@@ -304,6 +309,38 @@ test('payment serve help exposes the hosted preview route', async () => {
       /Pass `--public-origin` when the bind origin is not the externally reachable URL\./
     );
     assert.match(help, /zk-agent payment serve/);
+    assert.match(help, /zk-agent payment serve --public-origin <https-url>/);
+    assert.match(help, /zk-agent payment verify-preview --url <https-url>/);
+    assert.match(help, /zk-agent payment publish --public-base-url <https-url>/);
+    assert.match(help, /zk-agent workspace/);
+    assert.match(help, /zk-agent feed/);
+  } finally {
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
+
+test('payment verify-preview help exposes the hosted preview validation route', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-payment-verify-preview-help-'));
+
+  try {
+    const env = createCliEnv(homeDir);
+    const help = await runCliText(['payment', 'verify-preview', '--help'], env);
+
+    assert.match(help, /Hosted preview validation surface:/);
+    assert.match(
+      help,
+      /Use this when you already have one served Agent Pay preview URL and need to confirm it still matches the current public export contract\./
+    );
+    assert.match(help, /This is the operator validation follow-up after `zk-agent payment serve`\./);
+    assert.match(
+      help,
+      /It checks `\/health`, `\/`, `manifest\.json`, `workspace\.json`, `feed\.json`, and one published handoff entry\./
+    );
+    assert.match(
+      help,
+      /Pass `--allow-local-url` only for local development; the real hosted-preview proof should validate an externally reachable URL\./
+    );
+    assert.match(help, /zk-agent payment verify-preview --url <https-url>/);
     assert.match(help, /zk-agent payment serve --public-origin <https-url>/);
     assert.match(help, /zk-agent payment publish --public-base-url <https-url>/);
     assert.match(help, /zk-agent workspace/);
@@ -663,6 +700,17 @@ test('payment serve hosts the current Agent Pay static bundle', async () => {
     assert.equal(result.publicOrigin, result.origin);
     assert.equal(result.publicOriginSource, 'bind-origin-default');
     assert.equal(result.publicOriginLooksLocal, true);
+    assert.equal(result.hostedPreviewSummary.stage, 'hosted-preview-proof');
+    assert.equal(
+      result.hostedPreviewSummary.currentSurface,
+      'operator-controlled-hosted-preview'
+    );
+    assert.equal(result.hostedPreviewSummary.publicUrl, result.origin);
+    assert.equal(result.hostedPreviewSummary.publicUrlMode, 'local-only-advertised');
+    assert.equal(
+      result.hostedPreviewSummary.proofRoute,
+      'zk-agent payment publish -> zk-agent payment serve -> zk-agent payment verify-preview --url <https-url>'
+    );
     assert.equal(result.outputDir, result.publish.outputDir);
     assert.equal(result.publish.publicBaseUrl, result.origin);
     assert.equal(result.manifest.output.publicBaseUrl, result.origin);
@@ -675,6 +723,10 @@ test('payment serve hosts the current Agent Pay static bundle', async () => {
     );
     assert.equal(result.recommendedCommands.serve, 'zk-agent payment serve');
     assert.equal(result.recommendedCommands.publish, 'zk-agent payment publish');
+    assert.equal(
+      result.recommendedCommands.verifyPreview,
+      `zk-agent payment verify-preview --url ${result.origin} --request-id ${requestId} --allow-local-url`
+    );
     assert.equal(
       result.recommendedCommands.restartWithPublicOrigin,
       'zk-agent payment serve --public-origin https://pay.example.com'
@@ -694,12 +746,20 @@ test('payment serve hosts the current Agent Pay static bundle', async () => {
     assert.equal(health.mode, 'operator-controlled-static-export');
     assert.equal(health.origin, result.origin);
     assert.equal(health.publicOrigin, result.origin);
+    assert.equal(health.hostedPreviewSummary.currentSurface, 'operator-controlled-hosted-preview');
+    assert.equal(health.hostedPreviewSummary.publicUrl, result.origin);
 
     const indexResponse = await fetch(`${result.origin}/`);
     assert.equal(indexResponse.status, 200);
     assert.match(indexResponse.headers.get('content-type') || '', /text\/html/);
     const indexHtml = await indexResponse.text();
     assert.match(indexHtml, /Operator-controlled publish bundle/);
+    assert.match(indexHtml, /Hosted preview proof/);
+    assert.match(
+      indexHtml,
+      /zk-agent payment publish -> zk-agent payment serve -> zk-agent payment verify-preview --url <https-url>/
+    );
+    assert.match(indexHtml, /not yet a hosted multi-tenant control plane/);
 
     const manifestResponse = await fetch(`${result.origin}/manifest.json`);
     assert.equal(manifestResponse.status, 200);
@@ -721,6 +781,38 @@ test('payment serve hosts the current Agent Pay static bundle', async () => {
     assert.equal(handoff.ok, true);
     assert.equal(handoff.requestId, requestId);
     assert.equal(handoff.recommendedCommands.serve, 'zk-agent payment serve');
+
+    const verified = await runCliJson(
+      [
+        'payment',
+        'verify-preview',
+        '--url',
+        result.origin,
+        '--request-id',
+        requestId,
+        '--allow-local-url'
+      ],
+      env
+    );
+    assert.equal(verified.ok, true);
+    assert.equal(verified.phase, 'payment-hosted-preview-validated');
+    assert.equal(verified.publicOrigin, result.origin);
+    assert.equal(verified.publicOriginLooksLocal, true);
+    assert.equal(verified.externallyReachable, false);
+    assert.equal(verified.requestId, requestId);
+    assert.equal(
+      verified.recommendedCommands.verifyPreview,
+      `zk-agent payment verify-preview --url ${result.origin} --request-id ${requestId} --allow-local-url`
+    );
+    assert.equal(
+      verified.recommendedCommands.restartWithPublicOrigin,
+      'zk-agent payment serve --public-origin https://pay.example.com'
+    );
+    assert.equal(Array.isArray(verified.notes), true);
+    assert.equal(
+      verified.notes.some((note) => note.includes('Restart payment serve with --public-origin')),
+      true
+    );
 
     await stopChild(child);
     assert.equal(
@@ -1595,6 +1687,17 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
     assert.equal(published.publish.summary.totalRequests, 2);
     assert.equal(published.publish.summary.feedItems, 1);
     assert.equal(published.publish.summary.handoffCount, 2);
+    assert.equal(published.hostedPreviewSummary.stage, 'hosted-preview-proof');
+    assert.equal(published.hostedPreviewSummary.currentSurface, 'static-export');
+    assert.equal(published.hostedPreviewSummary.publicUrl, 'https://example.test/agent-pay');
+    assert.equal(
+      published.hostedPreviewSummary.publicUrlMode,
+      'externally-routable-advertised'
+    );
+    assert.equal(
+      published.hostedPreviewSummary.proofRoute,
+      'zk-agent payment publish -> zk-agent payment serve -> zk-agent payment verify-preview --url <https-url>'
+    );
     assert.equal(published.publish.entrypoints.index.path, 'index.html');
     assert.equal(
       published.publish.entrypoints.workspace.publicUrl,
@@ -1649,6 +1752,9 @@ test('payment command creates, shows, updates, lists, and removes a local paymen
 
     const indexHtml = await readFile(path.join(publishDir, 'index.html'), 'utf8');
     assert.match(indexHtml, /Operator-controlled publish bundle/);
+    assert.match(indexHtml, /Hosted preview proof/);
+    assert.match(indexHtml, /Current proof:/);
+    assert.match(indexHtml, /Next hosted step:/);
     assert.match(indexHtml, /manifest\.json/);
     assert.match(indexHtml, new RegExp(requestId));
 

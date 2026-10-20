@@ -7,7 +7,7 @@ request routing.
 **Prove one zkSync-native pay path in minutes, keep wallet control local, and
 grow into Agent Pay on the same runtime.**
 
-Current public stage: `1.0.1`.
+Current public stage: `1.1.0`.
 
 This README is only the project front door.
 
@@ -18,7 +18,8 @@ This README is only the project front door.
 - stay on one runtime: keep Agent Pay follow-up, workspace, handoff, and feed
   on the same wallet runtime
 - current public hosted-preview proof:
-  `zk-agent payment publish` + `zk-agent payment serve`
+  `zk-agent payment publish` + `zk-agent payment serve` +
+  `zk-agent payment verify-preview`
   already expose the current hosted-preview boundary without claiming a
   multi-tenant control plane
 
@@ -29,12 +30,42 @@ Use the entrypoint that matches how you evaluate products:
 ```bash
 npx skills add https://github.com/AgiWeb3/zk-agent-cli
 npx zk-agent-cli --help
+npx zk-agent-cli mcp
 npm install -g zk-agent-cli
 ```
 
 - `skills add`: install into an agent harness
 - `npx zk-agent-cli`: one-shot evaluation without a global install
+- `npx zk-agent-cli mcp`: start the AI-facing MCP stdio server instead of the human CLI
 - `npm install -g zk-agent-cli`: keep `zk-agent` on your shell path
+
+## AI-native entrypoint
+
+When the caller is an AI client or agent harness and wants tools instead of
+CLI prose, use:
+
+```bash
+npx zk-agent-cli mcp
+```
+
+Current boundary:
+
+- this MCP server is backed by `packages/agent-tools`, not by scraping CLI text
+- it exposes the current standard zk-agent tool catalog plus
+  `zkAgentRecommendedSequence`
+- keep shell integrations on `zk-agent --json ...` or
+  `zk-agent --format json ...`; use `mcp` when the client already speaks MCP
+
+Minimal import surface:
+
+```ts
+import {
+  createZkAgentToolContext,
+  listZkAgentTools,
+  runZkAgentTool
+} from 'zk-agent-cli';
+import { createZkAgentMcpServer } from 'zk-agent-cli/mcp';
+```
 
 ## First Minute
 
@@ -65,7 +96,7 @@ That is the current public product story in one minute:
 - one Agent Pay layer that stays attached to the same wallet runtime instead
   of splitting into a separate product
 - one public hosted-preview proof on top of that same request/export layer:
-  `payment publish -> payment serve`
+  `payment publish -> payment serve -> verify-preview`
 
 ## Best Fit
 
@@ -132,6 +163,9 @@ cross-request export. The scoped form remains `zk-agent payment feed`.
 `workspace` / `feed` / `handoff` Agent Pay bundle as a hostable static export.
 `zk-agent payment serve` hosts that same bundle from one operator-controlled
 static endpoint.
+`zk-agent payment verify-preview` validates that one hosted preview URL still
+matches the current `health` / `index` / `manifest` / `workspace` / `feed` /
+`handoff` export contract.
 
 If you are evaluating the product for the first time, stop at the first
 successful `zk-agent pay`. Ignore `suite`, `payment`, and `relay`
@@ -182,6 +216,9 @@ blocked.
   single-request Agent Pay export bundle
 - `zk-agent feed`: you already need the integration-ready Agent Pay
   cross-request export
+- `zk-agent payment verify-preview --url <https-url>`: the hosted preview is
+  already up and you need to confirm that public URL still matches the current
+  export contract
 - `zk-agent suite`: wallet readiness is clear and the question is broader than
   one immediate send
 - `zk-agent relay baseline --relay-url <relay-url>`: the browser is remote and
@@ -189,11 +226,13 @@ blocked.
 
 ## Public Proof Paths
 
-The three public proof paths today are:
+The four public proof paths today are:
 
 - flagship pay: prove the default ready-wallet zkSync-native send path
 - Agent Pay: prove local request capture plus follow-up surfaces around the
   same wallet runtime
+- hosted Agent Pay preview: prove that the current workspace/feed/handoff
+  bundle can already be published and served behind one operator-controlled URL, then validated against that same public export contract
 - hosted approval recovery: prove remote-browser session recovery on the
   current single-host relay baseline
 
@@ -225,10 +264,19 @@ That same `workspace -> handoff -> feed` chain is also the current public
 Agent Pay proof on the hosted-preview boundary: an external dashboard, agent,
 or backend can consume the stable exports today from the same runtime or one
 operator-controlled host. `zk-agent payment publish` is the static half of
-that proof, and `zk-agent payment serve` is the hosted half. That preview is
-already proven on one stable public URL; the next step is to grow from that
-proof toward clearer hosted platform semantics without claiming a
-multi-tenant control plane too early.
+that proof, `zk-agent payment serve` is the hosted half, and
+`zk-agent payment verify-preview` is the operator validation follow-up against
+the public URL. That preview is already proven on one stable public URL; the
+next step is to grow from that proof toward clearer hosted platform semantics
+without claiming a multi-tenant control plane too early.
+
+The fastest hosted Agent Pay preview proof path is:
+
+```bash
+zk-agent payment publish --public-base-url <https-url>
+zk-agent payment serve --public-origin <https-url>
+zk-agent payment verify-preview --url <https-url>
+```
 
 If the question is already the export itself, open the public export surface
 directly:

@@ -10,8 +10,8 @@ Do not use this document as the architecture source of truth. For package
 boundaries, service layering, and long-term platform design, use
 [18-agent-pay-architecture.md](./18-agent-pay-architecture.md).
 
-This is the current public Agent Pay story on the stable line and the
-`1.0.1` patch scope.
+This is the current public Agent Pay story on the stable line and the current
+`1.1.0` packaged release scope.
 
 It is not a claim that Agent Pay is already a hosted control plane.
 
@@ -84,12 +84,14 @@ is:
 ```bash
 zk-agent payment publish --public-base-url <https-url>
 zk-agent payment serve --public-origin <https-url>
+zk-agent payment verify-preview --url <https-url>
 ```
 
 Interpret it this way:
 
 - `payment publish` is the static half of the proof
 - `payment serve` is the hosted half of the proof
+- `payment verify-preview` is the validation follow-up against that hosted URL
 - this proves one operator-controlled hosted-preview boundary, not a
   multi-tenant control plane
 

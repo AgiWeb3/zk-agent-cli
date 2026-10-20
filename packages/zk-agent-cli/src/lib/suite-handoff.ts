@@ -11,7 +11,10 @@ import {
   buildPaymentFeedRecommendedCommand,
   buildPaymentHandoffRecommendedCommand,
   buildPaymentNextRecommendedCommand,
+  buildPaymentPublishRecommendedCommand,
+  buildPaymentServeRecommendedCommand,
   buildPaymentSubmitRecommendedCommand,
+  buildPaymentVerifyPreviewRecommendedCommand,
   buildRelayBaselineRecommendedCommand,
   buildResolveTokenRecommendedCommand,
   buildSubmitRecommendedCommand,
@@ -64,6 +67,12 @@ function buildSuiteHandoffJourneyProofPath(
   walletName: string,
   chain: string
 ): string[] | undefined {
+  const hostedPreviewPath = [
+    `${buildPaymentPublishRecommendedCommand()} --public-base-url <https-url>`,
+    `${buildPaymentServeRecommendedCommand()} --public-origin <https-url>`,
+    buildPaymentVerifyPreviewRecommendedCommand('<https-url>')
+  ];
+
   switch (journeyId) {
     case 'send-value-now':
       return [
@@ -86,6 +95,8 @@ function buildSuiteHandoffJourneyProofPath(
         buildDefaultsRecommendedCommand(),
         buildResolveTokenRecommendedCommand(chain, '<symbol>')
       ];
+    case 'host-current-agent-pay-preview':
+      return hostedPreviewPath;
     case 'unstick-a-write':
       return undefined;
     case 'recover-remote-approval':
@@ -105,6 +116,12 @@ function buildSuiteHandoffPublicJourneyProofPath(
   journeyId: OperatorSuiteJourneyId,
   walletName: string
 ): string[] | undefined {
+  const hostedPreviewPath = [
+    `${buildPaymentPublishRecommendedCommand()} --public-base-url <https-url>`,
+    `${buildPaymentServeRecommendedCommand()} --public-origin <https-url>`,
+    buildPaymentVerifyPreviewRecommendedCommand('<https-url>')
+  ];
+
   switch (journeyId) {
     case 'send-value-now':
       return [
@@ -121,6 +138,8 @@ function buildSuiteHandoffPublicJourneyProofPath(
         buildHandoffRecommendedCommand('<request-id>'),
         buildFeedRecommendedCommand()
       ];
+    case 'host-current-agent-pay-preview':
+      return hostedPreviewPath;
     case 'inspect-before-acting':
     case 'unstick-a-write':
     case 'recover-remote-approval':
@@ -164,6 +183,15 @@ function buildSuiteHandoffJourney(
         title: 'Capture And Track Payments',
         command: buildPaymentSubmitRecommendedCommand(walletName),
         publicCommand: buildSubmitRecommendedCommand(walletName),
+        ...(proofPath ? { proofPath } : {}),
+        ...(publicProofPath ? { publicProofPath } : {})
+      };
+    case 'host-current-agent-pay-preview':
+      return {
+        id: journeyId,
+        title: 'Host Current Agent Pay Preview',
+        command: `${buildPaymentPublishRecommendedCommand()} --public-base-url <https-url>`,
+        publicCommand: `${buildPaymentPublishRecommendedCommand()} --public-base-url <https-url>`,
         ...(proofPath ? { proofPath } : {}),
         ...(publicProofPath ? { publicProofPath } : {})
       };
@@ -221,6 +249,15 @@ function buildSuiteHandoffQuestion(
         command: buildPaymentSubmitRecommendedCommand(walletName),
         publicCommand: buildSubmitRecommendedCommand(walletName)
       };
+    case 'host-current-agent-pay-preview':
+      return {
+        id: 'host-preview',
+        title: 'Host Preview',
+        question: 'I need one externally reachable hosted preview of the current Agent Pay bundle.',
+        journeyId,
+        command: `${buildPaymentPublishRecommendedCommand()} --public-base-url <https-url>`,
+        publicCommand: `${buildPaymentPublishRecommendedCommand()} --public-base-url <https-url>`
+      };
     case 'inspect-before-acting':
       return {
         id: 'inspect-before-token-action',
@@ -276,9 +313,9 @@ export function buildSuiteHandoffSummary(input: {
       ? buildSuiteHandoffJourney(input.recommendedJourneyId ?? null, walletName, chain)
       : null;
   const useWhen =
-    'Use suite once wallet approval and local signer readiness are no longer the blocker and you want one packaged, question-first surface for flagship pay plus the current post-flagship Agent Pay, discovery, paymaster, funding, and hosted recovery slices.';
+    'Use suite once wallet approval and local signer readiness are no longer the blocker and you want one packaged, question-first surface for flagship pay plus the current post-flagship Agent Pay, hosted preview, discovery, paymaster, funding, and hosted recovery slices.';
   const paymentUseWhen =
-    'Use payment when the write path is not the whole question and you need a durable local request plus follow-up, sharing, reporting, export, or approval repair around the same wallet.';
+    'Use payment when the write path is not the whole question and you need a durable local request plus follow-up, sharing, reporting, export, hosted preview, or approval repair around the same wallet.';
 
   switch (input.currentSurface) {
     case 'doctor':

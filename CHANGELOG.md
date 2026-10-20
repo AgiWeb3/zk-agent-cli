@@ -15,15 +15,16 @@ published.
 ## Current Release
 
 <!-- release-current:start -->
-- version: `1.0.1`
-- date: `2026-10-10`
-- dist-tags: `beta -> 0.1.0-beta.11`, `latest -> 1.0.1`
-- notes: [1.0.1](./docs/history/releases/1.0.1.md)
+- version: `1.1.0`
+- date: `2026-10-20`
+- dist-tags: `beta -> 0.1.0-beta.11`, `latest -> 1.1.0`
+- notes: [1.1.0](./docs/history/releases/1.1.0.md)
 <!-- release-current:end -->
 
 ## History
 
 <!-- release-history:start -->
+- `1.1.0` (`2026-10-20`) - [release notes](./docs/history/releases/1.1.0.md)
 - `1.0.1` (`2026-10-10`) - [release notes](./docs/history/releases/1.0.1.md)
 - `1.0.0` (`2026-09-29`) - [release notes](./docs/history/releases/1.0.0.md)
 - `0.1.0-rc.9` (`2026-09-28`) - [release notes](./docs/history/releases/0.1.0-rc.9.md)

@@ -30,7 +30,7 @@ Current public product shell, before the architecture details:
 - first proof stays `setup -> start -> wallet create --await-local -> next -> pay`
 - Agent Pay stays `submit -> payment next -> approval -> workspace -> handoff -> feed`
 - current public hosted-preview proof stays
-  `payment publish -> payment serve`
+  `payment publish -> payment serve -> verify-preview`
 - this document exists to keep the implementation behind that shell coherent
 
 ## Status
@@ -158,11 +158,13 @@ Current hosted-direction rule:
   an external dashboard, agent, or backend on the same runtime or one
   operator-controlled host, `payment publish` may snapshot those same
   contracts into one static export bundle, and `payment serve` may host that
-  bundle from one operator-controlled endpoint
+  bundle from one operator-controlled endpoint, while
+  `payment verify-preview` validates that hosted URL against the same public
+  export contract
 - the repeated hosted-preview proof command for that current direction is
-  `smoke:payment-hosted-preview`, which validates `/health`,
-  `manifest.json`, `workspace.json`, `feed.json`, and one published handoff
-  from the advertised public URL
+  `zk-agent payment verify-preview --url <https-url>`, which validates
+  `/health`, `/`, `manifest.json`, `workspace.json`, `feed.json`, and one
+  published handoff from the advertised public URL
 - the current saved public proof is the repeated run against
   `https://zk.frp.meroar.fun`, recorded at
   `~/.zk-agent/reports/payment-hosted-preview/2026-10-02T10-48-12.949Z-zk.frp.meroar.fun.json`

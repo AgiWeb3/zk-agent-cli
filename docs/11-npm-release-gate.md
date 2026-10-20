@@ -39,9 +39,11 @@ This gate now serves two related but distinct decisions:
 
 Current judgment:
 
-- `1.0.1` is already shipped as the current stable line
+- `1.0.1` is the last shipped stable line
 - the active release question is no longer `beta -> rc` or `rc -> 1.0.0`
-- the next planned stable-line cut is the `1.0.2` patch scope
+- the current prepared stable-line cut is `1.1.0`
+- that cut should be judged as a capability-bearing minor release centered on
+  MCP and the first SDK/tool-export layer, not as a `1.0.2` patch scope
 - the `rc` sections below remain as historical gate context and as supported
   maintenance flow when older RC evidence still matters
 - the current stable-line question is narrower: can the next cut be published
@@ -61,12 +63,12 @@ Historical reason it could claim `rc` before `1.0.0`:
 - that remaining release-stage gap is now historical because `1.0.0` has
   already shipped
 
-Current stable-line interpretation after `1.0.1`:
+Current stable-line interpretation for `1.1.0`:
 
 - keep `validate:release` as the minimum machine gate
 - add `review:release --write` when the cut needs one tracked stable-line
   rehearsal artifact
-- add `smoke:payment-hosted-preview` only when the public Agent Pay hosted
+- add `zk-agent payment verify-preview` only when the public Agent Pay hosted
   preview is part of the release claim
 - use the `rc` sections below only when an RC-era hosted-approval evidence
   question still needs to be reopened

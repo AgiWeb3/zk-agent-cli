@@ -2,144 +2,235 @@
 
 ## Objective
 
-Keep `zk-agent-cli` on a clear post-`1.0.0` path:
+Move `zk-agent-cli` from a shipped `1.0.1` local-first CLI into a stronger
+AI-native zkSync product without losing the current proof path:
 
-- prove one obvious local-first zkSync-native pay path first
-- keep Agent Pay readable as the next product layer on the same runtime
-- make the current hosted-preview proof legible without over-claiming a
+- keep one obvious local-first zkSync-native pay path as the base claim
+- keep Agent Pay on the same runtime instead of splitting into a separate
+  product too early
+- make machine-readable contracts explicit before expanding distribution
+- expand into DeFi only behind policy and session guardrails
+- grow hosted Agent Pay toward platform primitives without over-claiming a
   control plane
-- tighten the public product shell and release/docs discipline until the next
-  stable-line cut is low-drift
 
 ## Current stage
 
 - release stage: `stable`
-- current package line: `1.0.1`
-- next patch target: `1.0.2`
+- current package line: `1.1.0`
+- next product line: `1.2.x`
 - default AA path: `sed-lite`
-- broad DeFi expansion: deferred
-- active work: front-door tightening, benchmark-gap closure versus
-  `polygon-agent-cli`, Agent Pay hosted-preview framing, and low-drift release
-  docs
+- immediate strategy: Phase 0 machine-contract hardening is in place; Phase 1
+  AI-native distribution is now active through the first MCP stdio entrypoint
+  and the first SDK/tool-export layer; safe DeFi stays next, platform
+  primitives after that
 
 ## Current baseline
 
 - first proof path:
   `setup -> start -> wallet create --await-local -> next -> pay`
+- explicit shell machine contract:
+  `zk-agent --json ...` or `zk-agent --format json|text ...`
 - post-flagship packaged surface:
   `suite`
+- AI-native entrypoint:
+  `npx zk-agent-cli mcp`
+- AI-native import surface:
+  `import { ... } from 'zk-agent-cli'` and `import { ... } from 'zk-agent-cli/mcp'`
 - Agent Pay public shell:
   `submit -> payment next -> approval -> workspace -> handoff -> feed`
 - current public hosted-preview proof:
-  `payment publish -> payment serve`
+  `payment publish -> payment serve -> verify-preview`
 - hosted approval remains the single-host fallback path, not the default
   onboarding story
-- `validate:release` is the stable-line minimum machine gate
+- `validate:release` is the current stable-line minimum machine gate
 
-## `1.0.1` shipped patch scope
+## Product rules for the next cycle
 
-Patch-release rule that defined `1.0.1`:
+- do not turn the next cycle into a bag of unrelated chain commands
+- do not build AI integrations on top of unstable CLI text output
+- do not broaden AA around third-party vendors before the native `sed-lite`
+  path is stronger
+- do not expand DeFi breadth before policy and session guardrails exist
+- do not claim a hosted multi-tenant Agent Pay platform before the hosted API,
+  audit, and tenant boundary primitives exist
 
-- do not turn `1.0.1` into a feature train
-- use it to stabilize and clarify the shipped `1.0.0` product shell
-- keep larger product surfaces for a later minor release
+## Execution order
 
-### Landed
+### Phase 0: Machine contract hardening
 
-- keep root README, package README, CLI help, quickstart, and state docs on
-  the same product story
-- keep the first-minute path explicit as:
-  install -> setup/start -> wallet create -> pay -> suite
-- keep the payment-first split obvious:
-  `pay` for first proof, Agent Pay for follow-up/workspace/export through
-  `submit -> payment next -> approval -> workspace -> handoff -> feed`
-- keep the current hosted-preview proof readable as:
-  `payment publish -> payment serve`
-- keep packaged install, release validation, and release-note framing
-  aligned with the public claim
+Goal:
 
-### Still worth tightening after `1.0.1`
+- make CLI, tool, and hosted-preview outputs stable for agents and automation
 
-- compress `suite` wording further around post-flagship routing
-- make the hosted direction easier to understand from the first screen
-- tighten benchmark wording versus `polygon-agent-cli` without claiming
-  missing Polygon-specific surfaces
+Scope:
 
-### Kept out of scope
+- add an explicit global machine-readable output contract such as
+  `--json` or `--format json`
+- keep structured errors minimal, deterministic, and versionable
+- normalize exit codes, error codes, and top-level payload shape
+- keep hosted-preview validation output and release evidence machine-readable
 
-- hosted multi-tenant control plane
-- identity or reputation product surfaces
-- Polygon-style `x402` or browser-login parity
-- broad DeFi expansion beyond the current validated operator path
-- broader AA/profile expansion beyond the current `sed-lite` default path
-- large new command families or deep architectural refactors
+Why first:
 
-### Gate that closed the patch
+- MCP, SDK adapters, and framework integrations should consume stable payloads,
+  not parse evolving terminal prose
 
-- `validate:release` passes
-- packaged install and first-run shell remain green
-- README/package README/help/quickstart/state docs match the shipped path
-- hosted-preview proof remains readable as current release evidence
-- no new config burden or behavioral regression lands on the default
-  local-first path
+Exit gate:
 
-## Current gaps after `1.0.1`
+- core public commands expose explicit JSON mode
+- top-level error contract is documented and covered by tests
+- `validate:release` still passes on packaged install
 
-- front-door differentiation versus `polygon-agent-cli` is still clearer in
-  engineering language than in first-screen product language
-- the hosted-preview proof is real, but the next hosted-platform step still
-  reads more clearly in architecture docs than in the product front door
-- stable-line state/release docs still need continued compression so restart
-  context stays short and current
+### Phase 1: AI-native distribution
 
-## Next execution cycle
+Goal:
 
-1. Keep the front door aligned across README, package README, help, quickstart,
-   onboarding docs, and state docs.
-2. Keep `pay` versus Agent Pay split explicit at every public entrypoint.
-3. Keep `payment publish -> payment serve` visible as the current hosted-proof
-   boundary.
-4. Keep release, contract, and state documents short enough that operators do
-   not need historical context to restart.
+- let external AI runtimes use `zk-agent-cli` as tools, not only as a shell
 
-## After `1.0.1`
+Scope:
 
-- hosted platform semantics above the current preview
-- stronger market-facing comparison points versus `polygon-agent-cli`
-- broader product-surface expansion only after the patch line is stable
+- add an `mcp` entrypoint for a standard MCP server
+- build the MCP surface on top of `packages/agent-tools`, not by scraping CLI
+  stdout
+- keep one official fast path:
+  `npx zk-agent-cli mcp`
+- expose a small stable SDK/tool-export layer after the MCP contract is clear
+
+Why this order:
+
+- the repo already has reusable tool primitives; MCP should wrap those first
+- framework adapters should be thin surfaces above one shared tool contract
+
+Exit gate:
+
+- one documented MCP startup path works locally
+- tool listing and tool execution reuse the existing structured tool contract
+- README/onboarding docs explain MCP without drifting from the CLI baseline
+
+### Phase 2: Safe DeFi baseline
+
+Goal:
+
+- move from transfer-only proof to one credible DeFi execution baseline
+
+Scope:
+
+- add one validated swap route
+- add one validated bridge/interoperability route
+- keep token resolution, paymaster path, preview, and execution follow-up
+  explicit
+- keep command forms flag-based and deterministic for AI/tooling use
+
+Deliberate limit:
+
+- do not start with broad DEX or bridge coverage
+- do not add many protocols before one route is repeatable and testable
+
+Exit gate:
+
+- one swap path and one bridge path are documented, tested, and smoke-covered
+- workflow preview -> policy check -> execute remains legible
+
+### Phase 3: Policy and session hardening
+
+Goal:
+
+- turn local-first execution into a safer agent runtime, not just a wallet
+  wrapper
+
+Scope:
+
+- add a local `policy.json` or equivalent policy surface
+- support per-tx spend caps, rolling/day limits, contract allowlists, transfer
+  allowlists, and expiry controls
+- map those policy concepts onto the native `sed-lite` session path
+- strengthen wallet create/reapprove around constrained session presets
+
+Explicit decision:
+
+- keep `sed-lite` as the primary AA/session path
+- do not pivot the mainline to ZeroDev, Biconomy, or other vendor AA flows in
+  this cycle
+
+Exit gate:
+
+- policy checks block unsafe writes locally before signing
+- constrained session flows are documented and reproducible
+- DeFi write paths consume the same guardrail model
+
+### Phase 4: Agent Pay platform primitives
+
+Goal:
+
+- grow Agent Pay from a local-first workbench into the first real hosted
+  platform primitives
+
+Scope:
+
+- hosted request/operator APIs
+- event feed and webhook-friendly exports
+- approval broker and hosted approval coordination surfaces
+- audit/evidence export
+- workspace or tenant boundary primitives
+
+Why this phase exists:
+
+- identity, attestation, and TEE deployment become more credible after the
+  platform surface is real
+
+Exit gate:
+
+- hosted Agent Pay is more than one preview URL
+- runtime docs can explain operator API, evidence, and tenancy boundaries
+  without hand-waving
+
+### Phase 5: Identity, attestation, and TEE
+
+Goal:
+
+- extend the product from local or hosted operator tooling into institution-
+  grade agent identity and runtime hosting
+
+Scope:
+
+- agent registration and attestation surfaces
+- report binding or security evidence attachment
+- TEE-oriented deployment flows
+
+Constraint:
+
+- keep this as a later platform phase, not the next implementation sprint
 
 ## Current non-goals
 
-- Polygon-specific chain breadth or browser-login semantics
+- Polygon-specific browser-login or `x402` parity
 - Polymarket parity
-- public identity/reputation parity
-- multi-host relay durability
-- broad DeFi expansion beyond the current validated operator path
-- broader AA profile expansion beyond the current `sed-lite` default path
+- broad multichain surface area for its own sake
+- vendor-first AA migration away from `sed-lite`
+- hosted multi-tenant claims before platform primitives are implemented
 
-## Working files
+## Working files for the next cycle
 
+- `PLANS.md`
+- `PROJECT_STATE.md`
 - `README.md`
 - `packages/zk-agent-cli/README.md`
 - `skills/QUICKSTART.md`
-- `PLANS.md`
-- `PROJECT_STATE.md`
 - `docs/10-operator-json-contract.md`
-- `docs/11-npm-release-gate.md`
-- `docs/17-release-checklist.md`
 - `docs/18-agent-pay-architecture.md`
-- `docs/20-agent-pay-demo-narrative.md`
-- `packages/zk-agent-cli/src/commands/setup.ts`
+- `packages/zk-agent-cli/src/cli.ts`
+- `packages/zk-agent-cli/src/lib/io.ts`
 - `packages/zk-agent-cli/src/commands/payment.ts`
 - `packages/zk-agent-cli/src/commands/suite.ts`
-- `packages/zk-agent-cli/src/lib/operator-suite.ts`
-- `packages/zk-agent-cli/scripts/release-check.mjs`
+- `packages/agent-tools/src/create-toolset.ts`
+- `packages/agent-tools/src/create-zksync-toolset.ts`
+- `packages/agent-tools/src/run-tool.ts`
 
 ## Default restart checks
 
 - doc-only changes:
   `git diff --check`
-- public-shell or packaged-surface changes:
+- machine-contract, public-shell, or packaged-surface changes:
   `pnpm validate:release`
 - hosted-approval behavior changes:
   `pnpm validate:rc`

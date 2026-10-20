@@ -13,8 +13,8 @@ change the product story after install:
 
 - pay first on the default zkSync-native local-first path
 - grow into Agent Pay follow-up on the same runtime
-- treat `payment publish -> payment serve` as the current hosted-preview proof,
-  not as a multi-tenant hosting claim
+- treat `payment publish -> payment serve -> verify-preview` as the current
+  hosted-preview proof, not as a multi-tenant hosting claim
 
 ## What this path assumes
 
@@ -88,8 +88,9 @@ After that first successful pay:
 - use
   `zk-agent submit -> zk-agent payment next --request-id <id> -> zk-agent approval --request-id <id> -> zk-agent workspace -> zk-agent handoff --request-id <id> -> zk-agent feed`
   when the question is specifically Agent Pay
-- use `zk-agent payment publish -> zk-agent payment serve` when you want the
-  current public hosted-preview proof
+- use
+  `zk-agent payment publish -> zk-agent payment serve -> zk-agent payment verify-preview`
+  when you want the current public hosted-preview proof
 
 ## What the helper changes
 

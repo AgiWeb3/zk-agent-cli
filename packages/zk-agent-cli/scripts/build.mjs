@@ -17,12 +17,16 @@ execFileSync('pnpm', ['--filter', '@zk-agent/connector-ui', 'build'], {
 });
 
 await esbuild.build({
-  entryPoints: ['src/index.ts'],
+  entryPoints: {
+    index: 'src/cli-entry.ts',
+    sdk: 'src/sdk.ts',
+    mcp: 'src/mcp.ts'
+  },
   bundle: true,
   platform: 'node',
   target: 'es2023',
   format: 'esm',
-  outfile: 'dist/index.js',
+  outdir: 'dist',
   plugins: [
     {
       name: 'external-node-modules',
@@ -63,4 +67,4 @@ cpSync(join(sourceConnectorUiRoot, 'dist'), bundledConnectorUiRoot, {
   recursive: true
 });
 
-console.log('Build complete: dist/index.js');
+console.log('Build complete: dist/index.js, dist/sdk.js, dist/mcp.js');

@@ -10,8 +10,11 @@ import {
   buildPaymentFeedRecommendedCommand,
   buildPaymentHandoffRecommendedCommand,
   buildPaymentNextRecommendedCommand,
+  buildPaymentPublishRecommendedCommand,
   buildPaymentReportRecommendedCommand,
+  buildPaymentServeRecommendedCommand,
   buildPaymentSubmitRecommendedCommand,
+  buildPaymentVerifyPreviewRecommendedCommand,
   buildPaymentWorkspaceRecommendedCommand,
   buildPaymasterFeeTokenResolveRecommendedCommand,
   buildPaymasterFeeTokensRecommendedCommand,
@@ -36,15 +39,22 @@ export type OperatorSuiteSurface = 'workflow' | 'payment' | 'discovery' | 'relay
 export type OperatorSuiteJourneyId =
   | 'send-value-now'
   | 'capture-and-track-payments'
+  | 'host-current-agent-pay-preview'
   | 'inspect-before-acting'
   | 'unstick-a-write'
   | 'recover-remote-approval';
 export type OperatorSuiteQuestionId =
   | 'send-now'
   | 'track-payments'
+  | 'host-preview'
   | 'inspect-before-token-action'
   | 'unstick-write'
   | 'recover-remote-approval';
+export type OperatorSuiteProofPathId =
+  | 'flagship-pay'
+  | 'agent-pay-requests'
+  | 'hosted-agent-pay-preview'
+  | 'hosted-approval-recovery';
 
 export interface OperatorSuiteEntry {
   category: 'operate' | 'request' | 'discover' | 'pay' | 'fund' | 'recover';
@@ -149,14 +159,14 @@ export interface OperatorSuiteRecommendedJourney {
 }
 
 export interface OperatorSuiteProofPathSummary {
-  id: Extract<
-    OperatorSuiteEntry['id'],
-    'flagship-pay' | 'agent-pay-requests' | 'hosted-approval-recovery'
-  >;
+  id: OperatorSuiteProofPathId;
   title: string;
   journeyId: Extract<
     OperatorSuiteJourneyId,
-    'send-value-now' | 'capture-and-track-payments' | 'recover-remote-approval'
+    | 'send-value-now'
+    | 'capture-and-track-payments'
+    | 'host-current-agent-pay-preview'
+    | 'recover-remote-approval'
   >;
   surface: OperatorSuiteSurface;
   useWhen: string;
@@ -172,6 +182,7 @@ export interface OperatorSuitePlatformLayer {
   flagshipSurface: string;
   agentPaySurface: string;
   agentPayExportSurface: string;
+  hostedPreviewSurface: string;
   hostedRecoverySurface: string;
   proofSurfaceIds: OperatorSuiteProofPathSummary['id'][];
   hostedDirection: string;
@@ -199,6 +210,7 @@ export interface OperatorSuitePayload {
     discoverySurface: string;
     relaySurface: string;
     payment: string;
+    hostedPreview: string;
     publicFlagship?: string;
     publicPayment?: string;
     publicApproval?: string;
@@ -237,6 +249,9 @@ export function buildOperatorSuitePayload(
   const publicWorkspaceCommand = buildWorkspaceRecommendedCommand();
   const publicHandoffCommand = buildHandoffRecommendedCommand('<request-id>');
   const publicFeedCommand = buildFeedRecommendedCommand();
+  const hostedPreviewPublishCommand = `${buildPaymentPublishRecommendedCommand()} --public-base-url <https-url>`;
+  const hostedPreviewServeCommand = `${buildPaymentServeRecommendedCommand()} --public-origin <https-url>`;
+  const hostedPreviewVerifyCommand = buildPaymentVerifyPreviewRecommendedCommand('<https-url>');
   const paymasterCommand = buildWorkflowPayRecommendedCommand(walletName, 'approval-based');
   const fundingCommand = buildWorkflowFundRecommendedCommand(walletName);
   const nextCommand = buildTopLevelNextRecommendedCommand(undefined, undefined, walletName);
@@ -413,7 +428,7 @@ export function buildOperatorSuitePayload(
       surface: 'payment',
       title: 'Payment Surface',
       useWhen:
-        'Use this when the question is about request capture, workspace summary, queueing, reporting, share-safe handoff, or approval repair around the write path.',
+        'Use this when the question is about request capture, workspace summary, queueing, reporting, share-safe handoff, hosted preview, or approval repair around the write path.',
       command: paymentSurfaceCommand,
       categoryIds: ['request'],
       entryIds: ['agent-pay-requests']
@@ -461,6 +476,12 @@ export function buildOperatorSuitePayload(
           inspectDefaults,
           buildResolveTokenRecommendedCommand(chain, '<symbol>')
         ];
+      case 'host-current-agent-pay-preview':
+        return [
+          hostedPreviewPublishCommand,
+          hostedPreviewServeCommand,
+          hostedPreviewVerifyCommand
+        ];
       case 'unstick-a-write':
         return undefined;
       case 'recover-remote-approval':
@@ -492,6 +513,12 @@ export function buildOperatorSuitePayload(
           publicWorkspaceCommand,
           publicHandoffCommand,
           publicFeedCommand
+        ];
+      case 'host-current-agent-pay-preview':
+        return [
+          hostedPreviewPublishCommand,
+          hostedPreviewServeCommand,
+          hostedPreviewVerifyCommand
         ];
       case 'inspect-before-acting':
       case 'unstick-a-write':
@@ -526,6 +553,19 @@ export function buildOperatorSuitePayload(
         'Use this when the packaged question has already narrowed to a durable Agent Pay request, follow-up, sharing, approval repair, or integration-ready export.',
       startCommand: paymentCommand,
       publicStartCommand: publicPaymentCommand,
+      surface: 'payment',
+      categoryIds: ['request'],
+      entryIds: ['agent-pay-requests']
+    },
+    {
+      id: 'host-current-agent-pay-preview',
+      title: 'Host Current Agent Pay Preview',
+      operatorQuestion:
+        'I need one externally reachable hosted preview of the current Agent Pay bundle so an external dashboard, agent, or backend can read the current exports.',
+      useWhen:
+        'Use this when local Agent Pay exports are already clear and the next product question is to publish, serve, and validate the current bundle behind one operator-controlled URL.',
+      startCommand: hostedPreviewPublishCommand,
+      publicStartCommand: hostedPreviewPublishCommand,
       surface: 'payment',
       categoryIds: ['request'],
       entryIds: ['agent-pay-requests']
@@ -586,31 +626,41 @@ export function buildOperatorSuitePayload(
       useWhen: journeys[1].useWhen
     },
     {
+      id: 'host-preview',
+      title: 'Host Preview',
+      question: 'I need one externally reachable hosted preview of the current Agent Pay bundle.',
+      journeyId: 'host-current-agent-pay-preview',
+      surface: journeys[2].surface,
+      startCommand: journeys[2].startCommand,
+      publicStartCommand: journeys[2].publicStartCommand,
+      useWhen: journeys[2].useWhen
+    },
+    {
       id: 'inspect-before-token-action',
       title: 'Inspect Before Token Action',
       question: 'I need assets, defaults, or token metadata before I act.',
       journeyId: 'inspect-before-acting',
-      surface: journeys[2].surface,
-      startCommand: journeys[2].startCommand,
-      useWhen: journeys[2].useWhen
+      surface: journeys[3].surface,
+      startCommand: journeys[3].startCommand,
+      useWhen: journeys[3].useWhen
     },
     {
       id: 'unstick-write',
       title: 'Unstick Write',
       question: 'The write path is blocked and I need the shortest recovery route.',
       journeyId: 'unstick-a-write',
-      surface: journeys[3].surface,
-      startCommand: journeys[3].startCommand,
-      useWhen: journeys[3].useWhen
+      surface: journeys[4].surface,
+      startCommand: journeys[4].startCommand,
+      useWhen: journeys[4].useWhen
     },
     {
       id: 'recover-remote-approval',
       title: 'Recover Remote Approval',
       question: 'The browser is remote, so approval must move to the relay path.',
       journeyId: 'recover-remote-approval',
-      surface: journeys[4].surface,
-      startCommand: journeys[4].startCommand,
-      useWhen: journeys[4].useWhen
+      surface: journeys[5].surface,
+      startCommand: journeys[5].startCommand,
+      useWhen: journeys[5].useWhen
     }
   ];
   const recommendedJourney: OperatorSuiteRecommendedJourney = {
@@ -649,11 +699,31 @@ export function buildOperatorSuitePayload(
         buildPublicJourneyProofPath('capture-and-track-payments') ?? [publicPaymentCommand]
     },
     {
+      id: 'hosted-agent-pay-preview',
+      title: 'Hosted Agent Pay Preview',
+      journeyId: 'host-current-agent-pay-preview',
+      surface: 'payment',
+      useWhen: journeys[2].useWhen,
+      startCommand: hostedPreviewPublishCommand,
+      publicStartCommand: hostedPreviewPublishCommand,
+      proofPath: buildJourneyProofPath('host-current-agent-pay-preview') ?? [
+        hostedPreviewPublishCommand,
+        hostedPreviewServeCommand,
+        hostedPreviewVerifyCommand
+      ],
+      publicProofPath:
+        buildPublicJourneyProofPath('host-current-agent-pay-preview') ?? [
+          hostedPreviewPublishCommand,
+          hostedPreviewServeCommand,
+          hostedPreviewVerifyCommand
+        ]
+    },
+    {
       id: 'hosted-approval-recovery',
       title: slices[4].title,
       journeyId: 'recover-remote-approval',
       surface: slices[4].surface,
-      useWhen: journeys[4].useWhen,
+      useWhen: journeys[5].useWhen,
       startCommand: slices[4].primaryCommand,
       proofPath: slices[4].proofPath ?? [slices[4].primaryCommand]
     }
@@ -661,14 +731,15 @@ export function buildOperatorSuitePayload(
   const platformLayer: OperatorSuitePlatformLayer = {
     stage: 'local-first-product-shell',
     productClaim:
-      'flagship pay, Agent Pay request routing, and hosted approval recovery already read like one product shell',
+      'flagship pay, Agent Pay request routing, hosted Agent Pay preview, and hosted approval recovery already read like one product shell',
     flagshipSurface: publicFlagshipCommand,
     agentPaySurface: `${publicPaymentCommand} -> ${buildApprovalRecommendedCommand('<request-id>')} -> ${publicWorkspaceCommand} -> ${publicHandoffCommand} -> ${publicFeedCommand}`,
     agentPayExportSurface: `${publicWorkspaceCommand} -> ${publicHandoffCommand} -> ${publicFeedCommand}`,
+    hostedPreviewSurface: `${hostedPreviewPublishCommand} -> ${hostedPreviewServeCommand} -> ${hostedPreviewVerifyCommand}`,
     hostedRecoverySurface: hostedRelayBaselineCommand,
     proofSurfaceIds: proofPaths.map((entry) => entry.id),
     hostedDirection:
-      'current public proof is to publish and serve the stable workspace/feed/handoff bundle behind one operator-controlled hosted endpoint instead of claiming a multi-tenant control plane',
+      'current public proof is to publish, serve, and validate the stable workspace/feed/handoff bundle behind one operator-controlled hosted endpoint instead of claiming a multi-tenant control plane',
     nextMaturityTarget:
       'prove the hosted Agent Pay bundle repeatedly behind one externally reachable operator URL',
     boundary:
@@ -684,7 +755,7 @@ export function buildOperatorSuitePayload(
       chain,
       stage: 'wallet-ready-post-flagship',
       useWhen:
-        'Use suite after wallet readiness when you want one packaged surface for flagship pay plus the current post-flagship Agent Pay, discovery, paymaster, funding, and hosted recovery slices.',
+        'Use suite after wallet readiness when you want one packaged surface for flagship pay plus the current post-flagship Agent Pay, hosted preview, discovery, paymaster, funding, and hosted recovery slices.',
       entryModes: ['local-first', 'hosted-recovery'],
       startHereJourneyId: recommendedJourney.id,
       journeyOrder: journeys.map((entry) => entry.id),
@@ -718,6 +789,7 @@ export function buildOperatorSuitePayload(
       publicWorkspace: publicWorkspaceCommand,
       publicHandoff: publicHandoffCommand,
       publicFeed: publicFeedCommand,
+      hostedPreview: hostedPreviewPublishCommand,
       discovery: discoveryCommand,
       paymaster: paymasterCommand,
       funding: fundingCommand,
@@ -861,6 +933,7 @@ export function operatorSuiteLines(payload: OperatorSuitePayload): Array<[string
     ['platform flagship surface', payload.platformLayer.flagshipSurface],
     ['platform agent pay surface', payload.platformLayer.agentPaySurface],
     ['platform agent pay export surface', payload.platformLayer.agentPayExportSurface],
+    ['platform hosted preview surface', payload.platformLayer.hostedPreviewSurface],
     ['platform hosted recovery surface', payload.platformLayer.hostedRecoverySurface],
     ['platform proof surfaces', payload.platformLayer.proofSurfaceIds.join(' -> ')],
     ['platform hosted direction', payload.platformLayer.hostedDirection],

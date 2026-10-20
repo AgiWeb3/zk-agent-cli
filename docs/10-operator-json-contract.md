@@ -21,6 +21,24 @@ Use this document only when the question is:
 The goal is not to restate every JSON payload field by field. The goal is to
 stabilize the most important contracts on the default product path.
 
+## Shell vs MCP
+
+There are now two machine-facing integration surfaces, and they should not be
+confused:
+
+- shell integrations:
+  `zk-agent --json ...` or `zk-agent --format json ...`
+- MCP integrations:
+  `npx zk-agent-cli mcp`
+
+Current rule:
+
+- this document defines the stable shell JSON contract
+- the MCP surface is intentionally separate and is backed by
+  `packages/agent-tools`, not by scraping CLI stdout
+- if a caller already speaks MCP, prefer `mcp`
+- if a caller shells out to the CLI, prefer `--json` or `--format json`
+
 ## Compatibility Boundary
 
 This document is now the source of truth for the frozen machine-readable
@@ -44,8 +62,8 @@ Current practical rule on the stable line:
 
 - treat this file as the source of truth for machine consumers
 - do not pull public marketing or onboarding wording from this file
-- keep `1.0.1`-style patch releases low-drift by changing this file only when
-  the machine contract actually changed
+- keep stable-line machine-contract changes low-drift unless the current
+  release notes explicitly widen the machine-facing contract
 
 ### Change policy
 

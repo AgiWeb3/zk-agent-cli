@@ -83,6 +83,7 @@ import {
   buildPaymentQuoteRecommendedCommand,
   buildPaymentReportRecommendedCommand,
   buildPaymentWorkspaceRecommendedCommand,
+  buildPaymentVerifyPreviewRecommendedCommand,
   buildPaymentReconcileRecommendedCommand,
   buildPaymentRefreshQuoteRecommendedCommand,
   buildPaymentRemoveRecommendedCommand,
@@ -102,6 +103,12 @@ import {
 } from '../lib/recommended-commands.js';
 import { startStaticServer } from '../lib/static-server.js';
 import { resolveRequiredTokenInput } from '../lib/token-input.js';
+import {
+  runSmokePaymentHostedPreview,
+  type SmokePaymentHostedPreviewExecutionSummary,
+  type SmokePaymentHostedPreviewPayload,
+  type SmokePaymentHostedPreviewPlanPayload
+} from '../smoke-payment-hosted-preview.js';
 
 interface PaymentCreateOptions {
   wallet: string;
@@ -172,6 +179,16 @@ interface PaymentServeOptions extends PaymentWorkspaceOptions {
   host?: string;
   port?: string;
   publicOrigin?: string;
+}
+
+interface PaymentVerifyPreviewOptions {
+  url: string;
+  requestId?: string;
+  repeat?: string;
+  saveReport?: boolean;
+  reportFile?: string;
+  allowLocalUrl?: boolean;
+  plan?: boolean;
 }
 
 type PaymentServePublicOriginSource = 'configured' | 'bind-origin-default';
@@ -872,6 +889,41 @@ function buildAgentPayIntegrationLayer() {
   } as const;
 }
 
+type HostedPreviewSummarySurface = 'static-export' | 'operator-controlled-hosted-preview';
+type HostedPreviewSummaryUrlMode =
+  | 'not-configured'
+  | 'local-only-advertised'
+  | 'externally-routable-advertised';
+
+function buildHostedPreviewSummary(input: {
+  manifest: PaymentPublishManifest;
+  currentSurface: HostedPreviewSummarySurface;
+  publicUrl?: string | null;
+  publicOriginSource?: PaymentServePublicOriginSource;
+}) {
+  const publicUrl = input.publicUrl ?? input.manifest.output.publicBaseUrl;
+  const publicUrlMode: HostedPreviewSummaryUrlMode = publicUrl
+    ? paymentPublicOriginLooksLocal(publicUrl)
+      ? 'local-only-advertised'
+      : 'externally-routable-advertised'
+    : 'not-configured';
+
+  return {
+    stage: 'hosted-preview-proof',
+    currentSurface: input.currentSurface,
+    proofRoute: `${buildPaymentPublishRecommendedCommand()} -> ${buildPaymentServeRecommendedCommand()} -> ${buildPaymentVerifyPreviewRecommendedCommand()}`,
+    proofStatus:
+      input.currentSurface === 'static-export'
+        ? 'static workspace/feed/handoff bundle materialized and ready for operator hosting'
+        : 'static workspace/feed/handoff bundle is live behind one operator-controlled endpoint',
+    publicUrl,
+    publicUrlMode,
+    ...(input.publicOriginSource ? { publicOriginSource: input.publicOriginSource } : {}),
+    nextHostedStep: input.manifest.integrationLayer.nextHostedStep,
+    boundary: input.manifest.integrationLayer.boundary
+  } as const;
+}
+
 interface PaymentPublishArtifactLink {
   path: string;
   publicUrl: string | null;
@@ -1193,6 +1245,10 @@ function buildPaymentPublishPayload(bundle: PaymentPublishBundle) {
   return {
     productLayer: bundle.manifest.productLayer,
     integrationLayer: bundle.manifest.integrationLayer,
+    hostedPreviewSummary: buildHostedPreviewSummary({
+      manifest: bundle.manifest,
+      currentSurface: 'static-export'
+    }),
     publish: {
       format: 'zk-agent-payment-publish',
       version: 1,
@@ -1210,10 +1266,13 @@ function buildPaymentPublishPayload(bundle: PaymentPublishBundle) {
 }
 
 function buildPaymentServeRecommendedCommands(options: {
+  publicOrigin: string;
   publicOriginLooksLocal: boolean;
+  requestId?: string;
 }): {
   serve: string;
   publish: string;
+  verifyPreview: string;
   workspace: string;
   handoff: string;
   feed: string;
@@ -1222,8 +1281,12 @@ function buildPaymentServeRecommendedCommands(options: {
   return {
     serve: buildPaymentServeRecommendedCommand(),
     publish: buildPaymentPublishRecommendedCommand(),
+    verifyPreview: buildPaymentVerifyPreviewRecommendedCommand(options.publicOrigin, {
+      requestId: options.requestId,
+      allowLocalUrl: options.publicOriginLooksLocal
+    }),
     workspace: buildPaymentWorkspaceRecommendedCommand(),
-    handoff: buildPaymentHandoffRecommendedCommand('<request-id>'),
+    handoff: buildPaymentHandoffRecommendedCommand(options.requestId || '<request-id>'),
     feed: buildPaymentFeedRecommendedCommand(),
     ...(options.publicOriginLooksLocal
       ? {
@@ -1250,6 +1313,33 @@ function buildPaymentServeNotes(options: {
   ];
 }
 
+function buildPaymentVerifyPreviewRecommendedCommands(input: {
+  url: string;
+  requestId?: string | null;
+  allowLocalUrl: boolean;
+  externallyReachable: boolean;
+}) {
+  return {
+    verifyPreview: buildPaymentVerifyPreviewRecommendedCommand(input.url, {
+      requestId: input.requestId || undefined,
+      allowLocalUrl: input.allowLocalUrl
+    }),
+    serve: buildPaymentServeRecommendedCommand(),
+    publish: buildPaymentPublishRecommendedCommand(),
+    workspace: buildPaymentWorkspaceRecommendedCommand(),
+    feed: buildPaymentFeedRecommendedCommand(),
+    ...(input.requestId
+      ? { handoff: buildPaymentHandoffRecommendedCommand(input.requestId) }
+      : { handoff: buildPaymentHandoffRecommendedCommand('<request-id>') }),
+    ...(!input.externallyReachable
+      ? {
+          restartWithPublicOrigin:
+            'zk-agent payment serve --public-origin https://pay.example.com'
+        }
+      : {})
+  };
+}
+
 function buildPaymentPublishIndexHtml(input: {
   manifest: PaymentPublishManifest;
   workspaceLink: PaymentPublishArtifactLink;
@@ -1269,6 +1359,7 @@ function buildPaymentPublishIndexHtml(input: {
   const publicBaseUrl = input.manifest.output.publicBaseUrl
     ? `<p><strong>Public base URL:</strong> <code>${input.manifest.output.publicBaseUrl}</code></p>`
     : '';
+  const proofRoute = `${input.manifest.integrationLayer.publishSurface} -> ${input.manifest.integrationLayer.serveSurface} -> ${buildPaymentVerifyPreviewRecommendedCommand()}`;
 
   return `<!doctype html>
 <html lang="en">
@@ -1351,6 +1442,16 @@ function buildPaymentPublishIndexHtml(input: {
         ${publicBaseUrl}
       </section>
       <section>
+        <h2>Hosted preview proof</h2>
+        <p>This bundle is the current public hosted-preview proof for Agent Pay.</p>
+        <ul>
+          <li><strong>Proof route:</strong> <code>${proofRoute}</code></li>
+          <li><strong>Current proof:</strong> ${input.manifest.integrationLayer.currentProof}</li>
+          <li><strong>Boundary:</strong> ${input.manifest.integrationLayer.boundary}</li>
+          <li><strong>Next hosted step:</strong> ${input.manifest.integrationLayer.nextHostedStep}</li>
+        </ul>
+      </section>
+      <section>
         <h2>Bundle summary</h2>
         <div class="grid">
           <div class="card"><strong>${input.manifest.summary.totalRequests}</strong><br />requests</div>
@@ -1383,8 +1484,19 @@ function paymentPublishLines(input: {
   manifest: PaymentPublishManifest;
   outputDir: string;
 }): Array<[string, string]> {
+  const hostedPreviewSummary = buildHostedPreviewSummary({
+    manifest: input.manifest,
+    currentSurface: 'static-export'
+  });
   return [
     ['mode', input.manifest.mode],
+    ['hosted preview stage', hostedPreviewSummary.stage],
+    ['hosted preview surface', hostedPreviewSummary.currentSurface],
+    ['proof route', hostedPreviewSummary.proofRoute],
+    ['proof status', hostedPreviewSummary.proofStatus],
+    ['public url mode', hostedPreviewSummary.publicUrlMode],
+    ['next hosted step', hostedPreviewSummary.nextHostedStep],
+    ['boundary', hostedPreviewSummary.boundary],
     ['output dir', input.outputDir],
     ['requests', String(input.manifest.summary.totalRequests)],
     ['feed items', String(input.manifest.summary.feedItems)],
@@ -1406,8 +1518,21 @@ function paymentServeLines(input: {
   publicOriginSource: PaymentServePublicOriginSource;
   bundle: PaymentPublishBundle;
 }): Array<[string, string]> {
+  const hostedPreviewSummary = buildHostedPreviewSummary({
+    manifest: input.bundle.manifest,
+    currentSurface: 'operator-controlled-hosted-preview',
+    publicUrl: input.publicOrigin,
+    publicOriginSource: input.publicOriginSource
+  });
   return [
     ['status', 'payment-serving'],
+    ['hosted preview stage', hostedPreviewSummary.stage],
+    ['hosted preview surface', hostedPreviewSummary.currentSurface],
+    ['proof route', hostedPreviewSummary.proofRoute],
+    ['proof status', hostedPreviewSummary.proofStatus],
+    ['public url mode', hostedPreviewSummary.publicUrlMode],
+    ['next hosted step', hostedPreviewSummary.nextHostedStep],
+    ['boundary', hostedPreviewSummary.boundary],
     ['origin', input.origin],
     ['public origin', input.publicOrigin],
     ['public origin source', input.publicOriginSource],
@@ -1436,6 +1561,85 @@ function paymentServeLines(input: {
     ['publish', buildPaymentPublishRecommendedCommand()],
     ['serve', buildPaymentServeRecommendedCommand()]
   ];
+}
+
+function isPaymentVerifyPreviewPlanPayload(
+  payload: SmokePaymentHostedPreviewPayload
+): payload is SmokePaymentHostedPreviewPlanPayload {
+  return 'plan' in payload && payload.plan === true;
+}
+
+function paymentVerifyPreviewPlanLines(
+  payload: SmokePaymentHostedPreviewPlanPayload
+): Array<[string, string]> {
+  return [
+    ['plan', 'true'],
+    ['url', payload.url],
+    ['repeat count', String(payload.repeatCount)],
+    ['allow local url', payload.allowLocalUrl ? 'yes' : 'no'],
+    ['total steps', String(payload.totalSteps)],
+    ['request', payload.requestId ?? 'first published handoff from manifest.json']
+  ];
+}
+
+function paymentVerifyPreviewLines(
+  payload: SmokePaymentHostedPreviewExecutionSummary
+): Array<[string, string]> {
+  const lines: Array<[string, string]> = [
+    ['phase', payload.phase],
+    ['url', payload.url],
+    ['externally reachable', payload.externallyReachable ? 'yes' : 'no'],
+    ['public origin looks local', payload.publicOriginLooksLocal ? 'yes' : 'no'],
+    ['completed runs', String(payload.completedRuns)],
+    ['repeat count', String(payload.repeatCount)]
+  ];
+
+  if (payload.requestId) {
+    lines.push(['request', payload.requestId]);
+  }
+
+  if (payload.summary) {
+    lines.push(['requests', String(payload.summary.totalRequests ?? 0)]);
+    lines.push(['feed items', String(payload.summary.feedItems ?? 0)]);
+    lines.push(['handoffs', String(payload.summary.handoffCount ?? 0)]);
+  }
+
+  if (payload.health?.publicOrigin) {
+    lines.push(['health public origin', payload.health.publicOrigin]);
+  }
+
+  if (payload.manifest?.publicBaseUrl) {
+    lines.push(['manifest public base', payload.manifest.publicBaseUrl]);
+  }
+
+  if (payload.handoff?.publicUrl) {
+    lines.push(['handoff public url', payload.handoff.publicUrl]);
+  }
+
+  if (!payload.ok) {
+    if (payload.failedRun) {
+      lines.push(['failed run', String(payload.failedRun)]);
+    }
+    if (payload.failedStep) {
+      lines.push(['failed step', payload.failedStep]);
+    }
+    if (payload.failure?.errorMessage) {
+      lines.push(['error', payload.failure.errorMessage]);
+    }
+  }
+
+  if ('reportSaved' in payload && payload.reportSaved && payload.reportFile) {
+    lines.push(['report', payload.reportFile]);
+  }
+
+  lines.push(['verify preview', buildPaymentVerifyPreviewRecommendedCommand(payload.url, {
+    requestId: payload.requestId ?? undefined,
+    allowLocalUrl: payload.publicOriginLooksLocal
+  })]);
+  lines.push(['serve', buildPaymentServeRecommendedCommand()]);
+  lines.push(['publish', buildPaymentPublishRecommendedCommand()]);
+
+  return lines;
 }
 
 function paymentHandoffLines(
@@ -3096,6 +3300,7 @@ export function createPaymentCommand(): Command {
       '    `feed`: export the stable cross-request batch view.',
       '    `publish`: materialize the same stable workspace/feed/handoff bundle as a hostable static export.',
       '    `serve`: host that same bundle from one operator-controlled endpoint.',
+      '    `verify-preview`: validate that one hosted preview URL still matches the current public export contract.',
       '    If you only remember one route: submit -> payment next -> approval -> workspace -> handoff -> feed.',
       '    Current public hosted proof: publish -> serve the same workspace/feed/handoff bundle behind one operator-controlled URL.',
       '',
@@ -3124,10 +3329,12 @@ export function createPaymentCommand(): Command {
       '    zk-agent feed',
       '    zk-agent payment publish --public-base-url <https-url>',
       '    zk-agent payment serve --public-origin <https-url>',
+      '    zk-agent payment verify-preview --url <https-url>',
       '    This proves compact ingress -> wallet-aware follow-up -> approval readiness -> cross-request workspace -> integration-ready export.',
       '    `payment publish` turns those same exports into one static bundle that can be hosted by the operator.',
       '    `payment serve` turns that same bundle into the current operator-controlled hosted preview.',
-      '    Together, publish -> serve is the current public Agent Pay proof on the hosted-preview boundary.',
+      '    `payment verify-preview` validates that one hosted URL still exposes the same health/index/manifest/workspace/feed/handoff contract.',
+      '    Together, publish -> serve -> verify-preview is the current public Agent Pay proof on the hosted-preview boundary.',
       '    The next hosted step is to keep that served bundle stable behind one externally reachable operator URL before claiming a multi-tenant control plane.',
       '',
       '  Public start here:',
@@ -3137,6 +3344,7 @@ export function createPaymentCommand(): Command {
       '    zk-agent feed',
       '    zk-agent payment publish --public-base-url <https-url>',
       '    zk-agent payment serve --public-origin <https-url>',
+      '    zk-agent payment verify-preview --url <https-url>',
       '    zk-agent approval --request-id <id>',
       '    zk-agent payment next --request-id <id>',
       '',
@@ -3146,6 +3354,7 @@ export function createPaymentCommand(): Command {
       '    zk-agent payment report',
       '    zk-agent payment publish',
       '    zk-agent payment serve',
+      '    zk-agent payment verify-preview --url <https-url>',
       '    zk-agent payment sync-approval --request-id <id>',
       '    zk-agent payment inspect --request-id <id>',
       '    zk-agent payment parties --request-id <id>',
@@ -3159,6 +3368,7 @@ export function createPaymentCommand(): Command {
       '    `feed`: what is the stable cross-request integration feed?',
       '    `publish`: what is the hostable static export bundle for the current Agent Pay surface?',
       '    `serve`: what is the operator-controlled hosted preview for the current Agent Pay surface?',
+      '    `verify-preview`: does this hosted preview URL still match the current public contract?',
       '    `suite`: I still need the packaged catalog across requests, discovery, funding, paymaster, and remote recovery.',
       '',
       '  Deeper per-request reads and writes:',
@@ -3408,6 +3618,7 @@ export function createPaymentCommand(): Command {
         '  Common commands:',
         `    ${buildPaymentPublishRecommendedCommand()}`,
         '    zk-agent payment publish --wallet main --public-base-url <https-url>',
+        '    zk-agent payment verify-preview --url <https-url>',
         '    zk-agent payment workspace',
         '    zk-agent payment handoff --request-id <id>',
         '    zk-agent payment feed'
@@ -3473,6 +3684,7 @@ export function createPaymentCommand(): Command {
         '  Common commands:',
         `    ${buildPaymentServeRecommendedCommand()}`,
         '    zk-agent payment serve --public-origin <https-url>',
+        '    zk-agent payment verify-preview --url <https-url>',
         '    zk-agent payment publish --public-base-url <https-url>',
         '    zk-agent workspace',
         '    zk-agent feed'
@@ -3489,6 +3701,9 @@ export function createPaymentCommand(): Command {
 
       let origin = '';
       let publicOrigin = '';
+      let hostedPreviewSummary:
+        | ReturnType<typeof buildHostedPreviewSummary>
+        | null = null;
       const server = await startStaticServer({
         rootDir: data.outputDir,
         host,
@@ -3499,7 +3714,8 @@ export function createPaymentCommand(): Command {
           mode: 'operator-controlled-static-export',
           origin,
           publicOrigin,
-          outputDir: data.outputDir
+          outputDir: data.outputDir,
+          hostedPreviewSummary
         })
       });
       origin = server.origin;
@@ -3513,8 +3729,18 @@ export function createPaymentCommand(): Command {
         publicBaseUrl: publicOrigin
       });
       await writePaymentPublishBundle(bundle);
+      hostedPreviewSummary = buildHostedPreviewSummary({
+        manifest: bundle.manifest,
+        currentSurface: 'operator-controlled-hosted-preview',
+        publicUrl: publicOrigin,
+        publicOriginSource
+      });
       const recommendedCommands = buildPaymentServeRecommendedCommands({
+        publicOrigin,
         publicOriginLooksLocal
+        ,
+        requestId:
+          bundle.manifest.handoffs.length === 1 ? bundle.manifest.handoffs[0]?.requestId : undefined
       });
       const notes = buildPaymentServeNotes({
         publicOrigin,
@@ -3540,6 +3766,7 @@ export function createPaymentCommand(): Command {
           healthUrl: `${origin}/health`,
           publicHealthUrl: `${publicOrigin}/health`,
           ...buildPaymentPublishPayload(bundle),
+          hostedPreviewSummary,
           recommendedCommands,
           notes
         }
@@ -3558,6 +3785,85 @@ export function createPaymentCommand(): Command {
       process.on('SIGINT', handleSignal);
       process.on('SIGTERM', handleSignal);
       await new Promise(() => {});
+    });
+
+  payment
+    .command('verify-preview')
+    .description(
+      'Validate one hosted Agent Pay preview URL against the current health/index/manifest/workspace/feed/handoff contract'
+    )
+    .requiredOption('--url <url>', 'Hosted preview base URL to validate')
+    .option('--request-id <id>', 'Optional specific published handoff request id to validate')
+    .option('--repeat <count>', 'Optional repeat count for repeated hosted-preview validation')
+    .option('--save-report', 'Persist the structured validation report', false)
+    .option('--report-file <path>', 'Optional explicit validation report file path')
+    .option('--allow-local-url', 'Allow localhost/127.0.0.1 validation for local development', false)
+    .option('--plan', 'Print the validation plan instead of executing it', false)
+    .addHelpText(
+      'after',
+      [
+        '',
+        '  Hosted preview validation surface:',
+        '    Use this when you already have one served Agent Pay preview URL and need to confirm it still matches the current public export contract.',
+        '    This is the operator validation follow-up after `zk-agent payment serve`.',
+        '    It checks `/health`, `/`, `manifest.json`, `workspace.json`, `feed.json`, and one published handoff entry.',
+        '    Pass `--allow-local-url` only for local development; the real hosted-preview proof should validate an externally reachable URL.',
+        '',
+        '  Common commands:',
+        '    zk-agent payment verify-preview --url <https-url>',
+        '    zk-agent payment serve --public-origin <https-url>',
+        '    zk-agent payment publish --public-base-url <https-url>',
+        '    zk-agent workspace',
+        '    zk-agent feed'
+      ].join('\n')
+    )
+    .action(async (options: PaymentVerifyPreviewOptions) => {
+      const repeatCount = resolvePositiveInteger(options.repeat, '--repeat') ?? 1;
+      const payload = await runSmokePaymentHostedPreview({
+        url: options.url,
+        requestId: options.requestId?.trim() || undefined,
+        plan: options.plan ?? false,
+        repeatCount,
+        saveReport: options.saveReport ?? false,
+        reportFile: options.reportFile?.trim() || undefined,
+        allowLocalUrl: options.allowLocalUrl ?? false
+      });
+
+      if (isPaymentVerifyPreviewPlanPayload(payload)) {
+        printResult(paymentVerifyPreviewPlanLines(payload), {
+          ...payload,
+          recommendedCommands: {
+            verifyPreview: buildPaymentVerifyPreviewRecommendedCommand(payload.url, {
+              requestId: payload.requestId ?? undefined,
+              allowLocalUrl: payload.allowLocalUrl
+            }),
+            serve: buildPaymentServeRecommendedCommand(),
+            publish: buildPaymentPublishRecommendedCommand(),
+            workspace: buildPaymentWorkspaceRecommendedCommand(),
+            feed: buildPaymentFeedRecommendedCommand()
+          }
+        });
+        return;
+      }
+
+      const recommendedCommands = buildPaymentVerifyPreviewRecommendedCommands({
+        url: payload.url,
+        requestId: payload.requestId,
+        allowLocalUrl: payload.publicOriginLooksLocal,
+        externallyReachable: payload.externallyReachable
+      });
+      const notes =
+        payload.publicOriginLooksLocal && payload.ok
+          ? [
+              'Hosted preview validation passed, but the URL still looks local-only. Restart payment serve with --public-origin set to the externally reachable URL before treating this as public proof.'
+            ]
+          : [];
+
+      printResult(paymentVerifyPreviewLines(payload), {
+        ...payload,
+        recommendedCommands,
+        notes
+      });
     });
 
   payment

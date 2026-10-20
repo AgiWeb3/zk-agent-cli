@@ -1,4 +1,4 @@
-import { Command, CommanderError } from 'commander';
+import { Command, CommanderError, Option } from 'commander';
 import { config as loadEnv } from 'dotenv';
 
 import {
@@ -37,10 +37,13 @@ import { createTokensCommand } from './commands/tokens.js';
 import { createRelayCommand } from './commands/relay.js';
 import { createWalletCommand } from './commands/wallet.js';
 import { createPayCommand, createWorkflowCommand } from './commands/workflow.js';
+import { createMcpCommand } from './commands/mcp.js';
 import {
   formatErrorPayload,
   formatHumanErrorMessage,
   jsonOut,
+  normalizeCliOutputMode,
+  setCliOutputMode,
   shouldJsonOutput
 } from './lib/io.js';
 import {
@@ -57,6 +60,11 @@ function buildDefaultOperatorPathHelpText(): string {
     '  Agent harness: npx skills add https://github.com/AgiWeb3/zk-agent-cli',
     '  One-shot CLI:  npx zk-agent-cli --help',
     '  Global CLI:    npm install -g zk-agent-cli',
+    '',
+    'Machine-readable output:',
+    '  explicit JSON:  zk-agent --json <command>',
+    '  explicit mode:  zk-agent --format json|text <command>',
+    '  env override:   ZK_AGENT_OUTPUT=json|text',
     '',
     'Install -> first proof -> broader follow-up:',
     '  install once -> pick skills, npx, or npm -g',
@@ -88,10 +96,12 @@ function buildDefaultOperatorPathHelpText(): string {
     '  local-first by default, with hosted approval only as a fallback path',
     '  one zkSync-native path from wallet readiness to paymaster-aware execution',
     '  one Agent Pay layer that stays attached to the same wallet runtime instead of splitting into a separate product',
+    '  one operator-controlled hosted preview proof for the current Agent Pay bundle before any control-plane claim',
     '',
     'Current boundary:',
     '  hosted relay is a fallback path, not the default onboarding story',
     '  Agent Pay is a local-first workbench today, not a hosted multi-tenant control plane',
+    '  hosted preview is one operator-controlled URL today, not a hosted platform control plane',
     '',
     'First command map:',
     '  clean machine bootstrap -> zk-agent setup',
@@ -134,7 +144,7 @@ function buildDefaultOperatorPathHelpText(): string {
     '  payment      -> execution is no longer the whole story and you need the Agent Pay request layer or workbench',
     '  relay baseline -> the browser is remote and approval must move to the hosted fallback path',
     '',
-    'Three public proof paths:',
+    'Four public proof paths:',
     '  flagship pay:',
     '    zk-agent pay --wallet main --to <address> --amount <amount>',
     '    zk-agent workflow next --request-id <id>',
@@ -146,6 +156,10 @@ function buildDefaultOperatorPathHelpText(): string {
     '    zk-agent workspace',
     '    zk-agent handoff --request-id <id>',
     '    zk-agent feed',
+    '  hosted Agent Pay preview:',
+    '    zk-agent payment publish --public-base-url <https-url>',
+    '    zk-agent payment serve --public-origin <https-url>',
+    '    zk-agent payment verify-preview --url <https-url>',
     '  hosted approval recovery:',
     '    zk-agent relay baseline --relay-url <url>',
     '    zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code',
@@ -158,6 +172,9 @@ function buildDefaultOperatorPathHelpText(): string {
     '  zk-agent workspace',
     '  zk-agent handoff --request-id <id>',
     '  zk-agent feed',
+    '  zk-agent payment publish --public-base-url <https-url>',
+    '  zk-agent payment serve --public-origin <https-url>',
+    '  zk-agent payment verify-preview --url <https-url>',
     '  zk-agent suite --include-onboarding',
     '  zk-agent doctor',
     '  zk-agent next --request-id <id>',
@@ -209,7 +226,8 @@ const ROOT_HELP_COMMAND_ORDER = [
   'resolve-token',
   'defaults',
   'relay',
-  'agent'
+  'agent',
+  'mcp'
 ] as const;
 
 function applyRootHelpCommandOrder(program: Command): void {
@@ -226,16 +244,80 @@ function applyRootHelpCommandOrder(program: Command): void {
   ((program as unknown) as { commands: Command[] }).commands = sortedCommands;
 }
 
+interface RootCliOptions {
+  json?: boolean;
+  format?: 'json' | 'text';
+}
+
+function getRequestedOutputModeFromArgv(argv: string[]): 'json' | 'text' | undefined {
+  const args = argv.slice(2);
+  let requestedJson = false;
+  let requestedFormat: string | undefined;
+
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+
+    if (arg === '--json') {
+      requestedJson = true;
+      continue;
+    }
+
+    if (arg === '--format') {
+      requestedFormat = args[index + 1];
+      index += 1;
+      continue;
+    }
+
+    if (arg.startsWith('--format=')) {
+      requestedFormat = arg.slice('--format='.length);
+    }
+  }
+
+  if (requestedJson) {
+    return 'json';
+  }
+
+  return normalizeCliOutputMode(requestedFormat);
+}
+
 function createProgram(): Command {
   const program = new Command()
     .name('zk-agent')
     .description(
       'Payment-first local-first zkSync-native CLI for flagship pay, Agent Pay follow-up, and hosted approval fallback'
     )
+    .configureOutput({
+      writeOut: (str) => {
+        process.stdout.write(str);
+      },
+      writeErr: (str) => {
+        if (!shouldJsonOutput()) {
+          process.stderr.write(str);
+        }
+      }
+    })
     .showHelpAfterError()
     .option('--json', 'Force JSON output for agent harnesses', false)
+    .addOption(
+      new Option('--format <mode>', 'Explicit output mode for humans or agent harnesses').choices([
+        'json',
+        'text'
+      ])
+    )
     .hook('preAction', (thisCommand) => {
-      if (thisCommand.optsWithGlobals().json) process.env.ZK_AGENT_OUTPUT = 'json';
+      const options = thisCommand.optsWithGlobals() as RootCliOptions;
+      if (options.json && options.format === 'text') {
+        throw new Error('Use either --json or --format text, not both.');
+      }
+
+      if (options.json) {
+        setCliOutputMode('json');
+        return;
+      }
+
+      if (options.format) {
+        setCliOutputMode(options.format);
+      }
     });
 
   program.addCommand(createInitCommand());
@@ -248,6 +330,7 @@ function createProgram(): Command {
   program.addCommand(createAgentCommand());
   program.addCommand(createDefaultsCommand());
   program.addCommand(createSuiteCommand());
+  program.addCommand(createMcpCommand());
   program.addCommand(createWorkspaceCommand());
   program.addCommand(createHandoffCommand());
   program.addCommand(createFeedCommand());
@@ -284,6 +367,10 @@ function createProgram(): Command {
 
 export async function runCli(argv: string[]): Promise<void> {
   loadEnv({ quiet: true });
+  const requestedOutputMode = getRequestedOutputModeFromArgv(argv);
+  if (requestedOutputMode) {
+    setCliOutputMode(requestedOutputMode);
+  }
 
   const program = createProgram();
   program.exitOverride();
@@ -292,6 +379,10 @@ export async function runCli(argv: string[]): Promise<void> {
     await program.parseAsync(argv);
   } catch (error) {
     if (error instanceof CommanderError && error.code === 'commander.helpDisplayed') return;
+    if (error instanceof CommanderError && !shouldJsonOutput()) {
+      process.exitCode = 1;
+      return;
+    }
 
     if (shouldJsonOutput()) {
       jsonOut(formatErrorPayload(error));

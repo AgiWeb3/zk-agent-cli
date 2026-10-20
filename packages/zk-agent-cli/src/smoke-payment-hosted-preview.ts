@@ -115,6 +115,60 @@ interface HealthPayload {
   outputDir?: string;
 }
 
+export interface SmokePaymentHostedPreviewPlanPayload {
+  ok: true;
+  plan: true;
+  url: string;
+  requestId: string | null;
+  allowLocalUrl: boolean;
+  repeatCount: number;
+  totalSteps: number;
+  steps: SmokeStepTemplate[];
+  totalRuns?: number;
+  seriesIntent?: 'repeat-hosted-preview-rehearsal';
+  runs?: Array<{
+    runNumber: number;
+    steps: SmokeStepTemplate[];
+  }>;
+  reportRequested?: true;
+  reportFile?: string;
+}
+
+export interface SmokePaymentHostedPreviewExecutionSummary {
+  ok: boolean;
+  phase:
+    | 'failed'
+    | 'payment-hosted-preview-series-validated'
+    | 'payment-hosted-preview-validated';
+  url: string;
+  requestId: string | null;
+  allowLocalUrl: boolean;
+  repeatCount: number;
+  completedRuns: number;
+  failedRun?: number;
+  failedStep?: SmokePaymentHostedPreviewStepId;
+  failure?: FailedStepSummary;
+  publicOrigin: string;
+  publicOriginLooksLocal: boolean;
+  externallyReachable: boolean;
+  summary?: SmokePaymentHostedPreviewRunSuccess['summary'];
+  health?: SmokePaymentHostedPreviewRunSuccess['health'];
+  manifest?: SmokePaymentHostedPreviewRunSuccess['manifest'];
+  workspace?: SmokePaymentHostedPreviewRunSuccess['workspace'];
+  feed?: SmokePaymentHostedPreviewRunSuccess['feed'];
+  handoff?: SmokePaymentHostedPreviewRunSuccess['handoff'];
+  steps: StepStatus[];
+  runs: SmokePaymentHostedPreviewRun[];
+  reportType?: 'payment-hosted-preview-report';
+  reportGeneratedAt?: string;
+  reportFile?: string;
+  reportSaved?: true;
+}
+
+export type SmokePaymentHostedPreviewPayload =
+  | SmokePaymentHostedPreviewPlanPayload
+  | SmokePaymentHostedPreviewExecutionSummary;
+
 interface PublishManifestEntry {
   path?: string;
   publicUrl?: string | null;
@@ -427,9 +481,9 @@ function buildSteps(options: SmokePaymentHostedPreviewOptions): SmokeStepTemplat
   ];
 }
 
-function buildPlan(options: SmokePaymentHostedPreviewOptions) {
+function buildPlan(options: SmokePaymentHostedPreviewOptions): SmokePaymentHostedPreviewPlanPayload {
   const steps = buildSteps(options);
-  const payload: Record<string, unknown> = {
+  const payload: SmokePaymentHostedPreviewPlanPayload = {
     ok: true,
     plan: true,
     url: options.url,
@@ -838,7 +892,7 @@ async function validateRun(
 function buildExecutionSummary(
   options: SmokePaymentHostedPreviewOptions,
   runs: SmokePaymentHostedPreviewRun[]
-) {
+): SmokePaymentHostedPreviewExecutionSummary {
   const failedRun = runs.find((entry) => !entry.ok);
   const lastRun = runs.at(-1);
   const lastSuccessRun = [...runs].reverse().find(
@@ -877,17 +931,17 @@ function buildExecutionSummary(
 
 async function maybeAttachReport(
   options: SmokePaymentHostedPreviewOptions,
-  payload: ReturnType<typeof buildExecutionSummary>,
+  payload: SmokePaymentHostedPreviewExecutionSummary,
   nowIso: () => string,
   persistReport: (reportFile: string, reportPayload: unknown) => Promise<void>
-) {
+): Promise<SmokePaymentHostedPreviewExecutionSummary> {
   if (!options.saveReport && !options.reportFile) {
     return payload;
   }
 
   const generatedAt = nowIso();
   const reportFile = options.reportFile?.trim() || defaultReportFilePath(options, generatedAt);
-  const reportPayload = {
+  const reportPayload: SmokePaymentHostedPreviewExecutionSummary = {
     ...payload,
     reportType: 'payment-hosted-preview-report',
     reportGeneratedAt: generatedAt,
@@ -902,7 +956,7 @@ async function maybeAttachReport(
 export async function runSmokePaymentHostedPreview(
   options: SmokePaymentHostedPreviewOptions,
   runtime: SmokePaymentHostedPreviewRuntime = {}
-) {
+): Promise<SmokePaymentHostedPreviewPayload> {
   if (!options.allowLocalUrl && publicOriginLooksLocal(options.url)) {
     throw new Error(
       'The hosted preview URL still looks local. Pass the externally reachable hosted URL or use --allow-local-url only for local development.'
@@ -958,7 +1012,13 @@ export async function runSmokePaymentHostedPreview(
 function isDirectExecution(metaUrl: string): boolean {
   const entryPath = process.argv[1];
   if (!entryPath) return false;
-  return path.resolve(fileURLToPath(metaUrl)) === path.resolve(entryPath);
+  const modulePath = fileURLToPath(metaUrl);
+  const moduleBaseName = path.basename(modulePath);
+  if (!moduleBaseName.startsWith('smoke-payment-hosted-preview.')) {
+    return false;
+  }
+
+  return path.resolve(modulePath) === path.resolve(entryPath);
 }
 
 async function main(): Promise<void> {

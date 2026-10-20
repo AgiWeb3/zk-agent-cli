@@ -2,6 +2,8 @@ import fs from 'node:fs';
 
 import { isAgentError } from '@zk-agent/agent-core';
 
+export type CliOutputMode = 'json' | 'text';
+
 export interface CliErrorPayload {
   ok: false;
   error: string;
@@ -13,11 +15,27 @@ export function isTTY(): boolean {
   return Boolean(process.stdout.isTTY);
 }
 
+export function normalizeCliOutputMode(
+  value: string | undefined | null
+): CliOutputMode | undefined {
+  const normalized = value?.trim().toLowerCase();
+  if (normalized === 'json' || normalized === 'text') {
+    return normalized;
+  }
+
+  return undefined;
+}
+
+export function setCliOutputMode(mode: CliOutputMode): void {
+  process.env.ZK_AGENT_OUTPUT = mode;
+}
+
+export function resolveCliOutputMode(): CliOutputMode {
+  return normalizeCliOutputMode(process.env.ZK_AGENT_OUTPUT) ?? (isTTY() ? 'text' : 'json');
+}
+
 export function shouldJsonOutput(): boolean {
-  const requestedOutput = process.env.ZK_AGENT_OUTPUT?.trim().toLowerCase();
-  if (requestedOutput === 'text') return false;
-  if (requestedOutput === 'json') return true;
-  return !isTTY();
+  return resolveCliOutputMode() === 'json';
 }
 
 export function jsonOut(value: unknown): void {

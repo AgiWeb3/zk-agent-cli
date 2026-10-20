@@ -28,10 +28,11 @@ Current practical rule:
 
 Current stable-line default:
 
-- treat this file as the execution runbook for `1.0.1`-style patch cuts
+- treat this file as the execution runbook for the current stable-line cut,
+  whether it is a low-drift patch or a capability-bearing minor release
 - start from `validate:release`
 - add `review:release --write` when the stable-line public shell changed
-- add `smoke:payment-hosted-preview` only when the hosted-preview proof is
+- add `zk-agent payment verify-preview` only when the hosted-preview proof is
   part of the release claim
 
 ## Canonical order
@@ -76,7 +77,7 @@ Optional Agent Pay hosted-preview evidence when the cut also needs one saved
 externally reachable Agent Pay proof:
 
 ```bash
-pnpm smoke:payment-hosted-preview -- --url <https-url> --repeat 2 --save-report
+pnpm zk-agent payment verify-preview --url <https-url> --repeat 2 --save-report
 ```
 
 Identity and dry-run:
@@ -129,9 +130,10 @@ provide the wallet and relay URL.
   hold on the supported path?
 - `review:rc` answers: do we have one repo-tracked review artifact for the
   current RC evidence set?
-- `smoke:payment-hosted-preview` answers: does the current externally
-  reachable Agent Pay hosted preview still serve the published
-  `workspace/feed/handoff` contract repeatedly from the advertised public URL?
+- `payment verify-preview` answers: does the current externally reachable
+  Agent Pay hosted preview still serve the published
+  `health/index/manifest/workspace/feed/handoff` contract repeatedly from the
+  advertised public URL?
 
 When the release question is specifically a stable-cut readiness judgment,
 also rerun the human-facing clean-machine walkthrough in:

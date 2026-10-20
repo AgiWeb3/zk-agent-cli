@@ -423,6 +423,24 @@ export function buildPaymentServeRecommendedCommand(): string {
   return 'zk-agent payment serve';
 }
 
+export function buildPaymentVerifyPreviewRecommendedCommand(
+  url = '<https-url>',
+  options: {
+    requestId?: string;
+    allowLocalUrl?: boolean;
+  } = {}
+): string {
+  const flags = [`--url ${url}`];
+  if (options.requestId) {
+    flags.push(`--request-id ${options.requestId}`);
+  }
+  if (options.allowLocalUrl) {
+    flags.push('--allow-local-url');
+  }
+
+  return `zk-agent payment verify-preview ${flags.join(' ')}`;
+}
+
 export function buildPaymentApprovalRecommendedCommand(requestId: string): string {
   return `zk-agent payment approval --request-id ${requestId}`;
 }

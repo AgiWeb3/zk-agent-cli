@@ -1,6 +1,6 @@
 {
   "name": "zk-agent-cli",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Local-first zkSync-native CLI for wallet readiness, flagship pay, hosted approval fallback, and Agent Pay follow-up.",
   "license": "MIT",
   "type": "module",
@@ -23,6 +23,7 @@
     "agent-pay",
     "cli",
     "local-first",
+    "mcp",
     "paymaster",
     "relay",
     "sed-lite",
@@ -32,6 +33,11 @@
   "bin": {
     "zk-agent": "dist/index.js",
     "zksync-agent": "dist/index.js"
+  },
+  "exports": {
+    ".": "./dist/sdk.js",
+    "./mcp": "./dist/mcp.js",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
@@ -63,17 +69,20 @@
     "node": ">=24"
   },
   "dependencies": {
+    "@modelcontextprotocol/server": "2.3.1",
     "@noble/ciphers": "^1.2.1",
     "@noble/curves": "^1.8.1",
     "@noble/hashes": "^1.7.2",
     "commander": "^15.0.0",
     "dotenv": "^17.4.2",
     "ethers": "^6.16.0",
-    "zksync-ethers": "^6.21.2"
+    "zksync-ethers": "^6.21.2",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@zk-agent/account-profiles": "workspace:*",
     "@zk-agent/agent-core": "workspace:*",
+    "@zk-agent/agent-tools": "workspace:*",
     "@zk-agent/agent-pay": "workspace:*",
     "@zk-agent/agent-session-protocol": "workspace:*",
     "@zk-agent/plugin-identity": "workspace:*",

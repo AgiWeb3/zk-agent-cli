@@ -1,6 +1,6 @@
 ---
 name: zk-agent-cli
-description: Default-path routing guide for zk-agent-cli on zkSync Era and zkSync Sepolia. Use this skill whenever the current task needs the canonical path across setup/start, wallet create --await-local or wallet reapprove, public `pay` with scoped `workflow pay`, Agent Pay `submit` / `workspace` / `handoff` / `feed`, hosted-preview `payment publish -> payment serve`, relay-backed approval, funding follow-up, or direct zkSync command escape hatches. The preferred public product path is setup -> start -> wallet create --await-local -> next -> pay -> suite, with `workflow pay` kept as the scoped flagship form and `payment` kept as the narrower Agent Pay request layer.
+description: Default-path routing guide for zk-agent-cli on zkSync Era and zkSync Sepolia. Use this skill whenever the current task needs the canonical path across setup/start, wallet create --await-local or wallet reapprove, public `pay` with scoped `workflow pay`, Agent Pay `submit` / `workspace` / `handoff` / `feed`, hosted-preview `payment publish -> payment serve -> verify-preview`, relay-backed approval, funding follow-up, or direct zkSync command escape hatches. The preferred public product path is setup -> start -> wallet create --await-local -> next -> pay -> suite, with `workflow pay` kept as the scoped flagship form and `payment` kept as the narrower Agent Pay request layer.
 ---
 
 # zk-agent-cli Skill
@@ -24,7 +24,8 @@ Current posture:
 
 - `sed-lite` is the default AA baseline
 - `daily-spend-limit` remains available only for narrower policy testing
-- current public hosted-preview proof is `payment publish -> payment serve`
+- current public hosted-preview proof is
+  `payment publish -> payment serve -> verify-preview`
 - do not assume Polygon-style identity, Polymarket, or x402 surfaces exist
 
 Role boundary:
@@ -172,6 +173,9 @@ cross-request export. The scoped form remains `zk-agent payment feed`.
 `handoff` Agent Pay bundle as a hostable static export.
 `zk-agent payment serve` hosts that same bundle from one operator-controlled
 static endpoint.
+`zk-agent payment verify-preview` validates that one hosted preview URL still
+matches the current `health` / `index` / `manifest` / `workspace` / `feed` /
+`handoff` export contract.
 
 For first-time onboarding, stop at the first successful
 `zk-agent pay`. Ignore remote approval and Agent Pay until that
@@ -209,7 +213,7 @@ the whole question:
   export one stable single-request integration bundle
 - `feed`
   export the stable cross-request batch view
-- `payment publish -> payment serve`
+- `payment publish -> payment serve -> verify-preview`
   current hosted-preview proof on top of that same local-first request/export
   surface
 
@@ -237,6 +241,7 @@ layer, materialize and host the exported bundle like this:
 ```bash
 zk-agent payment publish --public-base-url <https-url>
 zk-agent payment serve --public-origin <https-url>
+zk-agent payment verify-preview --url <https-url>
 ```
 
 If request capture is no longer enough and you need one current cross-request

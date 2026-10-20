@@ -11,6 +11,8 @@ test('release-check accepts the stable PLANS gate wording', () => {
 
 ## Current baseline
 
+- current public hosted-preview proof:
+  \`payment publish -> payment serve -> verify-preview\`
 - \`validate:release\` is the stable-line minimum machine gate
 
 ## Default restart checks
@@ -30,9 +32,15 @@ test('release-check accepts the stable-line PROJECT_STATE focus wording', () => 
 ## Snapshot
 
 - current stable release: \`1.0.1\`
-- next patch target: \`1.0.2\`
-- current focus: tighten the public shell, keep release/docs low-drift, and
-  make the Agent Pay hosted-preview proof easier to understand
+- next planned product line: \`1.1.x\`
+- current focus: move from \`1.0.1\` shell tightening into machine-contract
+  hardening, AI-native distribution, guardrailed DeFi, and early Agent Pay
+  platform primitives
+
+## Current public baseline
+
+- current public hosted-preview proof:
+  \`payment publish -> payment serve -> verify-preview\`
 `;
 
   assert.match(projectState, projectStateReleaseStageAssessmentPattern);

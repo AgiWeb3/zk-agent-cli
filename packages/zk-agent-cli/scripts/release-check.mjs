@@ -41,7 +41,10 @@ export const plansReleaseStageGatePattern =
   /## Current baseline[\s\S]*stable-line minimum machine gate[\s\S]*## Default restart checks[\s\S]*`pnpm validate:release`[\s\S]*`pnpm validate:rc`/;
 
 export const projectStateReleaseStageAssessmentPattern =
-  /## Snapshot[\s\S]*current stable release: `[^`]+`[\s\S]*next patch target: `[^`]+`[\s\S]*current focus: tighten the public shell[\s\S]*Agent Pay hosted-preview proof easier to understand/;
+  /## Snapshot[\s\S]*current stable release: `[^`]+`[\s\S]*next planned product line: `[^`]+`[\s\S]*current focus: move from `1\.0\.1` shell tightening into machine-contract[\s\S]*AI-native distribution[\s\S]*guardrailed DeFi[\s\S]*(?:early )?Agent Pay[\s\S]*platform primitives/;
+
+const hostedPreviewFourProofPathsPattern =
+  /The four public proof paths today are:[\s\S]*flagship pay:[\s\S]*default ready-wallet zkSync-native send path[\s\S]*Agent Pay:[\s\S]*local request capture plus follow-up surfaces[\s\S]*hosted Agent Pay preview:[\s\S]*published and served behind one operator-controlled URL(?:[\s\S]*validated against that same public export contract)?[\s\S]*hosted approval recovery:[\s\S]*remote-browser session recovery[\s\S]*single-host relay baseline/;
 
 function readPackageJson() {
   return JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
@@ -154,6 +157,9 @@ function assertReleaseMetadata(pkg) {
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.bin?.['zk-agent'], 'dist/index.js');
   assert.equal(pkg.bin?.['zksync-agent'], 'dist/index.js');
+  assert.equal(pkg.exports?.['.'], './dist/sdk.js');
+  assert.equal(pkg.exports?.['./mcp'], './dist/mcp.js');
+  assert.equal(pkg.exports?.['./package.json'], './package.json');
   assert.equal(pkg.publishConfig?.access, 'public');
   assert.equal(pkg.engines?.node, '>=24');
   assert.equal(Array.isArray(pkg.files), true);
@@ -229,7 +235,7 @@ function assertPluginManifest(pluginManifest, packagePkg) {
 function assertPackageReadme(readme) {
   const requiredPatterns = [
     [
-      /## Product Shell[\s\S]*pay first[\s\S]*zkSync-native send path[\s\S]*stay on one runtime[\s\S]*same wallet runtime[\s\S]*payment publish[\s\S]*payment serve/,
+      /## Product Shell[\s\S]*pay first[\s\S]*zkSync-native send path[\s\S]*stay on one runtime[\s\S]*same wallet runtime[\s\S]*payment publish[\s\S]*payment serve[\s\S]*payment verify-preview/,
       'Package README must expose the short first-screen product shell.'
     ],
     [/## One-minute path/, 'Package README must include the one-minute path section.'],
@@ -283,8 +289,8 @@ function assertPackageReadme(readme) {
       'Package README must keep the current product-boundary framing visible.'
     ],
     [
-      /The three public proof paths today are:[\s\S]*flagship pay:[\s\S]*default ready-wallet zkSync-native send path[\s\S]*Agent Pay:[\s\S]*local request capture plus follow-up surfaces[\s\S]*hosted approval recovery:[\s\S]*remote-browser session recovery[\s\S]*single-host relay baseline/,
-      'Package README must keep the three public proof paths visible.'
+      hostedPreviewFourProofPathsPattern,
+      'Package README must keep the four public proof paths visible.'
     ],
     [
       /Choose between the two Agent Pay-facing surfaces this way:/,
@@ -293,6 +299,10 @@ function assertPackageReadme(readme) {
     [
       /The fastest flagship proof path after wallet readiness is:[\s\S]*zk-agent pay --wallet main --to <address> --amount <amount>[\s\S]*zk-agent workflow next --request-id <id>[\s\S]*zk-agent workflow status --request-id <id>/,
       'Package README must keep the flagship proof path visible.'
+    ],
+    [
+      /The fastest hosted Agent Pay preview proof path is:[\s\S]*zk-agent payment publish --public-base-url <https-url>[\s\S]*zk-agent payment serve --public-origin <https-url>[\s\S]*zk-agent payment verify-preview --url <https-url>/,
+      'Package README must keep the hosted Agent Pay preview proof path visible.'
     ],
     [
       /If request capture is no longer enough and you need one current cross-request[\s\S]*zk-agent workspace[\s\S]*public shortcut to the Agent Pay workbench anchor above[\s\S]*dashboard, queue, report,[\s\S]*and feed\.[\s\S]*`zk-agent payment workspace`/,
@@ -388,7 +398,7 @@ function assertRepositoryDocs(rootReadme, quickstart, skillGuide, cleanMachineWa
   const requiredChecks = [
     [
       rootReadme,
-      /## Product Shell[\s\S]*pay first[\s\S]*zkSync-native send path[\s\S]*same wallet runtime[\s\S]*payment publish[\s\S]*payment serve/,
+      /## Product Shell[\s\S]*pay first[\s\S]*zkSync-native send path[\s\S]*same wallet runtime[\s\S]*payment publish[\s\S]*payment serve[\s\S]*payment verify-preview/,
       'Root README must expose the short first-screen product shell.'
     ],
     [
@@ -448,8 +458,8 @@ function assertRepositoryDocs(rootReadme, quickstart, skillGuide, cleanMachineWa
     ],
     [
       rootReadme,
-      /The three public proof paths today are:[\s\S]*flagship pay:[\s\S]*default ready-wallet zkSync-native send path[\s\S]*Agent Pay:[\s\S]*local request capture plus follow-up surfaces[\s\S]*hosted approval recovery:[\s\S]*remote-browser session recovery[\s\S]*single-host relay baseline/,
-      'Root README must keep the three public proof paths visible.'
+      hostedPreviewFourProofPathsPattern,
+      'Root README must keep the four public proof paths visible.'
     ],
     [
       rootReadme,
@@ -460,6 +470,11 @@ function assertRepositoryDocs(rootReadme, quickstart, skillGuide, cleanMachineWa
       rootReadme,
       /The fastest Agent Pay proof path is:[\s\S]*zk-agent submit --wallet main --to <address> --amount <amount>[\s\S]*zk-agent payment next --request-id <id>[\s\S]*zk-agent approval --request-id <id>[\s\S]*zk-agent workspace[\s\S]*zk-agent handoff --request-id <id>[\s\S]*zk-agent feed/,
       'Root README must keep the Agent Pay proof path visible.'
+    ],
+    [
+      rootReadme,
+      /The fastest hosted Agent Pay preview proof path is:[\s\S]*zk-agent payment publish --public-base-url <https-url>[\s\S]*zk-agent payment serve --public-origin <https-url>[\s\S]*zk-agent payment verify-preview --url <https-url>/,
+      'Root README must keep the hosted Agent Pay preview proof path visible.'
     ],
     [
       rootReadme,
@@ -770,7 +785,7 @@ function assertReleaseStageDocs({
   const requiredChecks = [
     [
       releaseGateDoc,
-      /## Release-stage progression[\s\S]*`[0-9]+\.[0-9]+\.[0-9]+` is already shipped as the current stable line[\s\S]*active release question is no longer `beta -> rc` or `rc -> 1\.0\.0`[\s\S]*next planned stable-line cut is the `[0-9]+\.[0-9]+\.[0-9]+` patch scope[\s\S]*current stable-line question is narrower/,
+      /## Release-stage progression[\s\S]*(?:`[0-9]+\.[0-9]+\.[0-9]+` is already shipped as the current stable line|`[0-9]+\.[0-9]+\.[0-9]+` is the last shipped stable line)[\s\S]*active release question is no longer `beta -> rc` or `rc -> 1\.0\.0`[\s\S]*(?:next planned stable-line cut is the `[0-9]+\.[0-9]+\.[0-9]+` patch scope|current prepared stable-line cut is `[0-9]+\.[0-9]+\.[0-9]+`[\s\S]*capability-bearing minor release)[\s\S]*current stable-line question is narrower/,
       'Release gate doc must keep the current stable-line judgment explicit.'
     ],
     [
@@ -864,7 +879,7 @@ function assertReleaseStageDocs({
     ],
     [
       plans,
-      /## Current baseline[\s\S]*first proof path[\s\S]*`setup -> start -> wallet create --await-local -> next -> pay`[\s\S]*post-flagship packaged surface[\s\S]*`suite`[\s\S]*Agent Pay public shell[\s\S]*`submit -> payment next -> approval -> workspace -> handoff -> feed`[\s\S]*current public hosted-preview proof[\s\S]*`payment publish -> payment serve`/,
+      /## Current baseline[\s\S]*first proof path[\s\S]*`setup -> start -> wallet create --await-local -> next -> pay`[\s\S]*post-flagship packaged surface[\s\S]*`suite`[\s\S]*Agent Pay public shell[\s\S]*`submit -> payment next -> approval -> workspace -> handoff -> feed`[\s\S]*current public hosted-preview proof[\s\S]*`payment publish -> payment serve -> verify-preview`/,
       'PLANS.md must keep the current stable-line product shell explicit.'
     ],
     [
@@ -874,7 +889,7 @@ function assertReleaseStageDocs({
     ],
     [
       projectState,
-      /## Current public baseline[\s\S]*`start` is the public first-touch command[\s\S]*`suite` is the default post-flagship packaged surface[\s\S]*Agent Pay public shell[\s\S]*`submit -> payment next -> approval -> workspace -> handoff -> feed`[\s\S]*current public hosted-preview proof[\s\S]*`payment publish -> payment serve`/,
+      /## Current public baseline[\s\S]*`start` is the public first-touch command[\s\S]*`suite` is the default post-flagship packaged surface[\s\S]*Agent Pay public shell[\s\S]*`submit -> payment next -> approval -> workspace -> handoff -> feed`[\s\S]*current public hosted-preview proof[\s\S]*`payment publish -> payment serve -> verify-preview`/,
       'PROJECT_STATE.md must keep the current public shell explicit.'
     ],
     [
@@ -884,7 +899,7 @@ function assertReleaseStageDocs({
     ],
     [
       projectState,
-      /## Current stable-line focus[\s\S]*front-door product story aligned[\s\S]*first-minute path explicit[\s\S]*`payment next` follow-up step[\s\S]*hosted-preview proof readable[\s\S]*release validation and packaged install behavior low-drift/,
+      /## Current stable-line focus[\s\S]*keep the shipped baseline stable[\s\S]*Agent Pay attached to the same runtime[\s\S]*hosted-preview proof bounded[\s\S]*machine-readable output explicit[\s\S]*`sed-lite` as the primary AA\/session path[\s\S]*`validate:release` as the minimum release gate/,
       'PROJECT_STATE.md must keep the current stable-line workstreams explicit.'
     ]
   ];
@@ -934,16 +949,17 @@ function assertTopLevelHelpContract(helpOutput) {
     'Agent harness: npx skills add https://github.com/AgiWeb3/zk-agent-cli',
     'One-shot CLI: npx zk-agent-cli --help',
     'Global CLI: npm install -g zk-agent-cli',
+    'Machine-readable output: explicit JSON: zk-agent --json <command> explicit mode: zk-agent --format json|text <command> env override: ZK_AGENT_OUTPUT=json|text',
     'Product shell in one line: prove one local-first zkSync-native pay path first grow into Agent Pay requests, workspace, handoff, and feed on the same wallet runtime open hosted relay approval only when the browser is remote',
     'Best fit: you want wallet and session control to stay local instead of starting with a managed browser product you want a zkSync-native pay and paymaster path instead of a generic multichain wrapper you want to prove one pay route before reading a broad command catalog you want Agent Pay request capture and a workbench on the same wallet runtime',
-    'What makes zk-agent-cli different: local-first by default, with hosted approval only as a fallback path one zkSync-native path from wallet readiness to paymaster-aware execution one Agent Pay layer that stays attached to the same wallet runtime instead of splitting into a separate product',
-    'Current boundary: hosted relay is a fallback path, not the default onboarding story Agent Pay is a local-first workbench today, not a hosted multi-tenant control plane',
+    'What makes zk-agent-cli different: local-first by default, with hosted approval only as a fallback path one zkSync-native path from wallet readiness to paymaster-aware execution one Agent Pay layer that stays attached to the same wallet runtime instead of splitting into a separate product one operator-controlled hosted preview proof for the current Agent Pay bundle before any control-plane claim',
+    'Current boundary: hosted relay is a fallback path, not the default onboarding story Agent Pay is a local-first workbench today, not a hosted multi-tenant control plane hosted preview is one operator-controlled URL today, not a hosted platform control plane',
     'First command map: clean machine bootstrap -> zk-agent setup public first touch after setup -> zk-agent start canonical live routing contract -> zk-agent next if config is missing, start and next send you back to setup first',
     'Why Agent Pay instead of only direct execution: capture one request before or after the write path keep a cross-request operator workspace around the same wallet runtime export stable handoff and feed views for external agents, dashboards, or backends current request ingress: zk-agent submit current workbench anchor: zk-agent workspace current single-request export: zk-agent handoff --request-id <id> current export surface: zk-agent feed',
     'First proof from a clean machine: zk-agent setup zk-agent start zk-agent wallet create --await-local zk-agent next zk-agent pay --wallet main --to <address> --amount <amount> Stop after the first successful pay. Approved wallets auto-sync local smart-account metadata when chain reads are available, so the default path does not depend on a separate manual wallet sync.',
     'Start here by question: start -> public first touch with the same output contract as next next -> the CLI still needs to choose bootstrap, recovery, or workflow continuation pay -> the wallet is ready and you want the flagship proof path now submit -> you want to capture one Agent Pay request now suite -> wallet readiness is clear and the question is broader than one immediate send approval -> you need approval readiness for one Agent Pay request workspace -> you already know you need the current Agent Pay workbench anchor handoff -> you already need the stable single-request Agent Pay export feed -> you already need the integration-ready cross-request Agent Pay export payment -> execution is no longer the whole story and you need the Agent Pay request layer or workbench relay baseline -> the browser is remote and approval must move to the hosted fallback path',
-    'Three public proof paths: flagship pay: zk-agent pay --wallet main --to <address> --amount <amount> zk-agent workflow next --request-id <id> zk-agent workflow status --request-id <id> Agent Pay requests: zk-agent submit --wallet main --to <address> --amount <amount> zk-agent payment next --request-id <id> zk-agent approval --request-id <id> zk-agent workspace zk-agent handoff --request-id <id> zk-agent feed hosted approval recovery: zk-agent relay baseline --relay-url <url> zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code zk-agent wallet status --name main',
-    'Open these only when the default path is no longer the whole question: zk-agent suite zk-agent submit --wallet main --to <address> --amount <amount> zk-agent approval --request-id <id> zk-agent workspace zk-agent handoff --request-id <id> zk-agent feed zk-agent suite --include-onboarding zk-agent doctor zk-agent next --request-id <id> zk-agent wallet --help zk-agent workflow --help zk-agent relay baseline --relay-url <url> zk-agent wallet create|reapprove --relay-url <url> --wait-relay --prompt-code',
+    'Four public proof paths: flagship pay: zk-agent pay --wallet main --to <address> --amount <amount> zk-agent workflow next --request-id <id> zk-agent workflow status --request-id <id> Agent Pay requests: zk-agent submit --wallet main --to <address> --amount <amount> zk-agent payment next --request-id <id> zk-agent approval --request-id <id> zk-agent workspace zk-agent handoff --request-id <id> zk-agent feed hosted Agent Pay preview: zk-agent payment publish --public-base-url <https-url> zk-agent payment serve --public-origin <https-url> zk-agent payment verify-preview --url <https-url> hosted approval recovery: zk-agent relay baseline --relay-url <url> zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code zk-agent wallet status --name main',
+    'Open these only when the default path is no longer the whole question: zk-agent suite zk-agent submit --wallet main --to <address> --amount <amount> zk-agent approval --request-id <id> zk-agent workspace zk-agent handoff --request-id <id> zk-agent feed zk-agent payment publish --public-base-url <https-url> zk-agent payment serve --public-origin <https-url> zk-agent payment verify-preview --url <https-url> zk-agent suite --include-onboarding zk-agent doctor zk-agent next --request-id <id> zk-agent wallet --help zk-agent workflow --help zk-agent relay baseline --relay-url <url> zk-agent wallet create|reapprove --relay-url <url> --wait-relay --prompt-code',
     'Validated first-run baseline: setup defaults to zksync-sepolia and the local connector at http://localhost:4444',
     'No custom .env is required for setup, next, or wallet create/reapprove request generation.',
     'Add RPC env vars later, before live reads or broadcasts.',
@@ -1229,7 +1245,7 @@ function assertWorkflowHelpContract(helpOutput) {
 function assertPaymentHelpContract(helpOutput) {
   const help = normalizeWhitespace(helpOutput);
   const requiredSnippets = [
-    'Agent Pay public shell: `submit`: capture one request through the compact local-first ingress surface. `workspace`: review the cross-request operator view. `handoff`: export one stable single-request integration bundle. `feed`: export the stable cross-request batch view. `publish`: materialize the same stable workspace/feed/handoff bundle as a hostable static export. `serve`: host that same bundle from one operator-controlled endpoint. If you only remember one route: submit -> payment next -> approval -> workspace -> handoff -> feed.',
+    'Agent Pay public shell: `submit`: capture one request through the compact local-first ingress surface. `workspace`: review the cross-request operator view. `handoff`: export one stable single-request integration bundle. `feed`: export the stable cross-request batch view. `publish`: materialize the same stable workspace/feed/handoff bundle as a hostable static export. `serve`: host that same bundle from one operator-controlled endpoint. `verify-preview`: validate that one hosted preview URL still matches the current public export contract. If you only remember one route: submit -> payment next -> approval -> workspace -> handoff -> feed.',
     'Payment request surface:',
     'Use this layer when execution is not the whole story and you need request capture, follow-up, sharing, reporting, or approval repair around the write path.',
     'Use `pay` when the wallet is ready and the goal is "send value now".',
@@ -1245,13 +1261,14 @@ function assertPaymentHelpContract(helpOutput) {
     '`parties` is the stable request parties model with separate local and share-safe payer views.',
     '`share` is the payee-facing, share-safe request view that hides local wallet linkage and execution preferences.',
     '`pay`, `workflow pay`, and `send-token` still execute the transfer; `payment` stores the request record and status lifecycle around them.',
-    'Fastest proof path: zk-agent submit --wallet main --to <address> --amount <amount> zk-agent payment next --request-id <id> zk-agent approval --request-id <id> zk-agent workspace zk-agent handoff --request-id <id> zk-agent feed zk-agent payment publish --public-base-url <https-url> zk-agent payment serve --public-origin <https-url> This proves compact ingress -> wallet-aware follow-up -> approval readiness -> cross-request workspace -> integration-ready export.',
+    'Fastest proof path: zk-agent submit --wallet main --to <address> --amount <amount> zk-agent payment next --request-id <id> zk-agent approval --request-id <id> zk-agent workspace zk-agent handoff --request-id <id> zk-agent feed zk-agent payment publish --public-base-url <https-url> zk-agent payment serve --public-origin <https-url> zk-agent payment verify-preview --url <https-url> This proves compact ingress -> wallet-aware follow-up -> approval readiness -> cross-request workspace -> integration-ready export.',
     '`payment publish` turns those same exports into one static bundle that can be hosted by the operator.',
     '`payment serve` turns that same bundle into the current operator-controlled hosted preview.',
+    '`payment verify-preview` validates that one hosted URL still exposes the same health/index/manifest/workspace/feed/handoff contract.',
     'The next hosted step is to keep that served bundle stable behind one externally reachable operator URL before claiming a multi-tenant control plane.',
-    'Public start here: zk-agent submit --wallet main --to <address> --amount <amount> zk-agent workspace zk-agent handoff --request-id <id> zk-agent feed zk-agent payment publish --public-base-url <https-url> zk-agent payment serve --public-origin <https-url> zk-agent approval --request-id <id> zk-agent payment next --request-id <id>',
-    'Operator views when the request layer gets broader: zk-agent payment dashboard zk-agent payment queue zk-agent payment report zk-agent payment publish zk-agent payment serve zk-agent payment sync-approval --request-id <id> zk-agent payment inspect --request-id <id> zk-agent payment parties --request-id <id>',
-    'Choose by question: `submit`: I need to capture one payment request now. `next` / `approval`: what is blocking this one request right now? `workspace`: what is the current cross-request operator workspace? `dashboard`: what is the current dashboard summary across requests? `handoff`: what is the stable single-request integration bundle? `feed`: what is the stable cross-request integration feed? `publish`: what is the hostable static export bundle for the current Agent Pay surface? `serve`: what is the operator-controlled hosted preview for the current Agent Pay surface? `suite`: I still need the packaged catalog across requests, discovery, funding, paymaster, and remote recovery.',
+    'Public start here: zk-agent submit --wallet main --to <address> --amount <amount> zk-agent workspace zk-agent handoff --request-id <id> zk-agent feed zk-agent payment publish --public-base-url <https-url> zk-agent payment serve --public-origin <https-url> zk-agent payment verify-preview --url <https-url> zk-agent approval --request-id <id> zk-agent payment next --request-id <id>',
+    'Operator views when the request layer gets broader: zk-agent payment dashboard zk-agent payment queue zk-agent payment report zk-agent payment publish zk-agent payment serve zk-agent payment verify-preview --url <https-url> zk-agent payment sync-approval --request-id <id> zk-agent payment inspect --request-id <id> zk-agent payment parties --request-id <id>',
+    'Choose by question: `submit`: I need to capture one payment request now. `next` / `approval`: what is blocking this one request right now? `workspace`: what is the current cross-request operator workspace? `dashboard`: what is the current dashboard summary across requests? `handoff`: what is the stable single-request integration bundle? `feed`: what is the stable cross-request integration feed? `publish`: what is the hostable static export bundle for the current Agent Pay surface? `serve`: what is the operator-controlled hosted preview for the current Agent Pay surface? `verify-preview`: does this hosted preview URL still match the current public contract? `suite`: I still need the packaged catalog across requests, discovery, funding, paymaster, and remote recovery.',
     'Deeper per-request reads and writes: zk-agent payment create --wallet main --to <address> --amount <amount> zk-agent payment show --request-id <id> zk-agent payment intent --request-id <id> zk-agent payment handoff --request-id <id> zk-agent payment parties --request-id <id> zk-agent payment describe --request-id <id> zk-agent payment share --request-id <id> zk-agent payment execution --request-id <id> zk-agent payment quote --request-id <id> zk-agent payment refresh-quote --request-id <id> zk-agent payment settlement --request-id <id> zk-agent payment reconcile --request-id <id> --status <status> zk-agent payment history --request-id <id> zk-agent payment set-status --request-id <id> --status approval_pending zk-agent payment set-status --request-id <id> --status ready --tx-hash <tx-hash> zk-agent payment set-status --request-id <id> --status paid --tx-hash <tx-hash> zk-agent payment set-status --request-id <id> --status failed --note <reason>',
     'ERC-20 request path: zk-agent payment create --wallet main --to <address> --amount <amount> --symbol USDC',
     'Stored request management: zk-agent workspace zk-agent payment dashboard zk-agent feed zk-agent payment queue zk-agent payment report zk-agent payment publish zk-agent payment serve zk-agent approval --request-id <id> zk-agent payment sync-approval --request-id <id> zk-agent payment list zk-agent payment history --request-id <id> zk-agent payment remove --request-id <id>'
@@ -1360,17 +1377,17 @@ function assertSuiteHelpContract(helpOutput) {
     'Use `suite` after wallet readiness when you want one packaged surface for flagship pay plus the current post-flagship slices, including Agent Pay.',
     'Use `pay` when the route is already clear and you want to execute now.',
     'Stay on `payment` once the packaged question has already narrowed to one request lifecycle or request-centric workspace.',
-    'What `suite` answers right now: operate: send native value through the flagship workflow path request: capture, follow up, share, export, and repair Agent Pay requests discover: inspect owned assets and defaults before tokenized actions pay: stay on the approval-based paymaster path with exact fee-token follow-up fund: recover from gas/funding blockers without guessing the route recover: switch to hosted relay approval when the browser is remote',
-    'Start here by question inside suite: I want to send native value now: send now I need to capture, track, share, or repair payments: track payments I need assets/defaults/token metadata before acting: inspect before token action The write path is blocked and I need recovery: unstick write The browser is remote and approval must move to relay: recover remote approval',
-    'Most common product journeys: send value now: go straight to the flagship pay path capture and track payments: follow submit -> payment next -> approval -> workspace -> handoff -> feed inspect before acting: open assets/defaults/token inspection first unstick a write: recover paymaster/funding readiness on the workflow path recover remote approval: move approval to the hosted relay path proof path: zk-agent relay baseline --relay-url <url> -> zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code -> zk-agent wallet status --name main',
+    'What `suite` answers right now: operate: send native value through the flagship workflow path request: capture, follow up, share, export, and repair Agent Pay requests preview: publish, serve, and validate the current Agent Pay bundle behind one operator URL discover: inspect owned assets and defaults before tokenized actions pay: stay on the approval-based paymaster path with exact fee-token follow-up fund: recover from gas/funding blockers without guessing the route recover: switch to hosted relay approval when the browser is remote',
+    'Start here by question inside suite: I want to send native value now: send now I need to capture, track, share, or repair payments: track payments I need one externally reachable hosted preview of the current Agent Pay bundle: host preview I need assets/defaults/token metadata before acting: inspect before token action The write path is blocked and I need recovery: unstick write The browser is remote and approval must move to relay: recover remote approval',
+    'Most common product journeys: send value now: go straight to the flagship pay path capture and track payments: follow submit -> payment next -> approval -> workspace -> handoff -> feed host one preview: follow payment publish -> payment serve -> payment verify-preview inspect before acting: open assets/defaults/token inspection first unstick a write: recover paymaster/funding readiness on the workflow path recover remote approval: move approval to the hosted relay path proof path: zk-agent relay baseline --relay-url <url> -> zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code -> zk-agent wallet status --name main',
     'Agent Pay public shell inside suite: `submit`: capture one payment request `workspace`: review the cross-request operator surface `handoff`: export one stable single-request bundle `feed`: export the stable cross-request batch view shortest tracked route: submit -> payment next -> approval -> workspace -> handoff -> feed',
-    'Hosted/platform direction inside suite: current export proof: zk-agent workspace -> zk-agent handoff --request-id <id> -> zk-agent feed hostable bundle: zk-agent payment publish --public-base-url <https-url> current public hosted proof: zk-agent payment publish --public-base-url <https-url> -> zk-agent payment serve --public-origin <https-url> next hosted step: keep one served bundle stable behind one externally reachable operator URL before claiming a multi-tenant control plane',
+    'Hosted/platform direction inside suite: current export proof: zk-agent workspace -> zk-agent handoff --request-id <id> -> zk-agent feed hostable bundle: zk-agent payment publish --public-base-url <https-url> current public hosted proof: zk-agent payment publish --public-base-url <https-url> -> zk-agent payment serve --public-origin <https-url> -> zk-agent payment verify-preview --url <https-url> shortest hosted-preview route: zk-agent payment publish --public-base-url <https-url> -> zk-agent payment serve --public-origin <https-url> -> zk-agent payment verify-preview --url <https-url> next hosted step: keep one served bundle stable behind one externally reachable operator URL before claiming a multi-tenant control plane',
     'If you only need one default starting point inside suite: send value now proof path: zk-agent pay --wallet main --to <address> --amount <amount> -> zk-agent workflow next --request-id <id> -> zk-agent workflow status --request-id <id>',
-    'Where `suite` hands you off next: workflow: flagship pay, approval-based pay, and funding recovery payment: request capture, follow-up, sharing, export, and approval repair discovery: assets, defaults, and token inspection relay: hosted approval recovery and relay readiness',
+    'Where `suite` hands you off next: workflow: flagship pay, approval-based pay, and funding recovery payment: request capture, follow-up, sharing, export, approval repair, and hosted preview discovery: assets, defaults, and token inspection relay: hosted approval recovery and relay readiness',
     'For the full first-run to post-flagship map: zk-agent suite --include-onboarding',
-    'Recommended order inside the suite: zk-agent pay --wallet main --to <address> --amount <amount> zk-agent submit --wallet main --to <address> --amount <amount> zk-agent payment next --request-id <id> zk-agent approval --request-id <id> zk-agent workspace zk-agent payment dashboard zk-agent handoff --request-id <id> zk-agent feed zk-agent assets --wallet main zk-agent pay --wallet main --to <address> --amount <amount> --paymaster-mode approval-based zk-agent workflow fund --wallet main zk-agent relay baseline --relay-url <url>',
+    'Recommended order inside the suite: zk-agent pay --wallet main --to <address> --amount <amount> zk-agent submit --wallet main --to <address> --amount <amount> zk-agent payment next --request-id <id> zk-agent approval --request-id <id> zk-agent workspace zk-agent payment dashboard zk-agent handoff --request-id <id> zk-agent feed zk-agent payment publish --public-base-url <https-url> zk-agent payment serve --public-origin <https-url> zk-agent payment verify-preview --url <https-url> zk-agent assets --wallet main zk-agent pay --wallet main --to <address> --amount <amount> --paymaster-mode approval-based zk-agent workflow fund --wallet main zk-agent relay baseline --relay-url <url>',
     'Pass `--wallet` or `--chain` to retarget the entire suite contract. Pass `--include-onboarding` when you want setup, doctor, and wallet bootstrap guidance in the same packaged readout.',
-    'In JSON mode, top-level `platformLayer` plus `summary.catalogView`, `summary.entryModes`, `summary.startHereJourneyId`, `summary.journeyOrder`, `summary.surfaceOrder`, top-level `recommendedJourney`, top-level `proofPaths[]`, top-level `questions[]`, top-level `journeys[]`, top-level `surfaces[]`, `summary.categoryOrder`, `summary.recommendedOrder`, optional `preflight`, and each entry `category` + `surface` + `surfaceCommand` + `useWhen` field explain which slice to choose and which deeper surface owns it next. `questions[]` is the smallest question-first routing layer above `journeys[]` when a caller wants a compact decision list. `proofPaths[]` is the compact compare surface for the three public proof routes: flagship pay, Agent Pay, and hosted approval recovery. Stable machine command fields remain scoped; optional additive public-read fields may also appear as `publicStartCommand`, `publicProofPath`, `publicFlagship`, `publicPayment`, `publicApproval`, and `publicWorkspace`, `publicHandoff`, and `publicFeed` when the same payload wants a shorter product-facing command layer without breaking the scoped contract. `proofPath` appears selectively on entries and on the top-level `recommendedJourney` when one bounded public demo route exists. `recommendedCommands.workflowSurface|paymentSurface|discoverySurface|relaySurface` expose the direct deeper-surface entry commands while the optional `recommendedCommands.publicFlagship|publicPayment|publicApproval|publicWorkspace|publicHandoff|publicFeed` fields expose the shorter public shell.'
+    'In JSON mode, top-level `platformLayer` plus `summary.catalogView`, `summary.entryModes`, `summary.startHereJourneyId`, `summary.journeyOrder`, `summary.surfaceOrder`, top-level `recommendedJourney`, top-level `proofPaths[]`, top-level `questions[]`, top-level `journeys[]`, top-level `surfaces[]`, `summary.categoryOrder`, `summary.recommendedOrder`, optional `preflight`, and each entry `category` + `surface` + `surfaceCommand` + `useWhen` field explain which slice to choose and which deeper surface owns it next. `questions[]` is the smallest question-first routing layer above `journeys[]` when a caller wants a compact decision list. `proofPaths[]` is the compact compare surface for the four public proof routes: flagship pay, Agent Pay, hosted Agent Pay preview, and hosted approval recovery. Stable machine command fields remain scoped; optional additive public-read fields may also appear as `publicStartCommand`, `publicProofPath`, `publicFlagship`, `publicPayment`, `publicApproval`, and `publicWorkspace`, `publicHandoff`, and `publicFeed` when the same payload wants a shorter product-facing command layer without breaking the scoped contract. `proofPath` appears selectively on entries and on the top-level `recommendedJourney` when one bounded public demo route exists. `recommendedCommands.workflowSurface|paymentSurface|discoverySurface|relaySurface` expose the direct deeper-surface entry commands while the optional `recommendedCommands.publicFlagship|publicPayment|publicApproval|publicWorkspace|publicHandoff|publicFeed` fields expose the shorter public shell.'
   ];
 
   for (const snippet of requiredSnippets) {
@@ -1840,11 +1857,11 @@ function assertDoctorReadyPayload(payload) {
     recommendedNow: true,
     command: 'zk-agent suite',
     useWhen:
-      'Use suite once wallet approval and local signer readiness are no longer the blocker and you want one packaged, question-first surface for flagship pay plus the current post-flagship Agent Pay, discovery, paymaster, funding, and hosted recovery slices.',
+      'Use suite once wallet approval and local signer readiness are no longer the blocker and you want one packaged, question-first surface for flagship pay plus the current post-flagship Agent Pay, hosted preview, discovery, paymaster, funding, and hosted recovery slices.',
     paymentCommand: 'zk-agent payment submit --wallet main --to <address> --amount <amount>',
     publicPaymentCommand: 'zk-agent submit --wallet main --to <address> --amount <amount>',
     paymentUseWhen:
-      'Use payment when the write path is not the whole question and you need a durable local request plus follow-up, sharing, reporting, export, or approval repair around the same wallet.',
+      'Use payment when the write path is not the whole question and you need a durable local request plus follow-up, sharing, reporting, export, hosted preview, or approval repair around the same wallet.',
     stayOnCurrentSurfaceWhen:
       'Stay on doctor when local config, approval metadata, or local signer state is still unclear and you need a local check before choosing the live path.',
     note:
@@ -2857,6 +2874,8 @@ function assertTarballContents(entries) {
   assert.equal(entries.includes('package/package.json'), true);
   assert.equal(entries.includes('package/README.md'), true);
   assert.equal(entries.includes('package/dist/index.js'), true);
+  assert.equal(entries.includes('package/dist/sdk.js'), true);
+  assert.equal(entries.includes('package/dist/mcp.js'), true);
   assert.equal(entries.includes('package/dist/connector-ui/index.html'), true);
   assert.equal(
     entries.includes('package/dist/builtin-account-profiles/package.json'),
@@ -3112,6 +3131,37 @@ function runInstalledCliJson(projectRoot, homeDir, args, options) {
 
     throw error;
   }
+}
+
+function runInstalledSdkImportSmoke(projectRoot, homeDir) {
+  const script = [
+    "import {",
+    "  buildZkAgentRecommendedSequence,",
+    "  createZkAgentToolContext,",
+    "  listZkAgentTools,",
+    "  runZkAgentTool",
+    "} from 'zk-agent-cli';",
+    "import { createZkAgentMcpServer } from 'zk-agent-cli/mcp';",
+    'const context = createZkAgentToolContext();',
+    'const tools = listZkAgentTools(context);',
+    'const recommendedSequence = buildZkAgentRecommendedSequence(context);',
+    "const unknownTool = await runZkAgentTool('notARealTool', {}, context);",
+    'const server = createZkAgentMcpServer({ context });',
+    'console.log(JSON.stringify({',
+    '  ok: true,',
+    '  toolCount: tools.length,',
+    '  recommendedSequenceCount: recommendedSequence.length,',
+    "  unknownToolCode: unknownTool.ok ? null : unknownTool.error.code,",
+    "  hasWorkflowPayTool: Boolean(server._registeredTools?.workflowPayTool),",
+    "  hasRecommendedSequenceTool: Boolean(server._registeredTools?.zkAgentRecommendedSequence)",
+    '}));'
+  ].join('\n');
+
+  return runCommand(process.execPath, ['--input-type=module', '-e', script], {
+    cwd: projectRoot,
+    env: createStandaloneEnv(homeDir),
+    description: 'Installed SDK import smoke'
+  });
 }
 
 function waitForJsonOutput(stream, timeoutMs = 10000) {
@@ -3917,6 +3967,32 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
       true,
       'Installed package must include the bundled connector UI build.'
     );
+    assert.equal(
+      existsSync(join(projectRoot, 'node_modules', 'zk-agent-cli', 'dist', 'sdk.js')),
+      true,
+      'Installed package must include the packaged SDK entrypoint.'
+    );
+    assert.equal(
+      existsSync(join(projectRoot, 'node_modules', 'zk-agent-cli', 'dist', 'mcp.js')),
+      true,
+      'Installed package must include the packaged MCP subpath entrypoint.'
+    );
+
+    logReleaseCheckStep('Checking installed SDK and MCP import surfaces.');
+    const sdkImportSmokeResult = runInstalledSdkImportSmoke(projectRoot, homeDir);
+    assertPackedCliStderr(
+      sdkImportSmokeResult.stderr,
+      sdkImportSmokeResult.stdout,
+      'installed SDK import smoke'
+    );
+    const sdkImportPayload = JSON.parse(sdkImportSmokeResult.stdout);
+    assert.equal(sdkImportPayload.ok, true);
+    assert.equal(sdkImportPayload.toolCount > 0, true);
+    assert.equal(sdkImportPayload.recommendedSequenceCount > 0, true);
+    assert.equal(sdkImportPayload.unknownToolCode, 'UNKNOWN_TOOL');
+    assert.equal(sdkImportPayload.hasWorkflowPayTool, true);
+    assert.equal(sdkImportPayload.hasRecommendedSequenceTool, true);
+    assertNoWorkspaceLeak(JSON.stringify(sdkImportPayload));
 
     logReleaseCheckStep('Checking installed help contracts and packaged command surfaces.');
     const helpResult = runInstalledCli(projectRoot, homeDir, ['--help']);
@@ -4263,6 +4339,7 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
     assert.deepEqual(suitePayload.summary?.journeyOrder, [
       'send-value-now',
       'capture-and-track-payments',
+      'host-current-agent-pay-preview',
       'inspect-before-acting',
       'unstick-a-write',
       'recover-remote-approval'
@@ -4280,7 +4357,7 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
     );
     assert.equal(
       suitePayload.platformLayer?.hostedDirection,
-      'current public proof is to publish and serve the stable workspace/feed/handoff bundle behind one operator-controlled hosted endpoint instead of claiming a multi-tenant control plane'
+      'current public proof is to publish, serve, and validate the stable workspace/feed/handoff bundle behind one operator-controlled hosted endpoint instead of claiming a multi-tenant control plane'
     );
     assert.equal(
       suitePayload.platformLayer?.nextMaturityTarget,
@@ -4356,6 +4433,26 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
         ]
       },
       {
+        id: 'hosted-agent-pay-preview',
+        title: 'Hosted Agent Pay Preview',
+        journeyId: 'host-current-agent-pay-preview',
+        surface: 'payment',
+        useWhen:
+          'Use this when local Agent Pay exports are already clear and the next product question is to publish, serve, and validate the current bundle behind one operator-controlled URL.',
+        startCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        publicStartCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        proofPath: [
+          'zk-agent payment publish --public-base-url <https-url>',
+          'zk-agent payment serve --public-origin <https-url>',
+          'zk-agent payment verify-preview --url <https-url>'
+        ],
+        publicProofPath: [
+          'zk-agent payment publish --public-base-url <https-url>',
+          'zk-agent payment serve --public-origin <https-url>',
+          'zk-agent payment verify-preview --url <https-url>'
+        ]
+      },
+      {
         id: 'hosted-approval-recovery',
         title: 'Hosted Approval Recovery',
         journeyId: 'recover-remote-approval',
@@ -4395,6 +4492,17 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
           'Use this when the packaged question has already narrowed to a durable Agent Pay request, follow-up, sharing, approval repair, or integration-ready export.'
       },
       {
+        id: 'host-preview',
+        title: 'Host Preview',
+        question: 'I need one externally reachable hosted preview of the current Agent Pay bundle.',
+        journeyId: 'host-current-agent-pay-preview',
+        surface: 'payment',
+        startCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        publicStartCommand: 'zk-agent payment publish --public-base-url <https-url>',
+        useWhen:
+          'Use this when local Agent Pay exports are already clear and the next product question is to publish, serve, and validate the current bundle behind one operator-controlled URL.'
+      },
+      {
         id: 'inspect-before-token-action',
         title: 'Inspect Before Token Action',
         question: 'I need assets, defaults, or token metadata before I act.',
@@ -4432,6 +4540,7 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
       [
         'send-value-now',
         'capture-and-track-payments',
+        'host-current-agent-pay-preview',
         'inspect-before-acting',
         'unstick-a-write',
         'recover-remote-approval'
@@ -4455,16 +4564,21 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
       suitePayload.journeys?.[1]?.publicStartCommand,
       'zk-agent submit --wallet main --to <address> --amount <amount>'
     );
-    assert.equal(suitePayload.journeys?.[2]?.surface, 'discovery');
-    assert.equal(suitePayload.journeys?.[2]?.startCommand, 'zk-agent assets --wallet main');
-    assert.equal(suitePayload.journeys?.[3]?.surface, 'workflow');
+    assert.equal(suitePayload.journeys?.[2]?.surface, 'payment');
     assert.equal(
-      suitePayload.journeys?.[3]?.startCommand,
-      'zk-agent workflow pay --wallet main --to <address> --amount <amount> --paymaster-mode approval-based'
+      suitePayload.journeys?.[2]?.startCommand,
+      'zk-agent payment publish --public-base-url <https-url>'
     );
-    assert.equal(suitePayload.journeys?.[4]?.surface, 'relay');
+    assert.equal(suitePayload.journeys?.[3]?.surface, 'discovery');
+    assert.equal(suitePayload.journeys?.[3]?.startCommand, 'zk-agent assets --wallet main');
+    assert.equal(suitePayload.journeys?.[4]?.surface, 'workflow');
     assert.equal(
       suitePayload.journeys?.[4]?.startCommand,
+      'zk-agent workflow pay --wallet main --to <address> --amount <amount> --paymaster-mode approval-based'
+    );
+    assert.equal(suitePayload.journeys?.[5]?.surface, 'relay');
+    assert.equal(
+      suitePayload.journeys?.[5]?.startCommand,
       'zk-agent relay baseline --relay-url <url>'
     );
     assert.equal(Array.isArray(suitePayload.surfaces), true);
@@ -4494,6 +4608,10 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
       'zk-agent handoff --request-id <request-id>'
     );
     assert.equal(suitePayload.recommendedCommands?.publicFeed, 'zk-agent feed');
+    assert.equal(
+      suitePayload.recommendedCommands?.hostedPreview,
+      'zk-agent payment publish --public-base-url <https-url>'
+    );
     assert.equal(suitePayload.surfaces?.[0]?.command, 'zk-agent workflow --help');
     assert.equal(suitePayload.surfaces?.[1]?.command, 'zk-agent payment --help');
     assert.equal(suitePayload.surfaces?.[2]?.command, 'zk-agent defaults');

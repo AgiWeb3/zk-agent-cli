@@ -13,7 +13,8 @@ Codex plugin path instead of the CLI path.
 - stay on one runtime: keep Agent Pay follow-up, workspace, handoff, and feed
   on the same wallet runtime
 - current public hosted-preview proof:
-  `zk-agent payment publish` + `zk-agent payment serve`
+  `zk-agent payment publish` + `zk-agent payment serve` +
+  `zk-agent payment verify-preview`
   already mark the hosted-preview boundary without claiming a multi-tenant
   control plane
 
@@ -169,10 +170,12 @@ The current public hosted-preview proof above that same request/export layer is:
 ```bash
 zk-agent payment publish --public-base-url <https-url>
 zk-agent payment serve --public-origin <https-url>
+zk-agent payment verify-preview --url <https-url>
 ```
 
 `payment publish` is the static half of that proof. `payment serve` is the
-hosted half.
+hosted half. `payment verify-preview` is the validation follow-up against the
+hosted public URL.
 
 If request capture is no longer enough and you need one current cross-request
 operator view, open:
@@ -203,11 +206,13 @@ Choose between the two Agent Pay-facing surfaces this way:
   packaged catalog across requests, discovery, paymaster, funding, and hosted
   recovery
 
-The three public proof paths today are:
+The four public proof paths today are:
 
 - flagship pay: prove the default ready-wallet zkSync-native send path
 - Agent Pay: prove local request capture plus follow-up surfaces around the
   same wallet runtime
+- hosted Agent Pay preview: prove that the current workspace/feed/handoff
+  bundle can already be published and served behind one operator-controlled URL, then validated against that same public export contract
 - hosted approval recovery: prove remote-browser session recovery on the
   current single-host relay baseline
 
@@ -312,11 +317,11 @@ stay on a non-default wallet or chain.
 That packaged surface currently hands off into four deeper surfaces:
 
 - `workflow`: flagship pay, approval-based pay, and funding recovery
-- `payment`: request capture, follow-up, sharing, export, and approval repair
+- `payment`: request capture, follow-up, sharing, export, approval repair, and hosted preview
 - `discovery`: assets/defaults/token inspection
 - `relay`: hosted approval recovery
 
-It also now exposes five simpler product journeys:
+It also now exposes six simpler product journeys:
 
 - `send value now`
 - `capture and track payments`
