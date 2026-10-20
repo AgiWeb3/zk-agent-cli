@@ -107,6 +107,19 @@ Exit gate:
 - tool listing and tool execution reuse the existing structured tool contract
 - README/onboarding docs explain MCP without drifting from the CLI baseline
 
+Current status:
+
+- `1.1.0` closes the MCP baseline for this phase
+- the packaged claim now includes:
+  `zk-agent mcp`, `zk-agent-cli`, and `zk-agent-cli/mcp`
+- the remaining Phase 1 work is productization, not first-availability
+
+Remaining productization after `1.1.0`:
+
+- tighten tool input schemas where example-driven inference is too loose
+- add thin framework adapters only on top of the current stable export layer
+- add more explicit MCP client onboarding for real host runtimes
+
 ### Phase 2: Safe DeFi baseline
 
 Goal:

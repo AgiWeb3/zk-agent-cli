@@ -12,6 +12,9 @@
 - current execution note: Phase 0 machine-contract hardening is landed and
   Phase 1 now has a first MCP stdio entrypoint plus the first SDK/tool-export
   layer, both backed by `packages/agent-tools`
+- current MCP judgment: baseline complete in `1.1.0`; remaining work is MCP
+  productization such as stronger schemas, client onboarding, and thin
+  framework adapters
 - latest RC review artifact:
   `docs/evidence/release-stage-reviews/2026-09-29-main-rc.md`
 - latest final release rehearsal artifact:
@@ -52,6 +55,8 @@
   `--json` and `--format json|text`
 - keep the MCP entrypoint thin and tool-backed:
   `npx zk-agent-cli mcp`
+- treat `1.1.0` as the first packaged MCP baseline, not as the final
+  ecosystem-integration endpoint
 - keep Agent Pay attached to the same runtime through:
   `submit -> payment next -> approval -> workspace -> handoff -> feed`
 - keep hosted-preview proof bounded as:

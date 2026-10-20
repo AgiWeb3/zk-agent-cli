@@ -50,6 +50,8 @@ Current boundary:
 - it exposes the same standard tool catalog plus `zkAgentRecommendedSequence`
 - keep shell automation on `zk-agent --json ...` or
   `zk-agent --format json ...`; use `mcp` when the client already speaks MCP
+- `1.1.0` completes the packaged MCP baseline; it does not yet claim
+  framework-specific adapters or a fully expanded MCP ecosystem layer
 
 Minimal import surface:
 
