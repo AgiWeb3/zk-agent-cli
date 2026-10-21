@@ -8,10 +8,14 @@ import { fileURLToPath } from 'node:url';
 
 import { createZkSyncAgentToolContext } from '../../agent-tools/src/create-zksync-toolset.ts';
 import { listStandardAgentTools } from '../../agent-tools/src/run-standard-tool.ts';
-import { createZkAgentMcpServer } from '../src/mcp-server.ts';
+import {
+  createZkAgentMcpServer,
+  listExplicitMcpInputSchemaToolNames
+} from '../src/mcp-server.ts';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distEntry = path.join(packageRoot, 'dist', 'index.js');
+const exampleRecipient = '0x1111111111111111111111111111111111111111';
 
 function createCliEnv(homeDir: string): NodeJS.ProcessEnv {
   return {
@@ -89,12 +93,14 @@ test('mcp server registers the standard tool catalog plus the recommended sequen
   const toolEntries = listStandardAgentTools(createZkSyncAgentToolContext());
   const toolNames = toolEntries.map((entry) => entry.name);
   const registeredToolNames = Object.keys(server._registeredTools);
+  const explicitSchemaToolNames = listExplicitMcpInputSchemaToolNames();
 
   assert.equal(registeredToolNames.length, toolNames.length + 1);
   assert.deepEqual(
     toolNames.filter((name) => !(name in server._registeredTools)),
     []
   );
+  assert.deepEqual(explicitSchemaToolNames, [...toolNames].sort());
   assert.equal(server._registeredTools.zkAgentRecommendedSequence.enabled, true);
   assert.match(
     server._registeredTools.workflowPayTool.description,
@@ -104,7 +110,101 @@ test('mcp server registers the standard tool catalog plus the recommended sequen
     server._registeredTools.workflowPayTool.description,
     /Operator path stage: guided-execution\./
   );
-  assert.equal(server._registeredTools.workflowPayTool.inputSchema.safeParse({ walletName: 'main' }).success, true);
+  assert.equal(
+    server._registeredTools.workflowPayTool.inputSchema.safeParse({
+      walletName: 'main',
+      to: exampleRecipient,
+      amount: '0.001'
+    }).success,
+    true
+  );
+  assert.equal(
+    server._registeredTools.workflowPayTool.inputSchema.safeParse({ walletName: 'main' }).success,
+    false
+  );
+  assert.equal(
+    server._registeredTools.walletApprovalOrchestratorTool.inputSchema.safeParse({
+      mode: 'reapprove',
+      walletName: 'main',
+      policyPreset: 'intent'
+    }).success,
+    true
+  );
+  assert.equal(
+    server._registeredTools.walletApprovalOrchestratorTool.inputSchema.safeParse({
+      mode: 'not-real',
+      walletName: 'main'
+    }).success,
+    false
+  );
+  assert.equal(
+    server._registeredTools.workflowAutoTool.inputSchema.safeParse({
+      walletName: 'main',
+      intent: 'swap',
+      goal: {
+        intent: 'send-native'
+      }
+    }).success,
+    false
+  );
+  assert.equal(
+    server._registeredTools.listTokensTool.inputSchema.safeParse({
+      owned: true
+    }).success,
+    false
+  );
+  assert.equal(
+    server._registeredTools.resolveTokenTool.inputSchema.safeParse({
+      chain: 'zksync-sepolia',
+      symbol: 'USDC',
+      address: exampleRecipient
+    }).success,
+    false
+  );
+  assert.equal(
+    server._registeredTools.sendTokenTool.inputSchema.safeParse({
+      walletName: 'main',
+      to: exampleRecipient,
+      tokenAddress: exampleRecipient,
+      amount: '1.5',
+      broadcast: false
+    }).success,
+    false
+  );
+  assert.equal(
+    server._registeredTools.workflowStatusTool.inputSchema.safeParse({
+      walletName: 'main',
+      intent: 'bridge',
+      goal: {
+        intent: 'send-native',
+        to: exampleRecipient,
+        amount: '0.001'
+      }
+    }).success,
+    false
+  );
+  assert.equal(
+    server._registeredTools.planSmartAccountDeploymentTool.inputSchema.safeParse({
+      walletName: 'main',
+      deploymentType: 'createAccount',
+      artifact: {
+        abi: [],
+        bytecode: 'not-hex'
+      }
+    }).success,
+    false
+  );
+  assert.equal(
+    server._registeredTools.planSmartAccountDeploymentTool.inputSchema.safeParse({
+      walletName: 'main',
+      deploymentType: 'createAccount',
+      artifact: {
+        abi: [],
+        bytecode: '0x6000'
+      }
+    }).success,
+    true
+  );
 
   const recommendedSequenceResponse =
     await server._registeredTools.zkAgentRecommendedSequence.handler({});

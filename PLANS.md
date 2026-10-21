@@ -116,7 +116,10 @@ Current status:
 
 Remaining productization after `1.1.0`:
 
-- tighten tool input schemas where example-driven inference is too loose
+- tighten and maintain the explicit MCP tool schemas as the catalog evolves
+  - current progress: the full standard MCP tool catalog now uses explicit
+    input schemas end-to-end; example-driven inference remains only as a
+    forward-compatibility fallback outside the current standard catalog
 - add thin framework adapters only on top of the current stable export layer
 - add more explicit MCP client onboarding for real host runtimes
 

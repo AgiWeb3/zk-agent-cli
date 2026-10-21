@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-- updated: `2026-10-20`
+- updated: `2026-10-21`
 - branch: `main`
 - current stable release: `1.1.0`
 - next planned product line: `1.2.x`
@@ -15,6 +15,9 @@
 - current MCP judgment: baseline complete in `1.1.0`; remaining work is MCP
   productization such as stronger schemas, client onboarding, and thin
   framework adapters
+- current MCP implementation note: the full standard MCP tool catalog now uses
+  explicit input schemas; example-driven inference remains only as a
+  forward-compatibility fallback outside the current standard catalog
 - latest RC review artifact:
   `docs/evidence/release-stage-reviews/2026-09-29-main-rc.md`
 - latest final release rehearsal artifact:
