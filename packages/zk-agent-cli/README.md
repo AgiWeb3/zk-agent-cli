@@ -53,6 +53,23 @@ Current boundary:
 - `1.1.0` completes the packaged MCP baseline; it does not yet claim
   framework-specific adapters or a fully expanded MCP ecosystem layer
 
+Generic stdio config blocks for MCP-capable hosts:
+
+```bash
+npx zk-agent-cli mcp --print-config npx
+zk-agent mcp --print-config global
+pnpm zk-agent mcp --print-config workspace
+```
+
+Use:
+
+- `npx` for one-shot host evaluation
+- `global` after `npm install -g zk-agent-cli`
+- `workspace` when the host should run against a local checkout from the repo root
+
+For the host-facing onboarding checklist, use
+[`docs/22-mcp-client-onboarding.md`](../../docs/22-mcp-client-onboarding.md).
+
 Minimal import surface:
 
 ```ts

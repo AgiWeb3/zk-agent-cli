@@ -48,6 +48,8 @@ Only branch off earlier when the question is already narrower:
   shortest Agent Pay product demo path
 - [21-clean-machine-first-run-walkthrough.md](./21-clean-machine-first-run-walkthrough.md)
   exact clean-machine first-run walkthrough
+- [22-mcp-client-onboarding.md](./22-mcp-client-onboarding.md)
+  real host onboarding for the packaged MCP stdio entrypoint
 
 ## Active Release Docs
 

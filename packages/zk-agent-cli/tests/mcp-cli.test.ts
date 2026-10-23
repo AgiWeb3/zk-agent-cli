@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { createZkSyncAgentToolContext } from '../../agent-tools/src/create-zksync-toolset.ts';
 import { listStandardAgentTools } from '../../agent-tools/src/run-standard-tool.ts';
+import { buildMcpStdioConfig } from '../src/commands/mcp.ts';
 import {
   createZkAgentMcpServer,
   listExplicitMcpInputSchemaToolNames
@@ -69,6 +70,27 @@ test('mcp help explains the stdio entrypoint and legacy mode', async () => {
     assert.match(help, /zkAgentRecommendedSequence/);
     assert.match(help, /--legacy serve/);
     assert.match(help, /--legacy reject/);
+    assert.match(help, /--print-config <launcher>/);
+    assert.match(help, /zk-agent mcp --print-config npx/);
+  } finally {
+    await rm(homeDir, { recursive: true, force: true });
+  }
+});
+
+test('mcp command can print generic stdio config blocks for host runtimes', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-mcp-config-'));
+
+  try {
+    const env = createCliEnv(homeDir);
+    const npxConfig = JSON.parse(await runCliText(['mcp', '--print-config', 'npx'], env));
+    const globalConfig = JSON.parse(await runCliText(['mcp', '--print-config', 'global'], env));
+    const workspaceConfig = JSON.parse(
+      await runCliText(['mcp', '--print-config', 'workspace'], env)
+    );
+
+    assert.deepEqual(npxConfig, buildMcpStdioConfig('npx'));
+    assert.deepEqual(globalConfig, buildMcpStdioConfig('global'));
+    assert.deepEqual(workspaceConfig, buildMcpStdioConfig('workspace'));
   } finally {
     await rm(homeDir, { recursive: true, force: true });
   }
