@@ -6,7 +6,15 @@ import {
   applyWorkflowCheckpointUpdate,
   applyWorkflowRunToCheckpoint,
   applyWorkflowStatusToCheckpoint,
+  assertWorkflowCheckpointExecutable,
+  assertWorkflowBroadcastProvenance,
+  assertWorkflowExecutionInput,
   createWorkflowCheckpointRecord,
+  createLocalWorkflowExecutionStore,
+  reconcileWorkflowExecution,
+  isWorkflowPaymentGoal,
+  workflowExecutionRequest,
+  requireWorkflowExecutionStore,
   deleteWalletRequest,
   deleteWorkflowCheckpoint,
   isAgentError,
@@ -105,6 +113,8 @@ import {
   sanitizeWalletRequestRecord,
   syncWalletRecord
 } from './wallet.js';
+
+const localExecutionStore = createLocalWorkflowExecutionStore();
 
 const defaultProvider = new ZkSyncWalletProvider();
 const defaultDefiProvider = new ZkSyncDefiProvider({
@@ -1698,9 +1708,18 @@ async function executeWorkflowAutoCommand(
 ): Promise<WorkflowAutoCommandResult> {
   const { provider, defiProvider } = deps;
   const context = await resolveWorkflowAutoExecutionContext(options);
+  assertWorkflowExecutionInput(context);
+  if (context.source === 'input' && context.requestId && isWorkflowPaymentGoal(context.goal)) {
+    await requireWorkflowExecutionStore(localExecutionStore, true).createRequest(workflowExecutionRequest(context.requestId, context.wallet, context.goal));
+  }
+  if (options.executeWhenReady && context.checkpoint) {
+    assertWorkflowCheckpointExecutable(context.checkpoint);
+  }
+  if (options.executeWhenReady) await assertWorkflowBroadcastProvenance(context, localExecutionStore);
   let wallet = context.wallet;
   let status = await inspectWorkflowStatus(
     {
+      requestId: context.requestId,
       wallet,
       intent: context.intent,
       goal: context.goal,
@@ -1738,7 +1757,7 @@ async function executeWorkflowAutoCommand(
             syncProvider: provider
           }),
         inspectWorkflowStatus: async (input) =>
-          inspectWorkflowStatus(input, {
+          inspectWorkflowStatus({ ...input, requestId: context.requestId }, {
             provider,
             defiProvider
           })
@@ -1764,6 +1783,7 @@ async function executeWorkflowAutoCommand(
   if (options.executeWhenReady && status.readyForGoal) {
     result = await runWorkflow(
       {
+        requestId: context.requestId,
         wallet,
         intent: context.intent,
         broadcast: context.broadcast,
@@ -1772,6 +1792,7 @@ async function executeWorkflowAutoCommand(
         goal: context.goal
       },
       {
+        executionStore: localExecutionStore,
         provider,
         defiProvider,
         syncWallet: async (currentWallet) => {
@@ -2492,6 +2513,7 @@ async function executeWorkflowStartCommand(
   const requestId = await reserveWorkflowRequestId(options.requestId);
   const status = await inspectWorkflowStatus(
     {
+      requestId,
       wallet,
       intent,
       goal,
@@ -2515,6 +2537,9 @@ async function executeWorkflowStartCommand(
     status
   });
 
+  if (isWorkflowPaymentGoal(goal)) {
+    await requireWorkflowExecutionStore(localExecutionStore, true).createRequest(workflowExecutionRequest(requestId, wallet, goal));
+  }
   await saveWorkflowCheckpoint(checkpoint);
 
   return {
@@ -2590,6 +2615,15 @@ async function executeWorkflowRunCommand(
 ): Promise<WorkflowRunCommandResult> {
   const { provider, defiProvider } = deps;
   const context = await resolveWorkflowExecutionContext(options);
+  assertWorkflowExecutionInput(context);
+  if (options.requestId && options.intent && context.intent !== resolveWorkflowIntentOption(options)) {
+    throw new AgentError('WORKFLOW_GOAL_INTENT_MISMATCH',
+      'The stored request intent differs from the explicitly requested workflow intent. Inspect the original request; do not repurpose its identity.');
+  }
+  if (context.checkpoint) {
+    assertWorkflowCheckpointExecutable(context.checkpoint);
+  }
+  await assertWorkflowBroadcastProvenance(context, localExecutionStore);
   let wallet = context.wallet;
   let checkpoint = context.checkpoint;
   let walletApproval: WorkflowWalletApprovalResult | undefined;
@@ -2616,6 +2650,7 @@ async function executeWorkflowRunCommand(
 
   const result = await runWorkflow(
     {
+      requestId: context.requestId,
       wallet,
       intent: context.intent,
       broadcast: context.broadcast,
@@ -2624,6 +2659,7 @@ async function executeWorkflowRunCommand(
       goal: context.goal
     },
     {
+      executionStore: localExecutionStore,
       provider,
       defiProvider,
       syncWallet: async (currentWallet) => {
@@ -2670,6 +2706,7 @@ async function inspectWorkflowExecutionState(
   const resolvedContext = context || await resolveWorkflowExecutionContext(options);
   const result = await inspectWorkflowStatus(
     {
+      requestId: resolvedContext.requestId,
       wallet: resolvedContext.wallet,
       intent: resolvedContext.intent,
       goal: resolvedContext.goal,
@@ -2700,7 +2737,7 @@ async function inspectWorkflowExecutionState(
           syncProvider: provider
         }),
       inspectWorkflowStatus: async (input) =>
-        inspectWorkflowStatus(input, {
+        inspectWorkflowStatus({ ...input, requestId: resolvedContext.requestId }, {
           provider,
           defiProvider
         })
@@ -2802,7 +2839,7 @@ function buildWorkflowHelpText(): string {
     '  When the question becomes broader than one explicit workflow:',
     '    zk-agent suite',
     '',
-    '  Lower-level one-shot escape hatch:',
+    '  One-shot preview (native/token broadcast requires a stored request):',
     '    zk-agent workflow run --wallet main --intent <intent> [goal flags]'
   ].join('\n');
 }
@@ -3048,9 +3085,31 @@ export function createWorkflowCommand(deps?: Partial<WorkflowCommandDeps>): Comm
         agentFollowup,
         walletRequestId: checkpoint.walletRequestId,
         checkpoint,
+        execution: await localExecutionStore.inspect(checkpoint.requestId),
         recommendedCommands
       });
     });
+
+  workflow
+    .command('reconcile')
+    .description('Read-only RPC receipt snapshot for the original execution hash; never retries or unlocks')
+    .requiredOption('--request-id <id>', 'Original execution request id (checkpoint not required)')
+    .action(withWorkflowInputErrorHandling(async (options: WorkflowRequestIdOptions) => {
+      const result = await reconcileWorkflowExecution({ requestId: options.requestId }, {
+        executionStore: localExecutionStore,
+        getTransactionReceipt: resolvedDeps.provider.getTransactionReceipt?.bind(resolvedDeps.provider)
+      });
+      printResult([
+        ['request', result.requestId],
+        ['observation', result.outcome],
+        ['execution', result.execution?.state ?? 'absent'],
+        ['tx hash', result.execution?.txHash ?? 'unavailable'],
+        ['resubmission allowed', 'no'],
+        ['finality', result.finality],
+        ['payment verified', 'no'],
+        ['guidance', result.guidance]
+      ], { ok: true, ...result });
+    }));
 
   workflow
     .command('update')
@@ -3205,7 +3264,7 @@ export function createWorkflowCommand(deps?: Partial<WorkflowCommandDeps>): Comm
 
   const run = workflow
     .command('run')
-    .description('Run the requested workflow, or stop on the next required prerequisite or funding step first')
+    .description('Run a stored workflow or preview an input; native/token broadcast requires a new persisted request')
     .option(
       '--intent <intent>',
       'send-native, send-token, call-write, swap, bridge, deposit, or withdraw'
@@ -3416,7 +3475,13 @@ export function createWorkflowCommand(deps?: Partial<WorkflowCommandDeps>): Comm
     includeFundingStatus: true,
     includeLocalApproval: true
   }).action(withWorkflowInputErrorHandling(async (options: WorkflowCommandOptions) => {
-    const inspection = await executeWorkflowStatusCommand(options, resolvedDeps);
+    const context = await resolveWorkflowExecutionContext(options);
+    assertWorkflowExecutionInput(context);
+    if (context.checkpoint) {
+      assertWorkflowCheckpointExecutable(context.checkpoint);
+    }
+    await assertWorkflowBroadcastProvenance(context, localExecutionStore);
+    const inspection = await inspectWorkflowExecutionState(options, context, resolvedDeps);
     if (inspection.walletApproval?.stage === 'request-created') {
       const recommendedCommands = buildWorkflowRuntimeRecommendedCommands({
         requestId: inspection.requestId,
@@ -3661,6 +3726,10 @@ export function createWorkflowCommand(deps?: Partial<WorkflowCommandDeps>): Comm
       .command(intent)
       .description(`Shortcut for the lower-level one-shot workflow path with fixed intent ${intent}`)
       .option('--wallet <name>', 'Wallet name', 'main');
+
+    if (intent === 'send-native' || intent === 'send-token') {
+      command.option('--request-id <id>', 'Use the original stored payment request; its intent must match this shortcut');
+    }
 
     addWorkflowGoalOptions(command, {
       includeExecutionFlags: true,

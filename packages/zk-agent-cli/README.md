@@ -472,6 +472,26 @@ zksync-agent --help
 The `npx skills add ...` path belongs to the skill bundle, not the
 packaged CLI install surface.
 
+## Checkpoint replay safety (unreleased patch)
+
+If a stored checkpoint already records a goal broadcast or goal transaction hash,
+execution returns `WORKFLOW_GOAL_ALREADY_SUBMITTED` instead of sending again.
+This applies to checkpoint-backed `workflow run`, `resume`, `auto` with execution,
+`workflow pay`, top-level `pay`, and the corresponding SDK/MCP tools. Changing
+that checkpoint back to preview does not erase the submission evidence.
+Fresh previews and funding-to-goal progress are not blocked by this guard.
+
+Use `zk-agent workflow show --request-id <id>` to inspect the saved record and
+`zk-agent workflow status --request-id <id>` for workflow readiness. Readiness is
+not a receipt confirmation: inspect the recorded transaction and its receipt
+before any further payment. Do not delete the checkpoint or automatically
+create another request just to bypass this error.
+
+This is sequential replay protection **after the submission record is saved**,
+not exactly-once execution. Concurrent processes, a crash between broadcast and
+save, ambiguous RPC acceptance without a saved hash, and direct actions without
+a checkpoint still require additional protection. No receipt success is implied.
+
 ## Defaults
 
 - Node.js `>=24`
@@ -769,3 +789,90 @@ zk-agent relay --help
 ## License
 
 MIT. See the project `LICENSE`.
+
+## Shared payment input validation (unreleased)
+
+Workflow execution now rejects invalid native/token payment goals before provider
+access, rather than relying only on MCP schemas or provider errors:
+
+- mismatched outer intent / goal.intent: `WORKFLOW_GOAL_INTENT_MISMATCH`
+- missing or malformed recipient/decimal amount, invalid token address/decimals,
+  or non-boolean execution switches: `WORKFLOW_INPUT_INVALID` with `details.field`
+
+This applies to workflow execution via CLI run/resume/auto/pay and the shared SDK /
+MCP-handler path. Valid zero amounts and provider-supported surrounding amount
+whitespace remain accepted; no rounding or Number conversion is introduced.
+These checks do not replace transaction/policy validation or prove payment success.
+
+## Protected native/token workflows (unreleased 2.0.0 development target)
+
+CLI run/resume/auto/pay and SDK/MCP workflow tools now share a write-before-submit
+journal for native/token goals with trusted new-request provenance. Old v1 requests
+are not automatically migrated: no provenance means no broadcast. Preview/read-only
+inspection remains available unless existing submission evidence already forbids replay.
+
+New request envelopes and journals use v2. After sync and before submission, the
+journal binds `action.execution` (accountKind, declared profile, executionAddress,
+encoding) under the existing lock. `workflow show` exposes the stored schemaVersion.
+Trusted v1 reserved/prepared requests keep their old path and journal version;
+no execution fields are backfilled. This is not deployed-profile verification.
+
+Use `pay` to create/preview a new native request, retain its ID, inspect with
+`workflow show --request-id <id>`, then explicitly authorize the first submission
+with `workflow resume --request-id <id> --broadcast`. For tokens use `workflow start
+--intent send-token` first. Anonymous native/token workflow broadcast is refused.
+Never create a new identity, delete a lock, or change storage roots to retry an
+uncertain payment. `workflow show` includes the independent `execution` evidence.
+
+Custom wallet/checkpoint storage must explicitly provide a `WorkflowExecutionStore`;
+ordinary load/save callbacks do not establish its guarantees and do not silently use
+the default disk journal. The SDK exports `createLocalWorkflowExecutionStore` for
+explicit single-host local use, not as a database/distributed adapter. New allocation
+requires `requestSchemaVersion: 2` and version-aware `inspect`/`execute` semantics;
+pre-v2 adapters may continue existing v1 only, not silently create or downgrade v2.
+The default wallet provider declares encoding without RPC/signing. Missing custom
+provider encoding/profile remains `unspecified`/null, never assumed sed-lite.
+
+Implicit funding broadcast inside native/token workflows is refused: funding and
+goal are separate actions. Low-level send, DeFi and explicit funding are not covered.
+Unknown/submitting/stale-lock states stop automatic execution. No automatic unlock,
+legacy migration, receipt confirmation or wallet-wide exactly-once claim is provided.
+See the [local protocol and upgrade guide](../../docs/26-local-execution-store.md)
+and [versioned offline evidence](../../docs/25-workflow-evaluation.md). Package
+versions remain unchanged; this is not a published `2.0.0` release.
+
+
+## Read-only workflow reconciliation (unreleased 2.0.0 development target)
+
+```bash
+zk-agent workflow reconcile --request-id <original-id>
+```
+
+When trusted execution evidence contains a hash, this explicitly performs RPC reads
+on the original network; it never signs, resends, unlocks or writes journal/checkpoint
+state. It does not need the current wallet/checkpoint and can inspect a locked or
+orphaned submitted/unknown record. No hash/network override is accepted. `show` and
+ordinary workflow preflight do not perform this lookup implicitly.
+
+SDK/MCP tool: `workflowReconcileTool`, input `{ requestId }` only. The SDK also exports
+`reconcileWorkflowExecution` and source receipt types; installed `.d.ts` distribution
+is not newly claimed. Custom providers may implement the optional read-only
+`getTransactionReceipt` capability; absence refuses queries with a stored hash rather
+than using a different provider or storage. Custom storage still needs an explicit
+execution-store adapter; legacy checkpoint hashes are not imported.
+
+Outcomes: `no-evidence`, `untrusted-evidence`, `no-hash`, `not-found`, `included-success`,
+`included-reverted`, `inconsistent`. The default reader checks actual RPC chain ID,
+receipt/hash/status and same-height block hash/transaction membership. RPC failure or
+malformed data is an error, never a missing receipt. Block numbers are decimal strings.
+
+Every observation keeps `resubmissionAllowed: false`, `finality: "not-assessed"`,
+`paymentVerified: false`; `ok: true` is not payment success. A success receipt is not
+verified ERC20 settlement, an L1 batch/finality guarantee or proof from an untrusted
+RPC. A missing/reverted/inconsistent receipt never reopens execution. Observations
+are returned, not persisted as state transitions or durable reorg history. Unknown
+without a saved hash remains unresolved; do not attach a different transaction or
+create another request to retry. Local tests use offline RPC stubs, not real chain
+or model success evidence. See the [protocol guide](../../docs/26-local-execution-store.md).
+The [settlement evidence model](../../docs/27-settlement-evidence-contract.md) is a
+test-only design, not an installed API or an enabled finality/asset verification path.

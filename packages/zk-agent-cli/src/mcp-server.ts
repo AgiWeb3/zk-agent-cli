@@ -680,6 +680,9 @@ const explicitMcpInputSchemas: Partial<Record<StandardAgentToolName, z.ZodTypeAn
       requestId: nonEmptyStringSchema
     })
     .passthrough(),
+  workflowReconcileTool: z
+    .object({ requestId: nonEmptyStringSchema })
+    .strict(),
   updateWorkflowCheckpointTool: workflowCheckpointUpdateInputSchema,
   deleteWorkflowCheckpointTool: z
     .object({

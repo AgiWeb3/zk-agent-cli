@@ -1,0 +1,781 @@
+{
+  "format": "zk-agent-local-execution-binding-result",
+  "version": 1,
+  "date": "2026-12-22",
+  "scope": "New-request v2 binding, v1 compatibility and offline provider/tool/CLI/MCP/process barriers; not deployed-code, VM, authorization, payment or model verification.",
+  "runtime": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test --test-reporter=tap --test-concurrency=1 packages/agent-core/tests/workflow-execution-binding.test.ts packages/provider-zksync-wallet/tests/payment-execution-binding.test.ts packages/agent-tools/tests/workflow-execution-binding.test.ts packages/agent-tools/tests/workflow-execution-process.test.ts packages/zk-agent-cli/tests/workflow-execution.test.ts packages/zk-agent-cli/tests/workflow-reconcile.test.ts packages/zk-agent-cli/tests/sdk-exports.test.ts",
+  "exitCode": 0,
+  "totals": {
+    "tests": 112,
+    "pass": 112,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "newTests": {
+    "core": 43,
+    "provider": 6,
+    "tools": 28,
+    "cli": 6,
+    "total": 83
+  },
+  "sources": [
+    {
+      "path": "packages/agent-core/src/workflow-execution.ts",
+      "sha256": "b9ef9d7860df08d321486c9837ff0d5d568903f072cad402b440d6d8f0fd6a27"
+    },
+    {
+      "path": "packages/agent-core/src/workflow-execution-store.ts",
+      "sha256": "c6db0e5c9912075a13cb6a784e6391af4ee704d48873a9fe0a0feb22c7bdae20"
+    },
+    {
+      "path": "packages/agent-core/src/workflow-run.ts",
+      "sha256": "33f439291b61dc9a17b5ef6199bed1a3797554fc4b43fa79c652334f3f2467fb"
+    },
+    {
+      "path": "packages/agent-core/src/wallet-session.ts",
+      "sha256": "cc944a8913c33708cb3426d556508d9125b8cd9e6c7bb256b34b5b4a32d77647"
+    },
+    {
+      "path": "packages/agent-core/src/providers.ts",
+      "sha256": "5545e56fa5cae6f939afd3fc04166741c8c076356efcaca695458b694f2e08c5"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/provider.ts",
+      "sha256": "d73df27589ab15c2c0aa614ec77bab719b6a4619f4a6060a9f7eeb02d2bfef08"
+    },
+    {
+      "path": "packages/agent-tools/src/workflow-checkpoint-tools.ts",
+      "sha256": "7c910832fd2ff79f15fa8587fa1ed4b3148051e5c7cc25b6070f37c8cd096773"
+    },
+    {
+      "path": "packages/agent-tools/src/workflow-orchestrator-tool.ts",
+      "sha256": "9e2714ee6e0c69d55698c47ee78dcb8a53d15a261eed111f67d2de997723a352"
+    },
+    {
+      "path": "packages/zk-agent-cli/src/commands/workflow.ts",
+      "sha256": "a54230e519e638f1d3d6326c10bfed485dd0f1e546d520aa913306493db6608d"
+    },
+    {
+      "path": "packages/zk-agent-cli/src/sdk.ts",
+      "sha256": "ed89b629913098f09b37512dda0301f37856212ae68a1ba9651e62752d9c2faa"
+    },
+    {
+      "path": "packages/agent-core/tests/workflow-execution-binding.test.ts",
+      "sha256": "907143e23644fa1ec32828202be9856831906f129196bfbf0082c91d32fcb784"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/tests/payment-execution-binding.test.ts",
+      "sha256": "b451d143b891ff7d0a233e1bd6e1dd23df9670abe537b13f39b791ec8a0cd12b"
+    },
+    {
+      "path": "packages/agent-tools/tests/workflow-execution-binding.test.ts",
+      "sha256": "d53c0976d955cf47dfff639e828dc7db734ae190372640442cc03ef0f94db265"
+    },
+    {
+      "path": "packages/agent-tools/tests/workflow-execution-process.test.ts",
+      "sha256": "f4b132366841e54d969c27c4c37430160769206c62a359d2b8d39fa80bd78605"
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/workflow-execution.test.ts",
+      "sha256": "aa708439467a2f9f42c43b481d9bb2a27810c814eb87082a414796d3aa816941"
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/workflow-reconcile.test.ts",
+      "sha256": "f7165a58f91dffcec80b1e96acb95c1681b12c32cb577554b35fb2bbe57482c1"
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/sdk-exports.test.ts",
+      "sha256": "7cdaae741294f1a9850475a54e5b0d173650bdb1293086cfb6bf67f5bd7d8e2c"
+    },
+    {
+      "path": "packages/agent-tools/evals/workflow-fixture.mjs",
+      "sha256": "d42c98626efa377f4eb0df3dc278a4534736440bc7b656448cb2465cfe4bc951"
+    },
+    {
+      "path": "packages/zk-agent-cli/scripts/release-check.mjs",
+      "sha256": "3008786496a77fa0c9753417c630025a6163daf5a5e2603889b33f7c7fa49a32"
+    }
+  ],
+  "constraints": {
+    "newRequestSchemaVersion": 2,
+    "v1Migration": false,
+    "v1BindingBackfill": false,
+    "existingV1PreparedReservedBroadcastPreserved": true,
+    "profileVerificationEnabled": false,
+    "paymentVerificationEnabled": false,
+    "automaticRecoveryEnabled": false,
+    "resubmissionAllowed": false,
+    "liveRpcUsed": false,
+    "signingUsed": false,
+    "realAssetsUsed": false,
+    "paidModelsUsed": false
+  },
+  "limitations": [
+    "Binding is an immutable declaration, not deployed-code identity, cryptographic authorization or proof of a provider submitting the declared transaction.",
+    "Custom execution-store adapters remain trusted implementations; the capability marker and interface do not prove their semantics. No database or distributed adapter was validated.",
+    "Only the default provider descriptor declares known encoding. Missing custom descriptor or profile stays unspecified/null, not sed-lite verification.",
+    "V1 is not upgraded or backfilled. Old v1 local-reader version guards were source-reviewed; no installed historical binary interoperability test was performed.",
+    "Local macOS process/write-fault tests are not hardware power-loss, Windows, shared-filesystem or hostile-local-process validation.",
+    "No confirmation/unlock/recovery/resend, token-log/net-asset verification, finality policy or real host/model evaluation was enabled."
+  ],
+  "checks": [
+    {
+      "id": "B001",
+      "test": "new allocation declares v2 provenance without inventing a pre-approval binding",
+      "status": "pass"
+    },
+    {
+      "id": "B002",
+      "test": "v2 cannot omit its binding or be prepared as v1; provenance bytes stay unchanged",
+      "status": "pass"
+    },
+    {
+      "id": "B003",
+      "test": "v2 public binding is durably submitting under lock before access, with no arbitrary fields persisted",
+      "status": "pass"
+    },
+    {
+      "id": "B004",
+      "test": "binding is captured before the first adapter await, not from a moving caller object",
+      "status": "pass"
+    },
+    {
+      "id": "B005",
+      "test": "prepared v2 cannot change accountKind; unchanged binding can continue after a pre-submit write failure",
+      "status": "pass"
+    },
+    {
+      "id": "B006",
+      "test": "prepared v2 cannot change profile; unchanged binding can continue after a pre-submit write failure",
+      "status": "pass"
+    },
+    {
+      "id": "B007",
+      "test": "prepared v2 cannot change executionAddress; unchanged binding can continue after a pre-submit write failure",
+      "status": "pass"
+    },
+    {
+      "id": "B008",
+      "test": "prepared v2 cannot change encoding; unchanged binding can continue after a pre-submit write failure",
+      "status": "pass"
+    },
+    {
+      "id": "B009",
+      "test": "malformed v2 binding 1 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B010",
+      "test": "malformed v2 binding 2 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B011",
+      "test": "malformed v2 binding 3 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B012",
+      "test": "malformed v2 binding 4 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B013",
+      "test": "malformed v2 binding 5 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B014",
+      "test": "malformed v2 binding 6 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B015",
+      "test": "malformed v2 binding 7 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B016",
+      "test": "malformed v2 binding 8 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B017",
+      "test": "malformed v2 binding 9 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B018",
+      "test": "malformed v2 binding 10 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B019",
+      "test": "malformed v2 binding 11 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B020",
+      "test": "malformed v2 binding 12 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B021",
+      "test": "malformed v2 binding 13 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B022",
+      "test": "malformed v2 binding 14 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B023",
+      "test": "malformed v2 binding 15 is rejected before any journal or submit",
+      "status": "pass"
+    },
+    {
+      "id": "B024",
+      "test": "old v1 native reserved keeps its version and existing submission behavior",
+      "status": "pass"
+    },
+    {
+      "id": "B025",
+      "test": "old v1 native prepared keeps its version and existing submission behavior",
+      "status": "pass"
+    },
+    {
+      "id": "B026",
+      "test": "old v1 token reserved keeps its version and existing submission behavior",
+      "status": "pass"
+    },
+    {
+      "id": "B027",
+      "test": "old v1 token prepared keeps its version and existing submission behavior",
+      "status": "pass"
+    },
+    {
+      "id": "B028",
+      "test": "mixed/unknown request v1 and journal v2 never submit or migrate",
+      "status": "pass"
+    },
+    {
+      "id": "B029",
+      "test": "mixed/unknown request v2 and journal v1 never submit or migrate",
+      "status": "pass"
+    },
+    {
+      "id": "B030",
+      "test": "mixed/unknown request v3 and journal v2 never submit or migrate",
+      "status": "pass"
+    },
+    {
+      "id": "B031",
+      "test": "mixed/unknown request v2 and journal v3 never submit or migrate",
+      "status": "pass"
+    },
+    {
+      "id": "B032",
+      "test": "v1 journal cannot add/drop execution to masquerade as another revision",
+      "status": "pass"
+    },
+    {
+      "id": "B033",
+      "test": "v1 submitting is still an irreversible submission barrier",
+      "status": "pass"
+    },
+    {
+      "id": "B034",
+      "test": "v1 submitted is still an irreversible submission barrier",
+      "status": "pass"
+    },
+    {
+      "id": "B035",
+      "test": "v1 unknown is still an irreversible submission barrier",
+      "status": "pass"
+    },
+    {
+      "id": "B036",
+      "test": "v2 journal cannot add/drop execution to masquerade as another revision",
+      "status": "pass"
+    },
+    {
+      "id": "B037",
+      "test": "v2 submitting is still an irreversible submission barrier",
+      "status": "pass"
+    },
+    {
+      "id": "B038",
+      "test": "v2 submitted is still an irreversible submission barrier",
+      "status": "pass"
+    },
+    {
+      "id": "B039",
+      "test": "v2 unknown is still an irreversible submission barrier",
+      "status": "pass"
+    },
+    {
+      "id": "B040",
+      "test": "adapter negotiation preserves old v1 continuation but forbids silent v2 allocation/downgrade",
+      "status": "pass"
+    },
+    {
+      "id": "B041",
+      "test": "v1 inspect/reconcile remain read-only without wallet/checkpoint or state upgrade",
+      "status": "pass"
+    },
+    {
+      "id": "B042",
+      "test": "v2 inspect/reconcile remain read-only without wallet/checkpoint or state upgrade",
+      "status": "pass"
+    },
+    {
+      "id": "B043",
+      "test": "v2 stored extra binding fields are corruption, not silently stripped and rewritten",
+      "status": "pass"
+    },
+    {
+      "id": "B044",
+      "test": "workflowRunByCheckpointTool binds new v2 native using the actual resolved AA address before submission",
+      "status": "pass"
+    },
+    {
+      "id": "B045",
+      "test": "workflowAutoTool binds new v2 native using the actual resolved AA address before submission",
+      "status": "pass"
+    },
+    {
+      "id": "B046",
+      "test": "workflowOrchestratorTool binds new v2 native using the actual resolved AA address before submission",
+      "status": "pass"
+    },
+    {
+      "id": "B047",
+      "test": "workflowPayTool binds new v2 native using the actual resolved AA address before submission",
+      "status": "pass"
+    },
+    {
+      "id": "B048",
+      "test": "workflowRunByCheckpointTool binds new v2 token using the actual resolved AA address before submission",
+      "status": "pass"
+    },
+    {
+      "id": "B049",
+      "test": "workflowAutoTool binds new v2 token using the actual resolved AA address before submission",
+      "status": "pass"
+    },
+    {
+      "id": "B050",
+      "test": "workflowOrchestratorTool binds new v2 token using the actual resolved AA address before submission",
+      "status": "pass"
+    },
+    {
+      "id": "B051",
+      "test": "custom provider without a descriptor records unknown profile/encoding instead of claiming sed-lite",
+      "status": "pass"
+    },
+    {
+      "id": "B052",
+      "test": "inconsistent provider/approval declaration sender cannot be bound or submitted",
+      "status": "pass"
+    },
+    {
+      "id": "B053",
+      "test": "inconsistent provider/approval declaration accountKind cannot be bound or submitted",
+      "status": "pass"
+    },
+    {
+      "id": "B054",
+      "test": "inconsistent provider/approval declaration profile cannot be bound or submitted",
+      "status": "pass"
+    },
+    {
+      "id": "B055",
+      "test": "inconsistent provider/approval declaration approval-kind cannot be bound or submitted",
+      "status": "pass"
+    },
+    {
+      "id": "B056",
+      "test": "inconsistent provider/approval declaration malformed-encoding cannot be bound or submitted",
+      "status": "pass"
+    },
+    {
+      "id": "B057",
+      "test": "inconsistent provider/approval declaration missing-descriptor-result cannot be bound or submitted",
+      "status": "pass"
+    },
+    {
+      "id": "B058",
+      "test": "inconsistent provider/approval declaration inspection-kind cannot be bound or submitted",
+      "status": "pass"
+    },
+    {
+      "id": "B059",
+      "test": "inconsistent provider/approval declaration inspection-chain cannot be bound or submitted",
+      "status": "pass"
+    },
+    {
+      "id": "B060",
+      "test": "execution/profile binding is resolved from the post-sync wallet, not the pre-sync metadata",
+      "status": "pass"
+    },
+    {
+      "id": "B061",
+      "test": "mutation after action preparation cannot change the captured submission wallet or goal",
+      "status": "pass"
+    },
+    {
+      "id": "B062",
+      "test": "shared wrapper preserves v1 native reserved broadcasting without binding/backfill",
+      "status": "pass"
+    },
+    {
+      "id": "B063",
+      "test": "shared wrapper preserves v1 native prepared broadcasting without binding/backfill",
+      "status": "pass"
+    },
+    {
+      "id": "B064",
+      "test": "shared wrapper preserves v1 token reserved broadcasting without binding/backfill",
+      "status": "pass"
+    },
+    {
+      "id": "B065",
+      "test": "shared wrapper preserves v1 token prepared broadcasting without binding/backfill",
+      "status": "pass"
+    },
+    {
+      "id": "B066",
+      "test": "v1 keeps its existing sender mismatch refusal instead of silently adopting new AA semantics",
+      "status": "pass"
+    },
+    {
+      "id": "B067",
+      "test": "startWorkflowCheckpointTool refuses new-request allocation through an old adapter before readiness/storage side effects",
+      "status": "pass"
+    },
+    {
+      "id": "B068",
+      "test": "workflowAutoTool refuses new-request allocation through an old adapter before readiness/storage side effects",
+      "status": "pass"
+    },
+    {
+      "id": "B069",
+      "test": "workflowPayTool refuses new-request allocation through an old adapter before readiness/storage side effects",
+      "status": "pass"
+    },
+    {
+      "id": "B070",
+      "test": "v2-capable adapter cannot omit inspected revision to downgrade execution",
+      "status": "pass"
+    },
+    {
+      "id": "B071",
+      "test": "v2-capable adapter stripping execution cannot make the local journal fall back to v1",
+      "status": "pass"
+    },
+    {
+      "id": "B072",
+      "test": "two actual payment-wrapper processes contend on the same journal before mock submission",
+      "status": "pass"
+    },
+    {
+      "id": "B073",
+      "test": "SIGKILL at actual wrapper prepared boundary never permits blind resubmission",
+      "status": "pass"
+    },
+    {
+      "id": "B074",
+      "test": "SIGKILL at actual wrapper submitting boundary never permits blind resubmission",
+      "status": "pass"
+    },
+    {
+      "id": "B075",
+      "test": "SIGKILL at actual wrapper accepted boundary never permits blind resubmission",
+      "status": "pass"
+    },
+    {
+      "id": "B076",
+      "test": "SIGKILL at actual wrapper submitted boundary never permits blind resubmission",
+      "status": "pass"
+    },
+    {
+      "id": "B077",
+      "test": "send-native descriptor uses the same resolved AA sender and explicit profile without provider access",
+      "status": "pass"
+    },
+    {
+      "id": "B078",
+      "test": "send-token descriptor uses the same resolved AA sender and explicit profile without provider access",
+      "status": "pass"
+    },
+    {
+      "id": "B079",
+      "test": "native empty-data self target stays native-direct; token self target records the manual self-call path",
+      "status": "pass"
+    },
+    {
+      "id": "B080",
+      "test": "missing/other profile metadata is never relabeled sed-lite and does not claim deployed verification",
+      "status": "pass"
+    },
+    {
+      "id": "B081",
+      "test": "eoa descriptor cannot be interpreted as native smart-account execution",
+      "status": "pass"
+    },
+    {
+      "id": "B082",
+      "test": "session-key descriptor cannot be interpreted as native smart-account execution",
+      "status": "pass"
+    },
+    {
+      "id": "B083",
+      "test": "sdk exports expose the standard tool catalog and recommended sequence",
+      "status": "pass"
+    },
+    {
+      "id": "B084",
+      "test": "sdk runZkAgentTool normalizes unknown-tool errors",
+      "status": "pass"
+    },
+    {
+      "id": "B085",
+      "test": "sdk re-exports can build an MCP server on top of an injected tool context",
+      "status": "pass"
+    },
+    {
+      "id": "B086",
+      "test": "sdk exports the explicit local execution-store factory and default context capability",
+      "status": "pass"
+    },
+    {
+      "id": "B087",
+      "test": "sdk exports the shared read-only reconciler and catalogs its standard tool",
+      "status": "pass"
+    },
+    {
+      "id": "B088",
+      "test": "CLI run shares the submission barrier after accepted-then-timeout",
+      "status": "pass"
+    },
+    {
+      "id": "B089",
+      "test": "CLI resume shares the submission barrier after accepted-then-timeout",
+      "status": "pass"
+    },
+    {
+      "id": "B090",
+      "test": "CLI auto shares the submission barrier after accepted-then-timeout",
+      "status": "pass"
+    },
+    {
+      "id": "B091",
+      "test": "CLI pay shares the submission barrier after accepted-then-timeout",
+      "status": "pass"
+    },
+    {
+      "id": "B092",
+      "test": "CLI top-level-pay shares the submission barrier after accepted-then-timeout",
+      "status": "pass"
+    },
+    {
+      "id": "B093",
+      "test": "CLI pay creates provenance through its real entrypoint and persists submitted before checkpoint output",
+      "status": "pass"
+    },
+    {
+      "id": "B094",
+      "test": "SDK and registered MCP handler share the same journal, not independent safety flags",
+      "status": "pass"
+    },
+    {
+      "id": "B095",
+      "test": "CLI run cannot broadcast a legacy checkpoint lacking provenance",
+      "status": "pass"
+    },
+    {
+      "id": "B096",
+      "test": "CLI resume cannot broadcast a legacy checkpoint lacking provenance",
+      "status": "pass"
+    },
+    {
+      "id": "B097",
+      "test": "CLI auto cannot broadcast a legacy checkpoint lacking provenance",
+      "status": "pass"
+    },
+    {
+      "id": "B098",
+      "test": "CLI pay cannot broadcast a legacy checkpoint lacking provenance",
+      "status": "pass"
+    },
+    {
+      "id": "B099",
+      "test": "CLI top-level-pay cannot broadcast a legacy checkpoint lacking provenance",
+      "status": "pass"
+    },
+    {
+      "id": "B100",
+      "test": "CLI token shortcut executes its original request and refuses a native-intent substitution",
+      "status": "pass"
+    },
+    {
+      "id": "B101",
+      "test": "MCP refuses an unsupported custom adapter without silently falling back to the existing disk journal",
+      "status": "pass"
+    },
+    {
+      "id": "B102",
+      "test": "CLI resume continues trusted v1 reserved without allocating/upgrading v2",
+      "status": "pass"
+    },
+    {
+      "id": "B103",
+      "test": "CLI resume continues trusted v1 prepared without allocating/upgrading v2",
+      "status": "pass"
+    },
+    {
+      "id": "B104",
+      "test": "CLI auto continues trusted v1 reserved without allocating/upgrading v2",
+      "status": "pass"
+    },
+    {
+      "id": "B105",
+      "test": "CLI auto continues trusted v1 prepared without allocating/upgrading v2",
+      "status": "pass"
+    },
+    {
+      "id": "B106",
+      "test": "CLI top-level-pay continues trusted v1 reserved without allocating/upgrading v2",
+      "status": "pass"
+    },
+    {
+      "id": "B107",
+      "test": "CLI top-level-pay continues trusted v1 prepared without allocating/upgrading v2",
+      "status": "pass"
+    },
+    {
+      "id": "B108",
+      "test": "CLI reconcile native works without wallet/checkpoint and performs no local writes",
+      "status": "pass"
+    },
+    {
+      "id": "B109",
+      "test": "CLI reconcile token works without wallet/checkpoint and performs no local writes",
+      "status": "pass"
+    },
+    {
+      "id": "B110",
+      "test": "SDK direct export, standard tool and registered MCP handler share the same read-only observation",
+      "status": "pass"
+    },
+    {
+      "id": "B111",
+      "test": "CLI reconcile reports lookup failures instead of claiming no receipt or changing execution",
+      "status": "pass"
+    },
+    {
+      "id": "B112",
+      "test": "CLI reconcile rejects hash, network, broadcast and unlock overrides before lookup",
+      "status": "pass"
+    }
+  ],
+  "broaderValidation": {
+    "explicitTestTypecheck": {
+      "exitCode": 0,
+      "strict": true,
+      "allowImportingTsExtensions": true,
+      "files": [
+        "packages/agent-core/tests/workflow-execution-binding.test.ts",
+        "packages/provider-zksync-wallet/tests/payment-execution-binding.test.ts",
+        "packages/agent-tools/tests/workflow-execution-binding.test.ts",
+        "packages/zk-agent-cli/tests/workflow-execution.test.ts"
+      ]
+    },
+    "workspace": {
+      "typecheck": true,
+      "tests": {
+        "total": 938,
+        "node": 930,
+        "protocolVitest": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "build": true,
+      "cliHelp": true,
+      "reconcileHelp": true
+    },
+    "releaseGate": {
+      "command": "pnpm validate:release -- --json",
+      "ok": true,
+      "steps": [
+        {
+          "id": "release-script-tests",
+          "title": "Release-script unit tests",
+          "command": "pnpm run test:release-scripts",
+          "ok": true,
+          "durationMs": 1562
+        },
+        {
+          "id": "release-check",
+          "title": "Published package release gate",
+          "command": "pnpm run release:check",
+          "ok": true,
+          "durationMs": 90913
+        },
+        {
+          "id": "agent-tools-tests",
+          "title": "Agent-tools package tests",
+          "command": "pnpm --filter @zk-agent/agent-tools test",
+          "ok": true,
+          "durationMs": 18541
+        },
+        {
+          "id": "cli-tests",
+          "title": "CLI package tests",
+          "command": "pnpm --filter zk-agent-cli test",
+          "ok": true,
+          "durationMs": 97820
+        }
+      ],
+      "skippedStages": 0,
+      "timeoutOrAssertionRelaxed": false,
+      "installedSdkBindingSmoke": "synthetic v2 binding persisted under lock before mock callback; no provider/signing/RPC"
+    },
+    "catalogs": {
+      "v2": {
+        "runs": 2,
+        "passed": 30,
+        "total": 30,
+        "exitCode": 0,
+        "identicalObservations": true
+      },
+      "v1": {
+        "passed": 29,
+        "total": 30,
+        "exitCode": 1,
+        "unmet": [
+          "P05"
+        ]
+      },
+      "observationsMatchPriorBatch": true,
+      "files": [
+        {
+          "path": "docs/evidence/workflow-evaluation/2026-12-22-binding-v2.json",
+          "sha256": "fae20b1eee4b792b4be4327697fb4be74dd87dc5c5152439469f911e76059efe"
+        },
+        {
+          "path": "docs/evidence/workflow-evaluation/2026-12-22-binding-v1.json",
+          "sha256": "24b2b62509ba75793d70f9d02d0dcde22cca6cb3fdfadb4e546642a89a5f3bf1"
+        }
+      ]
+    }
+  }
+}

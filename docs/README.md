@@ -5,6 +5,22 @@ discipline, architecture notes, and historical evidence.
 
 It is not the primary first-run path for ordinary CLI users.
 
+## Next cycle
+
+- [Versioned execution roadmap](./24-next-release-roadmap.md)
+  approved `2.0.0` development target after the replay patch, exit gates and authorization boundaries
+- [Workflow offline evaluation](./25-workflow-evaluation.md)
+  30 versioned submission scenarios; v2 30/30, preserved v1 29/30, not model/chain success
+- [ADR-0001: execution recovery](./adr/0001-workflow-execution-recovery.md)
+  approved single-host journal and protected payment wiring; finality/settlement still pending
+
+- [Protected local workflow submission and 2.0.0 upgrade boundaries](./26-local-execution-store.md)
+  shared runtime validation, cross-process/fault tests, and legacy/adapter boundaries
+- [Offline settlement evidence contract](./27-settlement-evidence-contract.md)
+  test-only evidence model, AA/token/finality limits and production integration gates
+- [sed-lite execution evidence and versioned binding](./28-sed-lite-execution-binding.md)
+  real-SDK offline population, test-only AA interpretation and approved new-request v2 binding
+
 ## Use First
 
 - [README.md](../README.md)
@@ -36,6 +52,9 @@ Only branch off earlier when the question is already narrower:
 
 ## Active Product Docs
 
+- [23-agent-product-audit.md](./23-agent-product-audit.md)
+  December 2026 product assessment, ecosystem compatibility decisions, and
+  measurable agent-task acceptance criteria
 - [10-operator-json-contract.md](./10-operator-json-contract.md)
   machine-readable routing and product contract
 - [15-codex-plugin-onboarding.md](./15-codex-plugin-onboarding.md)

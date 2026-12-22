@@ -86,6 +86,30 @@ import {
 import { createZkAgentMcpServer } from 'zk-agent-cli/mcp';
 ```
 
+## Unreleased 2.0.0 compatibility boundary
+
+Native/token workflow broadcast now requires a trusted new request and execution
+journal. Start with `pay` (preview), keep its request ID, inspect with
+`workflow show --request-id <id>`, then explicitly use
+`workflow resume --request-id <id> --broadcast` only when authorized.
+Legacy requests without provenance and custom storage without an execution-store
+adapter cannot broadcast. Do not retry an uncertain payment under a new ID.
+Low-level send, DeFi and funding are outside this protection; a hash is not confirmation.
+See [implementation and upgrade boundaries](./docs/26-local-execution-store.md).
+For a stored execution hash, `workflow reconcile --request-id <id>` explicitly
+queries a read-only RPC receipt snapshot. It also works without the wallet or
+checkpoint, but never unlocks or changes execution state; missing or reverted
+receipts do not authorize resubmission. SDK/MCP expose `workflowReconcileTool`.
+Receipt inclusion is not finality or verified token settlement.
+The next [settlement evidence contract](./docs/27-settlement-evidence-contract.md) is
+an executable offline design only, not a new verification API or enabled finality policy.
+The [sed-lite execution evidence and binding contract](./docs/28-sed-lite-execution-binding.md)
+keeps its AA interpreter offline. Newly allocated requests now use v2 provenance/journals
+and bind account kind, declared profile, resolved sender and encoding before submission.
+Existing trusted v1 reserved/prepared requests keep their old path without backfill;
+new allocations require a v2-capable adapter. This is not deployed-profile or payment verification.
+Package versions are unchanged; these are workspace changes, not a published release.
+
 ## First Minute
 
 If you only want the shortest public proof, do this and stop at the first
@@ -376,6 +400,16 @@ machine or cannot return directly to the waiting terminal.
 
 ## Read Next
 
+- [Offline workflow evaluation](./docs/25-workflow-evaluation.md): workspace
+  `pnpm eval:workflow` uses the versioned L1 offline catalog; historical reports
+  remain available. Not model task success or onchain confirmation.
+- [Protected local workflow submission](./docs/26-local-execution-store.md): approved
+  single-host native/token workflow journal, legacy/custom-adapter breakages and
+  upgrade instructions on the approved `2.0.0` development line.
+- [Versioned execution roadmap](./docs/24-next-release-roadmap.md): planned
+  `2.0.0` execution reliability after the replay patch; no new release is implied.
+- current product assessment and proposed quality gates:
+  [docs/23-agent-product-audit.md](./docs/23-agent-product-audit.md)
 - full CLI manual:
   [packages/zk-agent-cli/README.md](./packages/zk-agent-cli/README.md)
 - shortest verified CLI/skill path:

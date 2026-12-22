@@ -595,7 +595,7 @@ test('workflow help prints the default workflow path', async () => {
     assert.match(help, /zk-agent defaults/);
     assert.match(help, /When the question becomes broader than one explicit workflow:/);
     assert.match(help, /zk-agent suite/);
-    assert.match(help, /Lower-level one-shot escape hatch:/);
+    assert.match(help, /One-shot preview \(native\/token broadcast requires a stored request\):/);
     assert.match(help, /zk-agent workflow run --wallet main --intent <intent> \[goal flags\]/);
     assert.ok(help.indexOf('pay [options]') < help.indexOf('auto [options]'));
     assert.ok(help.indexOf('pay [options]') < help.indexOf('run [options]'));

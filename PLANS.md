@@ -17,7 +17,7 @@ AI-native zkSync product without losing the current proof path:
 
 - release stage: `stable`
 - current package line: `1.1.0`
-- next product line: `1.2.x`
+- next product line: `2.0.0` development target (approved compatibility changes)
 - default AA path: `sed-lite`
 - immediate strategy: Phase 0 machine-contract hardening is in place; Phase 1
   AI-native distribution is now active through the first MCP stdio entrypoint
@@ -53,6 +53,440 @@ AI-native zkSync product without losing the current proof path:
 - do not expand DeFi breadth before policy and session guardrails exist
 - do not claim a hosted multi-tenant Agent Pay platform before the hosted API,
   audit, and tenant boundary primitives exist
+
+## December 2026 audit prerequisites
+
+The [2026-12-22 product audit](./docs/23-agent-product-audit.md) adds evidence
+and decision gates before expanding the phases below:
+
+1. Local remote credential removal is approved and complete; owner-side token
+   revocation / rotation still needs confirmation.
+2. Record a Legacy Era / ZKsync OS capability ADR before choosing a VM/account
+   migration. Keep the current `sed-lite` implementation unchanged meanwhile.
+3. Establish replayable agent-task and failure-recovery baselines before adding
+   protocol breadth, framework adapters, or hosted platform scope.
+4. Distinguish preview, broadcast, receipt confirmation, and cross-layer
+   completion in acceptance evidence.
+
+The audit adds a packaged legacy MCP stdio regression test. It does not
+approve a migration, authorize transactions, change the stable release, or
+claim that real-model task reliability has already been measured. The phases
+below remain the existing feature backlog, subject to these decision gates.
+
+## Next release execution plan
+
+The [versioned roadmap](./docs/24-next-release-roadmap.md) defines the next
+implementation order: `1.1.1` recorded-checkpoint replay protection, then the
+approved `2.0.0` execution-reliability development target. The original `1.3.0` /
+`1.4.0` compatibility and expansion backlogs need renumbering after this major line. These are planned releases, not published
+versions. The phases below remain backlog, subject to the roadmap exit gates.
+
+## 1.2.0 batch 1: recovery design and executable baseline
+
+Goal: make the remaining recovery and input-contract gaps reproducible before
+changing broadcast persistence or selecting a new storage architecture.
+
+Assumptions and boundaries:
+
+- offline, injected providers, temporary encrypted storage; no real wallet keys, RPCs,
+  live transactions, paid models, publishing, or account migration
+- the previous checkpoint guard and v1 success/error contracts remain intact
+- a proposed ADR is not authorization to migrate storage or change submission
+  semantics; implementation of those architectural changes requires approval
+
+Files and milestones:
+
+1. `docs/adr/0001-workflow-execution-recovery.md`: current dataflow, candidate
+   journal/lock design, states, write ordering, legacy/custom-adapter limits,
+   failure matrix, and the decision requiring owner approval.
+2. `packages/agent-tools/evals/`: 30 versioned scenarios, file-backed mock
+   fixture, actual tool execution, fault injection, fresh-process recovery,
+   strict text/JSON report. Five groups of six; unmet criteria are not passes.
+3. `packages/agent-tools/tests/workflow-evaluation.test.ts`: catalog validation,
+   checker/exit-code tests, full baseline execution and subprocess CLI coverage.
+   Add workspace/package `eval:workflow` scripts without production dependencies.
+4. `docs/25-workflow-evaluation.md` and redacted tracked evidence: exact commands,
+   observed results, L1 limitations, and next implementation priorities. Keep
+   README, docs index, roadmap and PROJECT_STATE aligned.
+
+Validation: smallest evaluator tests first, then agent-tools tests/typecheck,
+workspace typecheck/tests/build, release gate, CLI help, docs links and diff check.
+Run the strict evaluation separately: its exit 1 denotes real unmet product
+criteria, not a harness crash. No automatic baseline updates, expected-failure
+waivers, or claim that 1.2.0 is ready while safety criteria remain unmet.
+
+Observable result: one reproducible report separating pass/unmet/error, with
+mock submission counts and explicit evidence limits; a concrete approval-ready
+recovery ADR, without silently changing financial-path behavior.
+
+Checkpoint (`2026-12-22`): all four batch milestones are implemented. The full
+catalog reports 24 pass / 6 unmet / 0 driver errors (strict exit 1), with identical
+observations across three consecutive runs. Workspace typecheck, 463 tests,
+build, CLI help, all four release-validation steps, and Markdown links (83 files)
+pass. This completes the evaluation/design batch, not the `1.2.0` acceptance gate.
+Next implementation: shared input checks for A04–A06; journal/exclusion integration
+for R03–R05 was at that checkpoint subject to approval of ADR-0001 option B
+(direction subsequently approved; see batch 2).
+
+## 1.2.0 batch 2: input validation and approved local-store foundations
+
+Owner approved ADR-0001 option B on `2026-12-22`: single-host independent
+execution records, request-level cross-process exclusion, safe persistence;
+no database, distributed/shared-filesystem promise, live transaction or release.
+
+Goal: close A04–A06 and implement/test the local persistence protocol before
+routing existing payment entrypoints through it.
+
+Boundaries and compatibility assumptions:
+
+- preserve existing dirty work, package versions, installed dependencies and AGENTS
+- validate the common runtime before provider calls; reject malformed payment
+  inputs and non-boolean execution switches without inventing transaction success
+- keep the new execution-store module internal/experimental; do not silently
+  reject legacy/custom-adapter broadcasts or infer never-submitted from v1 absence
+- foundation tests can prove exclusion/persistence when the new protocol is used;
+  R03–R05 must stay unmet until actual CLI/SDK/MCP submission paths are connected
+- no wallet-key samples or real user storage; temporary storage/network-free mocks
+
+Milestones and affected files:
+
+1. `agent-core` shared workflow validation; core runner, tools/orchestrators and
+   CLI execution paths use the same checks. Add SDK/checkpoint/CLI/MCP regression
+   coverage for mismatched intent, missing/malformed recipient/amount and flags.
+2. Internal local file persistence: exclusive publication and durable replacement;
+   fix encryption-key initialization competition without altering existing keys,
+   encryption format or algorithms. Test IO failure and multi-process startup.
+3. Internal payment execution journal: explicit preparation, immutable action and
+   approval reference, fail-closed lock, prepared/submitting/submitted/unknown,
+   durable write-before-submit, no automatic stale-lock cleanup or resend.
+   Add corrupt-record, action-change, timeout and save-failure tests plus real
+   child-process competition and kill/restart tests. No production wiring yet.
+4. Record a new dated evaluation report without changing the historical baseline
+   or weakening catalog expectations. Update ADR status, README/docs, and state.
+
+Validation: smallest new tests, strict full-catalog evaluation (expected 27 pass /
+3 unmet / 0 driver errors), package tests, workspace typecheck/tests/build,
+packaged release gate, CLI help, Markdown links and diff/secret-pattern checks.
+Observe zero provider calls for invalid payment inputs and no duplicate mock
+acceptance in new protocol tests. Report separately what is not integrated.
+
+Batch 2 checkpoint (`2026-12-22`): the four scoped milestones are implemented.
+Full L1 evaluation is 27 pass / 3 unmet / 0 driver errors, with unchanged catalog
+expectations and three identical runs. Workspace typecheck, all 537 tests (74 new),
+build, CLI help and all four release-validation steps pass. Docs links (84 files),
+fixture syntax and whitespace/credential-pattern review pass. An initial broad
+run was stopped after an existing hosted-recovery smoke harness hung; its focused
+recheck and the serialized broad rerun pass, with no unrelated relay-code edit.
+R03–R05 remain open in production wrappers. Next batch must settle execution
+provenance/legacy/custom-adapter compatibility before journal integration; an
+incompatible API/default-behavior change needs explicit approval and a major
+version decision. This checkpoint does not approve any migration or release.
+
+## 2.0.0 batch 3: protected native/token workflow submission
+
+Owner approved the three compatibility changes on `2026-12-22`: legacy requests
+without trusted execution provenance cannot broadcast; custom storage without an
+execution-store contract cannot broadcast; new native/token workflows share the
+protected boundary across CLI/SDK/MCP. This is a development target, not a version
+bump, release, legacy migration or authorization for real transactions.
+
+Goal: wire the existing journal into actual native/token workflow submissions,
+not only the evaluation fixture. Preview/status remain available. No database,
+network filesystem support, automatic retry/unlock, or production dependency.
+
+Implementation milestones / affected files:
+
+1. Core execution store and checkpoint lifecycle: explicitly reserve new request
+   provenance under exclusion before creating mutable checkpoints; bind the actual
+   approved authority and effective fee selection before the first submission.
+   Never infer provenance from an empty v1 history. Retain the journal independently
+   of checkpoint updates/deletion. Add the bounded execution-store capability.
+2. Core `runWorkflow`, tools context/start/run/orchestrator and CLI workflow:
+   require the capability and request identity for native/token broadcast; resolve
+   approved authority after sync; durably record submitting before the provider
+   call and submitted/unknown before optional checkpoint writes. Reject unsupported
+   adapter/legacy broadcast explicitly, without falling back to default disk.
+   Funding is not covered by the goal journal and must not silently use its claim.
+3. Tests at production wrapper boundaries: legacy/custom refusal, unchanged
+   preview/read-only behavior, action/approval/fee changes, independent contexts
+   and processes, SIGKILL/restart, accepted-then-timeout and checkpoint-save error.
+   Move valid evaluation setup to the real new-request lifecycle; retain the
+   historical 24/30 and 27/30 reports and unchanged safety expectations.
+4. Align ADR, roadmap, README, packaged manual and PROJECT_STATE with actual
+   integration scope, breakages and upgrade instructions. No automatic migration,
+   account changes, version bump, publish, push, paid model call or real signature.
+
+Validation / observable acceptance:
+
+- focused core/tools/CLI checks first; original R03-R05 permit at most one mock
+  acceptance while happy-path broadcasts still accept once (refusing everything
+  is not a pass); strict 30-scenario run must retain its reporting honesty
+- actual process competition and verified SIGKILL at the wrapper submission
+  boundary; IO fault injection; zero real network/transactions
+- workspace typecheck/tests/build, CLI help, packaged release validation, docs
+  links, whitespace and credential-pattern review; broad suites run serially
+- report uncovered low-level send/DeFi/funding and old-version/mixed-writer limits;
+  never claim wallet-wide exactly-once or chain confirmation from a hash
+
+Status: batch-3 implementation and local validation are complete on Node
+`24.14.1` / pnpm `10.30.3`. Broadcast provenance/state is checked before wallet
+readiness or automatic approval, including CLI resume; submission rechecks under
+exclusion. The 56-test focused suite, workspace typecheck, all 587 tests (zero
+failures/cancellations/skips), build, CLI help and all four `validate:release`
+steps pass without skips. Default catalog v2 passed 30/30 in two consecutive runs
+with identical observations. Unchanged catalog v1 reports 29/30 and strict exit 1
+(P05 only); its original criteria also match both historical reports. These are
+L1 mock results, not chain/model success or completion of the full 2.0.0 target.
+The first two batch sections above remain historical checkpoints.
+
+Next bounded milestone: read-only receipt lookup and reconciliation tied to the
+original request/hash, without reopening submission eligibility or clearing locks.
+Live/testnet RPC, real assets and paid host/model evaluation require separate
+approval; no new API fields or provider capabilities are assumed here.
+
+## 2.0.0 batch 4: read-only receipt lookup and reconciliation
+
+Approved continuation: inspect the original protected request/hash without
+clearing locks, updating journal/checkpoint state, signing, or reopening broadcast.
+This batch authorizes local implementation/offline validation only, not live RPC,
+assets, paid models, publishing, dependencies, version bumps, or legacy migration.
+
+Goal and assumptions:
+
+- Use independent execution evidence, not current wallet readiness or mutable
+  checkpoint hashes. A missing hash/receipt never proves no submission occurred.
+- Return a one-shot observation: no-evidence / untrusted-evidence / no-hash /
+  not-found / included-success / included-reverted / inconsistent. Transport or
+  malformed responses are errors, never not-found or successful reconciliation.
+- All observations retain resubmissionAllowed=false, finality=not-assessed and
+  paymentVerified=false. Receipt success is not token settlement verification.
+- Support locked/orphan records without wallet/checkpoint loading or writes.
+  The existing irreversible submitting/submitted/unknown barrier stays unchanged.
+
+Milestones / expected files:
+
+1. `agent-core/src/workflow-reconcile.ts`, `providers.ts`, barrel: define normalized
+   receipt query/snapshot and the shared read-only reconciler. Add an OPTIONAL
+   wallet-provider read capability; preserve existing custom implementations.
+2. `provider-zksync-wallet/src/transaction-receipt.ts` and provider wiring: reuse
+   installed ethers/zksync-ethers JSON-RPC send; verify actual eth_chainId,
+   receipt hash/status/block and current block identity/transaction membership.
+   No receipt waiting loop, signing API, finality claim, new dependency or RPC call
+   during implementation/testing. Validate using stubbed responses.
+3. Tools/SDK/MCP and CLI `workflow reconcile --request-id`: one shared core path,
+   strict request-only schema, no hash/network override, no default-store fallback
+   for custom persistence. Explicitly document that invoking a query with a stored
+   hash performs an RPC read; execution/readiness commands never query implicitly.
+4. Focused offline core/provider/wrapper tests: null and absent hash, receipt success
+   and revert, chain/hash/block mismatch, malformed/transport failures, snapshots
+   changing across calls, locked/orphan/unknown records, no writes and continued
+   replay refusal. Cover actual CLI and registered MCP handlers, schemas/catalogs
+   and installed-package runtime exports. Preserve historical evaluation reports.
+5. Update README, packaged manual, protocol/ADR/roadmap, skills and PROJECT_STATE
+   with actual support and limitations. Finish with serial typecheck/full tests/
+   build/help/release gate, the unchanged v2/v1 catalogs, docs/diff/secret checks.
+
+Observable acceptance: offline native/token receipt snapshots are shared across
+entrypoints; original journal/provenance/checkpoint/lock bytes never change;
+no reconciliation outcome allows another provider submission, including reverted,
+not-found, RPC error or a later inconsistent block observation. No live-chain or
+model success rate is inferred from mock receipts.
+
+Status: core/provider/CLI/SDK/MCP read-only wiring is implemented. Initial focused
+checks passed; the first broad run caught stale registry count/sequence assertions.
+Read-path review also found that missing-key decryption and journal inspection
+could initialize a key/standard directories. Two added tests reproduced those
+side effects before a scoped fix: decrypt now requires the existing key, and
+inspection resolves storage paths without initialization. Encryption format and
+write-time initialization remain unchanged. Expanded focused verification passes
+116 tests, including both reproduced read-side-effect regressions and registry
+checks. Final Node `24.14.1` / pnpm `10.30.3` verification: workspace typecheck,
+all 630 tests (zero failures/cancellations/skips), build, top-level/reconcile help
+and all four `validate:release` steps pass without skips. New batch-4 reports
+preserve both catalogs and all historical files: v2 30/30 twice with identical
+observations matching batch 3; v1 29/30, P05 only, strict exit 1. The original 30
+scenarios are submission regression, not receipt coverage or model/chain success.
+Batch 4 is locally complete; no live RPC, finality/settlement claim or release.
+Next bounded work is finality/asset-settlement semantics and test design, followed
+only with separate approval by live/testnet and paid host/model evaluation.
+
+## 2.0.0 batch 5: executable offline settlement contract
+
+Approved continuation: design finality and asset-settlement semantics with offline
+counterexamples. This is not authorization to enable confirmation/settlement,
+change journal states, clear locks, retry, run live RPCs or paid models, or release.
+
+Goal / assumptions:
+
+- Separate receipt inclusion, original-action/envelope matching, asset evidence,
+  and chain-specific finality. None alone means a verified payment.
+- Current request/action records do not bind account kind / execution encoding;
+  the main EraVM native-AA path must not be inferred to be an EOA from tx.to.
+- Use a test-only reference model, not an exported provider capability or a new
+  production decision path. Current reconcile output remains unchanged.
+- Model direct EOA envelopes and standard ERC20-shaped event evidence only;
+  even exact event/value matches do not establish recipient net balance or finality.
+- RPC finalized markers, head height, elapsed time and L1 execution hash strings
+  alone must not certify finality. Do not select a chain policy or block threshold.
+- Official web lookup currently returns no usable result and direct fetch fails;
+  use the local documentation checkout and installed SDK source as versioned
+  research inputs, not evidence of current network behavior.
+
+Files / milestones:
+
+1. `docs/27-settlement-evidence-contract.md`: evidence ladder, source inventory,
+   account-path limits, candidate finality requirements and integration gates.
+2. `agent-core/tests/fixtures/workflow-settlement-model.ts`: pure, test-only
+   executable spec; exact integers, strict evidence identity, original goal
+   binding, no journal/provider imports at runtime or wallet/file/network access.
+3. `agent-core/tests/workflow-settlement-contract.test.ts`: native/token envelope
+   and event matches, wrong chain/hash/block/sender/recipient/token/amount,
+   calldata/ABI strictness, missing/partial/removed/duplicate logs, zero/self
+   transfers, fee-on-transfer-shaped cases, unsupported AA/unknown routes,
+   marker conflicts/height-only evidence, snapshots disappearing/changing, and
+   frozen-input/deterministic/no-retry checks. Recheck production reconciliation.
+4. Update README, protocol index, roadmap and PROJECT_STATE. Run focused tests,
+   core/workspace checks serially, docs links, diff and scoped secret checks.
+   Preserve existing catalogs and all historical evaluation artifacts.
+
+Observable acceptance: offline fixtures distinguish evidence classes without ever
+returning paymentVerified=true, granting resubmission, or labeling finality as
+verified. The model is not exported, built into runtime, or wired to CLI/SDK/MCP.
+No version/dependency/storage-format changes. Next implementation proposals must
+name missing evidence and decisions instead of silently enabling EOA-only claims
+for the main AA path.
+
+Status: locally complete as an executable DESIGN contract, not production settlement.
+123 focused tests, explicit model/test typecheck and all 209 core tests pass.
+Final serial verification on Node `24.14.1` / pnpm `10.30.3`: workspace typecheck,
+all 753 tests (zero failures/cancellations/skips), build, top-level/reconcile help,
+all four `validate:release` steps without skips, docs links (85 files), evidence
+source digests and diff/scoped credential/local-path checks pass. The model has no
+src import or core build artifact. Existing catalogs/reports remain unchanged;
+no live RPC, real assets/signing, paid model, runtime/storage/API change or release.
+Next: offline native-AA / sed-lite execution evidence and minimal binding design;
+any production integration, format migration or public contract change needs its
+own reviewed decision. Do not equate this model with a completed 2.0.0 payment loop.
+
+## 2.0.0 batch 6: offline sed-lite execution adapter and binding proposal
+
+Approved continuation: validate main-path EraVM native-AA execution evidence
+without enabling settlement or changing the journal/storage/public API. No real
+RPC, signing, assets, paid models, migration, dependency/version changes or release.
+
+Goal and assumptions:
+
+- Interpret known repository sed-lite direct execution, never relabel AA as EOA.
+  Reuse batch-5 identity/inclusion validation without changing its historical model.
+- Require an explicit candidate binding for original request/chain/approval,
+  account kind/profile, resolved execution address and encoding. Old records have
+  no such binding; do not infer/backfill one from a current wallet or receipt.
+- An SDK/RPC envelope is NOT the bootloader Transaction struct. Missing reserved
+  fields must not become zero. Model value/reserved[1]/uint128 semantics but do
+  not enable unexplained nonzero-reserved or indirect/self/batch execution paths.
+- Profile identity is a fixture declaration, not deployed-code verification.
+  All outputs retain profileVerified=false, paymentVerified=false and no retry.
+
+Files / milestones:
+
+1. `provider-zksync-wallet/tests/fixtures/sed-lite-execution-model.ts`: pure
+   candidate adapter; original identity, candidate binding, envelope/struct
+   consistency, exact native/token goal, effective value and unsupported paths.
+2. `provider-zksync-wallet/tests/sed-lite-execution.test.ts`: frozen-input
+   counterexamples; receipt/reorg/unknown/locks; actual installed SDK population
+   with a no-key SmartAccount and deny-all provider stub. No signer call or RPC.
+   Source-digest gate pins the repository Account.sol semantics under review;
+   these tests are not execution in an EraVM or deployed-profile verification.
+3. `docs/28-sed-lite-execution-binding.md`: distinguish fixture fields from real
+   RPC/SDK APIs, propose only the minimal immutable child binding, specify old
+   records/custom adapter limits and the decision required for production work.
+4. Save new evidence without rewriting batch-5 hashes/reports; sync README,
+   protocol/roadmap/index/PROJECT_STATE. Focused tests and explicit test typecheck,
+   then serial workspace checks/build/help/release gate, docs/diff/secret checks.
+
+Observable acceptance: actual SDK-populated native/token envelopes carry the
+resolved account sender/type but cannot alone pass the candidate adapter. Missing
+or contradictory struct/binding, reserved overrides, uint128 overflow and any
+self/batch/outside path do not become confirmed payment or allow another send.
+Production reconcile/journal behavior and the previous 123-test evidence stay intact.
+
+Status: complete within the offline scope. The candidate adapter/proposal, 94
+focused checks and explicit model/test typecheck pass. Wallet tests: 115/115;
+workspace tests: 855/855 (847 Node tests plus 8 protocol Vitest tests), with zero
+failures/cancellations/skips. Workspace typecheck/build/help, docs links (86 files),
+evidence/history digests and scoped diff/credential checks pass.
+
+Release-gate history: the first run passed release-script-tests, release-check
+and agent-tools-tests, but its CLI suite had 3 timeouts (327/330 passed). The three
+affected files then passed serial retesting (15/15), and the unchanged full
+`pnpm validate:release -- --json` rerun passed all four stages, without skip flags
+or timeout/assertion changes. Preserve the initial failure; its root cause is not
+established, so test timing remains a follow-up risk rather than a claimed fix.
+No production/API/storage change has been made. The next production binding/schema
+work requires the explicit compatibility decision in the binding proposal.
+
+## 2.0.0 batch 7: immutable execution binding for new requests
+
+Approved: write a new request/journal schema only for new identities. Keep v1
+inspection/reconciliation and existing prepared/reserved broadcast behavior. No
+migration/backfill, confirmation/finality, unlocking/recovery/resubmission, RPC,
+signing, assets, paid models, dependencies, version bump, publish or Git writes.
+
+Assumptions / compatibility:
+
+- New local request envelopes use v2; action preparation under the existing lock
+  durably binds exactly accountKind/profile/executionAddress/encoding, before any
+  submission. Read v1 without manufacturing execution fields or rewriting it.
+- Expose the stored schema version to orchestration; request and journal revisions
+  must agree. Missing/malformed v2 binding is an error, never a v1 fallback.
+- Explicit adapter capability is required when allocating new v2 requests. Old
+  adapters may continue existing v1 requests; they cannot silently allocate new
+  requests through updated CLI/tools, claim v2 and strip bindings, or fall back
+  to default storage. Old local writers already reject unknown v2 envelopes.
+- The default wallet provider declares its native/token call encoding via a pure
+  descriptor; custom providers without it get encoding=unspecified, not a guessed
+  sed-lite/native-direct claim. Missing profile is null, not default sed-lite.
+  The four fields bind declarations, not deployed code/authorization/payment.
+- For v2 compare inspected sender with the explicit binding and snapshot the
+  submission wallet. Preserve the old wallet-address guard on v1 requests.
+
+Milestones / likely files:
+
+1. core workflow-execution(-store).ts: version checks, strict public-field binding
+   snapshots, adapter negotiation and irreversible persistence; core tests cover
+   v1/v2 mixed records, malformed fields, immutable binding, write faults/replay.
+2. core workflow-run/providers.ts + default wallet provider: pure binding
+   descriptor, post-sync selection, captured submission inputs; tools/CLI new-request
+   allocation uses the v2 capability check. No new CLI flag or receipt semantics.
+3. integration tests: native/token v2 through shared wrappers, differing sender,
+   v1 reserved/prepared continuation, custom adapters, independent processes and
+   fault barriers. Keep historical evaluation catalogs/reports and offline models
+   byte-identical; rerun fixed evaluation criteria into a new evidence artifact.
+4. docs/26 + docs/28 + README/roadmap/state: implemented schema/adapter contract,
+   old/new writer behavior and remaining verification limits.
+
+Validation: smallest core/provider/integration tests and explicit test typecheck,
+then serial workspace typecheck/tests/build, CLI help, unchanged full release gate,
+docs links/diff/credential checks and historical digest verification. No weakened
+assertions/timeouts or skipped release stages. Observable result: a newly
+submitted journal has v2 + immutable execution binding before provider access;
+v1 stays v1 and can execute only when it already could; uncertain/locked requests
+still cannot submit, regardless of record version.
+
+Implementation and docs are in place. Focused checks pass 112/112 (83 new
+checks across core/provider/tools/CLI); explicit test typecheck, workspace source
+typecheck, all 938 workspace tests (930 Node + 8 protocol Vitest), build and help
+pass. Catalog v2 passes 30/30 twice; unchanged v1 remains 29/30 (P05 only, strict
+exit 1), with identical observations to prior reports. The full
+`pnpm validate:release -- --json` command passes all four stages, without skipped
+stages, relaxed timeouts/assertions or a gate rerun this batch. The strengthened
+installed-SDK smoke confirms v2 binding/submitting persistence in the real packed
+artifact using a synthetic callback (no provider/signing/RPC). Docs links (86
+files), diff/credential checks and historical/current source digests pass.
+
+Status: complete within the approved binding/compatibility scope; not production
+settlement, real-chain/model validation or a published release. Existing workspace
+changes, historical catalogs/reports and prior offline models are retained.
 
 ## Execution order
 

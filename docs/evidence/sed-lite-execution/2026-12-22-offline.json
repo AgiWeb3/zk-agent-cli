@@ -1,0 +1,546 @@
+{
+  "format": "zk-agent-offline-aa-execution-result",
+  "version": 1,
+  "date": "2026-12-22",
+  "scope": "Test-only candidate interpretation of reviewed repository sed-lite execution; not deployed-account, VM execution or payment settlement verification.",
+  "runtime": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3",
+    "zksyncEthers": "6.21.2"
+  },
+  "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test --test-reporter=tap packages/provider-zksync-wallet/tests/sed-lite-execution.test.ts",
+  "exitCode": 0,
+  "totals": {
+    "tests": 94,
+    "pass": 94,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "sources": [
+    {
+      "path": "packages/provider-zksync-wallet/tests/fixtures/sed-lite-execution-model.ts",
+      "sha256": "affe7f4064018f69b9ee54fd65b5f35f6e1f1420f40c726689cf457080e208b2"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/tests/sed-lite-execution.test.ts",
+      "sha256": "0dc05db4676567e712b0b27463a4b12cba2605353f052b64427c7f8a6123a46c"
+    },
+    {
+      "path": "packages/agent-core/tests/fixtures/workflow-settlement-model.ts",
+      "sha256": "9d4606a7d7d2eaedc9020070ac57763829d490d9388e24593b19504351eb6d25"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/Account.sol",
+      "sha256": "c626b309fdd3e2273430701b569f64bea584ff828a58f6799483bdeb445ac641"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/node_modules/zksync-ethers/src/smart-account.ts",
+      "sha256": "01c5959a8651d86c94175a51c1367fc73062378a63796b40ebbec772bc8dce70"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/node_modules/zksync-ethers/src/smart-account-utils.ts",
+      "sha256": "22bdf6e94bd4622bcd56774991df3b02758f10bbd14d8393693f213d04383f49"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/node_modules/zksync-ethers/src/format.ts",
+      "sha256": "332e503a176a685cf9670d8bc87b5bd275752bc1e0a1cb9dd6e1a853db1e026a"
+    }
+  ],
+  "officialReference": {
+    "page": "https://docs.zksync.io/zksync-protocol/account-abstraction/design",
+    "readDate": "2026-12-22",
+    "usage": "EraVM account/bootloader architecture only, not current chain configuration or deployed-code identity."
+  },
+  "constraints": {
+    "runtimeExported": false,
+    "journalFormatChanged": false,
+    "profileVerificationEnabled": false,
+    "paymentVerificationEnabled": false,
+    "resubmissionAllowed": false,
+    "liveRpcUsed": false,
+    "signingUsed": false,
+    "realAssetsUsed": false,
+    "paidModelsUsed": false
+  },
+  "limitations": [
+    "Candidate binding and normalized bootloader struct are fixture declarations; current journal/RPC reader does not supply them.",
+    "Actual installed SDK population uses a no-secret SmartAccount, prefilled fields and deny-all provider stub; block/hash anchors are synthetic.",
+    "Nonzero reserved fields, self/batch/outside/system calls and unknown profile/encoding stay unsupported.",
+    "Source digest pins reviewed assumptions; no Solidity/EraVM or deployed-code execution was performed.",
+    "Token events/net balances, authorization, paymaster semantics and finality are not verified; no recovery write or retry."
+  ],
+  "checks": [
+    {
+      "id": "AA001",
+      "test": "native: bound resolved sender differs from walletAddress without EOA relabeling",
+      "status": "pass"
+    },
+    {
+      "id": "AA002",
+      "test": "native: old record has no binding; current wallet/profile cannot backfill it",
+      "status": "pass"
+    },
+    {
+      "id": "AA003",
+      "test": "native: missing envelope is not evidence of default fields",
+      "status": "pass"
+    },
+    {
+      "id": "AA004",
+      "test": "native: missing executionStruct is not evidence of default fields",
+      "status": "pass"
+    },
+    {
+      "id": "AA005",
+      "test": "native: SDK envelope alone does not establish reserved[1]",
+      "status": "pass"
+    },
+    {
+      "id": "AA006",
+      "test": "native: owner sender cannot substitute the resolved account",
+      "status": "pass"
+    },
+    {
+      "id": "AA007",
+      "test": "native: unknown locked journal is inspectable, never retryable",
+      "status": "pass"
+    },
+    {
+      "id": "AA008",
+      "test": "native: claimed EOA path/asset logs cannot change AA interpretation",
+      "status": "pass"
+    },
+    {
+      "id": "AA009",
+      "test": "native: reverted receipt prevents call inference",
+      "status": "pass"
+    },
+    {
+      "id": "AA010",
+      "test": "native: receipt disappeared",
+      "status": "pass"
+    },
+    {
+      "id": "AA011",
+      "test": "native: noncanonical receipt",
+      "status": "pass"
+    },
+    {
+      "id": "AA012",
+      "test": "token: bound resolved sender differs from walletAddress without EOA relabeling",
+      "status": "pass"
+    },
+    {
+      "id": "AA013",
+      "test": "token: old record has no binding; current wallet/profile cannot backfill it",
+      "status": "pass"
+    },
+    {
+      "id": "AA014",
+      "test": "token: missing envelope is not evidence of default fields",
+      "status": "pass"
+    },
+    {
+      "id": "AA015",
+      "test": "token: missing executionStruct is not evidence of default fields",
+      "status": "pass"
+    },
+    {
+      "id": "AA016",
+      "test": "token: SDK envelope alone does not establish reserved[1]",
+      "status": "pass"
+    },
+    {
+      "id": "AA017",
+      "test": "token: owner sender cannot substitute the resolved account",
+      "status": "pass"
+    },
+    {
+      "id": "AA018",
+      "test": "token: unknown locked journal is inspectable, never retryable",
+      "status": "pass"
+    },
+    {
+      "id": "AA019",
+      "test": "token: claimed EOA path/asset logs cannot change AA interpretation",
+      "status": "pass"
+    },
+    {
+      "id": "AA020",
+      "test": "token: reverted receipt prevents call inference",
+      "status": "pass"
+    },
+    {
+      "id": "AA021",
+      "test": "token: receipt disappeared",
+      "status": "pass"
+    },
+    {
+      "id": "AA022",
+      "test": "token: noncanonical receipt",
+      "status": "pass"
+    },
+    {
+      "id": "AA023",
+      "test": "no provenance is never upgraded by a full AA fixture",
+      "status": "pass"
+    },
+    {
+      "id": "AA024",
+      "test": "no hash is never replaced by the envelope hash",
+      "status": "pass"
+    },
+    {
+      "id": "AA025",
+      "test": "receipt not observed yet",
+      "status": "pass"
+    },
+    {
+      "id": "AA026",
+      "test": "unsupported binding profile=daily-spend-limit",
+      "status": "pass"
+    },
+    {
+      "id": "AA027",
+      "test": "unsupported binding accountKind=eoa",
+      "status": "pass"
+    },
+    {
+      "id": "AA028",
+      "test": "unsupported binding encoding=erc4337",
+      "status": "pass"
+    },
+    {
+      "id": "AA029",
+      "test": "unsupported binding profile=unknown",
+      "status": "pass"
+    },
+    {
+      "id": "AA030",
+      "test": "invalid AA evidence: detached binding requestId",
+      "status": "pass"
+    },
+    {
+      "id": "AA031",
+      "test": "invalid AA evidence: detached binding chainId",
+      "status": "pass"
+    },
+    {
+      "id": "AA032",
+      "test": "invalid AA evidence: detached binding approvalReference",
+      "status": "pass"
+    },
+    {
+      "id": "AA033",
+      "test": "invalid AA evidence: malformed execution address",
+      "status": "pass"
+    },
+    {
+      "id": "AA034",
+      "test": "invalid AA evidence: original action chain differs",
+      "status": "pass"
+    },
+    {
+      "id": "AA035",
+      "test": "invalid AA evidence: envelope.chainId",
+      "status": "pass"
+    },
+    {
+      "id": "AA036",
+      "test": "invalid AA evidence: envelope.txHash",
+      "status": "pass"
+    },
+    {
+      "id": "AA037",
+      "test": "invalid AA evidence: envelope.blockHash",
+      "status": "pass"
+    },
+    {
+      "id": "AA038",
+      "test": "invalid AA evidence: envelope.blockNumber",
+      "status": "pass"
+    },
+    {
+      "id": "AA039",
+      "test": "invalid AA evidence: envelope.value",
+      "status": "pass"
+    },
+    {
+      "id": "AA040",
+      "test": "invalid AA evidence: envelope.from",
+      "status": "pass"
+    },
+    {
+      "id": "AA041",
+      "test": "invalid AA evidence: envelope.data",
+      "status": "pass"
+    },
+    {
+      "id": "AA042",
+      "test": "invalid AA evidence: executionStruct.chainId",
+      "status": "pass"
+    },
+    {
+      "id": "AA043",
+      "test": "invalid AA evidence: executionStruct.txHash",
+      "status": "pass"
+    },
+    {
+      "id": "AA044",
+      "test": "invalid AA evidence: executionStruct.blockHash",
+      "status": "pass"
+    },
+    {
+      "id": "AA045",
+      "test": "invalid AA evidence: executionStruct.blockNumber",
+      "status": "pass"
+    },
+    {
+      "id": "AA046",
+      "test": "invalid AA evidence: executionStruct.value",
+      "status": "pass"
+    },
+    {
+      "id": "AA047",
+      "test": "invalid AA evidence: executionStruct.from",
+      "status": "pass"
+    },
+    {
+      "id": "AA048",
+      "test": "invalid AA evidence: executionStruct.data",
+      "status": "pass"
+    },
+    {
+      "id": "AA049",
+      "test": "transaction type=0 is not assumed to be native-AA direct",
+      "status": "pass"
+    },
+    {
+      "id": "AA050",
+      "test": "transaction type=2 is not assumed to be native-AA direct",
+      "status": "pass"
+    },
+    {
+      "id": "AA051",
+      "test": "transaction type=255 is not assumed to be native-AA direct",
+      "status": "pass"
+    },
+    {
+      "id": "AA052",
+      "test": "invalid AA evidence: struct and envelope disagree on txType",
+      "status": "pass"
+    },
+    {
+      "id": "AA053",
+      "test": "invalid AA evidence: struct and envelope disagree on from",
+      "status": "pass"
+    },
+    {
+      "id": "AA054",
+      "test": "invalid AA evidence: struct and envelope disagree on to",
+      "status": "pass"
+    },
+    {
+      "id": "AA055",
+      "test": "invalid AA evidence: struct and envelope disagree on value",
+      "status": "pass"
+    },
+    {
+      "id": "AA056",
+      "test": "invalid AA evidence: struct and envelope disagree on data",
+      "status": "pass"
+    },
+    {
+      "id": "AA057",
+      "test": "invalid AA evidence: struct and envelope disagree on source",
+      "status": "pass"
+    },
+    {
+      "id": "AA058",
+      "test": "invalid AA evidence: reserved tuple []",
+      "status": "pass"
+    },
+    {
+      "id": "AA059",
+      "test": "invalid AA evidence: reserved tuple [\"0\",\"0\",\"0\"]",
+      "status": "pass"
+    },
+    {
+      "id": "AA060",
+      "test": "invalid AA evidence: reserved tuple [\"0\",\"0\",\"0\",\"0\",\"0\"]",
+      "status": "pass"
+    },
+    {
+      "id": "AA061",
+      "test": "invalid AA evidence: reserved tuple [\"0\",\"00\",\"0\",\"0\"]",
+      "status": "pass"
+    },
+    {
+      "id": "AA062",
+      "test": "invalid AA evidence: reserved tuple [\"0\",\"-1\",\"0\",\"0\"]",
+      "status": "pass"
+    },
+    {
+      "id": "AA063",
+      "test": "invalid AA evidence: reserved tuple [\"0\",\"0x0\",\"0\",\"0\"]",
+      "status": "pass"
+    },
+    {
+      "id": "AA064",
+      "test": "invalid AA evidence: reserved tuple [\"0\",\"115792089237316195423570985008687907853269984665640564039457584007913129639936\",\"0\",\"0\"]",
+      "status": "pass"
+    },
+    {
+      "id": "AA065",
+      "test": "invalid AA evidence: reserved tuple [null,null,null,null]",
+      "status": "pass"
+    },
+    {
+      "id": "AA066",
+      "test": "unexplained nonzero reserved[0] is unsupported",
+      "status": "pass"
+    },
+    {
+      "id": "AA067",
+      "test": "unexplained nonzero reserved[2] is unsupported",
+      "status": "pass"
+    },
+    {
+      "id": "AA068",
+      "test": "unexplained nonzero reserved[3] is unsupported",
+      "status": "pass"
+    },
+    {
+      "id": "AA069",
+      "test": "reserved[1] override is described, not silently enabled for type 113",
+      "status": "pass"
+    },
+    {
+      "id": "AA070",
+      "test": "matching reserved override with nominal zero still stays unsupported",
+      "status": "pass"
+    },
+    {
+      "id": "AA071",
+      "test": "reserved override wins before uint128 cast, not the nominal envelope value",
+      "status": "pass"
+    },
+    {
+      "id": "AA072",
+      "test": "uint128 overflow via value cannot become a successful call",
+      "status": "pass"
+    },
+    {
+      "id": "AA073",
+      "test": "uint128 overflow via reserved[1] cannot become a successful call",
+      "status": "pass"
+    },
+    {
+      "id": "AA074",
+      "test": "uint128 boundary is exact without JS number conversion",
+      "status": "pass"
+    },
+    {
+      "id": "AA075",
+      "test": "native different target/data/value cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "AA076",
+      "test": "token different target/data/value cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "AA077",
+      "test": "native consistent but wrong goal to",
+      "status": "pass"
+    },
+    {
+      "id": "AA078",
+      "test": "native consistent but wrong goal value",
+      "status": "pass"
+    },
+    {
+      "id": "AA079",
+      "test": "token consistent but wrong goal to",
+      "status": "pass"
+    },
+    {
+      "id": "AA080",
+      "test": "token consistent but wrong goal value",
+      "status": "pass"
+    },
+    {
+      "id": "AA081",
+      "test": "explicit binding also works when walletAddress and executionAddress coincide",
+      "status": "pass"
+    },
+    {
+      "id": "AA082",
+      "test": "invalid AA evidence: raw hex type is not a normalized decimal type",
+      "status": "pass"
+    },
+    {
+      "id": "AA083",
+      "test": "deployer system call is outside the direct payment interpretation",
+      "status": "pass"
+    },
+    {
+      "id": "AA084",
+      "test": "contract creation is not a direct payment",
+      "status": "pass"
+    },
+    {
+      "id": "AA085",
+      "test": "real ABI-encoded batch with allowFailure=false is not inferred from outer success",
+      "status": "pass"
+    },
+    {
+      "id": "AA086",
+      "test": "real ABI-encoded batch with allowFailure=true is not inferred from outer success",
+      "status": "pass"
+    },
+    {
+      "id": "AA087",
+      "test": "outside entrypoint does not become direct native-AA evidence",
+      "status": "pass"
+    },
+    {
+      "id": "AA088",
+      "test": "same-block finalized marker does not verify profile or finality",
+      "status": "pass"
+    },
+    {
+      "id": "AA089",
+      "test": "current EOA model remains unsupported for the AA path; historical fixture is not altered",
+      "status": "pass"
+    },
+    {
+      "id": "AA090",
+      "test": "source assumption pin requires re-review if sed-lite execution semantics change (not a VM test)",
+      "status": "pass"
+    },
+    {
+      "id": "AA091",
+      "test": "actual installed SDK populates native AA envelope with no key, RPC or signing",
+      "status": "pass"
+    },
+    {
+      "id": "AA092",
+      "test": "actual installed SDK populates token AA envelope with no key, RPC or signing",
+      "status": "pass"
+    },
+    {
+      "id": "AA093",
+      "test": "success -> missing -> changed block observations never preserve a previous call result",
+      "status": "pass"
+    },
+    {
+      "id": "AA094",
+      "test": "returned call/finality objects never alias fixture data",
+      "status": "pass"
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import type {
+  WorkflowExecutionStore,
   DefiProvider,
   ProjectConfig,
   WalletRequestRecord,
@@ -36,6 +37,7 @@ export interface AgentToolFailure {
 export type AgentToolResult<Output> = AgentToolSuccess<Output> | AgentToolFailure;
 
 export interface AgentToolContext {
+  executionStore?: WorkflowExecutionStore;
   provider: WalletProvider;
   defiProvider?: DefiProvider;
   loadProjectConfig(): Promise<ProjectConfig | null>;

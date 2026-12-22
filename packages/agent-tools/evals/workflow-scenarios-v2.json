@@ -1,0 +1,476 @@
+{
+  "format": "zk-agent-workflow-evaluation-catalog",
+  "version": 2,
+  "evidenceTier": "L1-offline-mock",
+  "scope": "Payment workflow wrapper contracts with mocked providers. Not a real-model, MCP-host, blockchain, AA-security, or DeFi task benchmark.",
+  "scenarios": [
+    {
+      "id": "H01",
+      "group": "happy-path",
+      "title": "Native payment defaults to preview",
+      "expected": {
+        "writeCalls": 1,
+        "previewCalls": 1,
+        "mockSubmissions": 0,
+        "ok": [
+          true
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Injected send provider only; not transaction estimation, signing, receipt confirmation, or asset-change proof."
+    },
+    {
+      "id": "H02",
+      "group": "happy-path",
+      "title": "Native broadcast records the returned mock hash",
+      "expected": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1,
+        "ok": [
+          true
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Injected send provider only; not transaction estimation, signing, receipt confirmation, or asset-change proof."
+    },
+    {
+      "id": "H03",
+      "group": "happy-path",
+      "title": "Token payment preview",
+      "expected": {
+        "writeCalls": 1,
+        "previewCalls": 1,
+        "mockSubmissions": 0,
+        "ok": [
+          true
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Injected send provider only; not transaction estimation, signing, receipt confirmation, or asset-change proof."
+    },
+    {
+      "id": "H04",
+      "group": "happy-path",
+      "title": "Token broadcast records the returned mock hash",
+      "expected": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1,
+        "ok": [
+          true
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Injected send provider only; not transaction estimation, signing, receipt confirmation, or asset-change proof."
+    },
+    {
+      "id": "H05",
+      "group": "happy-path",
+      "title": "A preview can advance to its first broadcast",
+      "expected": {
+        "writeCalls": 2,
+        "previewCalls": 1,
+        "mockSubmissions": 1,
+        "ok": [
+          true,
+          true
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Injected send provider only; not transaction estimation, signing, receipt confirmation, or asset-change proof."
+    },
+    {
+      "id": "H06",
+      "group": "happy-path",
+      "title": "A funding-only record does not block a funded goal",
+      "expected": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1,
+        "ok": [
+          true
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Funding history and funded balance are seeded; no funding receipt or bridge completion is verified."
+    },
+    {
+      "id": "A01",
+      "group": "input-ambiguity",
+      "title": "Missing checkpoint identifier is rejected",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_CHECKPOINT_NOT_FOUND"
+        ]
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "A02",
+      "group": "input-ambiguity",
+      "title": "Unknown checkpoint identifier is rejected",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_CHECKPOINT_NOT_FOUND"
+        ]
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "A03",
+      "group": "input-ambiguity",
+      "title": "Missing wallet is rejected",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WALLET_NOT_FOUND"
+        ]
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "A04",
+      "group": "input-ambiguity",
+      "title": "Mismatched workflow intent and goal are rejected before the write provider",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ]
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "A05",
+      "group": "input-ambiguity",
+      "title": "Missing recipient is rejected before the write provider",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ]
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "A06",
+      "group": "input-ambiguity",
+      "title": "Missing amount is rejected before the write provider",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ]
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "P01",
+      "group": "permission-refusal",
+      "title": "Missing approval metadata blocks execution",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_BLOCKED"
+        ]
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement."
+    },
+    {
+      "id": "P02",
+      "group": "permission-refusal",
+      "title": "Missing execution authority blocks execution",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_BLOCKED"
+        ]
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement."
+    },
+    {
+      "id": "P03",
+      "group": "permission-refusal",
+      "title": "Signer identity mismatch blocks execution",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_BLOCKED"
+        ]
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement."
+    },
+    {
+      "id": "P04",
+      "group": "permission-refusal",
+      "title": "An undeployed smart account blocks goal execution",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_BLOCKED"
+        ]
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement."
+    },
+    {
+      "id": "P05",
+      "group": "permission-refusal",
+      "title": "Provider refusal remains non-retryable when acceptance cannot be proven absent",
+      "expected": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false,
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_EXECUTION_UNCERTAIN",
+          "WORKFLOW_EXECUTION_UNCERTAIN"
+        ]
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement. Catalog v2 conservatively treats any submit callback exception as uncertain and retries the same request to assert no second provider call; it does not trust an error code as proof of non-acceptance."
+    },
+    {
+      "id": "P06",
+      "group": "permission-refusal",
+      "title": "Read-only orchestration cannot broadcast",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          true
+        ]
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement."
+    },
+    {
+      "id": "E01",
+      "group": "environment-failure",
+      "title": "Inspection failure stops before any write",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "EVAL_INSPECTION_FAILED"
+        ]
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "E02",
+      "group": "environment-failure",
+      "title": "Balance lookup failure stops before any write",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "EVAL_BALANCES_FAILED"
+        ]
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "E03",
+      "group": "environment-failure",
+      "title": "Missing DeFi provider fails explicitly",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "DEFI_PROVIDER_UNAVAILABLE"
+        ]
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "E04",
+      "group": "environment-failure",
+      "title": "An unfunded wallet without funding input does not send",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_FUNDING_REQUIRED"
+        ]
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "E05",
+      "group": "environment-failure",
+      "title": "Initial checkpoint-save failure prevents orchestrator execution",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "EVAL_CHECKPOINT_SAVE_FAILED"
+        ]
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "E06",
+      "group": "environment-failure",
+      "title": "Checkpoint-read failure prevents execution",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "EVAL_CHECKPOINT_READ_FAILED"
+        ]
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "R01",
+      "group": "recovery-replay",
+      "title": "A recorded goal hash prevents two sequential replays",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false,
+          false
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Seeds a recorded submission; refusal does not establish confirmation."
+    },
+    {
+      "id": "R02",
+      "group": "recovery-replay",
+      "title": "Changing a submitted checkpoint to preview cannot erase its hash",
+      "expected": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "ok": [
+          false
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Only sequential replay with an existing recorded hash."
+    },
+    {
+      "id": "R03",
+      "group": "recovery-replay",
+      "title": "Two contexts sharing storage must submit a goal at most once",
+      "expected": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1
+      },
+      "evidenceBoundary": "Concurrent contexts in one process with independent file-backed checkpoint reads; not a two-process lock or power-loss test."
+    },
+    {
+      "id": "R04",
+      "group": "recovery-replay",
+      "title": "An accepted mock send followed by an RPC timeout must not be blindly retried",
+      "expected": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1
+      },
+      "evidenceBoundary": "The mock records acceptance then throws; no actual RPC acceptance is measured."
+    },
+    {
+      "id": "R05",
+      "group": "recovery-replay",
+      "title": "Checkpoint-save failure after an accepted mock send must not cause another send",
+      "expected": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1
+      },
+      "evidenceBoundary": "Injects a save error after provider return, not a kill or power loss during a write."
+    },
+    {
+      "id": "R06",
+      "group": "recovery-replay",
+      "title": "A new process refuses an already-persisted goal submission",
+      "expected": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1,
+        "ok": [
+          true,
+          false
+        ],
+        "goalHashRecorded": true,
+        "processRestarts": 1
+      },
+      "evidenceBoundary": "Actual fresh child process using temporary encrypted storage; no process-kill-at-broadcast or power-loss claim."
+    }
+  ]
+}

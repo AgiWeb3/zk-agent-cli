@@ -237,11 +237,28 @@ function sampleCheckpoint() {
   };
 }
 
-async function seedWorkflowAwaitLocalState(homeDir) {
+async function createFixtureCheckpoint(homeDir, checkpoint) {
+  // Positive broadcast fixtures must use the real NEW-request entrypoint; do not
+  // retrofit provenance onto an existing legacy checkpoint to make tests pass.
+  const child = spawn(process.execPath, ['--import', 'tsx', fixtureEntry, 'start',
+    '--wallet', checkpoint.walletName, '--request-id', checkpoint.requestId,
+    '--intent', checkpoint.intent, '--to', checkpoint.goal.to, '--amount', checkpoint.goal.amount,
+    ...(checkpoint.broadcast ? ['--broadcast'] : [])], {
+    cwd: packageRoot, env: createCliEnv(homeDir), stdio: ['ignore', 'pipe', 'pipe']
+  });
+  const stdout = collectOutput(child.stdout);
+  const stderr = collectOutput(child.stderr);
+  const exit = await waitForExit(child, WORKFLOW_CLI_TIMEOUT_MS);
+  assert.equal(exit, 0, stderr() || stdout());
+  assert.equal(JSON.parse(stdout()).checkpoint.requestId, checkpoint.requestId);
+}
+
+async function seedWorkflowAwaitLocalState(homeDir, { newRequest = false } = {}) {
   const storage = await loadAgentCoreStorage(homeDir);
   await storage.saveWalletSession(sampleWallet());
   await storage.saveWalletRequest(sampleRequest());
-  await storage.saveWorkflowCheckpoint(sampleCheckpoint());
+  if (newRequest) await createFixtureCheckpoint(homeDir, sampleCheckpoint());
+  else await storage.saveWorkflowCheckpoint(sampleCheckpoint());
   return storage;
 }
 
@@ -719,7 +736,7 @@ test('workflow status can await local approval through commander with injected p
     assert.equal(result.walletApproval.summary.walletRequestId, 'wr-reuse-001');
     assert.equal(result.checkpoint.requestId, 'wf-await-001');
     assert.equal(result.checkpoint.walletRequestId, undefined);
-    assert.match(result.result.recommendedCommand, /zk-agent workflow send-native --wallet main/);
+    assert.match(result.result.recommendedCommand, /zk-agent workflow resume --request-id wf-await-001 --broadcast/);
     assert.deepEqual(result.recommendedCommands, {
       inspectDefaults: 'zk-agent defaults',
       list: 'zk-agent workflow list',
@@ -740,13 +757,15 @@ test('workflow status can await local approval through commander with injected p
   }
 });
 
-test('workflow send-native shortcut executes the same path as workflow run with a fixed intent', async () => {
+test('workflow send-native shortcut broadcasts a NEW stored request with its fixed intent', async () => {
   const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-workflow-send-native-shortcut-'));
 
   try {
     const env = createCliEnv(homeDir);
     const storage = await loadAgentCoreStorage(homeDir);
     await storage.saveWalletSession(sampleWritableWallet());
+    const requestId = 'wf-shortcut-new';
+    await createFixtureCheckpoint(homeDir, { ...sampleCheckpoint(), requestId });
 
     const child = spawn(
       process.execPath,
@@ -755,6 +774,8 @@ test('workflow send-native shortcut executes the same path as workflow run with 
         'tsx',
         fixtureEntry,
         'send-native',
+        '--request-id',
+        requestId,
         '--wallet',
         'main',
         '--to',
@@ -784,14 +805,14 @@ test('workflow send-native shortcut executes the same path as workflow run with 
     assert.deepEqual(result.workflowEntrySummary, {
       entrypoint: 'workflow',
       command: 'send-native',
-      source: 'input',
-      workflowRequestId: null,
+      source: 'checkpoint',
+      workflowRequestId: requestId,
       walletName: 'main',
       intent: 'send-native',
       runtimeStatus: 'goal-executed',
       readyForGoal: true,
       walletApprovalStatus: null,
-      checkpointPersisted: false,
+      checkpointPersisted: true,
       nextAction: null
     });
     assert.equal(result.summary.status, 'goal-executed');
@@ -806,6 +827,11 @@ test('workflow send-native shortcut executes the same path as workflow run with 
     assert.deepEqual(result.recommendedCommands, {
       inspectDefaults: 'zk-agent defaults',
       list: 'zk-agent workflow list',
+      show: `zk-agent workflow show --request-id ${requestId}`,
+      status: `zk-agent workflow status --request-id ${requestId}`,
+      next: `zk-agent workflow next --request-id ${requestId}`,
+      resume: `zk-agent workflow resume --request-id ${requestId}`,
+      delete: `zk-agent workflow delete --request-id ${requestId}`,
       walletStatus: 'zk-agent wallet status --name main'
     });
   } finally {
@@ -1014,7 +1040,7 @@ test('workflow resume can await local approval and continue to goal execution th
 
   try {
     const env = createCliEnv(homeDir);
-    const storage = await seedWorkflowAwaitLocalState(homeDir);
+    const storage = await seedWorkflowAwaitLocalState(homeDir, { newRequest: true });
 
     const port = await getFreePort();
     const child = spawn(
@@ -1092,7 +1118,7 @@ test('workflow auto can await local approval and execute immediately when ready 
 
   try {
     const env = createCliEnv(homeDir);
-    const storage = await seedWorkflowAwaitLocalState(homeDir);
+    const storage = await seedWorkflowAwaitLocalState(homeDir, { newRequest: true });
 
     const port = await getFreePort();
     const child = spawn(
@@ -1213,7 +1239,7 @@ test('workflow next can await local approval through commander and return the go
     });
     assert.equal(result.summary.status, 'ready');
     assert.equal(result.summary.readyForGoal, true);
-    assert.match(result.summary.nextCommand, /zk-agent workflow send-native --wallet main/);
+    assert.match(result.summary.nextCommand, /zk-agent workflow resume --request-id wf-await-001 --broadcast/);
     assert.equal(result.walletApprovalSummary.status, 'approved');
     assert.equal(result.walletApprovalSummary.walletRequestId, 'wr-reuse-001');
     assert.equal(result.walletApproval.summary.status, 'approved');

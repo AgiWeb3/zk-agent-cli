@@ -1,5 +1,8 @@
+import { assertWorkflowBroadcastProvenance, isWorkflowPaymentGoal, requireWorkflowExecutionStore, workflowExecutionRequest, workflowExecutionSchemaVersion, workflowPaymentAction, type WorkflowExecutionStore } from './workflow-execution.js';
 import { AgentError } from './errors.js';
+import { resolveWalletExecutionAddress } from './wallet-session.js';
 import { executeFundAction } from './funding.js';
+import { assertWorkflowExecutionInput } from './workflow-validation.js';
 import type {
   BridgeExecutionResult,
   DefiProvider,
@@ -159,6 +162,7 @@ export interface WorkflowRunGoalResult {
 export type WorkflowRunResult = WorkflowRunFundingResult | WorkflowRunGoalResult;
 
 export interface WorkflowRunInput {
+  requestId?: string;
   wallet: WalletSessionRecord;
   intent: WorkflowIntent;
   broadcast: boolean;
@@ -168,9 +172,10 @@ export interface WorkflowRunInput {
 }
 
 export interface WorkflowRunDeps {
+  executionStore?: WorkflowExecutionStore;
   provider: Pick<
     WalletProvider,
-    'inspectWallet' | 'getBalances' | 'getFundingInfo' | 'sendNative' | 'sendToken' | 'writeContract'
+    'describePaymentExecution' | 'inspectWallet' | 'getBalances' | 'getFundingInfo' | 'sendNative' | 'sendToken' | 'writeContract'
   >;
   defiProvider: Pick<DefiProvider, 'swap' | 'bridge' | 'deposit' | 'withdraw'>;
   syncWallet?: (wallet: WalletSessionRecord) => Promise<{
@@ -318,20 +323,22 @@ function manualBlockingActionIds(plan: WorkflowPlan): string[] {
 
 export function buildWorkflowGoalCommand(
   goal: WorkflowGoalInput,
-  wallet: WalletSessionRecord
+  wallet: WalletSessionRecord,
+  requestId?: string
 ): string | undefined {
+  if (requestId && isWorkflowPaymentGoal(goal)) return `zk-agent workflow resume --request-id ${requestId} --broadcast`;
   const walletName = wallet.walletName;
 
   switch (goal.intent) {
     case 'send-native':
       return appendPaymasterCommandArgs(
-        `zk-agent workflow send-native --wallet ${walletName} --to ${goal.to} --amount ${goal.amount} --broadcast`,
+        `zk-agent workflow start --intent send-native --wallet ${walletName} --to ${goal.to} --amount ${goal.amount}`,
         wallet,
         goal.paymaster
       );
     case 'send-token':
       return appendPaymasterCommandArgs(
-        `zk-agent workflow send-token --wallet ${walletName} --token ${goal.tokenAddress} --amount ${goal.amount} --to ${goal.to} --broadcast`,
+        `zk-agent workflow start --intent send-token --wallet ${walletName} --token ${goal.tokenAddress} --decimals ${goal.decimals} --amount ${goal.amount} --to ${goal.to}`,
         wallet,
         goal.paymaster
       );
@@ -529,6 +536,9 @@ export async function runWorkflow(
   input: WorkflowRunInput,
   deps: WorkflowRunDeps
 ): Promise<WorkflowRunResult> {
+  assertWorkflowExecutionInput(input);
+  input = structuredClone(input);
+  await assertWorkflowBroadcastProvenance(input, deps.executionStore);
   let wallet = input.wallet;
   let sync: WorkflowRunSyncResult | undefined;
   let state = await loadWorkflowRuntimeState(
@@ -585,6 +595,10 @@ export async function runWorkflow(
   }
 
   if (state.plan.steps.some((step) => step.id === 'fund')) {
+    if (input.broadcast && isWorkflowPaymentGoal(input.goal) && input.fund?.amount) {
+      throw new AgentError('WORKFLOW_FUNDING_BROADCAST_UNPROTECTED',
+        'Goal execution protection does not cover funding. Inspect and explicitly dispatch a separate funding action; never retry funding as part of an uncertain goal.');
+    }
     if (!input.fund?.amount) {
       throw new AgentError(
         'WORKFLOW_FUNDING_REQUIRED',
@@ -644,11 +658,46 @@ export async function runWorkflow(
           `Wait until funds arrive on ${state.plan.chain} before retrying the goal action.`
         ]
       ),
-      nextCommand: buildWorkflowGoalCommand(input.goal, wallet) ?? state.plan.goalCommand
+      nextCommand: buildWorkflowGoalCommand(input.goal, wallet, input.requestId) ?? state.plan.goalCommand
     };
   }
 
-  const goal = await executeGoal(wallet, input.broadcast, input.goal, deps);
+  let goal: WorkflowGoalResult;
+  if (input.broadcast && isWorkflowPaymentGoal(input.goal)) {
+    const store = requireWorkflowExecutionStore(deps.executionStore);
+    const evidence = await store.inspect(input.requestId!);
+    if (!evidence || evidence.provenance !== 'new-request') throw new AgentError('WORKFLOW_EXECUTION_PROVENANCE_REQUIRED',
+      'Original request evidence is missing; do not recreate or switch storage to retry.');
+    const version = workflowExecutionSchemaVersion(store, evidence);
+    // Capture post-sync inputs before the adapter awaits its lock or durable writes.
+    const submissionWallet = structuredClone(wallet);
+    const expected = { accountKind: submissionWallet.accountKind,
+      profile: submissionWallet.accountKind === 'eoa' ? null : submissionWallet.smartAccountProfileId ?? null,
+      executionAddress: resolveWalletExecutionAddress(submissionWallet) };
+    const target = input.goal.intent === 'send-native' ? input.goal.to : input.goal.tokenAddress;
+    const execution = version === 2 ? deps.provider.describePaymentExecution
+      ? deps.provider.describePaymentExecution({ wallet: structuredClone(submissionWallet), target, intent: input.goal.intent })
+      : { ...expected, encoding: 'unspecified' } : undefined;
+    if (typeof state.inspection.executionAddress !== 'string' || (version === 1
+      ? state.inspection.executionAddress.toLowerCase() !== submissionWallet.walletAddress.toLowerCase()
+      : state.inspection.accountKind !== expected.accountKind || state.inspection.chainId !== submissionWallet.chainId ||
+        !execution || execution.accountKind !== expected.accountKind || execution.profile !== expected.profile ||
+        typeof execution.executionAddress !== 'string' ||
+        execution.executionAddress.toLowerCase() !== expected.executionAddress.toLowerCase() ||
+        execution.executionAddress.toLowerCase() !== state.inspection.executionAddress.toLowerCase() ||
+        (submissionWallet.sessionPayload?.account?.kind !== undefined &&
+          submissionWallet.sessionPayload.account.kind !== expected.accountKind))) {
+      throw new AgentError('WORKFLOW_EXECUTION_ACTION_MISMATCH', 'Inspected sender or execution declaration differs from the payment wallet/approval.');
+    }
+    const action = workflowPaymentAction(input.requestId!, submissionWallet, input.goal, execution);
+    const submissionGoal = structuredClone(action.goal);
+    goal = await store.execute(
+      workflowExecutionRequest(input.requestId!, submissionWallet, input.goal), action,
+      () => executeGoal(submissionWallet, true, submissionGoal, deps)
+    );
+  } else {
+    goal = await executeGoal(wallet, input.broadcast, input.goal, deps);
+  }
 
   return {
     stage: 'goal-executed',
@@ -668,7 +717,7 @@ export async function runWorkflow(
     ),
     nextCommand:
       !input.broadcast && 'mode' in goal && goal.mode === 'preview'
-        ? buildWorkflowGoalCommand(input.goal, wallet)
+        ? buildWorkflowGoalCommand(input.goal, wallet, input.requestId)
         : undefined
   };
 }

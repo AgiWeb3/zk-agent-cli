@@ -82,11 +82,16 @@ Preview:
 zk-agent workflow pay --wallet main --to <address> --amount <amount>
 ```
 
-Broadcast:
+Broadcast the SAME previously previewed new request (unreleased `2.0.0`):
 
 ```bash
-zk-agent workflow pay --wallet main --to <address> --amount <amount> --broadcast
+zk-agent workflow show --request-id <returned-id>
+zk-agent workflow resume --request-id <returned-id> --broadcast
 ```
+
+Do not create a new pay ID to retry an unknown/submitting payment. Legacy requests
+without provenance cannot broadcast automatically; stale locks need operator
+review, not deletion. A returned hash is submitted, not confirmed.
 
 Sponsored variant:
 
@@ -130,3 +135,15 @@ flagship pay execution still work together.
 - hosted relay / remote approval: [../zk-relay/SKILL.md](../zk-relay/SKILL.md)
 - paymaster readiness: [../zk-paymaster/SKILL.md](../zk-paymaster/SKILL.md)
 - broader DeFi paths: [../zk-defi/SKILL.md](../zk-defi/SKILL.md)
+
+
+### Read-only receipt follow-up (unreleased 2.0.0 development target)
+
+Use `zk-agent workflow reconcile --request-id <original-id>` or MCP/SDK
+`workflowReconcileTool` with only `{ requestId }` for an explicit RPC receipt snapshot
+when the original journal has a hash. This is a network read; obtain operator
+permission before querying a real endpoint. No wallet/checkpoint is required.
+No hash/network override, lock deletion, retry or execution-state update is allowed.
+`no-hash` / `not-found` / `included-reverted` / `inconsistent` never authorize another
+payment; `included-success` is neither finality nor verified token settlement.
+`resubmissionAllowed` stays false. Do not repair missing evidence by creating a new ID.

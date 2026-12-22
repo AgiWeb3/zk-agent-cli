@@ -323,7 +323,7 @@ test('workflow plan uses a symbol-first send-token skeleton with token discovery
 
   assert.equal(plan.status, 'planned');
   assert.equal(plan.readyForGoal, true);
-  assert.match(plan.goalCommand, /zk-agent workflow send-token --wallet main --symbol <symbol>/);
+  assert.match(plan.goalCommand, /zk-agent workflow start --intent send-token --wallet main --symbol <symbol>/);
   assert.doesNotMatch(plan.goalCommand, /--token <address>/);
   assert.ok(
     plan.notes.some((note) => /Discover token symbols on zksync-sepolia with zk-agent tokens --chain zksync-sepolia\./.test(note))

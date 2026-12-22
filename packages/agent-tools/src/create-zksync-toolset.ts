@@ -30,6 +30,7 @@ function resolveDotenvPath(): string | undefined {
 }
 
 export function createZkSyncAgentToolContext(options: {
+  executionStore?: AgentToolContext['executionStore'];
   loadProjectConfig?: AgentToolContext['loadProjectConfig'];
   loadWallet?: AgentToolContext['loadWallet'];
   saveWallet?: AgentToolContext['saveWallet'];
@@ -48,6 +49,7 @@ export function createZkSyncAgentToolContext(options: {
   const provider = new ZkSyncWalletProvider();
   return createAgentToolContext({
     provider,
+    executionStore: options.executionStore,
     defiProvider: new ZkSyncDefiProvider({
       walletWriter: provider
     }),
@@ -67,6 +69,7 @@ export function createZkSyncAgentToolContext(options: {
 }
 
 export function createZkSyncAgentTools(options: {
+  executionStore?: AgentToolContext['executionStore'];
   loadProjectConfig?: AgentToolContext['loadProjectConfig'];
   loadWallet?: AgentToolContext['loadWallet'];
   saveWallet?: AgentToolContext['saveWallet'];

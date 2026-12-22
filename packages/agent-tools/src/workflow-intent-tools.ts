@@ -46,7 +46,7 @@ export type WorkflowWithdrawToolInput = WorkflowActionToolBaseInput &
 export function createWorkflowSendNativeTool(context: AgentToolContext) {
   return createAgentTool<WorkflowSendNativeToolInput, WorkflowRunToolOutput>({
     name: 'workflowSendNativeTool',
-    description: 'Workflow-first wrapper for a native token transfer.',
+    description: 'Preview a native transfer workflow. Broadcast requires a persisted request: use workflowPayTool or startWorkflowCheckpointTool then workflowRunByCheckpointTool.',
     execute: async (input) =>
       executeWorkflowRun(context, {
         walletName: input.walletName,
@@ -67,7 +67,7 @@ export function createWorkflowSendNativeTool(context: AgentToolContext) {
 export function createWorkflowSendTokenTool(context: AgentToolContext) {
   return createAgentTool<WorkflowSendTokenToolInput, WorkflowRunToolOutput>({
     name: 'workflowSendTokenTool',
-    description: 'Workflow-first wrapper for an ERC-20 transfer.',
+    description: 'Preview an ERC-20 transfer workflow. For broadcast create a request with startWorkflowCheckpointTool, then use workflowRunByCheckpointTool.',
     execute: async (input) =>
       executeWorkflowRun(context, {
         walletName: input.walletName,

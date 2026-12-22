@@ -1,0 +1,669 @@
+{
+  "format": "zk-agent-offline-settlement-contract-result",
+  "version": 1,
+  "date": "2026-12-22",
+  "scope": "Executable design / synthetic evidence only; not production settlement, live contracts, finality or model task success.",
+  "runtime": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test --test-reporter=tap packages/agent-core/tests/workflow-settlement-contract.test.ts",
+  "exitCode": 0,
+  "totals": {
+    "tests": 123,
+    "pass": 123,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "sources": [
+    {
+      "path": "packages/agent-core/tests/fixtures/workflow-settlement-model.ts",
+      "sha256": "9d4606a7d7d2eaedc9020070ac57763829d490d9388e24593b19504351eb6d25"
+    },
+    {
+      "path": "packages/agent-core/tests/workflow-settlement-contract.test.ts",
+      "sha256": "c7d85f0d7c22a4c7fb977c71480866639f5f7d2a1370002feab365d61c040d8a"
+    }
+  ],
+  "researchInputs": {
+    "officialDocsLocalCommit": "8a19fbb2c0a23f1973e2ffb5ef008afd744bfa7e",
+    "zksyncEthersInstalled": "6.21.2",
+    "currentOfficialWebVerified": false
+  },
+  "constraints": {
+    "runtimeExported": false,
+    "enabledFinalityPolicy": false,
+    "paymentVerificationEnabled": false,
+    "resubmissionAllowed": false,
+    "liveRpcUsed": false,
+    "realSigningOrBroadcast": false,
+    "paidModelsUsed": false,
+    "journalOrCheckpointWrites": false
+  },
+  "limitations": [
+    "Test-only direct EOA fixture discriminator, not inferred from current journal; main EraVM native-AA path unsupported.",
+    "Canonical receipt/log completeness/RPC marker are fixture declarations, not authenticated chain evidence.",
+    "Exact token event is not net received-balance verification; token behavior and L1/batch policy unverified.",
+    "No durable observation/reorg history, automated recovery or retry authorization.",
+    "Existing 30-scenario v1/v2 catalogs and historical reports are unchanged and are not this test suite."
+  ],
+  "checks": [
+    {
+      "id": "C001",
+      "test": "native envelope and successful receipt are only call evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C002",
+      "test": "exact token envelope/event are only event evidence, not received balance",
+      "status": "pass"
+    },
+    {
+      "id": "C003",
+      "test": "native: no execution evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C004",
+      "test": "native: untrusted legacy evidence is not upgraded",
+      "status": "pass"
+    },
+    {
+      "id": "C005",
+      "test": "native: hash absent despite supplied receipt",
+      "status": "pass"
+    },
+    {
+      "id": "C006",
+      "test": "native: observation absent",
+      "status": "pass"
+    },
+    {
+      "id": "C007",
+      "test": "native: receipt absent",
+      "status": "pass"
+    },
+    {
+      "id": "C008",
+      "test": "native: reverted receipt suppresses asset evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C009",
+      "test": "native: noncanonical receipt suppresses asset/marker evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C010",
+      "test": "native: transaction absent",
+      "status": "pass"
+    },
+    {
+      "id": "C011",
+      "test": "native: transaction not found",
+      "status": "pass"
+    },
+    {
+      "id": "C012",
+      "test": "native: no guessing eravm-native-aa account path from envelope",
+      "status": "pass"
+    },
+    {
+      "id": "C013",
+      "test": "native: no guessing unknown account path from envelope",
+      "status": "pass"
+    },
+    {
+      "id": "C014",
+      "test": "native: no guessing missing account path from envelope",
+      "status": "pass"
+    },
+    {
+      "id": "C015",
+      "test": "native: different from=0xabababababababababababababababababababab cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "C016",
+      "test": "native: different to=0xabababababababababababababababababababab cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "C017",
+      "test": "native: different to=null cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "C018",
+      "test": "native: different value=1 cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "C019",
+      "test": "native: different data=0x01 cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "C020",
+      "test": "native: locked unknown journal remains inspectable but never retryable",
+      "status": "pass"
+    },
+    {
+      "id": "C021",
+      "test": "token: no execution evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C022",
+      "test": "token: untrusted legacy evidence is not upgraded",
+      "status": "pass"
+    },
+    {
+      "id": "C023",
+      "test": "token: hash absent despite supplied receipt",
+      "status": "pass"
+    },
+    {
+      "id": "C024",
+      "test": "token: observation absent",
+      "status": "pass"
+    },
+    {
+      "id": "C025",
+      "test": "token: receipt absent",
+      "status": "pass"
+    },
+    {
+      "id": "C026",
+      "test": "token: reverted receipt suppresses asset evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C027",
+      "test": "token: noncanonical receipt suppresses asset/marker evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C028",
+      "test": "token: transaction absent",
+      "status": "pass"
+    },
+    {
+      "id": "C029",
+      "test": "token: transaction not found",
+      "status": "pass"
+    },
+    {
+      "id": "C030",
+      "test": "token: no guessing eravm-native-aa account path from envelope",
+      "status": "pass"
+    },
+    {
+      "id": "C031",
+      "test": "token: no guessing unknown account path from envelope",
+      "status": "pass"
+    },
+    {
+      "id": "C032",
+      "test": "token: no guessing missing account path from envelope",
+      "status": "pass"
+    },
+    {
+      "id": "C033",
+      "test": "token: different from=0xabababababababababababababababababababab cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "C034",
+      "test": "token: different to=0xabababababababababababababababababababab cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "C035",
+      "test": "token: different to=null cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "C036",
+      "test": "token: different value=1 cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "C037",
+      "test": "token: different data=0x01 cannot match goal",
+      "status": "pass"
+    },
+    {
+      "id": "C038",
+      "test": "token: locked unknown journal remains inspectable but never retryable",
+      "status": "pass"
+    },
+    {
+      "id": "C039",
+      "test": "invalid evidence: bound chainId differs from request",
+      "status": "pass"
+    },
+    {
+      "id": "C040",
+      "test": "invalid evidence: bound requestId differs from request",
+      "status": "pass"
+    },
+    {
+      "id": "C041",
+      "test": "invalid evidence: bound walletName differs from request",
+      "status": "pass"
+    },
+    {
+      "id": "C042",
+      "test": "invalid evidence: bound walletAddress differs from request",
+      "status": "pass"
+    },
+    {
+      "id": "C043",
+      "test": "invalid evidence: replacement lookup ID",
+      "status": "pass"
+    },
+    {
+      "id": "C044",
+      "test": "invalid evidence: extra bytes in stored hash",
+      "status": "pass"
+    },
+    {
+      "id": "C045",
+      "test": "invalid evidence: missing original request",
+      "status": "pass"
+    },
+    {
+      "id": "C046",
+      "test": "invalid evidence: missing original action",
+      "status": "pass"
+    },
+    {
+      "id": "C047",
+      "test": "invalid evidence: changed goal amount",
+      "status": "pass"
+    },
+    {
+      "id": "C048",
+      "test": "invalid evidence: changed token decimals",
+      "status": "pass"
+    },
+    {
+      "id": "C049",
+      "test": "invalid evidence: changed explicitly requested fees",
+      "status": "pass"
+    },
+    {
+      "id": "C050",
+      "test": "effective fees may be completed after reservation",
+      "status": "pass"
+    },
+    {
+      "id": "C051",
+      "test": "invalid evidence: observation.chainId malformed or wrong identity (number:324)",
+      "status": "pass"
+    },
+    {
+      "id": "C052",
+      "test": "invalid evidence: observation.txHash malformed or wrong identity (string:0xefefefefefefefefefefefefefefefefefefef)",
+      "status": "pass"
+    },
+    {
+      "id": "C053",
+      "test": "invalid evidence: transaction.chainId malformed or wrong identity (number:324)",
+      "status": "pass"
+    },
+    {
+      "id": "C054",
+      "test": "invalid evidence: transaction.txHash malformed or wrong identity (string:0xefefefefefefefefefefefefefefefefefefef)",
+      "status": "pass"
+    },
+    {
+      "id": "C055",
+      "test": "invalid evidence: transaction.blockHash malformed or wrong identity (string:0xefefefefefefefefefefefefefefefefefefef)",
+      "status": "pass"
+    },
+    {
+      "id": "C056",
+      "test": "invalid evidence: transaction.blockNumber malformed or wrong identity (string:90071992547409931)",
+      "status": "pass"
+    },
+    {
+      "id": "C057",
+      "test": "invalid evidence: transaction.value malformed or wrong identity (number:1)",
+      "status": "pass"
+    },
+    {
+      "id": "C058",
+      "test": "invalid evidence: transaction.value malformed or wrong identity (string:01)",
+      "status": "pass"
+    },
+    {
+      "id": "C059",
+      "test": "invalid evidence: transaction.value malformed or wrong identity (string:-1)",
+      "status": "pass"
+    },
+    {
+      "id": "C060",
+      "test": "invalid evidence: transaction.value malformed or wrong identity (string:1157920892373161954235709850086879078532)",
+      "status": "pass"
+    },
+    {
+      "id": "C061",
+      "test": "invalid evidence: transaction.data malformed or wrong identity (string:0x0)",
+      "status": "pass"
+    },
+    {
+      "id": "C062",
+      "test": "invalid evidence: transaction.from malformed or wrong identity (string:private-fixture-data)",
+      "status": "pass"
+    },
+    {
+      "id": "C063",
+      "test": "invalid evidence: receipt.txHash",
+      "status": "pass"
+    },
+    {
+      "id": "C064",
+      "test": "invalid evidence: receipt.blockNumber",
+      "status": "pass"
+    },
+    {
+      "id": "C065",
+      "test": "invalid evidence: receipt.blockNumber",
+      "status": "pass"
+    },
+    {
+      "id": "C066",
+      "test": "invalid evidence: receipt.status",
+      "status": "pass"
+    },
+    {
+      "id": "C067",
+      "test": "invalid evidence: receipt.canonical",
+      "status": "pass"
+    },
+    {
+      "id": "C068",
+      "test": "invalid evidence: receipt.blockHash",
+      "status": "pass"
+    },
+    {
+      "id": "C069",
+      "test": "token zero amount is not payment evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C070",
+      "test": "native zero amount is not payment evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C071",
+      "test": "native self-transfer is not net incoming payment",
+      "status": "pass"
+    },
+    {
+      "id": "C072",
+      "test": "token self-transfer is not net incoming payment",
+      "status": "pass"
+    },
+    {
+      "id": "C073",
+      "test": "decimal parsing never rounds above MAX_SAFE_INTEGER",
+      "status": "pass"
+    },
+    {
+      "id": "C074",
+      "test": "token decimals=0 uses exact integers",
+      "status": "pass"
+    },
+    {
+      "id": "C075",
+      "test": "token decimals=255 uses exact integers",
+      "status": "pass"
+    },
+    {
+      "id": "C076",
+      "test": "invalid evidence: invalid precision/syntax/bound: 0.0000001",
+      "status": "pass"
+    },
+    {
+      "id": "C077",
+      "test": "invalid evidence: invalid precision/syntax/bound: 1e6",
+      "status": "pass"
+    },
+    {
+      "id": "C078",
+      "test": "invalid evidence: invalid precision/syntax/bound: -1",
+      "status": "pass"
+    },
+    {
+      "id": "C079",
+      "test": "invalid evidence: invalid precision/syntax/bound: private-fixture-data",
+      "status": "pass"
+    },
+    {
+      "id": "C080",
+      "test": "invalid evidence: invalid precision/syntax/bound: 999999999999999999999999",
+      "status": "pass"
+    },
+    {
+      "id": "C081",
+      "test": "uint256 maximum amount is represented exactly",
+      "status": "pass"
+    },
+    {
+      "id": "C082",
+      "test": "invalid evidence: uint256 overflow",
+      "status": "pass"
+    },
+    {
+      "id": "C083",
+      "test": "token Transfer-like events from another contract are not evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C084",
+      "test": "token event topic must be Transfer",
+      "status": "pass"
+    },
+    {
+      "id": "C085",
+      "test": "wrong event sender",
+      "status": "pass"
+    },
+    {
+      "id": "C086",
+      "test": "wrong event recipient",
+      "status": "pass"
+    },
+    {
+      "id": "C087",
+      "test": "fee-on-transfer-shaped smaller event is not exact payment evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C088",
+      "test": "false-return-shaped fixture: receipt success without Transfer is insufficient",
+      "status": "pass"
+    },
+    {
+      "id": "C089",
+      "test": "exact event plus claimed zero recipient balance delta is still only event evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C090",
+      "test": "token logs absent",
+      "status": "pass"
+    },
+    {
+      "id": "C091",
+      "test": "filtered/partial token logs cannot establish even the single-event criterion",
+      "status": "pass"
+    },
+    {
+      "id": "C092",
+      "test": "extra fee/refund token movement is ambiguous even with exact event",
+      "status": "pass"
+    },
+    {
+      "id": "C093",
+      "test": "unrelated token logs do not substitute for or obscure the expected event",
+      "status": "pass"
+    },
+    {
+      "id": "C094",
+      "test": "invalid evidence: token event data must have exactly one word (2)",
+      "status": "pass"
+    },
+    {
+      "id": "C095",
+      "test": "invalid evidence: token event data must have exactly one word (68)",
+      "status": "pass"
+    },
+    {
+      "id": "C096",
+      "test": "invalid evidence: token event data must have exactly one word (64)",
+      "status": "pass"
+    },
+    {
+      "id": "C097",
+      "test": "invalid evidence: ERC721-shaped Transfer is not ERC20",
+      "status": "pass"
+    },
+    {
+      "id": "C098",
+      "test": "invalid evidence: noncanonical indexed address padding",
+      "status": "pass"
+    },
+    {
+      "id": "C099",
+      "test": "invalid evidence: duplicate log index",
+      "status": "pass"
+    },
+    {
+      "id": "C100",
+      "test": "invalid evidence: token log removed is not from this canonical snapshot",
+      "status": "pass"
+    },
+    {
+      "id": "C101",
+      "test": "invalid evidence: token log txHash is not from this canonical snapshot",
+      "status": "pass"
+    },
+    {
+      "id": "C102",
+      "test": "invalid evidence: token log blockHash is not from this canonical snapshot",
+      "status": "pass"
+    },
+    {
+      "id": "C103",
+      "test": "invalid evidence: token log blockNumber is not from this canonical snapshot",
+      "status": "pass"
+    },
+    {
+      "id": "C104",
+      "test": "invalid evidence: token log logIndex is not from this canonical snapshot",
+      "status": "pass"
+    },
+    {
+      "id": "C105",
+      "test": "token calldata must exactly match original action (selector-only)",
+      "status": "pass"
+    },
+    {
+      "id": "C106",
+      "test": "token calldata must exactly match original action (address-padding)",
+      "status": "pass"
+    },
+    {
+      "id": "C107",
+      "test": "token calldata must exactly match original action (trailing-bytes)",
+      "status": "pass"
+    },
+    {
+      "id": "C108",
+      "test": "token calldata must exactly match original action (wrong-amount)",
+      "status": "pass"
+    },
+    {
+      "id": "C109",
+      "test": "hex case is not transaction/address identity",
+      "status": "pass"
+    },
+    {
+      "id": "C110",
+      "test": "finalized RPC marker same-block alone never establishes finality",
+      "status": "pass"
+    },
+    {
+      "id": "C111",
+      "test": "finalized RPC marker behind alone never establishes finality",
+      "status": "pass"
+    },
+    {
+      "id": "C112",
+      "test": "finalized RPC marker ahead-unlinked alone never establishes finality",
+      "status": "pass"
+    },
+    {
+      "id": "C113",
+      "test": "no default finality policy for chain 300",
+      "status": "pass"
+    },
+    {
+      "id": "C114",
+      "test": "no default finality policy for chain 324",
+      "status": "pass"
+    },
+    {
+      "id": "C115",
+      "test": "no default finality policy for chain 999999",
+      "status": "pass"
+    },
+    {
+      "id": "C116",
+      "test": "conflicting same-height finalized marker is inconsistent",
+      "status": "pass"
+    },
+    {
+      "id": "C117",
+      "test": "finalized marker from another chain is inconsistent",
+      "status": "pass"
+    },
+    {
+      "id": "C118",
+      "test": "invalid evidence: malformed marker",
+      "status": "pass"
+    },
+    {
+      "id": "C119",
+      "test": "extra claimed L1 hashes/status/confirmations/time/overrides confer no authority",
+      "status": "pass"
+    },
+    {
+      "id": "C120",
+      "test": "success -> missing -> changed block -> reverted observations never accumulate finality or retry permission",
+      "status": "pass"
+    },
+    {
+      "id": "C121",
+      "test": "a same-height replacement cannot inherit the old finalized marker",
+      "status": "pass"
+    },
+    {
+      "id": "C122",
+      "test": "model never returns references into evidence",
+      "status": "pass"
+    },
+    {
+      "id": "C123",
+      "test": "production reconciliation remains receipt-only with no writes or model integration",
+      "status": "pass"
+    }
+  ]
+}

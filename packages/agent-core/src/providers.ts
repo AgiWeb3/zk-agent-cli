@@ -1,3 +1,5 @@
+import type { WorkflowPaymentExecutionBinding } from './workflow-execution.js';
+import type { TransactionReceiptObservation, TransactionReceiptQuery } from './workflow-reconcile.js';
 import type {
   AccountKind,
   PaymasterMode,
@@ -719,6 +721,10 @@ export interface SmartAccountDeploymentResult extends SmartAccountDeploymentPlan
 
 export interface WalletProvider {
   readonly name: 'zksync-sso';
+  /** Pure declaration for the bound payment target; no RPC/signing/profile verification. */
+  describePaymentExecution?(input: { wallet: WalletSessionRecord; target: string; intent: 'send-native' | 'send-token' }): WorkflowPaymentExecutionBinding;
+  /** Optional, read-only RPC snapshot; never grants permission to resend. */
+  getTransactionReceipt?(input: TransactionReceiptQuery): Promise<TransactionReceiptObservation>;
   createSessionRequest(input: CreateSessionRequestInput): Promise<CreateSessionRequestResult>;
   importSession(walletName: string, payload: SessionPayload): Promise<WalletSessionRecord>;
   inspectWallet(wallet: WalletSessionRecord): Promise<WalletInspectionResult>;

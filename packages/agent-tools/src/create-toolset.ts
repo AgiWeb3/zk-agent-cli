@@ -1,4 +1,5 @@
 import {
+  createLocalWorkflowExecutionStore,
   deleteWalletRequest,
   deleteWorkflowCheckpoint,
   listWorkflowCheckpointIds,
@@ -73,6 +74,7 @@ import {
   createUpdateWorkflowCheckpointTool
 } from './workflow-checkpoint-tools.js';
 import { createWorkflowRunByCheckpointTool, createWorkflowRunTool } from './workflow-run-tool.js';
+import { createWorkflowReconcileTool } from './workflow-reconcile-tool.js';
 import {
   createWorkflowNextByCheckpointTool,
   createWorkflowNextTool
@@ -90,6 +92,7 @@ async function defaultLoadWallet(walletName: string): Promise<WalletSessionRecor
 
 export function createAgentToolContext(context: {
   provider: AgentToolContext['provider'];
+  executionStore?: AgentToolContext['executionStore'];
   defiProvider?: AgentToolContext['defiProvider'];
   loadProjectConfig?: AgentToolContext['loadProjectConfig'];
   loadWallet?: AgentToolContext['loadWallet'];
@@ -104,7 +107,13 @@ export function createAgentToolContext(context: {
   listWorkflowCheckpointIds?: AgentToolContext['listWorkflowCheckpointIds'];
   deleteWorkflowCheckpoint?: AgentToolContext['deleteWorkflowCheckpoint'];
 }): AgentToolContext {
+  // Custom persistence is not proof of durable cross-process execution. Never
+  // silently mix it with the default disk journal. Callers must opt in explicitly.
+  const customStorage = Boolean(context.loadWallet || context.saveWallet ||
+    context.loadWorkflowCheckpoint || context.saveWorkflowCheckpoint ||
+    context.listWorkflowCheckpointIds || context.deleteWorkflowCheckpoint);
   return {
+    executionStore: context.executionStore ?? (customStorage ? undefined : createLocalWorkflowExecutionStore()),
     provider: context.provider,
     defiProvider: context.defiProvider,
     loadProjectConfig: context.loadProjectConfig || loadProjectConfig,
@@ -151,6 +160,7 @@ export function createStandardAgentTools(context: AgentToolContext) {
     startWorkflowCheckpointTool: createStartWorkflowCheckpointTool(context),
     listWorkflowCheckpointsTool: createListWorkflowCheckpointsTool(context),
     getWorkflowCheckpointTool: createGetWorkflowCheckpointTool(context),
+    workflowReconcileTool: createWorkflowReconcileTool(context),
     updateWorkflowCheckpointTool: createUpdateWorkflowCheckpointTool(context),
     deleteWorkflowCheckpointTool: createDeleteWorkflowCheckpointTool(context),
     workflowStatusByCheckpointTool: createWorkflowStatusByCheckpointTool(context),
@@ -217,6 +227,7 @@ export function listStandardAgentToolNames(): StandardAgentToolName[] {
     'startWorkflowCheckpointTool',
     'listWorkflowCheckpointsTool',
     'getWorkflowCheckpointTool',
+    'workflowReconcileTool',
     'updateWorkflowCheckpointTool',
     'deleteWorkflowCheckpointTool',
     'workflowStatusByCheckpointTool',

@@ -261,7 +261,7 @@ function buildGoalStep(input: {
         goal: 'Broadcast a native token transfer',
         command: appendWalletPaymasterCommandArgs(
           wallet,
-          `zk-agent workflow send-native --wallet ${wallet.walletName} --to <address> --amount <amount> --broadcast`,
+          `zk-agent workflow start --intent send-native --wallet ${wallet.walletName} --to <address> --amount <amount>`,
           input.paymaster
         ),
         notes: []
@@ -271,8 +271,8 @@ function buildGoalStep(input: {
         goal: 'Broadcast an ERC-20 transfer',
         command: appendWalletPaymasterCommandArgs(
           wallet,
-          `zk-agent workflow send-token --wallet ${wallet.walletName} --symbol <symbol> ` +
-            '--amount <amount> --to <address> --broadcast',
+          `zk-agent workflow start --intent send-token --wallet ${wallet.walletName} --symbol <symbol> ` +
+            '--amount <amount> --to <address>',
           input.paymaster
         ),
         notes: buildTokenDiscoveryNotes(wallet.chain)

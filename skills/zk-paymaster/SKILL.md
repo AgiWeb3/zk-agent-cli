@@ -62,6 +62,12 @@ Use `pay` for the public product proof. Drop to `workflow pay` once you are
 already inside workflow checkpoint control or need the exact scoped execution
 shape for debugging.
 
+For protected native/token requests on the unreleased `2.0.0` development line,
+inspect the original request's execution evidence before any retry or mode change.
+An unknown/submitting/submitted request cannot be retried under a new ID or with
+another fee mode. A bound action's approval/fees are immutable; readiness alone is
+not evidence of no earlier submission.
+
 ## Fee-token recovery
 
 ```bash
@@ -85,3 +91,15 @@ pnpm smoke:paymaster-success -- --wallet <name> --execute
 - full operator path: [../SKILL.md](../SKILL.md)
 - discovery/defaults: [../zk-discovery/SKILL.md](../zk-discovery/SKILL.md)
 - flagship AA path: [../zk-aa/SKILL.md](../zk-aa/SKILL.md)
+
+
+### Read-only receipt follow-up (unreleased 2.0.0 development target)
+
+Use `zk-agent workflow reconcile --request-id <original-id>` or MCP/SDK
+`workflowReconcileTool` with only `{ requestId }` for an explicit RPC receipt snapshot
+when the original journal has a hash. This is a network read; obtain operator
+permission before querying a real endpoint. No wallet/checkpoint is required.
+No hash/network override, lock deletion, retry or execution-state update is allowed.
+`no-hash` / `not-found` / `included-reverted` / `inconsistent` never authorize another
+payment; `included-success` is neither finality nor verified token settlement.
+`resubmissionAllowed` stays false. Do not repair missing evidence by creating a new ID.

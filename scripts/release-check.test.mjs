@@ -45,3 +45,14 @@ test('release-check accepts the stable-line PROJECT_STATE focus wording', () => 
 
   assert.match(projectState, projectStateReleaseStageAssessmentPattern);
 });
+
+test('release-check accepts the approved protected-workflow focus but not an empty assessment', () => {
+  const state = `## Snapshot
+- current stable release: \`1.1.0\`
+- next planned product line: \`2.0.0\` development target; package versions unchanged
+- current focus: protected native/token workflow execution and explicit legacy /
+  custom-adapter boundaries, before protocol breadth or hosted platform expansion
+`;
+  assert.match(state, projectStateReleaseStageAssessmentPattern);
+  assert.doesNotMatch(state.replace(/current focus:[\s\S]*/, 'current focus: '), projectStateReleaseStageAssessmentPattern);
+});

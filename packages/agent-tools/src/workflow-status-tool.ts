@@ -103,6 +103,7 @@ export function createWorkflowStatusByCheckpointTool(context: AgentToolContext) 
       const wallet = await requireWalletRecord(context, checkpoint.walletName);
       const result = await inspectWorkflowStatus(
         {
+          requestId: checkpoint.requestId,
           wallet,
           intent: checkpoint.intent,
           goal: checkpoint.goal,

@@ -377,6 +377,12 @@ const STANDARD_AGENT_TOOL_LIST_METADATA: Record<
     group: 'checkpoint',
     cliCommand: 'zk-agent workflow show --request-id <id>'
   },
+  workflowReconcileTool: {
+    group: 'read',
+    cliCommand: 'zk-agent workflow reconcile --request-id <id>',
+    exampleInput: { requestId: EXAMPLE_WORKFLOW_REQUEST_ID },
+    operatorPathStage: 'checkpoint-follow-up'
+  },
   updateWorkflowCheckpointTool: {
     group: 'checkpoint',
     cliCommand: 'zk-agent workflow update --request-id <id> ...'

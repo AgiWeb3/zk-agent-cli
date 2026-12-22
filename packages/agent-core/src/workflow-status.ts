@@ -29,6 +29,7 @@ export interface WorkflowFundingProgress {
 }
 
 export interface WorkflowStatusInput {
+  requestId?: string;
   wallet: WalletSessionRecord;
   intent: WorkflowIntent;
   goal: WorkflowGoalInput;
@@ -241,7 +242,7 @@ export async function inspectWorkflowStatus(
     notes: mergeNotes(notes, fundingProgress?.details.notes),
     recommendedCommand:
       status === 'ready'
-        ? (buildWorkflowGoalCommand(input.goal, input.wallet) ?? plan.goalCommand)
+        ? (buildWorkflowGoalCommand(input.goal, input.wallet, input.requestId) ?? plan.goalCommand)
         : status === 'funding-pending'
           ? (fundingProgress?.nextCommand ?? plan.recommendedCommand)
         : plan.recommendedCommand

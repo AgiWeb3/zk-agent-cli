@@ -478,7 +478,8 @@ test('run-tool --list returns grouped tools with high-frequency entries first', 
   assert.deepEqual(checkpointStage?.toolNames, [
     'workflowStatusByCheckpointTool',
     'workflowNextByCheckpointTool',
-    'workflowRunByCheckpointTool'
+    'workflowRunByCheckpointTool',
+    'workflowReconcileTool'
   ]);
 });
 

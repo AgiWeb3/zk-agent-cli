@@ -20,6 +20,9 @@ import {
   resolveEffectivePaymasterSelection,
   resolvePaymasterRegistryResolution,
   resolveChain,
+  listBuiltinChains,
+  type TransactionReceiptQuery,
+  type TransactionReceiptObservation,
   type CreateSessionRequestInput,
   type CreateSessionRequestResult,
   type FundingInfo,
@@ -36,12 +39,14 @@ import {
   type WalletProvider,
   type WalletSessionRecord,
   resolveLocalExecutionPrivateKey,
+  resolveWalletExecutionAddress,
   type WriteContractInput
 } from '@zk-agent/agent-core';
 import { ethers } from 'ethers';
 import { ContractFactory, ECDSASmartAccount, Provider, Wallet, utils } from 'zksync-ethers';
 
 import { classifyKnownPaymasterValidationFailure } from './paymaster-errors.js';
+import { readTransactionReceipt } from './transaction-receipt.js';
 
 const providers = new Map<string, Provider>();
 const SYSTEM_CONTEXT_ADDRESS = '0x000000000000000000000000000000000000800b';
@@ -208,7 +213,7 @@ function resolveAccountKind(payload: WalletSessionRecord['sessionPayload']): Acc
 }
 
 function resolveExecutionAddress(wallet: WalletSessionRecord): string {
-  return wallet.sessionPayload?.account?.address || wallet.walletAddress;
+  return resolveWalletExecutionAddress(wallet);
 }
 
 function resolveOwnerAddress(wallet: WalletSessionRecord): string | undefined {
@@ -1400,6 +1405,24 @@ async function executeWriteTransaction(
 
 export class ZkSyncWalletProvider implements WalletProvider {
   readonly name = 'zksync-sso';
+
+  describePaymentExecution({ wallet, target, intent }: { wallet: WalletSessionRecord; target: string; intent: 'send-native' | 'send-token' }) {
+    const executionAddress = resolveExecutionAddress(wallet);
+    return { accountKind: wallet.accountKind,
+      profile: wallet.accountKind === 'eoa' ? null : wallet.smartAccountProfileId ?? null,
+      executionAddress,
+      encoding: wallet.accountKind === 'eoa' ? 'eoa-direct-v1' : wallet.accountKind === 'smart-account'
+        ? intent === 'send-token' && target.toLowerCase() === executionAddress.toLowerCase() ? 'eravm-native-self-call-v1' : 'eravm-native-direct-v1'
+        : 'unspecified' };
+  }
+
+  async getTransactionReceipt(input: TransactionReceiptQuery): Promise<TransactionReceiptObservation> {
+    const query = { ...input };
+    const chain = listBuiltinChains().find((item) => item.chainId === query.chainId);
+    if (!chain) throw new AgentError('WORKFLOW_RECEIPT_CHAIN_UNSUPPORTED',
+      'No configured read-only receipt provider exists for the original network.');
+    return readTransactionReceipt(query, getProvider(chain.key));
+  }
 
   async createSessionRequest(
     input: CreateSessionRequestInput

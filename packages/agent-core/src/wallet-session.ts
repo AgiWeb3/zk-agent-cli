@@ -4,6 +4,11 @@ import { deriveEthereumAddressFromPrivateKey } from '@zk-agent/agent-session-pro
 
 import type { LocalExecutionAuthorityRecord, WalletSessionRecord } from './providers.js';
 
+/** Same public sender resolution used by default zkSync inspection/transaction construction. */
+export function resolveWalletExecutionAddress(wallet: WalletSessionRecord): string {
+  return wallet.sessionPayload?.account?.address || wallet.walletAddress;
+}
+
 function isHexPrivateKey(value: string): boolean {
   return /^0x[a-fA-F0-9]{64}$/.test(value);
 }

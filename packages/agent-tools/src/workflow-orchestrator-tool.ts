@@ -5,8 +5,15 @@ import {
   applyWorkflowCheckpointUpdate,
   applyWorkflowRunToCheckpoint,
   applyWorkflowStatusToCheckpoint,
+  assertWorkflowBooleanOptions,
+  assertWorkflowBroadcastProvenance,
+  assertWorkflowCheckpointExecutable,
+  assertWorkflowExecutionInput,
   createWorkflowCheckpointRecord,
   inspectWorkflowStatus,
+  isWorkflowPaymentGoal,
+  requireWorkflowExecutionStore,
+  workflowExecutionRequest,
   runWorkflow,
   type WorkflowCheckpointRecord,
   type WorkflowCheckpointUpdateInput,
@@ -220,6 +227,7 @@ async function resolveWorkflowOrchestratorInput(
   input: WorkflowOrchestratorToolInput,
   toolName: string
 ): Promise<ResolvedWorkflowOrchestratorInput> {
+  assertWorkflowBooleanOptions(input);
   const requestedId = input.requestId?.trim();
   const existingCheckpoint = requestedId
     ? await context.loadWorkflowCheckpoint(requestedId)
@@ -246,6 +254,7 @@ async function resolveWorkflowOrchestratorInput(
       checkpoint = applyWorkflowCheckpointUpdate(existingCheckpoint, overrides);
     }
 
+    assertWorkflowExecutionInput(checkpoint);
     return {
       source: 'checkpoint',
       walletName: wallet.walletName,
@@ -275,6 +284,7 @@ async function resolveWorkflowOrchestratorInput(
   }
 
   requireWorkflowIntentAndGoal(input, toolName);
+  assertWorkflowExecutionInput(input);
 
   const wallet = await requireWalletRecord(context, input.walletName);
   const persistCheckpoint = Boolean(input.createCheckpoint);
@@ -404,9 +414,24 @@ export async function executeWorkflowOrchestratorTool(
   name: 'workflowAutoTool' | 'workflowOrchestratorTool' | 'workflowPayTool'
 ): Promise<WorkflowOrchestratorToolOutput> {
   const resolved = await resolveWorkflowOrchestratorInput(context, input, name);
+  if (input.executeWhenReady && resolved.checkpoint) {
+    assertWorkflowCheckpointExecutable(resolved.checkpoint);
+  }
+  if (isWorkflowPaymentGoal(resolved.goal)) {
+    if (input.executeWhenReady && resolved.broadcast) {
+      requireWorkflowExecutionStore(context.executionStore);
+      if (!resolved.requestId) throw new AgentError('WORKFLOW_EXECUTION_REQUEST_REQUIRED',
+        'Create a persisted workflow request before native/token broadcast; reuse its ID for follow-up.');
+    }
+    if (resolved.source === 'input' && resolved.requestId && context.executionStore) {
+      await requireWorkflowExecutionStore(context.executionStore, true).createRequest(workflowExecutionRequest(resolved.requestId, resolved.wallet, resolved.goal));
+    }
+  }
+  if (input.executeWhenReady) await assertWorkflowBroadcastProvenance(resolved, context.executionStore);
   let wallet = resolved.wallet;
   let status = await inspectWorkflowStatus(
     {
+      requestId: resolved.requestId,
       wallet,
       intent: resolved.intent,
       goal: resolved.goal,
@@ -449,6 +474,7 @@ export async function executeWorkflowOrchestratorTool(
       wallet = await requireWalletRecord(context, resolved.walletName);
       status = await inspectWorkflowStatus(
         {
+          requestId: resolved.requestId,
           wallet,
           intent: resolved.intent,
           goal: resolved.goal,
@@ -488,6 +514,7 @@ export async function executeWorkflowOrchestratorTool(
 
     run = await runWorkflow(
       {
+        requestId: resolved.requestId,
         wallet,
         intent: resolved.intent,
         broadcast: resolved.broadcast,
@@ -496,6 +523,7 @@ export async function executeWorkflowOrchestratorTool(
         goal: resolved.goal
       },
       {
+        executionStore: context.executionStore,
         provider: context.provider,
         defiProvider: context.defiProvider,
         syncWallet: async (currentWallet) => {

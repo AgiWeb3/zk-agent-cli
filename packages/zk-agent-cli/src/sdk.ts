@@ -52,3 +52,14 @@ export {
   serveZkAgentMcpServer,
   type CreateZkAgentMcpServerOptions
 };
+
+export {
+  createLocalWorkflowExecutionStore,
+  reconcileWorkflowExecution,
+  type WorkflowReconciliation,
+  type TransactionReceiptQuery,
+  type TransactionReceiptObservation,
+  type WorkflowExecutionStore,
+  type WorkflowExecutionInspection,
+  type WorkflowPaymentExecutionBinding
+} from '@zk-agent/agent-core';

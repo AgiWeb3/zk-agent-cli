@@ -4,6 +4,8 @@ import test from 'node:test';
 import {
   buildZkAgentRecommendedSequence,
   createZkAgentMcpServer,
+  createLocalWorkflowExecutionStore,
+  reconcileWorkflowExecution,
   createZkAgentToolContext,
   listZkAgentTools,
   runZkAgentTool
@@ -44,4 +46,21 @@ test('sdk re-exports can build an MCP server on top of an injected tool context'
 
   assert.equal(server._registeredTools.workflowPayTool.enabled, true);
   assert.equal(server._registeredTools.zkAgentRecommendedSequence.enabled, true);
+});
+
+test('sdk exports the explicit local execution-store factory and default context capability', () => {
+  const local = createLocalWorkflowExecutionStore();
+  const context = createZkAgentToolContext();
+  assert.equal(local.requestSchemaVersion, 2);
+  assert.equal(context.executionStore?.requestSchemaVersion, 2);
+  for (const method of ['createRequest', 'assertRequest', 'inspect', 'execute'] as const) {
+    assert.equal(typeof local[method], 'function');
+    assert.equal(typeof context.executionStore?.[method], 'function');
+  }
+});
+
+test('sdk exports the shared read-only reconciler and catalogs its standard tool', () => {
+  assert.equal(typeof reconcileWorkflowExecution, 'function');
+  const context = createZkAgentToolContext();
+  assert.equal(listZkAgentTools(context).some((entry) => entry.name === 'workflowReconcileTool'), true);
 });

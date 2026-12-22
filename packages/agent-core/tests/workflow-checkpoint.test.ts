@@ -7,10 +7,13 @@ import test from 'node:test';
 
 import { deriveEthereumAddressFromPrivateKey } from '@zk-agent/agent-session-protocol';
 
+import { AgentError } from '../src/errors.ts';
 import type { WalletSessionRecord } from '../src/providers.ts';
 import * as storage from '../src/storage.ts';
 import {
+  applyWorkflowCheckpointUpdate,
   applyWorkflowRunToCheckpoint,
+  assertWorkflowCheckpointExecutable,
   createWorkflowCheckpointRecord
 } from '../src/workflow-checkpoint.ts';
 import { deriveStableWalletId } from '../src/wallet-session.ts';
@@ -356,4 +359,58 @@ test('workflow checkpoint captures funding tracking after a dispatched funding b
   });
   assert.equal(updated.lastKnownStatus, 'funding-pending');
   assert.equal(updated.lastRun?.fundingKind, 'deposit');
+});
+
+for (const evidence of [
+  { mode: 'broadcast' as const, txHash: '0x' + 'aa'.repeat(32) },
+  { mode: 'broadcast' as const },
+  { txHash: '0x' + 'aa'.repeat(32) },
+  { mode: 'preview' as const, txHash: '0x' + 'aa'.repeat(32) }
+]) {
+  test(`checkpoint replay guard rejects recorded goal submission ${JSON.stringify(evidence)}`, () => {
+    const checkpoint = createWorkflowCheckpointRecord({
+      requestId: 'wf-submitted',
+      walletName: sampleWallet.walletName,
+      intent: 'send-native',
+      broadcast: true,
+      goal: { intent: 'send-native', to: sampleWallet.walletAddress, amount: '0.1' }
+    });
+    checkpoint.lastRun = {
+      stage: 'goal-executed',
+      executedAt: checkpoint.createdAt,
+      ...evidence
+    };
+    // Updating execution preferences must not provide a way to forget a submission.
+    const updated = applyWorkflowCheckpointUpdate(checkpoint, { broadcast: false, autoSync: true });
+    assert.throws(() => assertWorkflowCheckpointExecutable(updated), (error: unknown) => {
+      assert.ok(error instanceof AgentError);
+      assert.equal(error.code, 'WORKFLOW_GOAL_ALREADY_SUBMITTED');
+      assert.equal(error.details?.requestId, checkpoint.requestId);
+      assert.equal(error.details?.txHash, checkpoint.lastRun?.txHash);
+      return true;
+    });
+  });
+}
+
+test('checkpoint replay guard permits fresh, previewed, and funding-dispatched goals', () => {
+  const checkpoint = createWorkflowCheckpointRecord({
+    requestId: 'wf-not-submitted',
+    walletName: sampleWallet.walletName,
+    intent: 'send-native',
+    goal: { intent: 'send-native', to: sampleWallet.walletAddress, amount: '0.1' }
+  });
+  assert.doesNotThrow(() => assertWorkflowCheckpointExecutable(checkpoint));
+  checkpoint.lastRun = {
+    stage: 'goal-executed',
+    executedAt: checkpoint.createdAt,
+    mode: 'preview'
+  };
+  assert.doesNotThrow(() => assertWorkflowCheckpointExecutable(checkpoint));
+  checkpoint.lastRun = {
+    stage: 'funding-dispatched',
+    executedAt: checkpoint.createdAt,
+    mode: 'broadcast',
+    fundingTxHash: '0x' + 'bb'.repeat(32)
+  };
+  assert.doesNotThrow(() => assertWorkflowCheckpointExecutable(checkpoint));
 });

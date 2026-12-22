@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { syncLocalDirectory, writeLocalFileDurably } from './local-file-persistence.js';
+
 import type { ProjectConfig, WalletRequestRecord, WalletSessionRecord } from './providers.js';
 import { migrateWalletSessionRecord } from './wallet-session.js';
 import type { WorkflowCheckpointRecord } from './workflow-checkpoint.js';
@@ -72,13 +74,18 @@ function storagePath(...segments: string[]): string {
   return path.join(ensureStorageDir(false), ...segments);
 }
 
-function getEncryptionKey(): Buffer {
-  const storageDirectory = ensureStorageDir();
+function getEncryptionKey(create = true): Buffer {
+  const storageDirectory = ensureStorageDir(create);
   const encryptionKeyFile = path.join(storageDirectory, '.encryption-key');
-  if (fs.existsSync(encryptionKeyFile)) return fs.readFileSync(encryptionKeyFile);
-
-  const key = randomBytes(32);
-  fs.writeFileSync(encryptionKeyFile, key, { mode: 0o600 });
+  if (create && !fs.existsSync(encryptionKeyFile)) {
+    // Publish a fully flushed candidate exclusively; never overwrite another
+    // process's key, and never expose an empty/partially written key file.
+    // Legacy storage does not require directory-fsync support. The durable
+    // journal writer below separately flushes the key's parent before use.
+    writeLocalFileDurably(encryptionKeyFile, randomBytes(32), { exclusive: true, flushDirectory: false });
+  }
+  const key = fs.readFileSync(encryptionKeyFile);
+  if (key.length !== 32) throw new Error('Stored encryption key has an invalid length; refusing to replace it.');
   return key;
 }
 
@@ -98,7 +105,8 @@ function encrypt(plaintext: string): CipherData {
 }
 
 function decrypt(cipherData: CipherData): string {
-  const key = getEncryptionKey();
+  // Reads must fail on a missing key, never initialize storage or replace evidence.
+  const key = getEncryptionKey(false);
   const decipher = createDecipheriv(
     'aes-256-gcm',
     key,
@@ -128,8 +136,8 @@ function readEncryptedJson<T>(filePath: string): T {
   return JSON.parse(decrypt(cipherData)) as T;
 }
 
-export function storageDir(): string {
-  return ensureStorageDir();
+export function storageDir(create = true): string {
+  return ensureStorageDir(create);
 }
 
 function ensureStorageCollectionDir(collectionName: string): string {
@@ -150,6 +158,23 @@ export async function saveEncryptedStorageRecord<T>(
 ): Promise<void> {
   const collectionDirectory = ensureStorageCollectionDir(collectionName);
   writeEncryptedJson(path.join(collectionDirectory, `${recordId}.json`), value);
+}
+
+/** @internal Local execution-journal persistence, not a transactional adapter API. */
+export async function writeEncryptedStorageRecordDurably<T>(
+  collectionName: string,
+  recordId: string,
+  value: T,
+  exclusive = false
+): Promise<boolean> {
+  if (![collectionName, recordId].every((part) => /^[A-Za-z0-9][A-Za-z0-9_.-]{0,159}$/.test(part))) {
+    throw new Error('Invalid durable storage record identifier.');
+  }
+  const directory = ensureStorageCollectionDir(collectionName);
+  const encrypted = JSON.stringify(encrypt(JSON.stringify(value)), null, 2);
+  // Persist initial key/collection directory entries before publishing a journal.
+  syncLocalDirectory(ensureStorageDir());
+  return writeLocalFileDurably(path.join(directory, `${recordId}.json`), encrypted, { exclusive });
 }
 
 export async function loadEncryptedStorageRecord<T>(

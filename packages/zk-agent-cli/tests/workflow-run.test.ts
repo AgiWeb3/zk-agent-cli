@@ -487,7 +487,7 @@ test('workflow run dispatches funding first and does not immediately execute the
   assert.equal(result.stage, 'funding-dispatched');
   assert.equal(depositCalls, 1);
   assert.equal(sendNativeCalls, 0);
-  assert.match(result.nextCommand, /zk-agent workflow send-native --wallet main/);
+  assert.match(result.nextCommand, /zk-agent workflow start --intent send-native --wallet main/);
   assert.ok(result.notes.some((note) => /A separate funding step was dispatched/.test(note)));
 });
 

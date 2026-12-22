@@ -10,6 +10,7 @@ export * from './workflow-checkpoint-tools.js';
 export * from './workflow-status-tool.js';
 export * from './workflow-next-tool.js';
 export * from './workflow-run-tool.js';
+export * from './workflow-reconcile-tool.js';
 export * from './workflow-intent-tools.js';
 export * from './swap-preview-tool.js';
 export * from './bridge-preview-tool.js';
@@ -39,3 +40,13 @@ export * from './wallet-lifecycle-tools.js';
 export * from './create-toolset.js';
 export * from './create-zksync-toolset.js';
 export * from './run-standard-tool.js';
+
+export {
+  createLocalWorkflowExecutionStore,
+  reconcileWorkflowExecution,
+  type WorkflowReconciliation,
+  type TransactionReceiptQuery,
+  type TransactionReceiptObservation,
+  type WorkflowExecutionStore,
+  type WorkflowExecutionInspection
+} from '@zk-agent/agent-core';

@@ -3007,6 +3007,7 @@ test('standard tool registry lists stable tool names and descriptions', async ()
     'startWorkflowCheckpointTool',
     'listWorkflowCheckpointsTool',
     'getWorkflowCheckpointTool',
+    'workflowReconcileTool',
     'updateWorkflowCheckpointTool',
     'deleteWorkflowCheckpointTool',
     'workflowStatusByCheckpointTool',
@@ -3043,7 +3044,7 @@ test('standard tool registry lists stable tool names and descriptions', async ()
   ]);
 
   const listed = listStandardAgentTools(context);
-  assert.equal(listed.length, 58);
+  assert.equal(listed.length, 59);
   assert.equal(listed[0]?.name, 'topLevelNextTool');
   assert.equal(listed[0]?.group, 'entrypoint');
   assert.equal(listed[1]?.name, 'workflowPayTool');
@@ -3274,7 +3275,7 @@ test('runStandardAgentTool dispatches by name and normalizes unknown tool errors
     );
     assert.equal(
       (workflowRun.data as { recommendedCommands: { nextAction?: string } }).recommendedCommands.nextAction,
-      'zk-agent workflow send-native --wallet main --to 0x3333333333333333333333333333333333333333 --amount 0.1 --broadcast'
+      'zk-agent workflow start --intent send-native --wallet main --to 0x3333333333333333333333333333333333333333 --amount 0.1'
     );
   }
 

@@ -11,6 +11,7 @@
     "test": "pnpm -r --if-present run test",
     "zk-agent": "node --import tsx packages/zk-agent-cli/src/index.ts",
     "zksync-agent": "node --import tsx packages/zk-agent-cli/src/index.ts",
+    "eval:workflow": "pnpm --silent --filter @zk-agent/agent-tools eval:workflow --",
     "tool:list": "pnpm --filter @zk-agent/agent-tools tool:run -- --list",
     "tool:run": "pnpm --filter @zk-agent/agent-tools tool:run --",
     "smoke:readonly": "pnpm --filter @zk-agent/agent-tools smoke:readonly --",

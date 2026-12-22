@@ -15,3 +15,6 @@ export * from './local-token-metadata.js';
 export * from './token-directory.js';
 export * from './session-policy-presets.js';
 export * from './wallet-session.js';
+export * from './workflow-validation.js';
+export * from './workflow-execution.js';
+export * from './workflow-reconcile.js';

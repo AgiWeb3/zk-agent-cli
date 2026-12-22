@@ -162,6 +162,16 @@ zk-agent start
 
 `zk-agent pay` is the public shortcut for the flagship send path. The scoped
 form remains `zk-agent workflow pay`.
+
+Unreleased `2.0.0` workflow safety boundary: `pay` previews and returns a request
+ID. Preserve it; inspect `workflow show --request-id <id>`, then explicitly use
+`workflow resume --request-id <id> --broadcast` only when authorized. Native/token
+workflow broadcast requires trusted new-request provenance. Legacy v1 without it
+and custom storage without an execution-store adapter are refused, not migrated.
+`unknown`, `submitting` or a stale lock means stop and reconcile; never delete the
+lock/checkpoint, change roots or create a fresh pay ID to retry. Low-level send,
+DeFi and funding are outside this goal protection. Readiness is not confirmation.
+
 `zk-agent submit` is the public shortcut for the compact Agent Pay ingress
 path. The scoped form remains `zk-agent payment submit`.
 `zk-agent handoff --request-id <id>` is the public shortcut for the
@@ -465,3 +475,15 @@ zk-agent suite --help
 - paymaster readiness: [zk-paymaster/SKILL.md](./zk-paymaster/SKILL.md)
 - hosted relay / remote approval: [zk-relay/SKILL.md](./zk-relay/SKILL.md)
 - broader DeFi paths: [zk-defi/SKILL.md](./zk-defi/SKILL.md)
+
+
+### Read-only receipt follow-up (unreleased 2.0.0 development target)
+
+Use `zk-agent workflow reconcile --request-id <original-id>` or MCP/SDK
+`workflowReconcileTool` with only `{ requestId }` for an explicit RPC receipt snapshot
+when the original journal has a hash. This is a network read; obtain operator
+permission before querying a real endpoint. No wallet/checkpoint is required.
+No hash/network override, lock deletion, retry or execution-state update is allowed.
+`no-hash` / `not-found` / `included-reverted` / `inconsistent` never authorize another
+payment; `included-success` is neither finality nor verified token settlement.
+`resubmissionAllowed` stays false. Do not repair missing evidence by creating a new ID.

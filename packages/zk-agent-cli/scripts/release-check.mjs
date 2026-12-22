@@ -41,7 +41,7 @@ export const plansReleaseStageGatePattern =
   /## Current baseline[\s\S]*stable-line minimum machine gate[\s\S]*## Default restart checks[\s\S]*`pnpm validate:release`[\s\S]*`pnpm validate:rc`/;
 
 export const projectStateReleaseStageAssessmentPattern =
-  /## Snapshot[\s\S]*current stable release: `[^`]+`[\s\S]*next planned product line: `[^`]+`[\s\S]*current focus: move from `1\.0\.1` shell tightening into machine-contract[\s\S]*AI-native distribution[\s\S]*guardrailed DeFi[\s\S]*(?:early )?Agent Pay[\s\S]*platform primitives/;
+  /## Snapshot[\s\S]*current stable release: `[^`]+`[\s\S]*next planned product line: `[^`]+`[\s\S]*current focus: (?:move from `1\.0\.1` shell tightening into machine-contract[\s\S]*AI-native distribution[\s\S]*guardrailed DeFi[\s\S]*(?:early )?Agent Pay[\s\S]*platform primitives|protected native\/token workflow execution and explicit legacy \/[\s\S]*custom-adapter boundaries, before protocol breadth or hosted platform expansion)/;
 
 const hostedPreviewFourProofPathsPattern =
   /The four public proof paths today are:[\s\S]*flagship pay:[\s\S]*default ready-wallet zkSync-native send path[\s\S]*Agent Pay:[\s\S]*local request capture plus follow-up surfaces[\s\S]*hosted Agent Pay preview:[\s\S]*published and served behind one operator-controlled URL(?:[\s\S]*validated against that same public export contract)?[\s\S]*hosted approval recovery:[\s\S]*remote-browser session recovery[\s\S]*single-host relay baseline/;
@@ -1224,7 +1224,7 @@ function assertWorkflowHelpContract(helpOutput) {
     'Discovery / token recovery before the workflow can continue: zk-agent assets --wallet main zk-agent tokens --wallet main --owned zk-agent tokens --chain zksync-sepolia zk-agent resolve-token --chain zksync-sepolia --symbol USDC',
     'Approval-based paymaster fee-token recovery: zk-agent tokens --chain zksync-sepolia --role paymaster-fee-token zk-agent resolve-token --chain zksync-sepolia --symbol <symbol> --role paymaster-fee-token zk-agent defaults',
     'When the question becomes broader than one explicit workflow: zk-agent suite',
-    'Lower-level one-shot escape hatch: zk-agent workflow run --wallet main --intent <intent> [goal flags]'
+    'One-shot preview (native/token broadcast requires a stored request): zk-agent workflow run --wallet main --intent <intent> [goal flags]'
   ];
 
   for (const snippet of requiredSnippets) {
@@ -3138,17 +3138,49 @@ function runInstalledSdkImportSmoke(projectRoot, homeDir) {
     "import {",
     "  buildZkAgentRecommendedSequence,",
     "  createZkAgentToolContext,",
+    "  createLocalWorkflowExecutionStore,",
+    "  reconcileWorkflowExecution,",
     "  listZkAgentTools,",
     "  runZkAgentTool",
     "} from 'zk-agent-cli';",
     "import { createZkAgentMcpServer } from 'zk-agent-cli/mcp';",
     'const context = createZkAgentToolContext();',
+    'const localStore = createLocalWorkflowExecutionStore();',
+    // Entirely synthetic SDK/storage smoke: no wallet, signer, provider or RPC.
+    "const bindingRequest = { requestId: 'installed-binding-smoke', walletName: 'offline-only',",
+    "  walletAddress: '0x1111111111111111111111111111111111111111', chainId: 300,",
+    "  goal: { intent: 'send-native', to: '0x2222222222222222222222222222222222222222', amount: '0.001' } };",
+    "const binding = { accountKind: 'smart-account', profile: 'sed-lite',",
+    "  executionAddress: bindingRequest.walletAddress, encoding: 'eravm-native-direct-v1' };",
+    'await localStore.createRequest(bindingRequest);',
+    'let submittingBinding;',
+    "await localStore.execute(bindingRequest, { ...bindingRequest, phase: 'goal',",
+    "  approvalReference: 'installed-offline-approval:v1', execution: binding }, async () => {",
+    '  submittingBinding = await localStore.inspect(bindingRequest.requestId);',
+    "  return { txHash: '0x' + 'aa'.repeat(32) };",
+    '});',
+    'const boundExecution = await localStore.inspect(bindingRequest.requestId);',
+    "const reconciliation = await reconcileWorkflowExecution({ requestId: 'installed-reconcile-no-evidence' }, { executionStore: localStore });",
+    "const receiptTool = await runZkAgentTool('workflowReconcileTool', { requestId: 'installed-reconcile-no-evidence' }, context);",
     'const tools = listZkAgentTools(context);',
     'const recommendedSequence = buildZkAgentRecommendedSequence(context);',
     "const unknownTool = await runZkAgentTool('notARealTool', {}, context);",
     'const server = createZkAgentMcpServer({ context });',
     'console.log(JSON.stringify({',
     '  ok: true,',
+    "  hasExecutionStore: typeof context.executionStore?.execute === 'function',",
+    "  hasLocalStoreFactory: typeof localStore.createRequest === 'function' && typeof localStore.inspect === 'function',",
+    '  requestSchemaVersion: localStore.requestSchemaVersion,',
+    '  boundSchemaVersion: boundExecution.schemaVersion,',
+    '  boundExecutionState: boundExecution.state,',
+    '  executionBinding: boundExecution.action.execution,',
+    '  submittingState: submittingBinding.state,',
+    '  submittingLocked: submittingBinding.locked,',
+    '  submittingBinding: submittingBinding.action.execution,',
+    '  reconciliationOutcome: reconciliation.outcome,',
+    '  resubmissionAllowed: reconciliation.resubmissionAllowed,',
+    "  receiptToolOutcome: receiptTool.ok ? receiptTool.data.outcome : null,",
+    "  hasReconcileTool: Boolean(server._registeredTools?.workflowReconcileTool),",
     '  toolCount: tools.length,',
     '  recommendedSequenceCount: recommendedSequence.length,',
     "  unknownToolCode: unknownTool.ok ? null : unknownTool.error.code,",
@@ -3991,6 +4023,20 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
     assert.equal(sdkImportPayload.recommendedSequenceCount > 0, true);
     assert.equal(sdkImportPayload.unknownToolCode, 'UNKNOWN_TOOL');
     assert.equal(sdkImportPayload.hasWorkflowPayTool, true);
+    assert.equal(sdkImportPayload.hasExecutionStore, true);
+    assert.equal(sdkImportPayload.hasLocalStoreFactory, true);
+    assert.equal(sdkImportPayload.requestSchemaVersion, 2);
+    assert.equal(sdkImportPayload.boundSchemaVersion, 2);
+    assert.equal(sdkImportPayload.boundExecutionState, 'submitted');
+    assert.equal(sdkImportPayload.submittingState, 'submitting');
+    assert.equal(sdkImportPayload.submittingLocked, true);
+    assert.deepEqual(sdkImportPayload.executionBinding, { accountKind: 'smart-account', profile: 'sed-lite',
+      executionAddress: '0x1111111111111111111111111111111111111111', encoding: 'eravm-native-direct-v1' });
+    assert.deepEqual(sdkImportPayload.submittingBinding, sdkImportPayload.executionBinding);
+    assert.equal(sdkImportPayload.reconciliationOutcome, 'no-evidence');
+    assert.equal(sdkImportPayload.resubmissionAllowed, false);
+    assert.equal(sdkImportPayload.receiptToolOutcome, 'no-evidence');
+    assert.equal(sdkImportPayload.hasReconcileTool, true);
     assert.equal(sdkImportPayload.hasRecommendedSequenceTool, true);
     assertNoWorkspaceLeak(JSON.stringify(sdkImportPayload));
 
@@ -4240,6 +4286,14 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
     assert.match(workflowHelpResult.stdout, /Usage: zk-agent workflow/);
     assertNoWorkspaceLeak(workflowHelpResult.stdout);
     assertWorkflowHelpContract(workflowHelpResult.stdout);
+    assert.match(workflowHelpResult.stdout, /reconcile/);
+    const receiptResult = runInstalledCli(projectRoot, homeDir, ['workflow', 'reconcile', '--request-id', 'installed-reconcile-no-evidence']);
+    assertPackedCliStderr(receiptResult.stderr, receiptResult.stdout, 'installed workflow reconcile');
+    const receiptPayload = JSON.parse(receiptResult.stdout);
+    assert.equal(receiptPayload.ok, true);
+    assert.equal(receiptPayload.outcome, 'no-evidence');
+    assert.equal(receiptPayload.resubmissionAllowed, false);
+    assert.equal(receiptPayload.paymentVerified, false);
 
     const bridgeHelpResult = runInstalledCli(projectRoot, homeDir, ['bridge', '--help']);
     assertPackedCliStderr(

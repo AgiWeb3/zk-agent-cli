@@ -1,6 +1,8 @@
 import {
   AgentError,
   applyWorkflowRunToCheckpoint,
+  assertWorkflowCheckpointExecutable,
+  assertWorkflowExecutionInput,
   runWorkflow,
   type WorkflowCheckpointRecord,
   type WorkflowGoalInput,
@@ -58,6 +60,7 @@ export async function executeWorkflowRun(
   context: AgentToolContext,
   input: WorkflowRunToolInput
 ): Promise<WorkflowRunToolOutput> {
+  assertWorkflowExecutionInput(input);
   return withWalletRecord(context, input, async (wallet, currentInput) => {
     if (!context.defiProvider) {
       throw new AgentError(
@@ -79,6 +82,7 @@ export async function executeWorkflowRun(
           goal: currentInput.goal
         },
         {
+          executionStore: context.executionStore,
           provider: context.provider,
           defiProvider: context.defiProvider,
           syncWallet: async (currentWallet) => {
@@ -115,7 +119,7 @@ export function createWorkflowRunTool(context: AgentToolContext) {
   return createAgentTool<WorkflowRunToolInput, WorkflowRunToolOutput>({
     name: 'workflowRunTool',
     description:
-      'Execute a bounded wallet workflow: optionally sync, dispatch funding when needed, then run the goal action when ready.',
+      'Preview a bounded wallet workflow. Native/token broadcast requires startWorkflowCheckpointTool and workflowRunByCheckpointTool (or workflowPayTool); anonymous payment broadcast is refused.',
     execute: async (input) => executeWorkflowRun(context, input)
   });
 }
@@ -127,6 +131,7 @@ export function createWorkflowRunByCheckpointTool(context: AgentToolContext) {
       'Execute a stored workflow checkpoint and persist the updated checkpoint state after funding dispatch or goal execution.',
     execute: async (input) => {
       const checkpoint = await requireWorkflowCheckpointRecord(context, input.requestId);
+      assertWorkflowCheckpointExecutable(checkpoint);
       const wallet = await requireWalletRecord(context, checkpoint.walletName);
 
       if (!context.defiProvider) {
@@ -141,6 +146,7 @@ export function createWorkflowRunByCheckpointTool(context: AgentToolContext) {
 
       const result = await runWorkflow(
         {
+          requestId: checkpoint.requestId,
           wallet,
           intent: checkpoint.intent,
           broadcast: checkpoint.broadcast,
@@ -149,6 +155,7 @@ export function createWorkflowRunByCheckpointTool(context: AgentToolContext) {
           goal: checkpoint.goal
         },
         {
+          executionStore: context.executionStore,
           provider: context.provider,
           defiProvider: context.defiProvider,
           syncWallet: async (currentWallet) => {

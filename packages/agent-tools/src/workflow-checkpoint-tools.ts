@@ -5,7 +5,12 @@ import {
   applyWorkflowCheckpointUpdate,
   createWorkflowCheckpointRecord,
   inspectWorkflowStatus,
+  isWorkflowPaymentGoal,
+  requireWorkflowExecutionStore,
+  workflowExecutionRequest,
+  assertWorkflowExecutionInput,
   type WorkflowCheckpointRecord,
+  type WorkflowExecutionInspection,
   type WorkflowCheckpointUpdateInput,
   type WorkflowFundingStatusCheck,
   type WorkflowGoalInput,
@@ -55,6 +60,7 @@ export interface WorkflowCheckpointRequestInput {
 }
 
 export interface GetWorkflowCheckpointToolOutput {
+  execution?: WorkflowExecutionInspection | null;
   checkpoint: WorkflowCheckpointRecord;
   agentProfile: Awaited<ReturnType<typeof loadToolAgentProfileSummary>>;
   agentFollowup: AgentProfileFollowup;
@@ -119,9 +125,14 @@ export function createStartWorkflowCheckpointTool(context: AgentToolContext) {
       'Persist a workflow checkpoint for a stored wallet so the workflow can be resumed later without re-supplying the full goal payload.',
     execute: async (input) =>
       withWalletRecord(context, input, async (wallet, currentInput) => {
+        assertWorkflowExecutionInput(currentInput);
+        if (isWorkflowPaymentGoal(currentInput.goal) && (currentInput.broadcast || context.executionStore)) {
+          requireWorkflowExecutionStore(context.executionStore, true);
+        }
         const requestId = await reserveWorkflowCheckpointId(context, currentInput.requestId);
         const status = await inspectWorkflowStatus(
           {
+            requestId,
             wallet,
             intent: currentInput.intent,
             goal: currentInput.goal,
@@ -145,6 +156,9 @@ export function createStartWorkflowCheckpointTool(context: AgentToolContext) {
           status
         });
 
+        if (isWorkflowPaymentGoal(currentInput.goal) && context.executionStore) {
+          await requireWorkflowExecutionStore(context.executionStore, true).createRequest(workflowExecutionRequest(requestId, wallet, currentInput.goal));
+        }
         await context.saveWorkflowCheckpoint(checkpoint);
 
         const agentProfile = await loadToolAgentProfileSummary(wallet.walletName);
@@ -200,6 +214,7 @@ export function createGetWorkflowCheckpointTool(context: AgentToolContext) {
       const agentProfile = await loadToolAgentProfileSummary(checkpoint.walletName);
       return {
         checkpoint,
+        execution: await context.executionStore?.inspect(input.requestId),
         agentProfile,
         agentFollowup: buildAgentProfileFollowup(agentProfile, {
           walletName: checkpoint.walletName,

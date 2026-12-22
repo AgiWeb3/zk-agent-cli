@@ -1,3 +1,4 @@
+import { AgentError } from './errors.js';
 import type { BridgeExecutionResult, DepositExecutionResult } from './providers.js';
 import type { WorkflowIntent } from './workflow-plan.js';
 import type { WorkflowGoalInput, WorkflowRunFundInput, WorkflowRunResult } from './workflow-run.js';
@@ -38,6 +39,32 @@ export interface WorkflowCheckpointUpdateInput {
   fundingCheck?: WorkflowFundingStatusCheck | null;
   broadcast?: boolean;
   autoSync?: boolean;
+}
+
+/**
+ * Reject sequential replay of a recorded goal submission, not funding or preview.
+ * This is not a concurrency lock or protection for submission-before-save crashes.
+ */
+export function assertWorkflowCheckpointExecutable(record: WorkflowCheckpointRecord): void {
+  const lastRun = record.lastRun;
+  if (
+    lastRun?.stage !== 'goal-executed' ||
+    (lastRun.mode !== 'broadcast' && !lastRun.txHash)
+  ) {
+    return;
+  }
+
+  throw new AgentError(
+    'WORKFLOW_GOAL_ALREADY_SUBMITTED',
+    `Workflow checkpoint ${record.requestId} already records a goal submission; refusing to execute it again.`,
+    {
+      requestId: record.requestId,
+      txHash: lastRun.txHash,
+      executedAt: lastRun.executedAt,
+      suggestedAction:
+        'Inspect the existing transaction and its receipt before any further payment. A recorded submission is not confirmation; do not clear the checkpoint or automatically create a new request to retry.'
+    }
+  );
 }
 
 function nowIso(): string {
