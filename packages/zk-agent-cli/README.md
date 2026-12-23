@@ -487,10 +487,35 @@ not a receipt confirmation: inspect the recorded transaction and its receipt
 before any further payment. Do not delete the checkpoint or automatically
 create another request just to bypass this error.
 
-This is sequential replay protection **after the submission record is saved**,
-not exactly-once execution. Concurrent processes, a crash between broadcast and
-save, ambiguous RPC acceptance without a saved hash, and direct actions without
-a checkpoint still require additional protection. No receipt success is implied.
+That checkpoint guard alone is sequential replay protection **after the
+submission record is saved**, not exactly-once execution. The unreleased 2.0.0
+protected native/token path separately requires trusted request provenance and a
+durable execution journal with cross-process exclusion and a write-before-submit
+barrier. Low-level send, funding and DeFi remain outside that protection; no
+receipt success or payment settlement is implied.
+
+## Payment recovery plan (unreleased 2.0.0 target)
+
+```bash
+# Local-only inspection; no wallet/checkpoint or RPC needed
+zk-agent workflow recovery-plan --request-id <original-id>
+# Only after read-only RPC access is authorized
+zk-agent workflow recovery-plan --request-id <original-id> --query-receipt
+```
+
+SDK: `runZkAgentTool('workflowRecoveryPlanTool', { requestId })`; MCP uses the
+same tool name and input. The direct SDK export is
+`planWorkflowRecovery(input, dependencies)`. Tool output includes
+`nextActions` with exact tool arguments or a manual-review reason. RPC actions are
+marked `readOnly: true`, `effect: "rpc-read"`, `requiresApproval: true`, and
+`automaticRetry: false`. Only execute them under an existing explicit RPC-read grant.
+`--include-transaction` additionally observes the original envelope and requires
+`--query-receipt`; neither proves internal AA execution or settlement.
+
+This additive workspace capability does not migrate records, load a wallet,
+clear locks, sign, broadcast or authorize another payment. Receipt success is not
+finality or verified payment. All plans keep `resubmissionAllowed: false` and
+`paymentVerified: false`. Package versions remain unchanged; this is not published.
 
 ## Defaults
 

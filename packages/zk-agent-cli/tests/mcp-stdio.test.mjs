@@ -108,6 +108,21 @@ test('packaged MCP legacy stdio supports discovery, safe calls, input rejection,
   assert.ok(called.result.structuredContent.recommendedSequence.length > 0);
   assert.deepEqual(JSON.parse(called.result.content[0].text), called.result.structuredContent);
 
+  assert.ok(names.includes('workflowRecoveryPlanTool'));
+  const recovery = await request('tools/call', {
+    name: 'workflowRecoveryPlanTool', arguments: { requestId: 'stdio-no-evidence' }
+  });
+  assert.equal(recovery.error, undefined);
+  assert.notEqual(recovery.result.isError, true);
+  assert.equal(recovery.result.structuredContent.result.data.status, 'no-evidence');
+  assert.equal(recovery.result.structuredContent.result.data.resubmissionAllowed, false);
+  assert.equal(recovery.result.structuredContent.result.data.paymentVerified, false);
+  assert.ok(recovery.result.structuredContent.result.data.nextActions.every((action) => action.kind === 'manual'));
+  const invalidRecovery = await request('tools/call', {
+    name: 'workflowRecoveryPlanTool', arguments: { requestId: 'stdio-no-evidence', unlock: true }
+  });
+  assert.ok(invalidRecovery.error?.code === -32602 || invalidRecovery.result?.isError === true);
+
   // Missing write inputs must be rejected before reaching any wallet/provider.
   const invalid = await request('tools/call', { name: 'sendNativeTool', arguments: {} });
   assert.ok(invalid.error?.code === -32602 || invalid.result?.isError === true);

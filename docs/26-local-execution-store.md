@@ -255,6 +255,43 @@ JSON-RPC 语义核对来源为官方 [Ethereum JSON-RPC](https://ethereum.org/de
 与 [ZKsync Ethereum JSON-RPC](https://docs.zksync.io/zksync-protocol/api/ethereum-rpc)。
 通用字段文档不证明某目标网络、已部署账户或 AA 执行语义已获验收。
 
+## 统一的付款恢复指引（未发布）
+
+```bash
+# 默认仅检查原 journal；没有钱包或 checkpoint 也能运行
+zk-agent workflow recovery-plan --request-id <original-id>
+# 获得 RPC 读取授权后才执行
+zk-agent workflow recovery-plan --request-id <original-id> --query-receipt
+# 同时观察原 RPC envelope，不验证内部 AA 调用
+zk-agent workflow recovery-plan --request-id <original-id> --query-receipt --include-transaction
+```
+
+共享 core/SDK 函数：`planWorkflowRecovery(input, dependencies)`；SDK/MCP 工具：
+`workflowRecoveryPlanTool`。输入只有 `requestId`、可选 boolean `queryReceipt` 和
+`includeTransaction`；最后一项为 true 必须同时明确 `queryReceipt: true`。
+未知字段、替换 hash/chain、broadcast/unlock 与非法 ID 在读取存储前拒绝。
+既有 reconcile 输出与默认行为不变。
+
+| 本地记录或查询结果 | `status` | `nextActions` |
+| --- | --- | --- |
+| 无原记录 / 无可信来源 | `no-evidence` / `untrusted-evidence` | 人工恢复原证据，不创建替代 ID |
+| 未锁定 reserved/prepared，无 hash | `awaiting-authorization` | 人工检查原请求；不是首发授权 |
+| 残留锁或 submitting/submitted/unknown，无 hash | `manual-review` | 人工调查，不清锁或重发 |
+| 有可信原 hash，尚未查询 | `receipt-check-available` | 原 ID 的 `workflowRecoveryPlanTool` + `queryReceipt: true` |
+| receipt 未找到 | `receipt-not-found` | 人工等待后决定是否再次只读查询，不自动轮询 |
+| included success / reverted / 不一致 | `included-success` / `included-reverted` / `inconsistent` | 人工检查；success 仍需独立结算证据 |
+
+工具型 next action 携带 `toolName`、`arguments`、`effect: "rpc-read"`、
+`readOnly: true`、`requiresApproval: true`、`automaticRetry: false`；人工型携带
+`reason`，不得当作可执行工具。输出是建议，不是 RPC、签名或广播授权。
+所有结果固定 `resubmissionAllowed: false`、`paymentVerified: false`、
+`finality: "not-assessed"`；规划器只检查一个原 journal 快照，复用既有对账器查询。
+错误码：`WORKFLOW_RECOVERY_INPUT_INVALID`、`WORKFLOW_RECOVERY_EVIDENCE_INVALID`；
+存储能力/版本与可选 RPC 能力错误沿用既有契约，无默认存储或 provider 回退。
+
+本地验收覆盖 native/token 孤儿 unknown 记录、typed action 跟进、CLI/SDK/MCP 一致性、
+真实 stdio 传输和安装包入口；RPC 数据仍为注入回调，不是链上或真实模型任务证据。
+
 ## SDK 与自定义 adapter
 
 公开运行时导出 `createLocalWorkflowExecutionStore`；adapter 的 TypeScript 接口

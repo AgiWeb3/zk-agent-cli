@@ -550,6 +550,51 @@ See [batch-8 evidence](./docs/evidence/transaction-observation/2026-12-23-local.
 No live RPC, signing/funds/models, schema/lock/dependency/version changes,
 push/publish or production payment verification was performed.
 
+## Consolidated milestone: actionable payment recovery (2026-12-23)
+
+Goal: complete the roadmap's machine-readable next-action contract for protected
+payments in one vertical slice, rather than adding more offline settlement models.
+
+Assumptions / boundaries:
+
+- additive `workflow recovery-plan` / `workflowRecoveryPlanTool`, shared core and
+  SDK export; existing reconcile output, defaults and execution guards stay intact
+- local journal inspection by default, without wallet/checkpoint or RPC; explicit
+  `queryReceipt: true` / `--query-receipt` reuses the existing read-only reconciler
+- typed next actions identify tool + arguments, local/RPC effects, approval and
+  automatic-retry policy; none may sign, unlock, resend or replace request identity
+- pending/reverted/inconsistent/included receipts remain observations, never proof
+  of settlement/finality; ambiguous or missing evidence requires manual review
+- no live RPC, credentials, signing, funds, paid models, publishing or migration
+
+Files / milestones:
+
+1. Core recovery planner and state/invalid-input tests; report a safe local next
+   step for every journal state, including orphaned/locked/unknown executions.
+2. Tools, CLI, SDK and strict MCP schema wired to the same planner; exercise the
+   full read-only task loop and assert no local writes or additional submissions.
+3. Packaged SDK/MCP gate, public usage and state docs updated together. Preserve
+   existing standard tools/default sequence and fixed evaluation expectations.
+
+Validation: focused new tests during implementation; at milestone end run
+workspace typecheck/test/build and the existing full release gate once, plus docs
+links/help/diff checks. Reuse earlier evidence; do not copy the full fixed catalog
+reports or rerun unrelated gates for each small edit. Observable result: a stored
+request returns executable read-only follow-up arguments or an explicit manual
+stop consistently across CLI/SDK/MCP. This does not close live settlement or
+host/model acceptance and does not by itself make 2.0.0 releasable.
+
+Milestone checkpoint: implemented and locally validated. All 27 new tests pass
+(24 core state/input/capability checks + 3 CLI/SDK/MCP integration tests), as do
+strict checks for both new test files and workspace typecheck/build/help/docs.
+The unskipped four-stage release gate passes, including packed SDK and legacy MCP
+stdio checks. During the first workspace test run, protocol/core/pay/wallet/DeFi
+suites passed; tools caught the stale exact catalog count (59 -> 60). The count and
+exact name list were updated without weakening assertions; tools and the remaining
+CLI suite then passed in the full release gate. Earlier unchanged suites were not
+rerun just to obtain a second `pnpm test` log. Fixed evaluation reports were retained,
+not rerun or copied; no live RPC, signing, models, push or release occurred.
+
 ## Execution order
 
 ### Phase 0: Machine contract hardening

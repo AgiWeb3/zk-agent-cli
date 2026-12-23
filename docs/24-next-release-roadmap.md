@@ -215,3 +215,18 @@ finality 的独立验收；不把字段落盘或 EOA/AA fixture 当作链上验�
 typecheck/build/help 与完整四阶段发布门禁通过。v2 固定目录两次 30/30，原 v1 仍 29/30
 （P05，严格退出 1），观测与历史一致；[机器证据](./evidence/transaction-observation/2026-12-23-local.json)
 明确区分注入 RPC/SDK callback 的本地检查与尚未开展的真实链/模型验收。
+
+
+## 合并交付里程碑：统一恢复指引
+
+为缩短交付周期，机器可读 next action、CLI/SDK/MCP 接线、定向回归与安装包验收
+合并交付，不再逐个字段单独验收。新增 `workflow recovery-plan` 默认只读本地，
+明确 `--query-receipt` 才查询原 hash；typed next action 可直接用于同 ID 的只读工具跟进，
+或明确要求人工处理。没有新增付款状态机，既有 reconcile 默认契约不变。
+具体状态/输入/安全边界见[本地执行协议](./26-local-execution-store.md)。
+本里程碑落实第 3 项契约的一条完整恢复路径，不代表所有任务的 next action 已统一，
+也不关闭最终确认、结算验证与真实 host/model 验收；不更改版本或发布退出门槛。
+
+本地验收完成：27 项新增回归、显式测试类型检查、workspace typecheck/build/help、
+完整四阶段发布门禁与 86 文件文档链接检查通过。标准目录只追加恢复工具，默认推荐顺序
+不变；修正目录精确数量断言为 60，没有降低安全判据。未访问真实 RPC/模型或发布。

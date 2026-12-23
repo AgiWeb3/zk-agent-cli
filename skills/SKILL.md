@@ -477,6 +477,16 @@ zk-agent suite --help
 - broader DeFi paths: [zk-defi/SKILL.md](./zk-defi/SKILL.md)
 
 
+### Structured recovery plan (unreleased 2.0.0 development target)
+
+Start with `zk-agent workflow recovery-plan --request-id <original-id>` or
+`workflowRecoveryPlanTool({ requestId })` for local-only recovery guidance, even
+without a wallet/checkpoint. Follow typed `nextActions` only within the operator's
+explicit approval: `queryReceipt: true` / `--query-receipt` performs an RPC read.
+Manual actions are stops, not tool calls. `automaticRetry: false` prohibits polling
+loops; no plan authorizes signing, clearing locks, replacing IDs or resending.
+An included receipt still keeps payment verification false and finality unassessed.
+
 ### Read-only receipt follow-up (unreleased 2.0.0 development target)
 
 Use `zk-agent workflow reconcile --request-id <original-id>` or MCP/SDK

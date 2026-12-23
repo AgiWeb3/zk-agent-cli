@@ -12,6 +12,7 @@ import {
   createWorkflowCheckpointRecord,
   createLocalWorkflowExecutionStore,
   reconcileWorkflowExecution,
+  planWorkflowRecovery,
   isWorkflowPaymentGoal,
   workflowExecutionRequest,
   requireWorkflowExecutionStore,
@@ -2856,6 +2857,7 @@ const WORKFLOW_HELP_COMMAND_ORDER = [
   'plan',
   'list',
   'show',
+  'recovery-plan',
   'update',
   'delete',
   ...WORKFLOW_INTENT_SUBCOMMANDS
@@ -3089,6 +3091,32 @@ export function createWorkflowCommand(deps?: Partial<WorkflowCommandDeps>): Comm
         recommendedCommands
       });
     });
+
+  workflow
+    .command('recovery-plan')
+    .description('Plan safe payment follow-up from the original journal; local-only unless --query-receipt is explicit')
+    .requiredOption('--request-id <id>', 'Original execution request id (wallet/checkpoint not required)')
+    .option('--query-receipt', 'Explicitly query the original receipt over read-only RPC')
+    .option('--include-transaction', 'With --query-receipt, also observe the original RPC envelope')
+    .action(withWorkflowInputErrorHandling(async (options: WorkflowRequestIdOptions & { queryReceipt?: boolean; includeTransaction?: boolean }) => {
+      const result = await planWorkflowRecovery({ requestId: options.requestId,
+        queryReceipt: options.queryReceipt, includeTransaction: options.includeTransaction }, {
+        executionStore: localExecutionStore,
+        getTransactionReceipt: resolvedDeps.provider.getTransactionReceipt?.bind(resolvedDeps.provider),
+        getTransaction: resolvedDeps.provider.getTransaction?.bind(resolvedDeps.provider)
+      });
+      printResult([
+        ['request', result.requestId],
+        ['recovery status', result.status],
+        ['execution', result.execution?.state ?? 'absent'],
+        ['locked', result.execution?.locked ? 'yes' : 'no'],
+        ['receipt observation', result.receiptOutcome ?? 'not queried'],
+        ['next actions', JSON.stringify(result.nextActions)],
+        ['resubmission allowed', 'no'],
+        ['payment verified', 'no'],
+        ['guidance', result.guidance]
+      ], { ok: true, ...result });
+    }));
 
   workflow
     .command('reconcile')

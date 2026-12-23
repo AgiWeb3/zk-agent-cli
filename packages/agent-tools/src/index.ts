@@ -11,6 +11,7 @@ export * from './workflow-status-tool.js';
 export * from './workflow-next-tool.js';
 export * from './workflow-run-tool.js';
 export * from './workflow-reconcile-tool.js';
+export * from './workflow-recovery-plan-tool.js';
 export * from './workflow-intent-tools.js';
 export * from './swap-preview-tool.js';
 export * from './bridge-preview-tool.js';
@@ -44,6 +45,10 @@ export * from './run-standard-tool.js';
 export {
   createLocalWorkflowExecutionStore,
   reconcileWorkflowExecution,
+  planWorkflowRecovery,
+  type WorkflowRecoveryPlan,
+  type WorkflowRecoveryPlanInput,
+  type WorkflowRecoveryNextAction,
   type WorkflowReconciliation,
   type TransactionReceiptQuery,
   type TransactionReceiptObservation,

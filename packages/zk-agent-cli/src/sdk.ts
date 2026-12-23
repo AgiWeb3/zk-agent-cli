@@ -56,6 +56,10 @@ export {
 export {
   createLocalWorkflowExecutionStore,
   reconcileWorkflowExecution,
+  planWorkflowRecovery,
+  type WorkflowRecoveryPlan,
+  type WorkflowRecoveryPlanInput,
+  type WorkflowRecoveryNextAction,
   type WorkflowReconciliation,
   type TransactionReceiptQuery,
   type TransactionReceiptObservation,

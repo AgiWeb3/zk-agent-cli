@@ -74,6 +74,7 @@ import {
   createUpdateWorkflowCheckpointTool
 } from './workflow-checkpoint-tools.js';
 import { createWorkflowRunByCheckpointTool, createWorkflowRunTool } from './workflow-run-tool.js';
+import { createWorkflowRecoveryPlanTool } from './workflow-recovery-plan-tool.js';
 import { createWorkflowReconcileTool } from './workflow-reconcile-tool.js';
 import {
   createWorkflowNextByCheckpointTool,
@@ -161,6 +162,7 @@ export function createStandardAgentTools(context: AgentToolContext) {
     listWorkflowCheckpointsTool: createListWorkflowCheckpointsTool(context),
     getWorkflowCheckpointTool: createGetWorkflowCheckpointTool(context),
     workflowReconcileTool: createWorkflowReconcileTool(context),
+    workflowRecoveryPlanTool: createWorkflowRecoveryPlanTool(context),
     updateWorkflowCheckpointTool: createUpdateWorkflowCheckpointTool(context),
     deleteWorkflowCheckpointTool: createDeleteWorkflowCheckpointTool(context),
     workflowStatusByCheckpointTool: createWorkflowStatusByCheckpointTool(context),
@@ -228,6 +230,7 @@ export function listStandardAgentToolNames(): StandardAgentToolName[] {
     'listWorkflowCheckpointsTool',
     'getWorkflowCheckpointTool',
     'workflowReconcileTool',
+    'workflowRecoveryPlanTool',
     'updateWorkflowCheckpointTool',
     'deleteWorkflowCheckpointTool',
     'workflowStatusByCheckpointTool',

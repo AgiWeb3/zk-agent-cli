@@ -101,6 +101,11 @@ queries a read-only RPC receipt snapshot. It also works without the wallet or
 checkpoint, but never unlocks or changes execution state; missing or reverted
 receipts do not authorize resubmission. SDK/MCP expose `workflowReconcileTool`.
 Receipt inclusion is not finality or verified token settlement.
+For structured recovery guidance, start with
+`workflow recovery-plan --request-id <id>` (SDK/MCP: `workflowRecoveryPlanTool`).
+It reads only the local journal by default, including orphaned or locked requests.
+`nextActions` supplies original-ID tool arguments or a manual stop; RPC reads require
+explicit `--query-receipt`. No recovery plan authorizes unlocking or resubmission.
 Opt in with `--include-transaction` (SDK/MCP: `includeTransaction: true`) to also
 observe the original RPC envelope. Defaults stay receipt-only; envelope fields are
 not internal AA execution, deployed-profile verification or payment settlement.

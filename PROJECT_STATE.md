@@ -8,8 +8,8 @@
 - next planned product line: `2.0.0` development target; package versions unchanged
 - current focus: protected native/token workflow execution and explicit legacy /
   custom-adapter boundaries, before protocol breadth or hosted platform expansion
-- latest development increment: batch 8 opt-in original transaction envelope
-  observations locally validated; full release gate passed
+- latest development increment: consolidated CLI/SDK/MCP payment recovery planner;
+  locally validated with the full release gate (batch 8 evidence retained)
 - current execution note: Phase 0 machine-contract hardening is landed and
   Phase 1 now has a first MCP stdio entrypoint plus the first SDK/tool-export
   layer, both backed by `packages/agent-tools`
@@ -492,3 +492,27 @@ Validation shortcuts:
   `pnpm validate:release`
 - hosted-approval behavior changes:
   `pnpm validate:rc`
+
+## Consolidated delivery milestone: payment recovery plan (2026-12-23)
+
+- Shared `planWorkflowRecovery`, CLI `workflow recovery-plan`, SDK/MCP
+  `workflowRecoveryPlanTool`: local-only by default; explicit receipt/envelope reads
+  reuse original-ID reconciliation. No wallet/checkpoint required.
+- Typed next actions distinguish an approval-gated read-only tool call from manual
+  stops. No automatic polling, first-broadcast authorization, resubmission, lock
+  clearing, journal migration, finality or settlement verification.
+- All 27 new tests and explicit strict typechecks for both test files pass;
+  workspace typecheck/build, CLI help and 86-file docs link check pass. All four
+  unskipped release-gate stages pass (release scripts 1.836s; installed package
+  85.510s; complete tools 17.954s; complete CLI 93.167s). Real legacy MCP stdio
+  transport and packed SDK next-action follow-up are covered with synthetic data.
+- The first workspace run passed protocol/core/pay/wallet/DeFi, then caught the
+  tool registry's old exact count. After updating 59 -> 60 (keeping exact names /
+  counts), tools and the not-yet-run CLI suite passed in the final full gate.
+  No redundant second whole-workspace run or new catalog evidence copies.
+- No new dependencies, version bump, live RPC, signing/funds/models or publishing.
+- Delivery cadence: focused checks while coding, one full gate at milestone end;
+  reuse prior fixed catalogs/evidence rather than copying the same reports.
+- Remaining release blockers are still trusted AA execution/deployment and asset /
+  finality verification, plus approved real-chain and host/model acceptance.
+  This milestone must not be presented as completion of 2.0.0.

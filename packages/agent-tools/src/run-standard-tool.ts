@@ -377,6 +377,11 @@ const STANDARD_AGENT_TOOL_LIST_METADATA: Record<
     group: 'checkpoint',
     cliCommand: 'zk-agent workflow show --request-id <id>'
   },
+  workflowRecoveryPlanTool: {
+    group: 'read',
+    cliCommand: 'zk-agent workflow recovery-plan --request-id <id>',
+    exampleInput: { requestId: EXAMPLE_WORKFLOW_REQUEST_ID }
+  },
   workflowReconcileTool: {
     group: 'read',
     cliCommand: 'zk-agent workflow reconcile --request-id <id>',

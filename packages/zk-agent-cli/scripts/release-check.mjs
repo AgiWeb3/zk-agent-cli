@@ -3140,6 +3140,7 @@ function runInstalledSdkImportSmoke(projectRoot, homeDir) {
     "  createZkAgentToolContext,",
     "  createLocalWorkflowExecutionStore,",
     "  reconcileWorkflowExecution,",
+    "  planWorkflowRecovery,",
     "  listZkAgentTools,",
     "  runZkAgentTool",
     "} from 'zk-agent-cli';",
@@ -3170,6 +3171,11 @@ function runInstalledSdkImportSmoke(projectRoot, homeDir) {
     "    value: '1000000000000000', input: '0x', type: '113', blockNumber: '42', blockHash: '0x' + 'bb'.repeat(32) } }; }",
     '});',
 
+    'const recoveryPlan = await planWorkflowRecovery({ requestId: bindingRequest.requestId }, { executionStore: localStore });',
+    'const recoveryTool = await runZkAgentTool(recoveryPlan.nextActions[0].toolName, recoveryPlan.nextActions[0].arguments, {',
+    '  ...context, executionStore: localStore, provider: { ...context.provider,',
+    '    getTransactionReceipt: async (query) => ({ ...query, receipt: null }) }',
+    '});',
     "const reconciliation = await reconcileWorkflowExecution({ requestId: 'installed-reconcile-no-evidence' }, { executionStore: localStore });",
     "const receiptTool = await runZkAgentTool('workflowReconcileTool', { requestId: 'installed-reconcile-no-evidence' }, context);",
     'const tools = listZkAgentTools(context);',
@@ -3189,6 +3195,9 @@ function runInstalledSdkImportSmoke(projectRoot, homeDir) {
     '  submittingBinding: submittingBinding.action.execution,',
     '  envelopeQueries,',
     '  envelopeReconciliation,',
+    '  recoveryPlan,',
+    '  recoveryTool,',
+    "  hasRecoveryPlanTool: Boolean(server._registeredTools?.workflowRecoveryPlanTool),",
     '  reconciliationOutcome: reconciliation.outcome,',
     '  resubmissionAllowed: reconciliation.resubmissionAllowed,',
     "  receiptToolOutcome: receiptTool.ok ? receiptTool.data.outcome : null,",
@@ -4058,6 +4067,20 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
     assert.equal(sdkImportPayload.resubmissionAllowed, false);
     assert.equal(sdkImportPayload.receiptToolOutcome, 'no-evidence');
     assert.equal(sdkImportPayload.hasReconcileTool, true);
+    assert.equal(sdkImportPayload.hasRecoveryPlanTool, true);
+    assert.equal(sdkImportPayload.recoveryPlan.status, 'receipt-check-available');
+    assert.equal(sdkImportPayload.recoveryPlan.paymentVerified, false);
+    assert.equal(sdkImportPayload.recoveryPlan.resubmissionAllowed, false);
+    assert.deepEqual(sdkImportPayload.recoveryPlan.nextActions, [{ kind: 'tool',
+      toolName: 'workflowRecoveryPlanTool', arguments: { requestId: 'installed-binding-smoke', queryReceipt: true },
+      effect: 'rpc-read', readOnly: true, requiresApproval: true, automaticRetry: false }]);
+    assert.equal(sdkImportPayload.recoveryTool.ok, true);
+    assert.equal(sdkImportPayload.recoveryTool.data.status, 'receipt-not-found');
+    assert.equal(sdkImportPayload.recoveryTool.data.paymentVerified, false);
+    assert.equal(sdkImportPayload.recoveryTool.data.resubmissionAllowed, false);
+    assert.equal(sdkImportPayload.recoveryTool.data.finality, 'not-assessed');
+    assert.ok(sdkImportPayload.recoveryTool.data.nextActions.every((action) => action.kind === 'manual'));
+
     assert.equal(sdkImportPayload.hasRecommendedSequenceTool, true);
     assertNoWorkspaceLeak(JSON.stringify(sdkImportPayload));
 

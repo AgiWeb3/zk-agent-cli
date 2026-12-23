@@ -19,3 +19,4 @@ export * from './workflow-validation.js';
 export * from './workflow-execution.js';
 export * from './workflow-reconcile.js';
 export * from './transaction-observation.js';
+export * from './workflow-recovery-plan.js';

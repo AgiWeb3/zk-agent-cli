@@ -680,6 +680,9 @@ const explicitMcpInputSchemas: Partial<Record<StandardAgentToolName, z.ZodTypeAn
       requestId: nonEmptyStringSchema
     })
     .passthrough(),
+  workflowRecoveryPlanTool: z
+    .object({ requestId: nonEmptyStringSchema, queryReceipt: z.boolean().optional(), includeTransaction: z.boolean().optional() })
+    .strict(),
   workflowReconcileTool: z
     .object({ requestId: nonEmptyStringSchema, includeTransaction: z.boolean().optional() })
     .strict(),
