@@ -3160,6 +3160,16 @@ function runInstalledSdkImportSmoke(projectRoot, homeDir) {
     "  return { txHash: '0x' + 'aa'.repeat(32) };",
     '});',
     'const boundExecution = await localStore.inspect(bindingRequest.requestId);',
+    'const envelopeQueries = [];',
+    'const envelopeReconciliation = await reconcileWorkflowExecution({ requestId: bindingRequest.requestId, includeTransaction: true }, {',
+    '  executionStore: localStore,',
+    '  getTransactionReceipt: async (query) => ({ ...query, receipt: { ...query,',
+    "    blockNumber: '42', blockHash: '0x' + 'bb'.repeat(32), status: 'success', canonical: true } }),",
+    '  getTransaction: async (query) => { envelopeQueries.push(query); return { ...query, transaction: {',
+    '    txHash: query.txHash, from: binding.executionAddress, to: bindingRequest.goal.to,',
+    "    value: '1000000000000000', input: '0x', type: '113', blockNumber: '42', blockHash: '0x' + 'bb'.repeat(32) } }; }",
+    '});',
+
     "const reconciliation = await reconcileWorkflowExecution({ requestId: 'installed-reconcile-no-evidence' }, { executionStore: localStore });",
     "const receiptTool = await runZkAgentTool('workflowReconcileTool', { requestId: 'installed-reconcile-no-evidence' }, context);",
     'const tools = listZkAgentTools(context);',
@@ -3177,6 +3187,8 @@ function runInstalledSdkImportSmoke(projectRoot, homeDir) {
     '  submittingState: submittingBinding.state,',
     '  submittingLocked: submittingBinding.locked,',
     '  submittingBinding: submittingBinding.action.execution,',
+    '  envelopeQueries,',
+    '  envelopeReconciliation,',
     '  reconciliationOutcome: reconciliation.outcome,',
     '  resubmissionAllowed: reconciliation.resubmissionAllowed,',
     "  receiptToolOutcome: receiptTool.ok ? receiptTool.data.outcome : null,",
@@ -4033,6 +4045,15 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
     assert.deepEqual(sdkImportPayload.executionBinding, { accountKind: 'smart-account', profile: 'sed-lite',
       executionAddress: '0x1111111111111111111111111111111111111111', encoding: 'eravm-native-direct-v1' });
     assert.deepEqual(sdkImportPayload.submittingBinding, sdkImportPayload.executionBinding);
+    assert.deepEqual(sdkImportPayload.envelopeQueries, [{ chainId: 300, txHash: '0x' + 'aa'.repeat(32) }]);
+    assert.deepEqual(sdkImportPayload.envelopeReconciliation.transactionObservation, { chainId: 300, txHash: '0x' + 'aa'.repeat(32),
+      transaction: { txHash: '0x' + 'aa'.repeat(32), from: '0x1111111111111111111111111111111111111111',
+        to: '0x2222222222222222222222222222222222222222', value: '1000000000000000', input: '0x', type: '113',
+        blockNumber: '42', blockHash: '0x' + 'bb'.repeat(32) } });
+    assert.equal(sdkImportPayload.envelopeReconciliation.outcome, 'included-success');
+    assert.equal(sdkImportPayload.envelopeReconciliation.paymentVerified, false);
+    assert.equal(sdkImportPayload.envelopeReconciliation.resubmissionAllowed, false);
+    assert.equal(sdkImportPayload.envelopeReconciliation.finality, 'not-assessed');
     assert.equal(sdkImportPayload.reconciliationOutcome, 'no-evidence');
     assert.equal(sdkImportPayload.resubmissionAllowed, false);
     assert.equal(sdkImportPayload.receiptToolOutcome, 'no-evidence');

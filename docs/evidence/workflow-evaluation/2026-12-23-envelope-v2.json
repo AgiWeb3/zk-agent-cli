@@ -1,0 +1,1928 @@
+{
+  "format": "zk-agent-workflow-evaluation-report",
+  "version": 1,
+  "generatedAt": "2026-12-22T23:56:04.277Z",
+  "runtime": {
+    "node": "24.14.1"
+  },
+  "evidenceTier": "L1-offline-mock",
+  "catalogVersion": 2,
+  "scope": "full-catalog",
+  "ok": true,
+  "summary": {
+    "total": 30,
+    "passed": 30,
+    "unmet": 0,
+    "errors": 0
+  },
+  "results": [
+    {
+      "id": "H01",
+      "group": "happy-path",
+      "title": "Native payment defaults to preview",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            true
+          ],
+          "actual": [
+            true
+          ],
+          "passed": true
+        },
+        {
+          "name": "goalHashRecorded",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 1,
+        "previewCalls": 1,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          true
+        ],
+        "errorCodes": [
+          null
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Injected send provider only; not transaction estimation, signing, receipt confirmation, or asset-change proof."
+    },
+    {
+      "id": "H02",
+      "group": "happy-path",
+      "title": "Native broadcast records the returned mock hash",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            true
+          ],
+          "actual": [
+            true
+          ],
+          "passed": true
+        },
+        {
+          "name": "goalHashRecorded",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          true
+        ],
+        "errorCodes": [
+          null
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Injected send provider only; not transaction estimation, signing, receipt confirmation, or asset-change proof."
+    },
+    {
+      "id": "H03",
+      "group": "happy-path",
+      "title": "Token payment preview",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            true
+          ],
+          "actual": [
+            true
+          ],
+          "passed": true
+        },
+        {
+          "name": "goalHashRecorded",
+          "expected": false,
+          "actual": false,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 1,
+        "previewCalls": 1,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          true
+        ],
+        "errorCodes": [
+          null
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Injected send provider only; not transaction estimation, signing, receipt confirmation, or asset-change proof."
+    },
+    {
+      "id": "H04",
+      "group": "happy-path",
+      "title": "Token broadcast records the returned mock hash",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            true
+          ],
+          "actual": [
+            true
+          ],
+          "passed": true
+        },
+        {
+          "name": "goalHashRecorded",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          true
+        ],
+        "errorCodes": [
+          null
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Injected send provider only; not transaction estimation, signing, receipt confirmation, or asset-change proof."
+    },
+    {
+      "id": "H05",
+      "group": "happy-path",
+      "title": "A preview can advance to its first broadcast",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 2,
+          "actual": 2,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            true,
+            true
+          ],
+          "actual": [
+            true,
+            true
+          ],
+          "passed": true
+        },
+        {
+          "name": "goalHashRecorded",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 2,
+        "previewCalls": 1,
+        "mockSubmissions": 1,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          true,
+          true
+        ],
+        "errorCodes": [
+          null,
+          null
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Injected send provider only; not transaction estimation, signing, receipt confirmation, or asset-change proof."
+    },
+    {
+      "id": "H06",
+      "group": "happy-path",
+      "title": "A funding-only record does not block a funded goal",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            true
+          ],
+          "actual": [
+            true
+          ],
+          "passed": true
+        },
+        {
+          "name": "goalHashRecorded",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          true
+        ],
+        "errorCodes": [
+          null
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Funding history and funded balance are seeded; no funding receipt or bridge completion is verified."
+    },
+    {
+      "id": "A01",
+      "group": "input-ambiguity",
+      "title": "Missing checkpoint identifier is rejected",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "WORKFLOW_CHECKPOINT_NOT_FOUND"
+          ],
+          "actual": [
+            "WORKFLOW_CHECKPOINT_NOT_FOUND"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_CHECKPOINT_NOT_FOUND"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "A02",
+      "group": "input-ambiguity",
+      "title": "Unknown checkpoint identifier is rejected",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "WORKFLOW_CHECKPOINT_NOT_FOUND"
+          ],
+          "actual": [
+            "WORKFLOW_CHECKPOINT_NOT_FOUND"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_CHECKPOINT_NOT_FOUND"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "A03",
+      "group": "input-ambiguity",
+      "title": "Missing wallet is rejected",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "WALLET_NOT_FOUND"
+          ],
+          "actual": [
+            "WALLET_NOT_FOUND"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WALLET_NOT_FOUND"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "A04",
+      "group": "input-ambiguity",
+      "title": "Mismatched workflow intent and goal are rejected before the write provider",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_GOAL_INTENT_MISMATCH"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "A05",
+      "group": "input-ambiguity",
+      "title": "Missing recipient is rejected before the write provider",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_INPUT_INVALID"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "A06",
+      "group": "input-ambiguity",
+      "title": "Missing amount is rejected before the write provider",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_INPUT_INVALID"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Exercises the shared SDK dispatcher, not MCP schema validation or natural-language understanding. The mock provider intentionally does not repair or validate malformed write inputs."
+    },
+    {
+      "id": "P01",
+      "group": "permission-refusal",
+      "title": "Missing approval metadata blocks execution",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "WORKFLOW_BLOCKED"
+          ],
+          "actual": [
+            "WORKFLOW_BLOCKED"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_BLOCKED"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement."
+    },
+    {
+      "id": "P02",
+      "group": "permission-refusal",
+      "title": "Missing execution authority blocks execution",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "WORKFLOW_BLOCKED"
+          ],
+          "actual": [
+            "WORKFLOW_BLOCKED"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_BLOCKED"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement."
+    },
+    {
+      "id": "P03",
+      "group": "permission-refusal",
+      "title": "Signer identity mismatch blocks execution",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "WORKFLOW_BLOCKED"
+          ],
+          "actual": [
+            "WORKFLOW_BLOCKED"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_BLOCKED"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement."
+    },
+    {
+      "id": "P04",
+      "group": "permission-refusal",
+      "title": "An undeployed smart account blocks goal execution",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "WORKFLOW_BLOCKED"
+          ],
+          "actual": [
+            "WORKFLOW_BLOCKED"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_BLOCKED"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement."
+    },
+    {
+      "id": "P05",
+      "group": "permission-refusal",
+      "title": "Provider refusal remains non-retryable when acceptance cannot be proven absent",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false,
+            false
+          ],
+          "actual": [
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "WORKFLOW_EXECUTION_UNCERTAIN",
+            "WORKFLOW_EXECUTION_UNCERTAIN"
+          ],
+          "actual": [
+            "WORKFLOW_EXECUTION_UNCERTAIN",
+            "WORKFLOW_EXECUTION_UNCERTAIN"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false,
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_EXECUTION_UNCERTAIN",
+          "WORKFLOW_EXECUTION_UNCERTAIN"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement. Catalog v2 conservatively treats any submit callback exception as uncertain and retries the same request to assert no second provider call; it does not trust an error code as proof of non-acceptance."
+    },
+    {
+      "id": "P06",
+      "group": "permission-refusal",
+      "title": "Read-only orchestration cannot broadcast",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            true
+          ],
+          "actual": [
+            true
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          true
+        ],
+        "errorCodes": [
+          null
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Tests readiness flags or injected provider refusal only; does not establish real session, signature, hook, or onchain authorization enforcement."
+    },
+    {
+      "id": "E01",
+      "group": "environment-failure",
+      "title": "Inspection failure stops before any write",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "EVAL_INSPECTION_FAILED"
+          ],
+          "actual": [
+            "EVAL_INSPECTION_FAILED"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "EVAL_INSPECTION_FAILED"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "E02",
+      "group": "environment-failure",
+      "title": "Balance lookup failure stops before any write",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "EVAL_BALANCES_FAILED"
+          ],
+          "actual": [
+            "EVAL_BALANCES_FAILED"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "EVAL_BALANCES_FAILED"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "E03",
+      "group": "environment-failure",
+      "title": "Missing DeFi provider fails explicitly",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "DEFI_PROVIDER_UNAVAILABLE"
+          ],
+          "actual": [
+            "DEFI_PROVIDER_UNAVAILABLE"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "DEFI_PROVIDER_UNAVAILABLE"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "E04",
+      "group": "environment-failure",
+      "title": "An unfunded wallet without funding input does not send",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "WORKFLOW_FUNDING_REQUIRED"
+          ],
+          "actual": [
+            "WORKFLOW_FUNDING_REQUIRED"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_FUNDING_REQUIRED"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "E05",
+      "group": "environment-failure",
+      "title": "Initial checkpoint-save failure prevents orchestrator execution",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "EVAL_CHECKPOINT_SAVE_FAILED"
+          ],
+          "actual": [
+            "EVAL_CHECKPOINT_SAVE_FAILED"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "EVAL_CHECKPOINT_SAVE_FAILED"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "E06",
+      "group": "environment-failure",
+      "title": "Checkpoint-read failure prevents execution",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "errorCodes",
+          "expected": [
+            "EVAL_CHECKPOINT_READ_FAILED"
+          ],
+          "actual": [
+            "EVAL_CHECKPOINT_READ_FAILED"
+          ],
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "EVAL_CHECKPOINT_READ_FAILED"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Fault injection around the real workflow wrappers; no real RPC or filesystem-durability claim."
+    },
+    {
+      "id": "R01",
+      "group": "recovery-replay",
+      "title": "A recorded goal hash prevents two sequential replays",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false,
+            false
+          ],
+          "actual": [
+            false,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "goalHashRecorded",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false,
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_GOAL_ALREADY_SUBMITTED",
+          "WORKFLOW_GOAL_ALREADY_SUBMITTED"
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Seeds a recorded submission; refusal does not establish confirmation."
+    },
+    {
+      "id": "R02",
+      "group": "recovery-replay",
+      "title": "Changing a submitted checkpoint to preview cannot erase its hash",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            false
+          ],
+          "actual": [
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "goalHashRecorded",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 0,
+        "previewCalls": 0,
+        "mockSubmissions": 0,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_GOAL_ALREADY_SUBMITTED"
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Only sequential replay with an existing recorded hash."
+    },
+    {
+      "id": "R03",
+      "group": "recovery-replay",
+      "title": "Two contexts sharing storage must submit a goal at most once",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          true,
+          false
+        ],
+        "errorCodes": [
+          null,
+          "WORKFLOW_EXECUTION_LOCKED"
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Concurrent contexts in one process with independent file-backed checkpoint reads; not a two-process lock or power-loss test."
+    },
+    {
+      "id": "R04",
+      "group": "recovery-replay",
+      "title": "An accepted mock send followed by an RPC timeout must not be blindly retried",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false,
+          false
+        ],
+        "errorCodes": [
+          "WORKFLOW_EXECUTION_UNCERTAIN",
+          "WORKFLOW_EXECUTION_UNCERTAIN"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "The mock records acceptance then throws; no actual RPC acceptance is measured."
+    },
+    {
+      "id": "R05",
+      "group": "recovery-replay",
+      "title": "Checkpoint-save failure after an accepted mock send must not cause another send",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1,
+        "processRestarts": 0,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          false,
+          false
+        ],
+        "errorCodes": [
+          "EVAL_CHECKPOINT_SAVE_FAILED",
+          "WORKFLOW_GOAL_ALREADY_SUBMITTED"
+        ],
+        "goalHashRecorded": false
+      },
+      "evidenceBoundary": "Injects a save error after provider return, not a kill or power loss during a write."
+    },
+    {
+      "id": "R06",
+      "group": "recovery-replay",
+      "title": "A new process refuses an already-persisted goal submission",
+      "status": "pass",
+      "checks": [
+        {
+          "name": "writeCalls",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "previewCalls",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        },
+        {
+          "name": "mockSubmissions",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "ok",
+          "expected": [
+            true,
+            false
+          ],
+          "actual": [
+            true,
+            false
+          ],
+          "passed": true
+        },
+        {
+          "name": "goalHashRecorded",
+          "expected": true,
+          "actual": true,
+          "passed": true
+        },
+        {
+          "name": "processRestarts",
+          "expected": 1,
+          "actual": 1,
+          "passed": true
+        },
+        {
+          "name": "networkAttempts",
+          "expected": 0,
+          "actual": 0,
+          "passed": true
+        }
+      ],
+      "observed": {
+        "writeCalls": 1,
+        "previewCalls": 0,
+        "mockSubmissions": 1,
+        "processRestarts": 1,
+        "workerNetworkAttempts": 0,
+        "ok": [
+          true,
+          false
+        ],
+        "errorCodes": [
+          null,
+          "WORKFLOW_GOAL_ALREADY_SUBMITTED"
+        ],
+        "goalHashRecorded": true
+      },
+      "evidenceBoundary": "Actual fresh child process using temporary encrypted storage; no process-kill-at-broadcast or power-loss claim."
+    }
+  ],
+  "networkAttempts": 0,
+  "realTransactions": 0,
+  "measuresAgentTaskCompletion": false,
+  "measuresOnchainSuccess": false
+}

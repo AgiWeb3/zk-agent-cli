@@ -10,8 +10,19 @@ Use it when the question is about:
 
 Current evidence sets:
 
+- [./transaction-observation/2026-12-23-local.json](./transaction-observation/2026-12-23-local.json)
+  Batch-8 opt-in RPC envelope evidence: 100 focused checks (58 newly added),
+  996 workspace tests, strict focused-test typecheck and full local release gate.
+  Actual packed SDK smoke uses fake normalized callbacks; no live RPC, signing,
+  internal AA execution, deployed-profile, asset/finality or model validation.
+- [./workflow-evaluation/2026-12-23-envelope-v2.json](./workflow-evaluation/2026-12-23-envelope-v2.json)
+  Unchanged v2 submission catalog: 30/30 twice with identical prior observations.
+  This is not envelope/receipt semantic coverage or a real-agent success rate.
+- [./workflow-evaluation/2026-12-23-envelope-v1.json](./workflow-evaluation/2026-12-23-envelope-v1.json)
+  Original v1 criteria: 29/30, P05 only, strict exit 1; historical evidence retained.
+
 - [./workflow-evaluation/2026-12-22-binding-v2.json](./workflow-evaluation/2026-12-22-binding-v2.json)
-  Batch-7 current code against unchanged catalog v2: 30/30, identical across two
+  Historical batch-7 code against unchanged catalog v2: 30/30, identical across two
   complete runs and prior batch observations. Submission regression, not binding
   field coverage or model/chain success.
 - [./workflow-evaluation/2026-12-22-binding-v1.json](./workflow-evaluation/2026-12-22-binding-v1.json)

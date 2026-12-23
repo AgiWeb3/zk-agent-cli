@@ -85,7 +85,7 @@ zk-agent workflow reconcile --request-id <original-id>
 
 这是显式只读查询入口，**已有可信 hash 时会访问原网络的 RPC**；本批实现与验收只使用
 离线 stub，没有访问真实链。`workflow show` 和广播前置检查不会隐式发起 receipt 查询。
-SDK/MCP 使用 `workflowReconcileTool`，输入只有 `{ requestId }`；SDK 也导出共享函数
+SDK/MCP 使用 `workflowReconcileTool`，默认输入 `{ requestId }`（第八批增加可选 `includeTransaction`）；SDK 也导出共享函数
 `reconcileWorkflowExecution`。CLI 不接受替换 hash、network、broadcast 或 unlock 参数，
 MCP schema 和共享运行时也拒绝额外字段。
 
@@ -217,6 +217,43 @@ wallet/goal 的 JSDoc 类型，不改运行行为。工作区 938 项测试、ty
 额外核对绑定在 mock callback 前随 submitting 落盘。完整状态见 PROJECT_STATE 的 batch 7。
 未运行真实链、签名/资金、部署 profile 验证或模型任务；本批不是发布验收或已确认付款。
 
+
+## 第八批：可选的原交易信封观察
+
+```bash
+zk-agent workflow reconcile --request-id <original-id> --include-transaction
+```
+
+SDK/MCP 为 `{ requestId, includeTransaction: true }`；共享 SDK 函数同名字段。
+省略或传 false 时，原 receipt-only 输出与 RPC 调用不变。不要为了查看信封重新广播。
+新能力同样只使用可信 journal 中的原 chain/hash，锁定或 wallet/checkpoint 已删除仍可查，
+不迁移 v1/v2、不加载钱包、不写入任何状态或观察历史；没有 hash 时不发任何 RPC。
+
+显式选项要求 provider 同时支持 receipt 查询及可选的
+`getTransaction(query): Promise<TransactionObservation>`；缺失能力会在 RPC 前明确拒绝，
+不换 provider/storage、不退回 receipt-only 冒充已采集。默认实现额外只调用
+`eth_chainId` 与 `eth_getTransactionByHash`，无 trace、签名、等待循环或补造 struct。
+本批仅以注入 RPC stub 验证，没有访问真实链；操作者使用该选项时会读取原网络 RPC。
+
+响应新增 `transactionObservation: { chainId, txHash, transaction }`：
+
+- transaction 为 null 表示本次未观察到交易，不证明未提交/可重试。
+- 非空信封白名单：txHash、from、to、value、input、type、blockNumber、blockHash。
+  value/type/blockNumber 使用精确十进制字符串，input 为原 RPC 字节；type 未报告为 null，
+  pending 的 blockNumber/blockHash 都为 null，合约创建的 to 为 null。
+- 错 chain/hash、缺失必要字段、畸形数量/地址/字节或不成对的 block 身份明确报错，
+  不转成 transaction=null。额外 RPC/自定义 provider 字段不进入响应，错误不回显 URL/凭证。
+- 同时存在 receipt 与信封但 block 身份不同（含 pending/已收录冲突），outcome 为 inconsistent。
+  transaction 缺失时 outcome 仍描述 receipt，不能把 included-success 读成信封匹配或付款验证。
+- from/to/value/input 是 RPC 信封，不是 sed-lite 实际内部调用、可信 reserved tuple、
+  部署身份、审批签名、token logs、净资产变化或 finality。字段可见不等于与原目标已验证匹配。
+  paymentVerified=false、finality=not-assessed、resubmissionAllowed=false 保持不变。
+
+新增错误族：WORKFLOW_TRANSACTION_PROVIDER_REQUIRED、CHAIN_UNSUPPORTED、CHAIN_MISMATCH、
+INVALID、QUERY_FAILED（后四者同样带 WORKFLOW_TRANSACTION_ 前缀）。
+JSON-RPC 语义核对来源为官方 [Ethereum JSON-RPC](https://ethereum.org/developers/docs/apis/json-rpc/#eth_gettransactionbyhash)
+与 [ZKsync Ethereum JSON-RPC](https://docs.zksync.io/zksync-protocol/api/ethereum-rpc)。
+通用字段文档不证明某目标网络、已部署账户或 AA 执行语义已获验收。
 
 ## SDK 与自定义 adapter
 

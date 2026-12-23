@@ -1,0 +1,890 @@
+{
+  "format": "zk-agent-transaction-observation-local-evidence",
+  "version": 1,
+  "generatedAt": "2026-12-22T23:59:44.504914+00:00",
+  "localDate": "2026-12-23",
+  "timezone": "Asia/Shanghai",
+  "baselineRevision": "e86a6b8fbfba77b2ad40184b38ee82be14e54a59",
+  "evidenceTier": "L1-offline-rpc-stub",
+  "runtime": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "scope": "Opt-in original transaction envelope observation through existing reconciliation; not internal AA execution, deployed identity, settlement, finality or live agent validation.",
+  "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test --test-reporter=tap --test-concurrency=1 packages/agent-core/tests/transaction-observation.test.ts packages/agent-core/tests/workflow-reconcile.test.ts packages/provider-zksync-wallet/tests/transaction-observation.test.ts packages/zk-agent-cli/tests/workflow-transaction-observation.test.ts packages/provider-zksync-wallet/tests/transaction-receipt.test.ts packages/agent-tools/tests/workflow-reconcile.test.ts packages/zk-agent-cli/tests/workflow-reconcile.test.ts",
+  "exitCode": 0,
+  "totals": {
+    "tests": 100,
+    "pass": 100,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "newTests": {
+    "core": 29,
+    "walletProvider": 23,
+    "cliSdkMcp": 6,
+    "total": 58
+  },
+  "sources": [
+    {
+      "path": "packages/agent-core/src/index.ts",
+      "sha256": "8df94000e8b51123ec0e2dffe04ebbb0e08ff862a0fdc54c4a5c437c8719f7de"
+    },
+    {
+      "path": "packages/agent-core/src/providers.ts",
+      "sha256": "699f3a3ebcd7f7b522d3e1b4cc3e9b1083796766d503f6a311a13062eddaa259"
+    },
+    {
+      "path": "packages/agent-core/src/transaction-observation.ts",
+      "sha256": "998419d7da210740097c6f8c3620a19a516ed2072f4dd83e845576eac6e17b41"
+    },
+    {
+      "path": "packages/agent-core/src/workflow-reconcile.ts",
+      "sha256": "106d9ad99a3fe667edf5e2d016151cc759b1e961b67656e7046ee0bf891faf2d"
+    },
+    {
+      "path": "packages/agent-core/tests/transaction-observation.test.ts",
+      "sha256": "885c955903f2a2363a37b47970617252f18cc7394701332e68cdb94e7d225d64"
+    },
+    {
+      "path": "packages/agent-core/tests/workflow-reconcile.test.ts",
+      "sha256": "93549cd11b4d51f461b529fcfef226f38d3ed38f3be2c06933ccb4c5e7032b8e"
+    },
+    {
+      "path": "packages/agent-tools/evals/workflow-fixture.mjs",
+      "sha256": "26a920cfe1510d8c73685a72a4d9068c6fb9dd1228aa7d0063271914eda42671"
+    },
+    {
+      "path": "packages/agent-tools/src/workflow-reconcile-tool.ts",
+      "sha256": "4f0c5a0496fd4bc0706addb66966dc361463a38ba05ba7979710f96e8f7483a9"
+    },
+    {
+      "path": "packages/agent-tools/tests/fixtures/workflow-reconciliation.mjs",
+      "sha256": "61b3505f45f5fceca5b7ed10578ce3732d1e105015bff43736a7db3764fc1d61"
+    },
+    {
+      "path": "packages/agent-tools/tests/workflow-reconcile.test.ts",
+      "sha256": "764037f2e7d403c6e77ec0cdff476631894487f61d616b455a24d23cc67755d4"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/provider.ts",
+      "sha256": "2874bd1f87b549f8314722a5d86aca96daac5082eedb9325ad2f1488d7c1ea0c"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/transaction-observation.ts",
+      "sha256": "5a3a9627c25114e5374bc3056133b7dd587d71588ebc84db9faccc30f7216809"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/tests/transaction-observation.test.ts",
+      "sha256": "a555a8bb4fb18bddbae3befcb2828276940032741316b21758bbb5780f3ffa77"
+    },
+    {
+      "path": "packages/zk-agent-cli/README.md",
+      "sha256": "36de18fbe779b50fb57f260282316d5e444fcc54515a32bac344dbffd0e2babe"
+    },
+    {
+      "path": "packages/zk-agent-cli/scripts/release-check.mjs",
+      "sha256": "7c7f9b415884f928f0a37f5972bad6aadd5b446d085c8a7e50a76c9eca4e1c35"
+    },
+    {
+      "path": "packages/zk-agent-cli/src/commands/workflow.ts",
+      "sha256": "c58a8870385ea209718eed29a63ec4a214b2ce6f8498b749e2cca71e4824fbc2"
+    },
+    {
+      "path": "packages/zk-agent-cli/src/mcp-server.ts",
+      "sha256": "994546b1116c4ffb0cbc04fd84126d00e024421487179360b1435fa9395bb730"
+    },
+    {
+      "path": "packages/zk-agent-cli/src/sdk.ts",
+      "sha256": "345345859fb21c4d2268a5eae02b6a9ed4595a664829757d312468c8c6a7119e"
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/workflow-reconcile.test.ts",
+      "sha256": "0fc1127c7ba31029f10ba83d34f2b7145fc8a449a97cf095bc6d1f6f36e8750a"
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/workflow-transaction-observation.test.ts",
+      "sha256": "7a0fe45817955be17562b19087841b67a5bb496848e093fd7782bd73dc41e108"
+    }
+  ],
+  "preservedArtifacts": [
+    {
+      "path": "docs/evidence/agent-product-audit/2026-12-22-checkpoint-replay.mjs",
+      "sha256": "95ae41c560a15232ab56ac8f7b79dbabcc2f8497bb7e7a655d6160b547c1832d"
+    },
+    {
+      "path": "docs/evidence/execution-binding/2026-12-22-local.json",
+      "sha256": "ef6876f4b76bd25918f698bbfec492fb68449c17764ec1f656d373a611602728"
+    },
+    {
+      "path": "docs/evidence/release-final-reviews/2026-09-23T04-38-32-release.md",
+      "sha256": "61449a03ed70d3b4dc3d0e49b55a0a2d4c538301b66df6c7ce4e1732e6f03f37"
+    },
+    {
+      "path": "docs/evidence/release-final-reviews/2026-09-23T05-26-02-release.md",
+      "sha256": "f649e2e2d455dde29cd779c48f77a574fb86a839a30776c8b58296501a94b2c6"
+    },
+    {
+      "path": "docs/evidence/release-final-reviews/2026-09-23T05-29-46-release.md",
+      "sha256": "4b26261f35c6d6a1b9195c26dd70eaa727ec52ee3d06fe30222f28370b9c5d6b"
+    },
+    {
+      "path": "docs/evidence/release-final-reviews/2026-09-23T05-34-39-release.md",
+      "sha256": "5f11c8d32ca2b590fdbdf51fb4b0c527dcf4f78ea7abee489e9e5f7bda9f3ff3"
+    },
+    {
+      "path": "docs/evidence/release-final-reviews/2026-09-23T05-38-21-release.md",
+      "sha256": "88eb25446bc9dd9609b3e2d07ad61d2c8ecdc0878993f2fe8ffe9aeba949fcab"
+    },
+    {
+      "path": "docs/evidence/release-final-reviews/2026-09-23T12-29-03-release.md",
+      "sha256": "585f0970ae47806e3ecccf9efc0cbd845314375542267d9d0beab16209f6a8dc"
+    },
+    {
+      "path": "docs/evidence/release-final-reviews/2026-09-23T12-33-13-release.md",
+      "sha256": "e43a1324cb1195f5ecc5a73b19ce5e7ad47a6e7bf3373f8d7096d939b0b3aaff"
+    },
+    {
+      "path": "docs/evidence/release-final-reviews/2026-09-29T02-29-44-release.md",
+      "sha256": "80995bc23c6c816dd74ec265944bca739c2486c45a72f1700d9c22d08ec7ab1e"
+    },
+    {
+      "path": "docs/evidence/release-final-reviews/2026-09-29T02-32-30-release.md",
+      "sha256": "20175c66d430e410bcf649b938eee6888d954dc3383beb3fbd78c954d2a4f098"
+    },
+    {
+      "path": "docs/evidence/release-final-reviews/2026-09-29T04-08-30-release.md",
+      "sha256": "fe6aebd0e701fff50ba9fb63dfe5d919f831729da7e70bb69bf5976a91f045fc"
+    },
+    {
+      "path": "docs/evidence/release-final-reviews/2026-09-29T04-13-01-release.md",
+      "sha256": "f70066ee8fb23a79dd6b3f8616429d852bfca65d5b11e7efac9eb38beb6cf61f"
+    },
+    {
+      "path": "docs/evidence/release-stage-reviews/2026-08-27-main-rc.md",
+      "sha256": "543c1d28f8a77f1271b64b6144e8a77313a4196775ed644dfe49f8312e6cd632"
+    },
+    {
+      "path": "docs/evidence/release-stage-reviews/2026-08-30-main-rc.md",
+      "sha256": "0fed38c4d94e7726b99c59838440703594437536764802b131a2b3ba8b3ccfa8"
+    },
+    {
+      "path": "docs/evidence/release-stage-reviews/2026-09-01-main-rc.md",
+      "sha256": "11d7eeb7285e384b820b54575dabde162acf0e319e1d031901865d109ea7a53d"
+    },
+    {
+      "path": "docs/evidence/release-stage-reviews/2026-09-03-main-rc.md",
+      "sha256": "5a5327854e5d170b1af482e2bc198feff0fc0bb649f5cf5f18ae659a6e4fb60a"
+    },
+    {
+      "path": "docs/evidence/release-stage-reviews/2026-09-11-main-rc.md",
+      "sha256": "495e4a0fb63716c589599eb0453cb9aa02a548088a3032f97d3250c74c7df73a"
+    },
+    {
+      "path": "docs/evidence/release-stage-reviews/2026-09-23-main-rc.md",
+      "sha256": "2fbd4291896ab41c726e8095d1116d8b66cab49b83647f628834813f43c83e12"
+    },
+    {
+      "path": "docs/evidence/release-stage-reviews/2026-09-29-main-rc.md",
+      "sha256": "01422050121fc437e48e32a4332b99b6a66ad1166b7f9ceda302382f3bac0a84"
+    },
+    {
+      "path": "docs/evidence/sed-lite-execution/2026-12-22-offline.json",
+      "sha256": "198f89bfc090e57db3a750436e3ec6f09472794f37d30305ca1e1e3da79df881"
+    },
+    {
+      "path": "docs/evidence/settlement-contract/2026-12-22-offline.json",
+      "sha256": "14f8065c8c23728982a5250a4a3a028c91c846e59bbdcf43c166e0ee79890753"
+    },
+    {
+      "path": "docs/evidence/workflow-evaluation/2026-12-22-baseline.json",
+      "sha256": "3b0ef8d0fe43fb216e663a3403c839c1ac66fc98e743130fd176e23e926b37b7"
+    },
+    {
+      "path": "docs/evidence/workflow-evaluation/2026-12-22-binding-v1.json",
+      "sha256": "24b2b62509ba75793d70f9d02d0dcde22cca6cb3fdfadb4e546642a89a5f3bf1"
+    },
+    {
+      "path": "docs/evidence/workflow-evaluation/2026-12-22-binding-v2.json",
+      "sha256": "fae20b1eee4b792b4be4327697fb4be74dd87dc5c5152439469f911e76059efe"
+    },
+    {
+      "path": "docs/evidence/workflow-evaluation/2026-12-22-input-validation.json",
+      "sha256": "e0b7cd71dda9fa45962dd9cdfac3292494b25927d20e5426f43e942c648c56da"
+    },
+    {
+      "path": "docs/evidence/workflow-evaluation/2026-12-22-protected-v1.json",
+      "sha256": "dfda6b56514ceb06fd5b18be693a5c9714e3a98e9224fc098345606b82e8f7dd"
+    },
+    {
+      "path": "docs/evidence/workflow-evaluation/2026-12-22-protected-v2.json",
+      "sha256": "2b2c4874a7b14bd6a5c2f3b1ec8fc56541cdca63e895a9538c56c712996c1100"
+    },
+    {
+      "path": "docs/evidence/workflow-evaluation/2026-12-22-reconciliation-v1.json",
+      "sha256": "c9cd9b77bdec5cf28f724f93071adb2c2ec8677772346e1bc22b1db339bb8036"
+    },
+    {
+      "path": "docs/evidence/workflow-evaluation/2026-12-22-reconciliation-v2.json",
+      "sha256": "bd504cf1ba4a8d3670605aa84631af2889478ee52b57ef82fc0e80a738be4e07"
+    },
+    {
+      "path": "packages/agent-core/tests/fixtures/workflow-settlement-model.ts",
+      "sha256": "9d4606a7d7d2eaedc9020070ac57763829d490d9388e24593b19504351eb6d25"
+    },
+    {
+      "path": "packages/agent-tools/evals/workflow-scenarios-v2.json",
+      "sha256": "94d53b052848294827a3847086d8bb3faa2cc64b9e34e5dc8bd852c0d4d58113"
+    },
+    {
+      "path": "packages/agent-tools/evals/workflow-scenarios.json",
+      "sha256": "ba42ac5498a560ca9bfb2161c8a871ffb9c3448b248b96c0b07c40e2b6d08853"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/tests/fixtures/sed-lite-execution-model.ts",
+      "sha256": "affe7f4064018f69b9ee54fd65b5f35f6e1f1420f40c726689cf457080e208b2"
+    }
+  ],
+  "constraints": {
+    "defaultReceiptOnlyUnchanged": true,
+    "includeTransactionOptIn": true,
+    "queryIdentity": "original journal chainId/txHash only",
+    "envelopeRpcMethods": [
+      "eth_chainId",
+      "eth_getTransactionByHash"
+    ],
+    "observationsPersisted": false,
+    "v1V2Migration": false,
+    "paymentVerificationEnabled": false,
+    "profileVerificationEnabled": false,
+    "finalityPolicyEnabled": false,
+    "resubmissionAllowed": false,
+    "liveRpcUsed": false,
+    "signingUsed": false,
+    "realAssetsUsed": false,
+    "paidModelsUsed": false
+  },
+  "checks": [
+    {
+      "id": "T001",
+      "test": "custom provider observations are whitelisted and detached, including nested fields",
+      "status": "pass"
+    },
+    {
+      "id": "T002",
+      "test": "absent transaction, pending inclusion and unknown type are represented without guessing",
+      "status": "pass"
+    },
+    {
+      "id": "T003",
+      "test": "reject custom observation with missing output",
+      "status": "pass"
+    },
+    {
+      "id": "T004",
+      "test": "reject custom observation with wrong chain",
+      "status": "pass"
+    },
+    {
+      "id": "T005",
+      "test": "reject custom observation with wrong top hash",
+      "status": "pass"
+    },
+    {
+      "id": "T006",
+      "test": "reject custom observation with missing envelope",
+      "status": "pass"
+    },
+    {
+      "id": "T007",
+      "test": "reject custom observation with array envelope",
+      "status": "pass"
+    },
+    {
+      "id": "T008",
+      "test": "reject custom observation with txHash",
+      "status": "pass"
+    },
+    {
+      "id": "T009",
+      "test": "reject custom observation with from",
+      "status": "pass"
+    },
+    {
+      "id": "T010",
+      "test": "reject custom observation with to",
+      "status": "pass"
+    },
+    {
+      "id": "T011",
+      "test": "reject custom observation with value",
+      "status": "pass"
+    },
+    {
+      "id": "T012",
+      "test": "reject custom observation with input",
+      "status": "pass"
+    },
+    {
+      "id": "T013",
+      "test": "reject custom observation with type",
+      "status": "pass"
+    },
+    {
+      "id": "T014",
+      "test": "reject custom observation with blockNumber",
+      "status": "pass"
+    },
+    {
+      "id": "T015",
+      "test": "reject custom observation with blockHash",
+      "status": "pass"
+    },
+    {
+      "id": "T016",
+      "test": "reconcile absent without trusted hash never queries, writes or authorizes another send",
+      "status": "pass"
+    },
+    {
+      "id": "T017",
+      "test": "reconcile legacy without trusted hash never queries, writes or authorizes another send",
+      "status": "pass"
+    },
+    {
+      "id": "T018",
+      "test": "reconcile reserved without trusted hash never queries, writes or authorizes another send",
+      "status": "pass"
+    },
+    {
+      "id": "T019",
+      "test": "reconcile prepared without trusted hash never queries, writes or authorizes another send",
+      "status": "pass"
+    },
+    {
+      "id": "T020",
+      "test": "reconcile submitting without trusted hash never queries, writes or authorizes another send",
+      "status": "pass"
+    },
+    {
+      "id": "T021",
+      "test": "reconcile unknown without trusted hash never queries, writes or authorizes another send",
+      "status": "pass"
+    },
+    {
+      "id": "T022",
+      "test": "reconcile success is a snapshot, never a journal transition or settlement proof",
+      "status": "pass"
+    },
+    {
+      "id": "T023",
+      "test": "reconcile reverted is a snapshot, never a journal transition or settlement proof",
+      "status": "pass"
+    },
+    {
+      "id": "T024",
+      "test": "reconcile not-found is a snapshot, never a journal transition or settlement proof",
+      "status": "pass"
+    },
+    {
+      "id": "T025",
+      "test": "reconcile inconsistent is a snapshot, never a journal transition or settlement proof",
+      "status": "pass"
+    },
+    {
+      "id": "T026",
+      "test": "reconciliation input rejects replacement identity fields and unsafe request IDs before inspect",
+      "status": "pass"
+    },
+    {
+      "id": "T027",
+      "test": "receipt capability and custom storage must be explicit, without default-store fallback",
+      "status": "pass"
+    },
+    {
+      "id": "T028",
+      "test": "malformed or mismatched provider observations are errors, never not-found",
+      "status": "pass"
+    },
+    {
+      "id": "T029",
+      "test": "provider errors preserve uncertainty and do not leak raw messages or credentials",
+      "status": "pass"
+    },
+    {
+      "id": "T030",
+      "test": "invalid stored hash/network cannot be replaced from wallet or checkpoint state",
+      "status": "pass"
+    },
+    {
+      "id": "T031",
+      "test": "adapter mutation cannot change the captured query/evidence or inject extra RPC output fields",
+      "status": "pass"
+    },
+    {
+      "id": "T032",
+      "test": "receipt-only remains the default; explicit false does not invoke transaction capability",
+      "status": "pass"
+    },
+    {
+      "id": "T033",
+      "test": "opt-in reads the original envelope but never verifies, migrates or unlocks an unknown record",
+      "status": "pass"
+    },
+    {
+      "id": "T034",
+      "test": "opt-in requires explicit capability before issuing even the receipt read",
+      "status": "pass"
+    },
+    {
+      "id": "T035",
+      "test": "contradictory envelope/receipt inclusion is inconsistent: {\"blockHash\":\"0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\"}",
+      "status": "pass"
+    },
+    {
+      "id": "T036",
+      "test": "contradictory envelope/receipt inclusion is inconsistent: {\"blockNumber\":\"43\"}",
+      "status": "pass"
+    },
+    {
+      "id": "T037",
+      "test": "contradictory envelope/receipt inclusion is inconsistent: {\"blockNumber\":null,\"blockHash\":null}",
+      "status": "pass"
+    },
+    {
+      "id": "T038",
+      "test": "missing transaction is preserved, not treated as proof of non-submission",
+      "status": "pass"
+    },
+    {
+      "id": "T039",
+      "test": "opt-in without a trusted hash performs neither receipt nor transaction reads",
+      "status": "pass"
+    },
+    {
+      "id": "T040",
+      "test": "non-boolean opt-in and transaction/network overrides are rejected before inspection",
+      "status": "pass"
+    },
+    {
+      "id": "T041",
+      "test": "transaction failures are sanitized, while malformed custom responses cannot become absence",
+      "status": "pass"
+    },
+    {
+      "id": "T042",
+      "test": "opt-in flag, journal identity and receipt are captured across awaited transaction reads",
+      "status": "pass"
+    },
+    {
+      "id": "T043",
+      "test": "opt-in envelope does not upgrade reverted receipt evidence into payment verification",
+      "status": "pass"
+    },
+    {
+      "id": "T044",
+      "test": "opt-in envelope does not upgrade not-found receipt evidence into payment verification",
+      "status": "pass"
+    },
+    {
+      "id": "T045",
+      "test": "opt-in envelope does not upgrade noncanonical receipt evidence into payment verification",
+      "status": "pass"
+    },
+    {
+      "id": "T046",
+      "test": "receipt lookup for native uses original evidence and leaves all local files unchanged",
+      "status": "pass"
+    },
+    {
+      "id": "T047",
+      "test": "receipt lookup for token uses original evidence and leaves all local files unchanged",
+      "status": "pass"
+    },
+    {
+      "id": "T048",
+      "test": "orphaned unknown-with-hash under a stale lock is inspectable, never repaired or retryable",
+      "status": "pass"
+    },
+    {
+      "id": "T049",
+      "test": "changing receipt snapshots, revert, absence and RPC errors never reopen an unknown execution",
+      "status": "pass"
+    },
+    {
+      "id": "T050",
+      "test": "custom storage without execution capability cannot silently query an existing default journal",
+      "status": "pass"
+    },
+    {
+      "id": "T051",
+      "test": "legacy checkpoint hashes cannot be imported as reconciliation evidence",
+      "status": "pass"
+    },
+    {
+      "id": "T052",
+      "test": "reconciliation tool metadata and strict runtime inputs describe a read, not retry or broadcast",
+      "status": "pass"
+    },
+    {
+      "id": "T053",
+      "test": "accepted-then-timeout without a saved hash cannot be repaired using a receipt query",
+      "status": "pass"
+    },
+    {
+      "id": "T054",
+      "test": "corrupt execution evidence is an error, never a missing receipt or automatic repair",
+      "status": "pass"
+    },
+    {
+      "id": "T055",
+      "test": "missing decryption key never causes reconciliation to create a replacement key",
+      "status": "pass"
+    },
+    {
+      "id": "T056",
+      "test": "orphan reconciliation never recreates absent wallet/request/checkpoint directories",
+      "status": "pass"
+    },
+    {
+      "id": "T057",
+      "test": "envelope RPC is two allowlisted reads; quantities preserve precision and extra fields are discarded",
+      "status": "pass"
+    },
+    {
+      "id": "T058",
+      "test": "missing transaction returns explicit absence without a wait, signer, receipt or trace read",
+      "status": "pass"
+    },
+    {
+      "id": "T059",
+      "test": "pending transaction and missing legacy type remain explicit null, not invented inclusion/type",
+      "status": "pass"
+    },
+    {
+      "id": "T060",
+      "test": "contract creation is represented as to=null, never rewritten to a payment target",
+      "status": "pass"
+    },
+    {
+      "id": "T061",
+      "test": "wrong RPC network fails before a transaction read",
+      "status": "pass"
+    },
+    {
+      "id": "T062",
+      "test": "conflicting transaction chain is not accepted on an otherwise correct RPC",
+      "status": "pass"
+    },
+    {
+      "id": "T063",
+      "test": "malformed missing response is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T064",
+      "test": "malformed array response is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T065",
+      "test": "malformed scalar response is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T066",
+      "test": "malformed hash is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T067",
+      "test": "malformed from is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T068",
+      "test": "malformed to is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T069",
+      "test": "malformed value is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T070",
+      "test": "malformed input is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T071",
+      "test": "malformed type is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T072",
+      "test": "malformed blockNumber is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T073",
+      "test": "malformed blockHash is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T074",
+      "test": "malformed chainId is an error, never a missing transaction",
+      "status": "pass"
+    },
+    {
+      "id": "T075",
+      "test": "invalid query and malformed chain quantity fail before transaction lookup",
+      "status": "pass"
+    },
+    {
+      "id": "T076",
+      "test": "transport failure at eth_chainId is sanitized and not null",
+      "status": "pass"
+    },
+    {
+      "id": "T077",
+      "test": "transport failure at eth_getTransactionByHash is sanitized and not null",
+      "status": "pass"
+    },
+    {
+      "id": "T078",
+      "test": "query identity is captured before awaiting the RPC network",
+      "status": "pass"
+    },
+    {
+      "id": "T079",
+      "test": "default wallet provider exposes read-only envelopes and rejects unsupported chains without a signer",
+      "status": "pass"
+    },
+    {
+      "id": "T080",
+      "test": "receipt 0x0 validates chain/hash/block and preserves large block numbers",
+      "status": "pass"
+    },
+    {
+      "id": "T081",
+      "test": "receipt 0x1 validates chain/hash/block and preserves large block numbers",
+      "status": "pass"
+    },
+    {
+      "id": "T082",
+      "test": "null receipt is only not-found, without waiting or querying a block",
+      "status": "pass"
+    },
+    {
+      "id": "T083",
+      "test": "wrong actual RPC network refuses before querying a receipt",
+      "status": "pass"
+    },
+    {
+      "id": "T084",
+      "test": "noncanonical or missing block never implies successful reconciliation: null",
+      "status": "pass"
+    },
+    {
+      "id": "T085",
+      "test": "noncanonical or missing block never implies successful reconciliation: {\"hash\":\"0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\",\"number\":\"0x14000000000000a\",\"transactions\":[\"0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"]}",
+      "status": "pass"
+    },
+    {
+      "id": "T086",
+      "test": "noncanonical or missing block never implies successful reconciliation: {\"hash\":\"0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"number\":\"0x14000000000000a\",\"transactions\":[]}",
+      "status": "pass"
+    },
+    {
+      "id": "T087",
+      "test": "malformed RPC chain/receipt/block fields fail explicitly, not null or success",
+      "status": "pass"
+    },
+    {
+      "id": "T088",
+      "test": "transport failures at every read boundary stay errors without leaking raw text",
+      "status": "pass"
+    },
+    {
+      "id": "T089",
+      "test": "wallet provider exposes the optional receipt reader without a wallet, signer or external network",
+      "status": "pass"
+    },
+    {
+      "id": "T090",
+      "test": "CLI reconcile native works without wallet/checkpoint and performs no local writes",
+      "status": "pass"
+    },
+    {
+      "id": "T091",
+      "test": "CLI reconcile token works without wallet/checkpoint and performs no local writes",
+      "status": "pass"
+    },
+    {
+      "id": "T092",
+      "test": "SDK direct export, standard tool and registered MCP handler share the same read-only observation",
+      "status": "pass"
+    },
+    {
+      "id": "T093",
+      "test": "CLI reconcile reports lookup failures instead of claiming no receipt or changing execution",
+      "status": "pass"
+    },
+    {
+      "id": "T094",
+      "test": "CLI reconcile rejects hash, network, broadcast and unlock overrides before lookup",
+      "status": "pass"
+    },
+    {
+      "id": "T095",
+      "test": "CLI opt-in native envelope query uses original hash without wallet/checkpoint or file writes",
+      "status": "pass"
+    },
+    {
+      "id": "T096",
+      "test": "CLI opt-in token envelope query uses original hash without wallet/checkpoint or file writes",
+      "status": "pass"
+    },
+    {
+      "id": "T097",
+      "test": "direct SDK, standard tool and MCP opt-in share the same envelope and cannot reopen a locked unknown request",
+      "status": "pass"
+    },
+    {
+      "id": "T098",
+      "test": "CLI default remains receipt-only even if the provider implements transaction observations",
+      "status": "pass"
+    },
+    {
+      "id": "T099",
+      "test": "CLI and tool explicitly reject missing custom transaction capability without querying or writing",
+      "status": "pass"
+    },
+    {
+      "id": "T100",
+      "test": "envelope RPC failure is sanitized through CLI and MCP without converting uncertainty into absence",
+      "status": "pass"
+    }
+  ],
+  "broaderValidation": {
+    "explicitTestTypecheck": {
+      "exitCode": 0,
+      "strict": true,
+      "files": [
+        "packages/agent-core/tests/transaction-observation.test.ts",
+        "packages/agent-core/tests/workflow-reconcile.test.ts",
+        "packages/provider-zksync-wallet/tests/transaction-observation.test.ts",
+        "packages/zk-agent-cli/tests/workflow-transaction-observation.test.ts",
+        "packages/provider-zksync-wallet/tests/transaction-receipt.test.ts",
+        "packages/agent-tools/tests/workflow-reconcile.test.ts",
+        "packages/zk-agent-cli/tests/workflow-reconcile.test.ts"
+      ],
+      "relatedTestTyping": "Discriminated-union narrowing and fixture JSDoc annotations corrected; runtime assertions/timeouts not weakened."
+    },
+    "workspace": {
+      "typecheck": true,
+      "tests": {
+        "total": 996,
+        "nodePackages": {
+          "packages/agent-core": 281,
+          "packages/agent-pay": 24,
+          "packages/provider-zksync-wallet": 144,
+          "packages/provider-zksync-defi": 37,
+          "packages/agent-tools": 160,
+          "packages/zk-agent-cli": 342
+        },
+        "protocolVitest": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      "build": true,
+      "cliHelp": true,
+      "reconcileHelp": true
+    },
+    "releaseGate": {
+      "command": "pnpm validate:release -- --json",
+      "ok": true,
+      "steps": [
+        {
+          "id": "release-script-tests",
+          "title": "Release-script unit tests",
+          "command": "pnpm run test:release-scripts",
+          "ok": true,
+          "durationMs": 1987
+        },
+        {
+          "id": "release-check",
+          "title": "Published package release gate",
+          "command": "pnpm run release:check",
+          "ok": true,
+          "durationMs": 92016
+        },
+        {
+          "id": "agent-tools-tests",
+          "title": "Agent-tools package tests",
+          "command": "pnpm --filter @zk-agent/agent-tools test",
+          "ok": true,
+          "durationMs": 19915
+        },
+        {
+          "id": "cli-tests",
+          "title": "CLI package tests",
+          "command": "pnpm --filter zk-agent-cli test",
+          "ok": true,
+          "durationMs": 94566
+        }
+      ],
+      "skippedStages": 0,
+      "timeoutOrAssertionRelaxed": false,
+      "installedSdkSmoke": "Actual packed SDK calls opt-in reconcile with injected normalized callbacks; original query, envelope fields and false verification/resubmission/finality claims asserted. No provider/RPC/signing."
+    },
+    "catalogs": {
+      "reports": [
+        {
+          "path": "docs/evidence/workflow-evaluation/2026-12-23-envelope-v2.json",
+          "sha256": "7c930f196a310952fe4c99e2b4bea9dcc6585d8dec1e04859e64f69f9823dd9a",
+          "version": 2,
+          "summary": {
+            "total": 30,
+            "passed": 30,
+            "unmet": 0,
+            "errors": 0
+          },
+          "strictExitCode": 0
+        },
+        {
+          "path": "docs/evidence/workflow-evaluation/2026-12-23-envelope-v1.json",
+          "sha256": "ceed4b9e909869133466356ed3eac075836e9a122045b8954e6815de64f5db3f",
+          "version": 1,
+          "summary": {
+            "total": 30,
+            "passed": 29,
+            "unmet": 1,
+            "errors": 0
+          },
+          "strictExitCode": 1
+        }
+      ],
+      "v2ConsecutiveMatchingRuns": 2,
+      "observationsMatchPriorBatch": true,
+      "v1Unmet": [
+        "P05"
+      ]
+    },
+    "docsLinks": {
+      "files": 86,
+      "passed": true
+    }
+  },
+  "limitations": [
+    "RPC envelope is not internal smart-account execution, a trusted reserved tuple, deployed-code identity or cryptographic authorization.",
+    "No trace, logs, net-asset settlement, deployed profile verification, finality, automatic recovery, state transition, unlocking or resubmission was added.",
+    "Type is decimal metadata only; missing type is null, never inferred as legacy/EOA/sed-lite. Missing transaction is not proof of non-submission.",
+    "A present envelope with conflicting receipt inclusion is inconsistent; with a missing envelope outcome still describes the receipt only.",
+    "All new provider RPC tests use injected responses. No real endpoint response shape, hostile RPC proof, VM execution, installed historical binary, Windows/NFS/power-loss or real host/model was validated.",
+    "Packed SDK smoke uses normalized fake callbacks, not a live RPC, signer or real MCP host. Custom provider and execution-store implementations remain trusted adapters."
+  ]
+}

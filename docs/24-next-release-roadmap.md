@@ -198,3 +198,20 @@ finality 的独立验收；不把字段落盘或 EOA/AA fixture 当作链上验�
 本地/offline 测试与实际链上验收分开；本批不授权真实 RPC、资金、付费模型或发布。
 具体命令、结果分类、错误与边界见[协议文档](./26-local-execution-store.md)。
 后续仍需最终确认/资产结算设计，以及另获批准的真实 host/model 和测试网证据。
+
+
+## 2.0.0 第八批：可选的原交易信封采集
+
+阶段基线 `e86a6b8` 已在 `feat/workflow-execution-v2` 本地提交，未推送/发版。
+继续开发限定为既有 reconcile 的可选 `--include-transaction` / includeTransaction，
+不增加另一套付款状态机，默认仍只读 receipt；仅原 journal 的 chain/hash 可被查询。
+新能力采集 RPC envelope，不验证 AA 内部调用、部署代码、审批、资产到账或 finality，
+不改变 v1/v2、锁和防重发；不授权访问真实 RPC、签名/资金、模型预算或发布。
+实现、错误和证据边界见[本地执行协议](./26-local-execution-store.md#第八批可选的原交易信封观察)。
+完整发布仍须补齐可信执行 struct/部署身份、资产/finality 策略与获批的真实链/host/model 验收，
+不能因本地信封 stub 通过就宣布 `2.0.0` 已完成。
+
+本批本地验证完成：100/100 定向检查（58 项新增）、996/996 工作区测试、显式测试类型检查、
+typecheck/build/help 与完整四阶段发布门禁通过。v2 固定目录两次 30/30，原 v1 仍 29/30
+（P05，严格退出 1），观测与历史一致；[机器证据](./evidence/transaction-observation/2026-12-23-local.json)
+明确区分注入 RPC/SDK callback 的本地检查与尚未开展的真实链/模型验收。

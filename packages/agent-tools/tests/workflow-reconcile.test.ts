@@ -26,7 +26,7 @@ for (const token of [false, true]) {
       }
       assert.deepEqual(calls, [{ chainId: 300, txHash: receiptObservation().txHash }]);
       assertFilesUnchanged(before);
-      assert.equal((await f.call()).error?.code, 'WORKFLOW_GOAL_ALREADY_SUBMITTED');
+      assert.equal(await f.call().then((result) => result.ok ? undefined : result.error.code), 'WORKFLOW_GOAL_ALREADY_SUBMITTED');
       assert.equal(f.metrics.mockSubmissions, 1);
       assert.equal(network.attempts, 0);
     }));
@@ -73,7 +73,7 @@ test('changing receipt snapshots, revert, absence and RPC errors never reopen an
       const result = await runStandardAgentTool(f.context, 'workflowReconcileTool', { requestId: CHECKPOINT_ID });
       assert.equal(result.ok ? (result.data as any).outcome : result.error.code, expected[index]);
       assertFilesUnchanged(before);
-      assert.equal((await f.call()).error?.code, 'WORKFLOW_EXECUTION_UNCERTAIN');
+      assert.equal(await f.call().then((result) => result.ok ? undefined : result.error.code), 'WORKFLOW_EXECUTION_UNCERTAIN');
     }
     assert.equal(f.metrics.mockSubmissions, 1);
     assertFilesUnchanged(before);
@@ -117,7 +117,7 @@ test('reconciliation tool metadata and strict runtime inputs describe a read, no
     assert.equal(entry.group, 'read');
     assert.equal(entry.cliCommand, 'zk-agent workflow reconcile --request-id <id>');
     assert.match(entry.description, /read-only|Read-only/);
-    const result = await f.call('workflowReconcileTool', { requestId: CHECKPOINT_ID, txHash: receiptObservation().txHash });
+    const result = await f.call('workflowReconcileTool', { requestId: CHECKPOINT_ID, ...{ txHash: receiptObservation().txHash } });
     assert.equal(result.ok, false);
     if (!result.ok) assert.equal(result.error.code, 'WORKFLOW_RECONCILE_INPUT_INVALID');
   }));
@@ -127,7 +127,7 @@ test('accepted-then-timeout without a saved hash cannot be repaired using a rece
   await withoutEvaluationNetwork(async () => withEvaluationStorage(async () => {
     const f = await createWorkflowEvaluationFixture();
     f.faults.acceptedThenTimeout = true;
-    assert.equal((await f.call()).error?.code, 'WORKFLOW_EXECUTION_UNCERTAIN');
+    assert.equal(await f.call().then((result) => result.ok ? undefined : result.error.code), 'WORKFLOW_EXECUTION_UNCERTAIN');
     (f.provider as unknown as WalletProvider).getTransactionReceipt = async () => { throw new Error('No saved hash: do not query'); };
     const before = snapshotFiles();
     const result = await f.call('workflowReconcileTool', { requestId: CHECKPOINT_ID });
@@ -137,7 +137,7 @@ test('accepted-then-timeout without a saved hash cannot be repaired using a rece
       assert.equal((result.data as any).execution.state, 'unknown');
     }
     assertFilesUnchanged(before);
-    assert.equal((await f.call()).error?.code, 'WORKFLOW_EXECUTION_UNCERTAIN');
+    assert.equal(await f.call().then((result) => result.ok ? undefined : result.error.code), 'WORKFLOW_EXECUTION_UNCERTAIN');
     assert.equal(f.metrics.mockSubmissions, 1);
   }));
 });

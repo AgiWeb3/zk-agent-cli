@@ -854,7 +854,7 @@ state. It does not need the current wallet/checkpoint and can inspect a locked o
 orphaned submitted/unknown record. No hash/network override is accepted. `show` and
 ordinary workflow preflight do not perform this lookup implicitly.
 
-SDK/MCP tool: `workflowReconcileTool`, input `{ requestId }` only. The SDK also exports
+SDK/MCP tool: `workflowReconcileTool`, default input `{ requestId }`. The SDK also exports
 `reconcileWorkflowExecution` and source receipt types; installed `.d.ts` distribution
 is not newly claimed. Custom providers may implement the optional read-only
 `getTransactionReceipt` capability; absence refuses queries with a stored hash rather
@@ -865,6 +865,19 @@ Outcomes: `no-evidence`, `untrusted-evidence`, `no-hash`, `not-found`, `included
 `included-reverted`, `inconsistent`. The default reader checks actual RPC chain ID,
 receipt/hash/status and same-height block hash/transaction membership. RPC failure or
 malformed data is an error, never a missing receipt. Block numbers are decimal strings.
+
+Optional envelope read: add `--include-transaction`, or SDK/MCP
+`{ requestId, includeTransaction: true }`. Default/false remains receipt-only.
+Custom providers must also implement optional `getTransaction`; missing capability
+fails before any RPC instead of falling back. This adds `transactionObservation`
+with whitelisted hash/from/to/value/input/type/block fields from the original
+network/hash. Quantities are decimal strings; absent transaction, unreported type,
+pending inclusion and contract-creation target stay explicit null. Conflicting
+receipt/envelope inclusion is `inconsistent`. A missing envelope does not erase a
+receipt; the outcome still describes receipt inclusion, not verified execution.
+RPC envelope data is not internal AA calls, a trusted reserved tuple, deployed
+profile, authorization, token logs or settlement. No extra reads occur without
+this option; no signing, waiting loop, trace call, state change or retry is added.
 
 Every observation keeps `resubmissionAllowed: false`, `finality: "not-assessed"`,
 `paymentVerified: false`; `ok: true` is not payment success. A success receipt is not

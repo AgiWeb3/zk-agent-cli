@@ -3094,10 +3094,12 @@ export function createWorkflowCommand(deps?: Partial<WorkflowCommandDeps>): Comm
     .command('reconcile')
     .description('Read-only RPC receipt snapshot for the original execution hash; never retries or unlocks')
     .requiredOption('--request-id <id>', 'Original execution request id (checkpoint not required)')
-    .action(withWorkflowInputErrorHandling(async (options: WorkflowRequestIdOptions) => {
-      const result = await reconcileWorkflowExecution({ requestId: options.requestId }, {
+    .option('--include-transaction', 'Also read the original RPC transaction envelope (not internal AA execution)')
+    .action(withWorkflowInputErrorHandling(async (options: WorkflowRequestIdOptions & { includeTransaction?: boolean }) => {
+      const result = await reconcileWorkflowExecution({ requestId: options.requestId, includeTransaction: options.includeTransaction }, {
         executionStore: localExecutionStore,
-        getTransactionReceipt: resolvedDeps.provider.getTransactionReceipt?.bind(resolvedDeps.provider)
+        getTransactionReceipt: resolvedDeps.provider.getTransactionReceipt?.bind(resolvedDeps.provider),
+        getTransaction: resolvedDeps.provider.getTransaction?.bind(resolvedDeps.provider)
       });
       printResult([
         ['request', result.requestId],
@@ -3107,7 +3109,13 @@ export function createWorkflowCommand(deps?: Partial<WorkflowCommandDeps>): Comm
         ['resubmission allowed', 'no'],
         ['finality', result.finality],
         ['payment verified', 'no'],
-        ['guidance', result.guidance]
+        ['guidance', result.guidance],
+        ...(result.transactionObservation ? [
+          ['transaction envelope', result.transactionObservation.transaction ? 'observed (not verified execution)' : 'not found'],
+          ['transaction type', result.transactionObservation.transaction?.type ?? 'unavailable'],
+          ['transaction from', result.transactionObservation.transaction?.from ?? 'unavailable'],
+          ['transaction to', result.transactionObservation.transaction?.to ?? 'unavailable']
+        ] as Array<[string, string]> : [])
       ], { ok: true, ...result });
     }));
 

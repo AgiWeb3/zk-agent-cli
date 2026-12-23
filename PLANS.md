@@ -488,6 +488,68 @@ Status: complete within the approved binding/compatibility scope; not production
 settlement, real-chain/model validation or a published release. Existing workspace
 changes, historical catalogs/reports and prior offline models are retained.
 
+## 2.0.0 batch 8: opt-in read-only transaction envelope observations
+
+Goal: extend the existing reconcile path, not add another execution command or
+payment-success model. The owner approved a local stage commit and continued
+version development on 2026-12-23. Baseline is `e86a6b8` on
+`feat/workflow-execution-v2`; no push/version bump/publish is authorized.
+
+Scope / assumptions:
+
+- Add optional `includeTransaction: true` to the shared reconciler/tool/MCP and
+  `--include-transaction` to CLI reconcile. Omitted/false keeps receipt-only
+  behavior, output and RPC calls unchanged.
+- Read only the original trusted journal's chain/hash. No caller-supplied
+  transaction/network, wallet/checkpoint lookup, default-store fallback, state
+  changes, lock changes, signing, waiting loop or resubmission.
+- The default provider observes `eth_chainId` + `eth_getTransactionByHash`, using
+  the existing RPC transport. Tests inject a deny-by-default synthetic RPC; this
+  batch makes no real RPC requests, uses no funds and calls no paid models.
+- Whitelist envelope identity, from/to, value/input/type and optional inclusion
+  coordinates. Preserve unavailable transaction/type explicitly; do not infer
+  executed AA calls, reserved tuples, deployed profile, authorization, logs,
+  asset settlement or finality. Contradictory inclusion snapshots are not success.
+- A custom provider must explicitly support envelope reads when requested;
+  errors are sanitized, not converted into absence or a permission to retry.
+
+Likely files: core transaction-observation/workflow-reconcile/providers/index;
+wallet provider + transaction-observation adapter; existing tool/MCP/CLI/SDK
+wiring; focused core/provider/wrapper tests; README, docs/26, docs/28, state and
+new append-only evidence. Keep historical artifacts and offline models unchanged.
+
+Milestones:
+
+1. Add normalized observation types/whitelisting and strict raw RPC adapter.
+2. Wire opt-in envelope queries through existing reconciliation surfaces with
+   unchanged defaults and immutable original request/query capture.
+3. Test pending/missing/mined/reverted/inconsistent and malformed observations,
+   custom capability/errors, input mutation/overrides, CLI/SDK/MCP parity and
+   byte/inode/mtime/mode preservation on locked/orphaned requests.
+4. Update public boundaries and record fresh deterministic test/evaluation
+   evidence without rewriting historical reports or implying live validation.
+
+Validation: focused tests first, explicit strict new-test typecheck, then serial
+workspace typecheck/test/build and full unskipped `validate:release`; help, docs
+links, whitespace, staged credential review and historical artifact digests.
+Re-run the unchanged v2/v1 catalogs and retain the known v1 P05 unmet result.
+Observable result: opt-in callers can inspect a normalized original transaction
+RPC envelope; default callers remain receipt-only and every result still says
+paymentVerified=false, finality=not-assessed, resubmissionAllowed=false.
+
+Status: locally complete within this envelope-observation scope. Focused 100/100
+pass (58 new); strict typecheck of all seven focused test files passes, with
+related-test union narrowing/JSDoc corrections and no weakened assertions.
+Workspace typecheck, 996/996 tests (zero failures/cancellations/skips), build,
+help and full four-stage unskipped local release gate pass. Packed SDK smoke
+validates original-query envelope collection using normalized fake callbacks.
+Unchanged v2 catalog passes 30/30 twice; unchanged v1 stays 29/30 (P05, strict
+exit 1), with identical historical observations. All 34 historical artifact /
+catalog / offline-model digests and 20 current source/test digests match.
+See [batch-8 evidence](./docs/evidence/transaction-observation/2026-12-23-local.json).
+No live RPC, signing/funds/models, schema/lock/dependency/version changes,
+push/publish or production payment verification was performed.
+
 ## Execution order
 
 ### Phase 0: Machine contract hardening

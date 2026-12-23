@@ -1,3 +1,4 @@
+import { checkedTransactionObservation, type TransactionObservation } from './transaction-observation.js';
 import { AgentError } from './errors.js';
 import { requireWorkflowExecutionStore, type WorkflowExecutionInspection, type WorkflowExecutionStore } from './workflow-execution.js';
 
@@ -24,6 +25,7 @@ export interface WorkflowReconciliation {
     'included-success' | 'included-reverted' | 'inconsistent';
   execution: WorkflowExecutionInspection | null;
   observation?: TransactionReceiptObservation;
+  transactionObservation?: TransactionObservation;
   resubmissionAllowed: false;
   finality: 'not-assessed';
   paymentVerified: false;
@@ -52,21 +54,25 @@ function checkedObservation(query: TransactionReceiptQuery, value: TransactionRe
 
 /** Read-only even for locked/orphaned requests. Never loads or saves a wallet/checkpoint. */
 export async function reconcileWorkflowExecution(
-  input: { requestId: string },
+  input: { requestId: string; includeTransaction?: boolean },
   deps: {
     executionStore?: WorkflowExecutionStore;
     getTransactionReceipt?: (query: TransactionReceiptQuery) => Promise<TransactionReceiptObservation>;
+    getTransaction?: (query: TransactionReceiptQuery) => Promise<TransactionObservation>;
   }
 ): Promise<WorkflowReconciliation> {
   if (!input || typeof input !== 'object' || Array.isArray(input) ||
-      Object.keys(input).some((key) => key !== 'requestId') ||
+      Object.keys(input).some((key) => !['requestId', 'includeTransaction'].includes(key)) ||
+      (input.includeTransaction !== undefined && typeof input.includeTransaction !== 'boolean') ||
       typeof input.requestId !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/.test(input.requestId)) {
     throw new AgentError('WORKFLOW_RECONCILE_INPUT_INVALID', 'Reconciliation accepts only the original bounded requestId; transaction/network overrides are not allowed.');
   }
   const requestId = input.requestId;
+  const includeTransaction = input.includeTransaction === true;
   const execution = structuredClone(await requireWorkflowExecutionStore(deps.executionStore).inspect(requestId));
   let outcome: WorkflowReconciliation['outcome'];
   let observation: TransactionReceiptObservation | undefined;
+  let transactionObservation: TransactionObservation | undefined;
   if (!execution) outcome = 'no-evidence';
   else if (execution.provenance !== 'new-request') outcome = 'untrusted-evidence';
   else if (!execution.txHash) outcome = 'no-hash';
@@ -79,6 +85,8 @@ export async function reconcileWorkflowExecution(
     }
     if (!deps.getTransactionReceipt) throw new AgentError('WORKFLOW_RECEIPT_PROVIDER_REQUIRED',
       'This provider has no read-only receipt capability. Do not retry the payment or switch execution storage.');
+    if (includeTransaction && !deps.getTransaction) throw new AgentError('WORKFLOW_TRANSACTION_PROVIDER_REQUIRED',
+      'This provider has no read-only transaction envelope capability. No fallback or resubmission is allowed.');
     const query = { chainId: action.chainId, txHash: execution.txHash };
     let value: TransactionReceiptObservation;
     try { value = await deps.getTransactionReceipt({ ...query }); }
@@ -91,8 +99,23 @@ export async function reconcileWorkflowExecution(
     observation = checkedObservation(query, value);
     outcome = !observation.receipt ? 'not-found' : !observation.receipt.canonical ? 'inconsistent' :
       observation.receipt.status === 'success' ? 'included-success' : 'included-reverted';
+    if (includeTransaction) {
+      let transaction: TransactionObservation;
+      try { transaction = await deps.getTransaction!({ ...query }); }
+      catch (error) {
+        const code = error instanceof AgentError && ['WORKFLOW_TRANSACTION_CHAIN_MISMATCH',
+          'WORKFLOW_TRANSACTION_INVALID', 'WORKFLOW_TRANSACTION_CHAIN_UNSUPPORTED'].includes(error.code)
+          ? error.code : 'WORKFLOW_TRANSACTION_QUERY_FAILED';
+        throw new AgentError(code, 'Transaction envelope lookup failed; this is not evidence that the transaction was never submitted. No execution state was changed.', { requestId });
+      }
+      transactionObservation = checkedTransactionObservation(query, transaction);
+      const envelope = transactionObservation.transaction;
+      if (envelope && observation.receipt && (envelope.blockNumber !== observation.receipt.blockNumber ||
+          envelope.blockHash?.toLowerCase() !== observation.receipt.blockHash.toLowerCase())) outcome = 'inconsistent';
+    }
   }
   return { requestId, observedAt: new Date().toISOString(), outcome, execution, observation,
+    ...(transactionObservation ? { transactionObservation } : {}),
     resubmissionAllowed: false, finality: 'not-assessed', paymentVerified: false,
     guidance: 'This is a read-only snapshot, not payment settlement or finality. Missing, reverted or inconsistent receipts never authorize resubmission. Preserve the original request, journal and locks; do not create a new identity to retry an uncertain payment.' };
 }

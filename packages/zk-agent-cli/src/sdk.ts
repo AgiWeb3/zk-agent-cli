@@ -59,6 +59,8 @@ export {
   type WorkflowReconciliation,
   type TransactionReceiptQuery,
   type TransactionReceiptObservation,
+  type TransactionObservation,
+  type TransactionEnvelopeObservation,
   type WorkflowExecutionStore,
   type WorkflowExecutionInspection,
   type WorkflowPaymentExecutionBinding

@@ -480,10 +480,18 @@ zk-agent suite --help
 ### Read-only receipt follow-up (unreleased 2.0.0 development target)
 
 Use `zk-agent workflow reconcile --request-id <original-id>` or MCP/SDK
-`workflowReconcileTool` with only `{ requestId }` for an explicit RPC receipt snapshot
+`workflowReconcileTool` with `{ requestId }` for the default explicit RPC receipt snapshot
 when the original journal has a hash. This is a network read; obtain operator
 permission before querying a real endpoint. No wallet/checkpoint is required.
 No hash/network override, lock deletion, retry or execution-state update is allowed.
 `no-hash` / `not-found` / `included-reverted` / `inconsistent` never authorize another
 payment; `included-success` is neither finality nor verified token settlement.
 `resubmissionAllowed` stays false. Do not repair missing evidence by creating a new ID.
+
+To additionally observe the original RPC transaction envelope, explicitly add
+`--include-transaction` or tool input `includeTransaction: true`. This requires
+optional provider `getTransaction`; absent capability is an error, not fallback.
+The returned envelope is not internal AA execution, a trusted execution struct,
+deployed profile or payment verification. It never authorizes a retry. Default
+receipt-only calls do not perform this extra lookup; real endpoint access still
+requires operator permission.

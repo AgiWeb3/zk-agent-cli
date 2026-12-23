@@ -4,8 +4,15 @@ import path from 'node:path';
 
 import { createWorkflowEvaluationFixture, MOCK_TX_HASH } from '../../evals/workflow-fixture.mjs';
 
+/** @returns {import('@zk-agent/agent-core').TransactionReceiptObservation} */
 export const receiptObservation = () => ({ chainId: 300, txHash: MOCK_TX_HASH, receipt: {
   txHash: MOCK_TX_HASH, blockNumber: '42', blockHash: `0x${'bb'.repeat(32)}`, status: 'success', canonical: true
+} });
+
+/** @returns {import('@zk-agent/agent-core').TransactionObservation} */
+export const transactionObservation = () => ({ chainId: 300, txHash: MOCK_TX_HASH, transaction: {
+  txHash: MOCK_TX_HASH, from: `0x${'11'.repeat(20)}`, to: `0x${'22'.repeat(20)}`,
+  value: '1000000000000000', input: '0x', type: '113', blockNumber: '42', blockHash: `0x${'bb'.repeat(32)}`
 } });
 
 export async function submittedFixture(options = {}) {

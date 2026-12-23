@@ -101,6 +101,9 @@ queries a read-only RPC receipt snapshot. It also works without the wallet or
 checkpoint, but never unlocks or changes execution state; missing or reverted
 receipts do not authorize resubmission. SDK/MCP expose `workflowReconcileTool`.
 Receipt inclusion is not finality or verified token settlement.
+Opt in with `--include-transaction` (SDK/MCP: `includeTransaction: true`) to also
+observe the original RPC envelope. Defaults stay receipt-only; envelope fields are
+not internal AA execution, deployed-profile verification or payment settlement.
 The next [settlement evidence contract](./docs/27-settlement-evidence-contract.md) is
 an executable offline design only, not a new verification API or enabled finality policy.
 The [sed-lite execution evidence and binding contract](./docs/28-sed-lite-execution-binding.md)

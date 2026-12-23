@@ -23,6 +23,7 @@ import {
   listBuiltinChains,
   type TransactionReceiptQuery,
   type TransactionReceiptObservation,
+  type TransactionObservation,
   type CreateSessionRequestInput,
   type CreateSessionRequestResult,
   type FundingInfo,
@@ -47,6 +48,7 @@ import { ContractFactory, ECDSASmartAccount, Provider, Wallet, utils } from 'zks
 
 import { classifyKnownPaymasterValidationFailure } from './paymaster-errors.js';
 import { readTransactionReceipt } from './transaction-receipt.js';
+import { readTransactionObservation } from './transaction-observation.js';
 
 const providers = new Map<string, Provider>();
 const SYSTEM_CONTEXT_ADDRESS = '0x000000000000000000000000000000000000800b';
@@ -1422,6 +1424,14 @@ export class ZkSyncWalletProvider implements WalletProvider {
     if (!chain) throw new AgentError('WORKFLOW_RECEIPT_CHAIN_UNSUPPORTED',
       'No configured read-only receipt provider exists for the original network.');
     return readTransactionReceipt(query, getProvider(chain.key));
+  }
+
+  async getTransaction(input: TransactionReceiptQuery): Promise<TransactionObservation> {
+    const query = { ...input };
+    const chain = listBuiltinChains().find((item) => item.chainId === query.chainId);
+    if (!chain) throw new AgentError('WORKFLOW_TRANSACTION_CHAIN_UNSUPPORTED',
+      'No configured read-only transaction provider exists for the original network.');
+    return readTransactionObservation(query, getProvider(chain.key));
   }
 
   async createSessionRequest(

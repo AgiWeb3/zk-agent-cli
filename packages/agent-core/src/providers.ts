@@ -1,3 +1,4 @@
+import type { TransactionObservation } from './transaction-observation.js';
 import type { WorkflowPaymentExecutionBinding } from './workflow-execution.js';
 import type { TransactionReceiptObservation, TransactionReceiptQuery } from './workflow-reconcile.js';
 import type {
@@ -725,6 +726,8 @@ export interface WalletProvider {
   describePaymentExecution?(input: { wallet: WalletSessionRecord; target: string; intent: 'send-native' | 'send-token' }): WorkflowPaymentExecutionBinding;
   /** Optional, read-only RPC snapshot; never grants permission to resend. */
   getTransactionReceipt?(input: TransactionReceiptQuery): Promise<TransactionReceiptObservation>;
+  /** Optional, read-only RPC envelope; never interprets account execution. */
+  getTransaction?(input: TransactionReceiptQuery): Promise<TransactionObservation>;
   createSessionRequest(input: CreateSessionRequestInput): Promise<CreateSessionRequestResult>;
   importSession(walletName: string, payload: SessionPayload): Promise<WalletSessionRecord>;
   inspectWallet(wallet: WalletSessionRecord): Promise<WalletInspectionResult>;

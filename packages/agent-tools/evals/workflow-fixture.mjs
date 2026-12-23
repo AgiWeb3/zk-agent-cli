@@ -190,6 +190,7 @@ export async function createWorkflowEvaluationFixture({ seed = true, token = fal
       if (!record) throw new Error('Evaluation fixture checkpoint is missing.');
       await saveWorkflowCheckpoint({ ...record, ...update });
     },
+    /** @returns {import('@zk-agent/agent-core').WorkflowCheckpointLastRun} */
     recordedGoal: () => ({
       stage: 'goal-executed',
       executedAt: wallet.createdAt,

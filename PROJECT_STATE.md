@@ -2,14 +2,14 @@
 
 ## Snapshot
 
-- updated: `2026-12-22`
-- branch: `main`
+- updated: `2026-12-23`
+- branch: `feat/workflow-execution-v2`
 - current stable release: `1.1.0`
 - next planned product line: `2.0.0` development target; package versions unchanged
 - current focus: protected native/token workflow execution and explicit legacy /
   custom-adapter boundaries, before protocol breadth or hosted platform expansion
-- latest development increment: batch 7 new-request v2 immutable execution
-  binding and v1 compatibility validated locally; full release gate passed
+- latest development increment: batch 8 opt-in original transaction envelope
+  observations locally validated; full release gate passed
 - current execution note: Phase 0 machine-contract hardening is landed and
   Phase 1 now has a first MCP stdio entrypoint plus the first SDK/tool-export
   layer, both backed by `packages/agent-tools`
@@ -355,6 +355,33 @@
   all 15 historical digest pins and 19 current source pins pass.
 - No real RPC/signing/assets/models, receipt-confirmation/state-recovery changes,
   dependency/lockfile/version changes, migration, commit/push or release.
+
+## 2.0.0 batch 8: opt-in transaction envelope observations
+
+- Stage baseline `e86a6b8` committed the prior seven batches on
+  `feat/workflow-execution-v2` after the 2026-12-23 recheck: 938/938 tests,
+  typecheck/build/help, four-stage unskipped local release gate and docs pass.
+  No push/version bump/publish. Owner-side historical token rotation is still
+  pending confirmation; do not treat credential removal as revocation.
+- Continued development is scoped to an optional original-chain/hash RPC
+  envelope on existing reconcile: `--include-transaction` / includeTransaction.
+  Defaults, storage/lock behavior and no-resubmission semantics stay unchanged.
+- Envelope collection is implemented across shared core/provider/CLI/SDK/MCP.
+  Focused checks pass 100/100, including existing regressions; workspace tests
+  pass 996/996 (58 new). Explicit strict typecheck covers all seven focused test
+  files, including corrected related-test union narrowing/JSDoc types without
+  weakening runtime assertions. Workspace typecheck/build/help, all four local
+  release-gate stages and docs links (86 files) pass without skipped stages or
+  timeout/assertion changes. Actual packed SDK smoke validates the opt-in original
+  query and envelope using normalized fake callbacks, not provider/RPC access.
+- New [local evidence](./docs/evidence/transaction-observation/2026-12-23-local.json)
+  pins 20 current source/test files and 34 preserved historical artifacts/catalogs/
+  offline models. Catalog [v2](./docs/evidence/workflow-evaluation/2026-12-23-envelope-v2.json)
+  passes 30/30 twice; [v1](./docs/evidence/workflow-evaluation/2026-12-23-envelope-v1.json)
+  remains 29/30, P05 only, strict exit 1. Observations match prior batches.
+- No external RPC, signing/funds/models, state/lock/schema changes, dependencies,
+  package version bump, push or publish. This is not a deployed profile, internal
+  AA execution, settlement/finality, real host/model or completed 2.0.0 claim.
 
 ## Current public baseline
 

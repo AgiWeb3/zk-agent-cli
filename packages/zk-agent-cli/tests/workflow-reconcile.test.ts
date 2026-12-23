@@ -65,7 +65,7 @@ test('SDK direct export, standard tool and registered MCP handler share the same
       const invalid = await tool.handler({ requestId: CHECKPOINT_ID, txHash: receiptObservation().txHash });
       assert.equal(invalid.isError, true);
       assertFilesUnchanged(before);
-      assert.equal((await f.call()).error?.code, 'WORKFLOW_EXECUTION_UNCERTAIN');
+      assert.equal(await f.call().then((result) => result.ok ? undefined : result.error.code), 'WORKFLOW_EXECUTION_UNCERTAIN');
       assert.equal(f.metrics.mockSubmissions, 1);
     } finally { await server.close(); }
   }));
@@ -80,7 +80,7 @@ test('CLI reconcile reports lookup failures instead of claiming no receipt or ch
     await assert.rejects(() => command.parseAsync(['node', 'test', 'reconcile', '--request-id', CHECKPOINT_ID]),
       { code: 'WORKFLOW_RECEIPT_QUERY_FAILED' });
     assertFilesUnchanged(before);
-    assert.equal((await f.call()).error?.code, 'WORKFLOW_GOAL_ALREADY_SUBMITTED');
+    assert.equal(await f.call().then((result) => result.ok ? undefined : result.error.code), 'WORKFLOW_GOAL_ALREADY_SUBMITTED');
     assert.equal(f.metrics.mockSubmissions, 1);
   }));
 });

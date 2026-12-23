@@ -141,6 +141,15 @@ envelope → struct 一致性 → effective value → 原 native/token goal 的�
 不把它们提升为 sed-lite 证据。下一门槛仍是独立的只读证据采集与部署身份/资产/finality 验收，
 不是再写一套离线成功状态机，也没有开启付款确认、状态迁移或重发。
 
+### 第八批的有限生产接线
+
+`workflow reconcile --include-transaction` 现可选择采集原 chain/hash 的 RPC 信封；
+默认仍只读 receipt。此增量只填补 envelope 的来源，**不提供本节模型要求的可信执行 struct**，
+也不把 RPC from/to 当作 sed-lite 实际执行。type-113 没有 reserved tuple 仍是证据缺口；
+不会从 value 推导 reserved[1] 或将缺失元组补零。未将本离线解释器移入生产 API。
+详见[只读采集边界](./26-local-execution-store.md#第八批可选的原交易信封观察)。
+代码身份、完整 logs、资产/finality、真实端点与 host/model 验收仍未完成。
+
 ## 四、验证与来源
 
 ```bash
