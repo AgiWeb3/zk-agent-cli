@@ -1,20 +1,24 @@
 ---
 name: zk-agent-cli
-description: Route zk-agent-cli tasks between legacy Era wallet/workflow operations, local Agent Pay requests, discovery/funding/relay skills, and unreleased supervised OS native payments. Use for CLI, MCP or SDK operating guidance and recovery. Select the network and installed release surface before choosing a signing path; this is not autonomous B2B settlement.
+description: Route zk-agent-cli tasks between legacy Era wallet/workflow operations, local Agent Pay requests, discovery/funding/relay skills, and supervised OS native/ERC20 payments in 2.0.0-beta.1. Use for CLI, MCP or SDK operating guidance and recovery. Select the network and installed release surface before choosing a signing path; this is not autonomous B2B settlement.
 ---
 
 # zk-agent-cli Skill
 
 ## Select the network and release surface first
 
-For the unreleased OS native-payment operator path or its MCP/SDK integration,
+For the `2.0.0-beta.1` supervised OS native/ERC20 path or its MCP/SDK integration,
 read [zk-os-payment/SKILL.md](./zk-os-payment/SKILL.md) before any onboarding or
-signer command below. OS candidate 8022833 is separate from Era312; no default
-migration, ERC20 live acceptance or autonomous B2B settlement is implied.
-Use `pnpm zk-agent` in a source checkout; do not assume installed 1.1.0 or a cached
-plugin contains these development commands. Check the actual binary help.
+signer command below. OS testnet8022833 is separate from Era312; no default
+migration or autonomous B2B settlement is implied. The bounded ZKTEST/Keystore/TTY
+baseline is not stablecoin/commercial acceptance or permission for another payment.
+The beta is published under `beta`, while `latest` remains1.1.0. Check the actual
+binary help; do not assume installed1.1.0 or a cached plugin contains beta commands.
+With operator-approved beta installation, use
+`npx --yes zk-agent-cli@2.0.0-beta.1 workflow --help`; source checkouts use
+`pnpm zk-agent`. No upgrade or chain action is authorized by reading this skill.
 
-Development MCP defaults to a reviewed read-only allowlist; unavailable tools
+Beta MCP defaults to a reviewed read-only allowlist; unavailable tools
 cannot be enabled by tool JSON. Only the operator may select `--profile trusted`
 in host startup config; it permits legacy writes/signing and secret exports.
 Never enable it as an Agent repair step or request sensitive backups through a
@@ -472,7 +476,7 @@ help over assuming development commands exist in an older binary.
 - broader DeFi paths: [zk-defi/SKILL.md](./zk-defi/SKILL.md)
 
 
-### Structured recovery plan (unreleased 2.0.0 development target)
+### Structured recovery plan (2.0.0-beta.1 supervised developer preview)
 
 Start with `zk-agent workflow recovery-plan --request-id <original-id>` or
 `workflowRecoveryPlanTool({ requestId })` for local-only recovery guidance, even
@@ -482,7 +486,7 @@ Manual actions are stops, not tool calls. `automaticRetry: false` prohibits poll
 loops; no plan authorizes signing, clearing locks, replacing IDs or resending.
 An included receipt still keeps payment verification false and finality unassessed.
 
-### Read-only receipt follow-up (unreleased 2.0.0 development target)
+### Read-only receipt follow-up (2.0.0-beta.1 supervised developer preview)
 
 Use `zk-agent workflow reconcile --request-id <original-id>` or MCP/SDK
 `workflowReconcileTool` with `{ requestId }` for the default explicit RPC receipt snapshot

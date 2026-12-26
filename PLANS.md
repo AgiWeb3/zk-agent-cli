@@ -18,17 +18,17 @@ CLI, SDK and MCP share one local-first, non-custodial runtime.
 ## Current stage
 
 - release stage: `beta`
-- current package line: `2.0.0-beta.1` (unpublished candidate; E2.25 public registry preflight)
+- current package line: `2.0.0-beta.1` (published/verified beta; latest remains1.1.0)
 - stable product target: `2.0.0`; its live/operator/agent exit gates are not all complete
 - existing EraVM AA profile: `sed-lite`; no wallet/default migration
 - asset deployment/payment baseline: E2.17 OS ZKTEST deployment and1.25-token protected payment, original-ID recovery, balances and replay refusal; grant consumed
-- latest locally accepted implementation: E2.21 source-only one-shot ERC20
+- payment-runtime implementation baseline: E2.21 source-only one-shot ERC20
   abnormal-response host; E2.19 Keystore/TTY behavior and E2.14 operator/MCP/SDK
   production boundaries retained, no production fault switch or dependency change.
 - latest completed live acceptance: E2.22 bounded Keystore/TTY native normal
   payment and ERC20 ACK-loss original-hash cold recovery. Single-RPC operator
   evidence and public ERC20 audit matched; all64 reads/2 sign/2 send spent.
-- latest completed execution batch: E2.23 isolated local release validation. All
+- previous full release execution batch: E2.23 isolated local release validation. All
   four unmodified stages passed without skips, including strict installed SDK/MCP
   consumption;13 additional synthetic real-PTY cases passed. Original sources,
   real stores and historical tarball preserved; no final artifact retained.
@@ -37,15 +37,17 @@ CLI, SDK and MCP share one local-first, non-custodial runtime.
   commit/push. Fresh workspace typecheck/build,2,023 tests with serial package
   scheduling and11 local token tests passed; independently installed local
   candidate retained in a separate ignored e224 pack subdirectory.
-- next bounded work: E2.25 scoped current-Codex installed package acceptance and
-  explicitly authorized `beta` publication after exact-artifact review. No new
-  chain grant, paid model call, version change or source refactor is implied.
+- latest completed batch: E2.25 scoped16-task current-Codex installed acceptance,
+  manual/MCP version pinning, final four-stage gate, exact-artifact beta publication
+  and fresh registry install/type checks. latest remains1.1.0.
+- next bounded work: plan stable20x3 real-host/model evaluation and B2B acceptance;
+  any paid model or live chain work needs separately bounded authorization.
 - historical full-workspace gate: E2.21 typecheck/build,2,023 tests,13 additional
   real-PTY cases,149 release-script tests and111 Markdown links. E2.23 is now the
   latest four-stage release/package-install gate; the retained E2.18 old tarball
-  is not the final artifact. Host/model evaluation and publish approval
-  remain separate; E2.24 separately authorizes feature-branch commit/push only.
-  No registry query/publication is implied.
+  is not the final artifact. Those checkpoints did not authorize npm publication;
+  E2.25 separately closes the scoped beta host/artifact gate and publishes beta,
+  without claiming the stable benchmark. No new chain authority is implied.
 - follow-on order: 2.0 reliable payment, 2.1 supervised B2B pilot,
   2.2 enforceable automation, conditional 2.3 enterprise integration
 - optional isolated `1.1.1` maintenance does not justify releasing this breaking
@@ -63,7 +65,8 @@ CLI, SDK and MCP share one local-first, non-custodial runtime.
   unversioned latest. Pin the running package version and use non-interactive
   npx config; retain explicit read-only authority and cover both with tests.
 - Files: CLI/MCP launcher/help, focused tests, package README/release checks; root README,
-  PROJECT_STATE, this plan, beta notes/release gate and portable E2.25 receipts.
+  PROJECT_STATE, this plan, beta notes/release gate, release-aware OS/router skill
+  labels and portable E2.25 receipts.
 - Milestone 1: fix stale acceptance summaries, show exact prerelease installation,
   retain legacy/Era vs explicit OS boundaries and use available version-pinned
   public documentation rather than links escaping the published package.
@@ -88,9 +91,17 @@ CLI, SDK and MCP share one local-first, non-custodial runtime.
 - Status: manual/launcher fixes and16-task current-Codex host acceptance passed;
   exact gate tarball retained/independently installed; SDK/MCP104 strict declarations
   and npm exact-artifact dry-run passed. The final four-stage gate, including the
-  beta/stable-tag documentation guard, passed; publication/readback remains pending.
+  beta/stable-tag documentation guard, passed. Publication/readback now verifies
+  beta2.0.0-beta.1 and byte-identical registry tarball; latest1.1.0 preserved.
+  Fresh registry install, both aliases, pinned MCP config, SDK/MCP imports and104
+  strict declarations passed. See the E2.25 npm publication receipt.
   Stable metadata sync/directory publish wrappers are deliberately not used for
   this exact-artifact beta cut; no beta-to-stable relabel or rebuild during publish.
+
+- Git delivery follow-up: source checkpoint committed, but this session's HTTPS
+  push failed authentication; a read-only SSH check retained strict host checking
+  and stopped without adding trust records. npm release is unaffected. Commit the
+  publication record, then push the feature branch from an authenticated terminal.
 
 ## E2.24 Final review, commit and feature-branch push — 2026-12-26
 

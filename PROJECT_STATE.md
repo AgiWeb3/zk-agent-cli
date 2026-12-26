@@ -7,20 +7,15 @@
 - current stable release: `1.1.0`
 
 - package stage: `2.0.0-beta.1`
-- next planned product line: `2.0.0` stable target; local2.0.0-beta.1 is prepared but unpublished
-- npm read-only preflight observed latest1.1.0, beta0.1.0-beta.11, rc0.1.0-rc.9; candidate version not present (E2.25)
-- current focus: E2.22 bounded Keystore/TTY testnet acceptance completed on
-  operator-provided native/ERC20 cold-recovery evidence. ERC20 at block826439
-  recovered original hash after intentional matching-ACK loss; public audit23
-  events/20 reads/1 sign/1 send verified; cold phase added8 reads, zero sign/send.
-  Local unknown state preserved, payment/finality flags remain conservative.
-  All64 reads/2 signatures/2 broadcasts spent (native read portion inferred);
-  no new live call. E2.23 passed all four unskipped local release/package stages
-  in an isolated public snapshot, strict installed SDK/MCP consumption and13
-  additional synthetic real-PTY cases. E2.24 adds fresh workspace validation and
-  a frozen, independently installed local candidate for the approved source
-  checkpoint. Real host/model, chosen release-artifact approval, B2B/stable and
-  publication gates stay open. Old E2.18 archive is retained.
+- next planned product line: `2.0.0` stable target; 2.0.0-beta.1 is published as the supervised developer beta
+- npm readback: beta2.0.0-beta.1, latest1.1.0, rc0.1.0-rc.9; registry artifact byte-identical (E2.25)
+- current focus: E2.25 beta publication completed. npm beta2.0.0-beta.1 is verified,
+  latest remains1.1.0. Package/help/MCP configs select the exact beta.16 current-Codex
+  installed-tool tasks and all four release stages passed; fresh registry install,
+  CLI aliases, SDK/MCP imports and104 strict declarations passed. The published
+  tarball is byte-identical to the reviewed candidate. Stable20x3 host/model,
+  third-party native MCP certification, merchant/B2B and mainnet gates remain open.
+  E2.22 live authority remains fully spent; no new chain or paid model call.
 - target: Polygon-class payment-related basic agent capability as the foundation;
   ZKsync-native B2B Agent Payment execution and reconciliation as the mainline
 - latest bounded live acceptance: E2.22 native/ERC20 Keystore/TTY normal and injected-ACK recovery;
@@ -31,15 +26,17 @@
 - chain use: testnet-only; no mainnet write or production-funds acceptance
 - direction: ADR-0002 option B Accepted on 2026-12-25; no repeat direction vote needed
 
-## E2.25 Scoped developer-beta publication in progress
+## E2.25 Published and verified supervised developer beta
 
 - User approved npm manual fixes, bounded real-current-Codex installed CLI/MCP
   acceptance, exact artifact freeze/review and `beta` publication. Keep `latest`
   unchanged. No chain request/sign/send, real Keystore/store read or paid model
   API call is authorized by this release task.
 - Authenticated npm ownerjerrygod and unused2.0.0-beta.1 verified in preflight;
-  latest1.1.0/beta0.1.0-beta.11/rc0.1.0-rc.9 observed. Final publication/readback
-  remains pending, not an already-shipped claim.
+  latest1.1.0/beta0.1.0-beta.11/rc0.1.0-rc.9 observed before publication.
+  Publication/readback now confirms beta2.0.0-beta.1, latest1.1.0 unchanged.
+  Fresh registry installation and post-install104-declaration checks passed.
+  [Publication](./docs/evidence/evm-capability/2026-12-26-e225-npm-publication.json).
 - Fixed npm README's stale acceptance/install/docs and a release-blocking launcher
   defect: generated npx MCP configs and CLI help now pin the running version;
   generated npx configs use--yes and retain explicit read-only authority.

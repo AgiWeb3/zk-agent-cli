@@ -1,13 +1,14 @@
 # npm Release Gate
 
-Prepared candidate: `2.0.0-beta.1` (unpublished).
+Published beta: `2.0.0-beta.1` (2026-12-26); `latest -> 1.1.0` unchanged.
 
-The candidate is a supervised-test developer preview, not stable2.0 or B2B
-acceptance. E2.25 publication is explicitly authorized after manual/launcher
-fixes, scoped current-Codex installed-tool acceptance, complete machine gates and
-exact-artifact review. Preflight observed ownerjerrygod and unused candidate version,
-with latest1.1.0/beta0.1.0-beta.11/rc0.1.0-rc.9. These are preflight observations,
-not an assignment of beta to the candidate or a publication claim.
+E2.25 is published and verified: beta2.0.0-beta.1, stable latest1.1.0 and
+rc0.1.0-rc.9. Registry bytes match the frozen reviewed tarball. A fresh npm
+installation passed both CLI aliases, pinned read-only MCP config, SDK/MCP imports
+and104 strict installed declarations. No second publish, latest promotion, new
+chain call or paid model API call.
+[Publication receipt](./evidence/evm-capability/2026-12-26-e225-npm-publication.json).
+This supervised-test developer beta is not stable2.0 or B2B acceptance.
 
 Use `release:sync-version --unpublished` (or `release:prepare --unpublished`)
 for preparation only; it must not change shipped history or observed tags. Beta
@@ -97,8 +98,8 @@ Current judgment (2026-12-26):
 - `1.1.0` is the last shipped stable line according to repository release records;
   this cleanup does not query live npm dist-tags
 - the active release question is no longer `beta -> rc` or `rc -> 1.0.0`
-- the current development target is `2.0.0`; E2.18 prepares an unpublished
-  `2.0.0-beta.1` supervised-test candidate, not stable/B2B acceptance
+- the current development target is `2.0.0`; E2.18 prepared the candidate and
+  E2.25 published `2.0.0-beta.1` as a supervised-test beta, not stable/B2B acceptance
 - the breaking development branch requires compatibility-break review, upgrade
   documentation and payment/agent acceptance from the
   [version roadmap](./24-next-release-roadmap.md), not only the generic machine gate

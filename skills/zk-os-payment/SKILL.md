@@ -1,23 +1,26 @@
 ---
 name: zk-os-payment
-description: Operate the unreleased zk-agent-cli supervised ZKsync OS native/ERC20 payment path, explicit operator config, hidden-input Keystore, unsigned preview, pending preflight, and original-ID recovery. Use for workflow evm-start/check/run or OS payment MCP/SDK integration. Not for Era sed-lite onboarding, generic Agent Pay requests, live ERC20 acceptance, or autonomous B2B signing.
+description: Operate the published zk-agent-cli 2.0.0-beta.1 supervised ZKsync OS native/ERC20 payment path, explicit operator config, hidden-input Keystore, unsigned preview, pending preflight, and original-ID recovery. Use for workflow evm-start/check/run or OS payment MCP/SDK integration. Not for Era sed-lite onboarding, generic Agent Pay requests, permission to repeat live acceptance, or autonomous B2B signing.
 ---
 
 # Supervised OS native/ERC20 payment
 
 ## Choose the correct surface
 
-This is the **2.0.0 development target**, not a released npm feature. Check the
-actual binary's `workflow --help` first. In a source checkout use `pnpm zk-agent`
-in place of `zk-agent` below. Do not install/upgrade a plugin, change chains,
+This is the **2.0.0-beta.1 supervised testnet developer preview**, published under
+`beta`; stable `latest` remains1.1.0. Node.js>=24 is required. With an approved beta
+installation, check `npx --yes zk-agent-cli@2.0.0-beta.1 workflow --help` first.
+In a source checkout use `pnpm zk-agent` in place of `zk-agent` below. Do not install/upgrade a plugin, change chains,
 import keys, query RPC, deploy or pay without the operator's relevant approval.
 
 The repository's scoped candidate is chain **8022833**, separate from Era312
 and the legacy Era/sed-lite path. Do not route OS payments through `pay`,
 `workflow auto`, wallet reapproval, a paymaster, a bridge or `wallet signer attach`.
 The local operator config supports native ETH or exact ERC20 address/decimals/
-runtime-code pins. Synthetic ERC20 coverage is not a verified USDC/USDT deployment
-or live token-payment acceptance on this network.
+runtime-code pins. E2.22 observed bounded native/ERC20 Keystore/TTY normal and
+ACK-loss cold recovery with self-deployed ZKTEST. This is not a verified USDC/USDT
+deployment, merchant settlement or fresh permission to repeat those payments.
+[Beta publication evidence](../../docs/evidence/evm-capability/2026-12-26-e225-npm-publication.json).
 
 ## Credentials stay with the operator
 

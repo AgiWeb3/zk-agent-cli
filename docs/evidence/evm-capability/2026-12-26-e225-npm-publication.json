@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.25",
+  "status": "published-and-verified-developer-beta",
+  "releaseDate": "2026-12-26",
+  "publication": {
+    "observedAt": "2026-12-26T15:16:56.305Z",
+    "name": "zk-agent-cli",
+    "version": "2.0.0-beta.1",
+    "publishedAt": "2026-12-26T15:15:00.174Z",
+    "distTags": {
+      "beta": "2.0.0-beta.1",
+      "rc": "0.1.0-rc.9",
+      "latest": "1.1.0"
+    },
+    "integrity": "sha512-6/kRFzEBwufHv0JOMjDAeNLv4wzeWlaHlShNzk1Hjed7VM+g6P1x/tBPIzSwSdD7PCdVSKnfX/Y4x8to5Qee2A==",
+    "shasum": "dde6ae9b3ddbf7e682c9e9bf5f4e98851cc42436",
+    "sha256": "8e73b7815806a7b424b904b8638497f46ffcbf4802d9c1fd91e0ec5124ae9971",
+    "bytes": 691025,
+    "registryArtifactByteIdentical": true,
+    "latestPreserved": true,
+    "engines": {
+      "node": ">=24"
+    },
+    "publishAttempts": 1,
+    "sourceCommit": "95c49f5699e6b52f98f46a32ed79f829e9f787d0",
+    "readbackSources": [
+      "https://registry.npmjs.org/zk-agent-cli/2.0.0-beta.1",
+      "https://registry.npmjs.org/-/package/zk-agent-cli/dist-tags",
+      "https://registry.npmjs.org/zk-agent-cli/-/zk-agent-cli-2.0.0-beta.1.tgz"
+    ],
+    "note": "Unversioned full-metadata cache lagged; exact-version and dist-tags registry endpoints independently confirmed the accepted publication. No second publish."
+  },
+  "postPublicationSmoke": {
+    "ok": true,
+    "freshRegistryInstall": true,
+    "installLifecycleScriptsDisabled": true,
+    "freshTemporaryCache": true,
+    "sourceWorkspaceLinks": false,
+    "checks": [
+      {
+        "id": "zk-agent-help",
+        "exitCode": 0,
+        "stderrEmpty": true
+      },
+      {
+        "id": "zksync-agent-help",
+        "exitCode": 0,
+        "stderrEmpty": true
+      },
+      {
+        "id": "pinned-readonly-config",
+        "exitCode": 0,
+        "stderrEmpty": true
+      },
+      {
+        "id": "sdk-mcp-strict-types",
+        "exitCode": 0,
+        "stderrEmpty": true,
+        "version": "2.0.0-beta.1",
+        "declarations": 104
+      },
+      {
+        "id": "npx-exact-version-help",
+        "exitCode": 0,
+        "stderrEmpty": true,
+        "offlineFromFreshRegistryInstalledProject": true
+      }
+    ],
+    "smokeNetworkAttempts": 0,
+    "totalDurationMs": 147407
+  },
+  "sourceCommit": "95c49f5699e6b52f98f46a32ed79f829e9f787d0",
+  "prepublicationValidation": "docs/evidence/evm-capability/2026-12-26-e225-beta-release-validation.json",
+  "scopedHostAcceptance": "docs/evidence/evm-capability/2026-12-26-e225-host-acceptance.json",
+  "stagedReview": {
+    "filesReviewed": 14,
+    "actualCredentialFindings": 0,
+    "reviewedFullFileFlags": [
+      {
+        "category": "preexisting machine-specific documentation paths",
+        "lines": 3,
+        "introducedOrChanged": false
+      },
+      {
+        "category": "preexisting public Hardhat account0 synthetic session fixture",
+        "introducedOrChanged": false,
+        "secretValuePrinted": false
+      }
+    ],
+    "scope": "heuristic full-file/diff review, not external security audit"
+  },
+  "auxiliaryHarnessNotes": [
+    "The original unversioned full-metadata readback lagged and later hit a transport timeout; exact-version/dist-tags endpoints confirmed publication and the registry tarball matched byte for byte. No second publish.",
+    "A final-gate tarball watcher missed its observation window; all138 frozen dist files were separately compared with final-gate output and matched. Four-stage gates passed.",
+    "Prepublication validation receipt intentionally retains its original unpublished state; this separate receipt records the later actual publication."
+  ],
+  "boundaries": {
+    "latestPreserved": "1.1.0",
+    "newChainRpcReads": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "additionalModelApiCalls": 0,
+    "mainnetOrCommercialAcceptance": false,
+    "fullStableModelBenchmarkCompleted": false,
+    "nativeThirdPartyMcpClientCertified": false
+  },
+  "logSha256": {
+    "npm-publish.stdout": "3f0c40e0caaae4eacc592878e20b630094efc799c8ff6c6176a417e2ea3b9b71",
+    "npm-publish.stderr": "8d95220b35519c954a1a1d54707a8899778f1af0fc555ac98a5ee1e5340b846a",
+    "registry-install.stdout": "f0167b5d5030dc3b7a0c2efc2e9be736500a4a5e31e5fc6a8f7c79c1580be14e",
+    "registry-install.stderr": "2f453e5c5f3d062d65ab36b47b449736b196ef6f54df08909503d14cbd71bf90",
+    "published-release-scripts": "f99388f13b5811a21f8a163c39121d8331c30b1662b31f300806305b127cf600"
+  },
+  "gitDelivery": {
+    "branch": "feat/workflow-execution-v2",
+    "status": "pending-user-authentication",
+    "sourceCheckpointCommit": "95c49f5699e6b52f98f46a32ed79f829e9f787d0",
+    "httpsPush": "failed: could not read Username for https://github.com, Device not configured",
+    "readOnlySshCheck": "stopped: no trusted GitHub host key; strict host checking retained",
+    "credentialOrTrustConfigurationChanged": false,
+    "defaultBranchOrForcePush": false,
+    "npmPublicationUnaffected": true
+  },
+  "finalizationChecks": {
+    "releaseScriptTests": {
+      "passed": 152,
+      "failed": 0,
+      "skipped": 0
+    },
+    "publishedMetadataAndManualTests": {
+      "passed": 19,
+      "failed": 0
+    },
+    "markdownFilesChecked": 111,
+    "skillReleaseLabelsAligned": true,
+    "agentesInstructionsChanged": false
+  }
+}

@@ -6,12 +6,11 @@ payment execution, recovery and Agent Pay requests.
 **Product target: Polygon-class basic agent capability, with ZKsync-native B2B
 Agent Payment as the business mainline — authorized, verifiable and recoverable.**
 
-Current public stage: `1.1.0`. This is the repository release label, not a live
-npm dist-tag lookup. The B2B target below is not a claim that enterprise
-payment, constrained delegation or production settlement is already implemented.
+Current public stage: `2.0.0-beta.1`. Published supervised testnet developer beta;
+`beta -> 2.0.0-beta.1`, stable `latest -> 1.1.0`. The B2B target below does not claim
+that enterprise payment, constrained delegation or production settlement is already implemented.
 This README is only the project front door.
 
-Prepared candidate: `2.0.0-beta.1` (unpublished).
 The E2.18 preview checkpoint passed its local gates; E2.19/E2.21 added tested
 Keystore/TTY and one-shot abnormal-response handling. E2.22 now completes the
 bounded **testnet operator acceptance**: normal native approval/signing/broadcast
@@ -32,19 +31,21 @@ serial package scheduling and11 local token tests; a local checkpoint candidate
 was frozen and independently installed/checked
 ([source checkpoint](./docs/evidence/evm-capability/2026-12-26-e224-source-checkpoint-validation.json)).
 The initial default-parallel timeout is recorded; no assertions/deadlines were
-changed. E2.25 is now authorized to close the scoped developer-beta host/artifact checks
-and publish only `beta`, preserving stable `latest`. The current Codex session
-exercised16 independently installed CLI/MCP tasks (including7 refusal cases)
-through its exec adapter in an isolated home, with zero network attempts. This
-does not certify third-party MCP clients or replace the stable multi-round model
-benchmark ([scoped host receipt](./docs/evidence/evm-capability/2026-12-26-e225-host-acceptance.json)). No new chain or paid model authority.
-Publication remains pending until exact-artifact registry readback succeeds. See the
-[candidate scope and migration notes](./docs/history/releases/2.0.0-beta.1.md).
+changed. E2.25 is now **published on npm as `2.0.0-beta.1` under `beta`**, preserving
+stable `latest -> 1.1.0`. The current Codex model selected16 installed CLI/MCP
+exec-adapter tasks (7 expected refusals), with no network attempts. All four final
+release stages passed without skips; the frozen tarball was independently installed,
+then matched byte for byte against the registry download. A fresh npm installation,
+CLI aliases, pinned read-only MCP config, SDK/MCP imports and104 strict declarations
+passed ([publication receipt](./docs/evidence/evm-capability/2026-12-26-e225-npm-publication.json)). This is one host/one round, not third-party
+native MCP certification, the stable20x3 model benchmark, merchant/B2B settlement
+or mainnet acceptance. No new chain or paid model authority was used.
+See the [beta scope and migration notes](./docs/history/releases/2.0.0-beta.1.md).
 
 The current [interface/MCP/Skills review](./docs/41-interface-mcp-skills-review.md)
 separates the supervised OS operator path from legacy Era routing. Tool catalog
-parity does not mean full CLI/B2B coverage. Candidate SDK declarations and the
-independent installed consumer gate are implemented locally; business-request
+parity does not mean full CLI/B2B coverage. The beta includes SDK declarations and
+an independently checked installed consumer gate; business-request
 tool bindings remain a follow-up gap, not completed B2B support.
 
 Keystore/TTY and abnormal-recovery acceptance: [operator runbook](./docs/44-keystore-tty-live-acceptance.md).
