@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.25",
+  "date": "2026-12-26",
+  "status": "validated-unpublished",
+  "runtime": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "scope": {
+    "execution": "isolated public snapshot with existing dependencies and explicit public cache locations; no source dependency/version changes",
+    "requiredIgnoredPublicInputs": "Same explicit public instruction/artifact/deployment inputs recorded by E2.23; not pristine-clone reproducibility",
+    "realWalletOrPrivateEnvCopied": false,
+    "externalNetworkDenied": true,
+    "additionalChainReads": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "additionalModelApiCalls": 0
+  },
+  "validation": {
+    "workspaceBuild": true,
+    "workspaceTypecheck": true,
+    "focusedCliTests": {
+      "passed": 26,
+      "failed": 0
+    },
+    "fourStageReleaseGate": {
+      "ok": true,
+      "steps": [
+        {
+          "id": "release-script-tests",
+          "title": "Release-script unit tests",
+          "command": "pnpm run test:release-scripts",
+          "ok": true,
+          "durationMs": 3629
+        },
+        {
+          "id": "release-check",
+          "title": "Published package release gate",
+          "command": "pnpm run release:check",
+          "ok": true,
+          "durationMs": 98665
+        },
+        {
+          "id": "agent-tools-tests",
+          "title": "Agent-tools package tests",
+          "command": "pnpm --filter @zk-agent/agent-tools test",
+          "ok": true,
+          "durationMs": 18189
+        },
+        {
+          "id": "cli-tests",
+          "title": "CLI package tests",
+          "command": "pnpm --filter zk-agent-cli test",
+          "ok": true,
+          "durationMs": 162170
+        }
+      ]
+    },
+    "skipFlagsUsed": false,
+    "dependencyInstallScriptsDisabled": true,
+    "installedSdkMcp": {
+      "sdkImport": true,
+      "mcpImport": true,
+      "strictInstalledDeclarations": 104,
+      "skipLibCheck": false,
+      "workspaceResolution": false
+    },
+    "secondaryAliasHelp": true,
+    "heuristicArchiveReview": {
+      "findings": [],
+      "scope": "archive name/content heuristic, not independent security audit"
+    },
+    "logSha256": {
+      "workspace-build.stdout": "41e7d386bfc9afb3241d3d4b200f95741b6fbbae2211408458c454154ac3e9df",
+      "workspace-typecheck.stdout": "639e908179d14fad4ceca7d63a3eba072cc8c579a2b7d2dbba2693569afe97e4",
+      "focused-cli.stdout": "033d21fe9dffcccad8df0ba03863c415cb0cdd0d3c25039cc7a8ab5dcb71b3e7",
+      "full-release-gate-existing-cache.stdout": "307331b89e41364fbe1472e29b92203553c1e8c81397d7574053ef2752d1a92c",
+      "candidate-install.stdout": "e54730c06346d892b09ce69378287cb77430684d0b021d422cff126adc1d9050",
+      "full-release-gate-final-beta-guard.stdout": "c2a81b37491d49a6f5408e86eb7ce50561d84c36a9a2793a3596ff64ef302736"
+    },
+    "npmExactTarballDryRun": {
+      "name": "zk-agent-cli",
+      "version": "2.0.0-beta.1",
+      "size": 691025,
+      "integrity": "sha512-6/kRFzEBwufHv0JOMjDAeNLv4wzeWlaHlShNzk1Hjed7VM+g6P1x/tBPIzSwSdD7PCdVSKnfX/Y4x8to5Qee2A==",
+      "entryCount": 141,
+      "shasum": "dde6ae9b3ddbf7e682c9e9bf5f4e98851cc42436"
+    },
+    "focusedReleaseDocTests": {
+      "passed": 19,
+      "failed": 0
+    },
+    "finalGateDistFilesMatchFrozenArtifact": 138
+  },
+  "earlierAttempts": [
+    {
+      "stage": "initial-build",
+      "result": "Corepack could not find cached pnpm under isolated HOME; outbound attempt denied before connection; resolved by selecting existing public Corepack cache and disabling download."
+    },
+    {
+      "stage": "first-four-stage-gate",
+      "result": "Isolated HOME lacked pnpm metadata; no source/test change. Selected existing public metadata cache."
+    },
+    {
+      "stage": "second-four-stage-gate",
+      "result": "Wrong existing store root lacked ethers6.17.0; outbound fallback denied. Corrected to public store recorded in prior independent install metadata; final all-stage run passed unchanged."
+    },
+    {
+      "stage": "archive-review-harness",
+      "result": "Initial explicit archive allowlist omitted standard LICENSE; corrected allowlist to include reviewed LICENSE, without changing artifact."
+    }
+  ],
+  "sourceSnapshot": {
+    "publicScriptPackageFiles": 471,
+    "sha256": "8c6fc19b10145c77ffaba973f8bcadce8323cf9a91f60d6e8ddd038474045c86",
+    "allMatchAcceptedSnapshot": true
+  },
+  "artifact": {
+    "path": "packages/zk-agent-cli/.release-pack/e225/zk-agent-cli-2.0.0-beta.1.tgz",
+    "version": "2.0.0-beta.1",
+    "sha256": "8e73b7815806a7b424b904b8638497f46ffcbf4802d9c1fd91e0ec5124ae9971",
+    "sha512": "ebf911173101c2e7c7bf424e3230c078d2efe30cde5a568795284dce4d478de77b54cfa0e8fd71fed04f2334b049d0fb3c275548a9df5ff638c7cb68e5079ed8",
+    "bytes": 691025,
+    "entries": 141,
+    "capturedFreshExactGateTarball": true,
+    "ignoredByGit": true,
+    "review": "exact freshly generated gate artifact; package metadata, README, allowed file paths and sensitive patterns reviewed; independently installed again",
+    "finalGateRuntimeAndDeclarationsMatch": true
+  },
+  "hostAcceptance": {
+    "path": "docs/evidence/evm-capability/2026-12-26-e225-host-acceptance.json",
+    "expectedOutcomesPassed": 16,
+    "negativeCases": 7,
+    "scope": "one actual current Codex model-directed exec-adapter round, not a cross-model/native-host benchmark"
+  },
+  "publication": {
+    "authorized": true,
+    "published": false,
+    "intendedTag": "beta",
+    "preserveLatest": "1.1.0",
+    "authenticatedOwner": "jerrygod",
+    "ownerPreflightVerified": true,
+    "targetVersionUnusedAtPreflight": true,
+    "npmDryRunAndFinalRegistryReadback": "exact-tarball dry-run passed; publication/readback pending"
+  },
+  "limitations": [
+    "Archive/staged sensitive checks are bounded heuristics, not an external security audit.",
+    "Stable2.0/B2B/merchant/finality and full20x3 model benchmark remain open.",
+    "No fresh full-workspace2023-test claim; this batch reran all four release stages, focused tests and workspace build/typecheck."
+  ]
+}

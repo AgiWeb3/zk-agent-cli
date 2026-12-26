@@ -1,5 +1,7 @@
 import { Command } from 'commander';
 
+import packageJson from '../../package.json' with { type: 'json' };
+
 import { serveZkAgentMcpServer, parseMcpToolProfile, type McpToolProfile } from '../mcp-server.js';
 
 type McpConfigLauncher = 'npx' | 'global' | 'workspace';
@@ -37,7 +39,7 @@ export function buildMcpStdioConfig(
     return {
       transport: 'stdio',
       command: 'npx',
-      args: ['zk-agent-cli', 'mcp', ...profileArgs]
+      args: ['--yes', `${packageJson.name}@${packageJson.version}`, 'mcp', ...profileArgs]
     };
   }
 
@@ -64,7 +66,7 @@ function buildMcpHelpText(): string {
     'instead of a human-facing shell command.',
     '',
     'Canonical startup path:',
-    '  npx zk-agent-cli mcp',
+    `  npx ${packageJson.name}@${packageJson.version} mcp`,
     '',
     'Generic stdio config blocks for MCP-capable hosts:',
     '  zk-agent mcp --print-config npx',

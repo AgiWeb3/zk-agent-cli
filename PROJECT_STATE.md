@@ -8,7 +8,7 @@
 
 - package stage: `2.0.0-beta.1`
 - next planned product line: `2.0.0` stable target; local2.0.0-beta.1 is prepared but unpublished
-- release labels describe repository state; npm dist-tags were not queried
+- npm read-only preflight observed latest1.1.0, beta0.1.0-beta.11, rc0.1.0-rc.9; candidate version not present (E2.25)
 - current focus: E2.22 bounded Keystore/TTY testnet acceptance completed on
   operator-provided native/ERC20 cold-recovery evidence. ERC20 at block826439
   recovered original hash after intentional matching-ACK loss; public audit23
@@ -30,6 +30,35 @@
   E2.12 native-payment baseline are retained, not overwritten
 - chain use: testnet-only; no mainnet write or production-funds acceptance
 - direction: ADR-0002 option B Accepted on 2026-12-25; no repeat direction vote needed
+
+## E2.25 Scoped developer-beta publication in progress
+
+- User approved npm manual fixes, bounded real-current-Codex installed CLI/MCP
+  acceptance, exact artifact freeze/review and `beta` publication. Keep `latest`
+  unchanged. No chain request/sign/send, real Keystore/store read or paid model
+  API call is authorized by this release task.
+- Authenticated npm ownerjerrygod and unused2.0.0-beta.1 verified in preflight;
+  latest1.1.0/beta0.1.0-beta.11/rc0.1.0-rc.9 observed. Final publication/readback
+  remains pending, not an already-shipped claim.
+- Fixed npm README's stale acceptance/install/docs and a release-blocking launcher
+  defect: generated npx MCP configs and CLI help now pin the running version;
+  generated npx configs use--yes and retain explicit read-only authority.
+- Current Codex model selected16 independently installed CLI/MCP-over-exec tasks;
+  all expected outcomes passed, including7 refusal cases, zero network attempts,
+  no signer/credential fallback and clean MCP EOF shutdown. One host/one round,
+  not native third-party MCP certification or the stable20x3 model benchmark.
+  [Host trace](./docs/evidence/evm-capability/2026-12-26-e225-host-acceptance.json).
+- Workspace build/typecheck and26 focused CLI tests passed; all four release
+  stages passed without skips after resolving isolated public-cache locations.
+  Release-document guard now permits published beta while requiring stable latest
+  to remain recorded;19 focused release-doc tests and the final all-four-stage
+  gate passed with that guard. No source dependency/version changes or payment-logic changes.
+- Frozen artifact SHA256
+  `8e73b7815806a7b424b904b8638497f46ffcbf4802d9c1fd91e0ec5124ae9971`;
+  independently installed offline with dependency scripts disabled, CLI aliases,
+  SDK/MCP imports and104 strict declarations passed. Archive-sensitive heuristics
+  found no matches, not an external audit. npm exact-tarball dry-run succeeded.
+  [Validation](./docs/evidence/evm-capability/2026-12-26-e225-beta-release-validation.json).
 
 ## E2.24 Validated source checkpoint and local candidate freeze
 

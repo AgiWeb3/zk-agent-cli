@@ -243,7 +243,10 @@ function assertPackageReadme(readme) {
     ],
     [/## One-minute path/, 'Package README must include the one-minute path section.'],
     [/## Install/, 'Package README must include an Install section.'],
-    [/npx zk-agent-cli --help/, 'Package README must document one-shot npx usage.'],
+    [
+      new RegExp(`npx zk-agent-cli@${escapeRegExp(readPackageJson().version)} --help`),
+      'Package README must document exact-version one-shot npx usage.'
+    ],
     [/npm install -g zk-agent-cli/, 'Package README must document global install usage.'],
     [/zksync-agent --help/, 'Package README must document the secondary binary name.'],
     [/Node\.js `>=24`/, 'Package README must document the supported Node runtime floor.'],
@@ -720,7 +723,7 @@ export function assertCurrentVersionDocs({
     assert.match(releaseGateDoc, candidateLine, 'Release gate must identify the unpublished candidate.');
     assert.match(releaseNotes, new RegExp(`^# zk-agent-cli ${escapedVersion}$`, 'm'));
     assert.match(releaseNotes, /^Release date: `TBD`$/m, 'An unpublished version cannot claim a release date.');
-    assert.match(releaseNotes, new RegExp(`^- Intended publish tag: \`${stageTag}\` \\(not assigned; registry not queried\\)$`, 'm'));
+    assert.match(releaseNotes, new RegExp(`^- Intended publish tag: \`${stageTag}\` \\(not assigned(?:; registry not queried)?\\)$`, 'm'));
     assert.doesNotMatch(releaseNotes, /- `(?:latest|beta|rc) -> /, 'Unpublished notes cannot claim observed npm tags.');
     const prepared = changelog.match(/<!-- release-prepared:start -->([\s\S]*?)<!-- release-prepared:end -->/);
     assert.ok(prepared, 'CHANGELOG must separate candidate metadata from published history.');
@@ -779,8 +782,12 @@ export function assertCurrentVersionDocs({
     ],
     [
       releaseNotes,
-      new RegExp('- \\`latest -> ' + escapedVersion + '\\`'),
-      'Versioned release notes must record the current latest dist-tag target.'
+      stageTag === 'latest'
+        ? new RegExp('- \\`latest -> ' + escapedVersion + '\\`')
+        : /^- `latest -> \d+\.\d+\.\d+`$/m,
+      stageTag === 'latest'
+        ? 'Versioned release notes must record the current latest dist-tag target.'
+        : 'Prerelease notes must record the preserved stable latest dist-tag, not promote the prerelease.'
     ]
   ];
 
@@ -977,8 +984,8 @@ function assertTopLevelHelpContract(helpOutput) {
     'Public entrypoints:',
     'Public first touch: zk-agent start',
     'Agent harness: npx skills add https://github.com/AgiWeb3/zk-agent-cli',
-    'One-shot CLI: npx zk-agent-cli --help',
-    'Global CLI: npm install -g zk-agent-cli',
+    `One-shot CLI: npx zk-agent-cli@${readPackageJson().version} --help`,
+    `Global CLI: npm install -g zk-agent-cli@${readPackageJson().version}`,
     'Machine-readable output: explicit JSON: zk-agent --json <command> explicit mode: zk-agent --format json|text <command> env override: ZK_AGENT_OUTPUT=json|text',
     'Product shell in one line: prove one local-first zkSync-native pay path first grow into Agent Pay requests, workspace, handoff, and feed on the same wallet runtime open hosted relay approval only when the browser is remote',
     'Best fit: you want wallet and session control to stay local instead of starting with a managed browser product you want a zkSync-native pay and paymaster path instead of a generic multichain wrapper you want to prove one pay route before reading a broad command catalog you want Agent Pay request capture and a workbench on the same wallet runtime',

@@ -1,3 +1,4 @@
+import packageJson from '../package.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -65,7 +66,7 @@ test('mcp help explains the stdio entrypoint and legacy mode', async () => {
     const help = await runCliText(['mcp', '--help'], env);
 
     assert.match(help, /Serve zk-agent tools over MCP stdio/);
-    assert.match(help, /npx zk-agent-cli mcp/);
+    assert.ok(help.includes(`npx ${packageJson.name}@${packageJson.version} mcp`));
     assert.match(help, /packages\/agent-tools/);
     assert.match(help, /zkAgentRecommendedSequence/);
     assert.match(help, /--legacy serve/);
@@ -92,6 +93,7 @@ test('mcp command can print generic stdio config blocks for host runtimes', asyn
     );
 
     assert.deepEqual(npxConfig, buildMcpStdioConfig('npx'));
+    assert.deepEqual(npxConfig.args, ['--yes', `${packageJson.name}@${packageJson.version}`, 'mcp', '--profile', 'read-only']);
     assert.deepEqual(globalConfig, buildMcpStdioConfig('global'));
     assert.deepEqual(workspaceConfig, buildMcpStdioConfig('workspace'));
     const trustedConfig = JSON.parse(await runCliText(['mcp', '--profile', 'trusted', '--print-config', 'global'], env));

@@ -1,6 +1,8 @@
 import { Command, CommanderError, Option } from 'commander';
 import { config as loadEnv } from 'dotenv';
 
+import packageJson from '../package.json' with { type: 'json' };
+
 import {
   createAssetsCommand,
   createBalancesCommand,
@@ -58,8 +60,8 @@ function buildDefaultOperatorPathHelpText(): string {
     'Public entrypoints:',
     '  Public first touch: zk-agent start',
     '  Agent harness: npx skills add https://github.com/AgiWeb3/zk-agent-cli',
-    '  One-shot CLI:  npx zk-agent-cli --help',
-    '  Global CLI:    npm install -g zk-agent-cli',
+    `  One-shot CLI:  npx ${packageJson.name}@${packageJson.version} --help`,
+    `  Global CLI:    npm install -g ${packageJson.name}@${packageJson.version}`,
     '',
     'Machine-readable output:',
     '  explicit JSON:  zk-agent --json <command>',

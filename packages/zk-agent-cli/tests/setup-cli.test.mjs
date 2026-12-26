@@ -1,3 +1,4 @@
+import packageJson from '../package.json' with { type: 'json' };
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -238,8 +239,8 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.match(help, /Public entrypoints:/);
     assert.match(help, /Public first touch:\s+zk-agent start/);
     assert.match(help, /npx skills add https:\/\/github\.com\/AgiWeb3\/zk-agent-cli/);
-    assert.match(help, /npx zk-agent-cli --help/);
-    assert.match(help, /npm install -g zk-agent-cli/);
+    assert.ok(help.includes(`npx ${packageJson.name}@${packageJson.version} --help`));
+    assert.ok(help.includes(`npm install -g ${packageJson.name}@${packageJson.version}`));
     assert.match(help, /Machine-readable output:/);
     assert.match(help, /zk-agent --json <command>/);
     assert.match(help, /zk-agent --format json\|text <command>/);

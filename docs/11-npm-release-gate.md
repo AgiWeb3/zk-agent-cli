@@ -2,25 +2,42 @@
 
 Prepared candidate: `2.0.0-beta.1` (unpublished).
 
-The candidate is a supervised-test preview, not stable2.0 or B2B acceptance.
-Published history and dated registry observations below remain historical; no
-candidate-version/tag lookup, npm identity check, tag assignment or publication
-was performed. The validation receipt records a corrected temporary-harness
-Corepack bootstrap attempt; preparation is not a claim of zero general networking.
-Use `release:sync-version --unpublished` (or `release:prepare --unpublished`)
-for preparation. It changes local package/plugin versions and candidate metadata,
-not public-release dates, current-release/history pointers or observed npm tags.
-Tag/cache overrides are rejected in this mode. A beta package must retain
-`publishConfig.tag: beta`; preparation never grants permission to publish.
+The candidate is a supervised-test developer preview, not stable2.0 or B2B
+acceptance. E2.25 publication is explicitly authorized after manual/launcher
+fixes, scoped current-Codex installed-tool acceptance, complete machine gates and
+exact-artifact review. Preflight observed ownerjerrygod and unused candidate version,
+with latest1.1.0/beta0.1.0-beta.11/rc0.1.0-rc.9. These are preflight observations,
+not an assignment of beta to the candidate or a publication claim.
 
-Full local workspace/package gates do not replace the live Keystore/TTY,
-abnormal-recovery, real host/model or B2B acceptance gates in the version roadmap.
-The legacy `validate:rc` hosted-relay contract is not claimed or invoked by this
-beta preparation; it remains necessary when that RC/hosted contract applies.
-Before an actual publish, obtain explicit approval, stage/review/commit the
-intended changes, confirm registry identity/version/tag and apply the existing
-publish wrapper on a clean feature branch. Do not infer publication from a local
-package version or update old observed npm output with a desired target.
+Use `release:sync-version --unpublished` (or `release:prepare --unpublished`)
+for preparation only; it must not change shipped history or observed tags. Beta
+must retain `publishConfig.tag: beta`; preparation never grants publication rights.
+The E2.25 host gate is one real current Codex model-directed round through the
+installed CLI/MCP exec adapter, including schema/authority refusal and local
+no-evidence recovery. No chain or paid model API is used. It is not a native
+third-party MCP-client integration or the stable20-scenario/3-round benchmark.
+Live operator evidence remains E2.22, with no new chain authority.
+
+For this cut, publish the **exact frozen reviewed tarball** from a neutral directory
+outside the pnpm workspace; the existing directory wrapper rebuilds and therefore
+is not the exact-artifact publishing path. Verify a clean reviewed feature-branch
+commit, identity/owner/version, explicit beta and preserved latest first:
+
+```bash
+npm publish /absolute/path/zk-agent-cli-2.0.0-beta.1.tgz --tag beta --access public --registry=https://registry.npmjs.org/
+npm view zk-agent-cli@2.0.0-beta.1 version dist.integrity --json
+npm view zk-agent-cli dist-tags --json
+```
+
+A successful write followed by uncertain readback authorizes readback only, not a
+second publish. Record registry integrity and compare it with the chosen tarball,
+then perform independent installed smoke checks. Keep old artifacts/evidence.
+Do not use the stable-line metadata sync path to relabel beta as the current stable
+release or fabricate historical registry observations. Update current release
+records only after actual readback; latest must remain1.1.0.
+The legacy validate:rc hosted-relay contract remains separate and is not claimed.
+[Host acceptance](./evidence/evm-capability/2026-12-26-e225-host-acceptance.json) and
+[artifact/gate validation](./evidence/evm-capability/2026-12-26-e225-beta-release-validation.json).
 
 This checklist is the release gate for current beta, rc, or stable cuts of
 `zk-agent-cli`.

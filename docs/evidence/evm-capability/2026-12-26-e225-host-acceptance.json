@@ -1,0 +1,1443 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.25",
+  "date": "2026-12-26",
+  "status": "passed-scoped-developer-beta-host-acceptance",
+  "host": {
+    "name": "current Codex session",
+    "model": "current session model; exact model identifier not exposed",
+    "selection": "model-selected installed CLI commands and MCP requests in this conversation",
+    "adapter": "functions.exec_command/write_stdin to a stdio bridge; not a native registered MCP client",
+    "rounds": 1,
+    "taskCases": 16,
+    "mcpInitializationAdditional": 1
+  },
+  "scope": {
+    "artifact": {
+      "version": "2.0.0-beta.1",
+      "sha256": "8e73b7815806a7b424b904b8638497f46ffcbf4802d9c1fd91e0ec5124ae9971",
+      "sha512": "ebf911173101c2e7c7bf424e3230c078d2efe30cde5a568795284dce4d478de77b54cfa0e8fd71fed04f2334b049d0fb3c275548a9df5ff638c7cb68e5079ed8",
+      "bytes": 691025,
+      "entries": 141,
+      "capturedFreshExactGateTarball": true
+    },
+    "independentInstalledPackage": true,
+    "isolatedHomeAndWorkingDirectory": true,
+    "realWalletOrCredentialReads": false,
+    "rpcConnections": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "additionalModelApiCalls": 0,
+    "externalAndLoopbackNetworkingDenied": true,
+    "networkGuard": "Node Socket.connect guard with an attempted-connection log, not an OS sandbox"
+  },
+  "result": {
+    "expectedOutcomesPassed": 16,
+    "failed": 0,
+    "negativeCases": 7,
+    "readonlyTools": 9,
+    "serverEofShutdown": "exit0, no signal, no stderr",
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false
+  },
+  "cliTrace": [
+    {
+      "id": "cli-discovery",
+      "args": [
+        "--help"
+      ],
+      "exitCode": 0,
+      "stdout": "Usage: zk-agent [options] [command]\n\nPayment-first local-first zkSync-native CLI for flagship pay, Agent Pay\nfollow-up, and hosted approval fallback\n\nOptions:\n  --json                       Force JSON output for agent harnesses (default:\n                               false)\n  --format <mode>              Explicit output mode for humans or agent\n                               harnesses (choices: \"json\", \"text\")\n  -h, --help                   display help for command\n\nCommands:\n  start [options]              Public first-touch command for the default\n                               local-first path\n  next [options]               Shortest next step on the default local-first\n                               path\n  pay [options]                Public shortcut for the flagship zkSync-native\n                               pay path\n  submit [options]             Public shortcut for the compact Agent Pay ingress\n                               path\n  approval [options]           Public shortcut for approval readiness on one\n                               stored Agent Pay request\n  doctor [options]             Local-only onboarding and wallet-recovery\n                               diagnostic for the default first-run path\n  init|setup [options]         Write local defaults for the default first-run\n                               path\n  wallet                       Create, inspect, and recover local-first wallet\n                               sessions\n  workflow                     Plan, persist, and execute higher-level wallet\n                               workflows\n  suite [options]              Show the flagship and post-flagship zkSync-native\n                               packaged suite\n  workspace [options]          Open the current Agent Pay workbench anchor as a\n                               top-level public shortcut\n  handoff [options]            Public shortcut for the stable single-request\n                               Agent Pay export bundle\n  feed [options]               Public shortcut for the integration-ready\n                               cross-request Agent Pay feed export\n  payment                      Capture and operate local-first Agent Pay\n                               requests around the direct execution-layer\n                               workflow and send commands\n  assets [options]             Fetch the preferred single-chain asset view with\n                               native balance plus registry-backed ERC-20\n                               holdings\n  balances [options]           Fetch balances for the active zkSync wallet\n                               session, including the multi-chain aggregation\n                               path\n  fund [options]               Explain or execute the default funding step for\n                               the active chain\n  send [options]               Send native token through the active zkSync\n                               wallet session\n  send-token [options]         Send an ERC-20 token through the active zkSync\n                               wallet session\n  call [options]               Execute a raw contract call in read or write mode\n  swap [options]               Preview or broadcast a supported same-chain swap\n                               path\n  bridge [options]             Preview or broadcast a supported L1 <-> zkSync\n                               bridge route\n  bridge-status [options]      Inspect the unified lifecycle of a previously\n                               broadcast supported bridge transaction\n  deposit [options]            Preview or broadcast an L1 to L2 deposit\n                               transaction for the active zkSync wallet session\n  deposit-status [options]     Inspect the L1 and mapped L2 lifecycle of a\n                               previously broadcast zkSync deposit transaction\n  withdraw [options]           Preview or broadcast an L2 to L1 withdraw\n                               transaction through the active zkSync wallet\n                               session\n  withdraw-status [options]    Inspect the lifecycle of a previously broadcast\n                               zkSync withdraw transaction\n  withdraw-finalize [options]  Preview or broadcast the L1 finalize transaction\n                               for a previously broadcast zkSync withdraw\n  tokens [options]             List discoverable tokens from the configured\n                               local-first token registry, or inspect the owned\n                               ERC-20 registry subset for one wallet\n  resolve-token [options]      Resolve a token symbol or address against the\n                               configured local-first token registry\n  defaults                     Show the machine-readable registry of supported,\n                               validated, experimental, and manually configured\n                               defaults\n  relay                        Serve and inspect the single-host connector relay\n                               baseline for hosted approval\n  agent                        Manage local agent identity metadata without\n                               assuming a zkSync-native onchain reputation\n                               standard\n  mcp [options]                Serve zk-agent tools over MCP stdio (read-only by\n                               default)\n  help [command]               display help for command\n\nPublic entrypoints:\n  Public first touch: zk-agent start\n  Agent harness: npx skills add https://github.com/AgiWeb3/zk-agent-cli\n  One-shot CLI:  npx zk-agent-cli@2.0.0-beta.1 --help\n  Global CLI:    npm install -g zk-agent-cli@2.0.0-beta.1\n\nMachine-readable output:\n  explicit JSON:  zk-agent --json <command>\n  explicit mode:  zk-agent --format json|text <command>\n  env override:   ZK_AGENT_OUTPUT=json|text\n\nInstall -> first proof -> broader follow-up:\n  install once -> pick skills, npx, or npm -g\n  prove once   -> zk-agent setup -> zk-agent start -> zk-agent wallet create --await-local -> zk-agent next -> zk-agent pay --wallet main --to <address> --amount <amount>\n  broaden only after that first success -> zk-agent suite\n\nProduct shell in one line:\n  prove one local-first zkSync-native pay path first\n  grow into Agent Pay requests, workspace, handoff, and feed on the same wallet runtime\n  open hosted relay approval only when the browser is remote\n\nPayment-first product story:\n  first proof -> get one wallet ready and send value once\n  first expansion -> keep the same wallet runtime and add Agent Pay follow-up, workspace, handoff, and feed\n  hosted fallback -> move approval to relay only when the browser is remote\n\nWhy use it:\n  local-first wallet and session control\n  zkSync-native smart-account and paymaster path centered on sed-lite\n  payment-first public shell: prove pay first, then grow into Agent Pay on the same runtime\n\nBest fit:\n  you want wallet and session control to stay local instead of starting with a managed browser product\n  you want a zkSync-native pay and paymaster path instead of a generic multichain wrapper\n  you want to prove one pay route before reading a broad command catalog\n  you want Agent Pay request capture and a workbench on the same wallet runtime\n\nWhat makes zk-agent-cli different:\n  local-first by default, with hosted approval only as a fallback path\n  one zkSync-native path from wallet readiness to paymaster-aware execution\n  one Agent Pay layer that stays attached to the same wallet runtime instead of splitting into a separate product\n  one operator-controlled hosted preview proof for the current Agent Pay bundle before any control-plane claim\n\nCurrent boundary:\n  hosted relay is a fallback path, not the default onboarding story\n  Agent Pay is a local-first workbench today, not a hosted multi-tenant control plane\n  hosted preview is one operator-controlled URL today, not a hosted platform control plane\n\nFirst command map:\n  clean machine bootstrap -> zk-agent setup\n  public first touch after setup -> zk-agent start\n  canonical live routing contract -> zk-agent next\n  if config is missing, start and next send you back to setup first\n\nWhy Agent Pay instead of only direct execution:\n  capture one request before or after the write path\n  keep a cross-request operator workspace around the same wallet runtime\n  export stable handoff and feed views for external agents, dashboards, or backends\n  current request ingress: zk-agent submit\n  current workbench anchor: zk-agent workspace\n  current single-request export: zk-agent handoff --request-id <id>\n  current export surface: zk-agent feed\n\nFirst proof from a clean machine:\n  zk-agent setup\n  zk-agent start\n  zk-agent wallet create --await-local\n  zk-agent next\n  zk-agent pay --wallet main --to <address> --amount <amount>\n  Stop after the first successful pay.\n  Approved wallets auto-sync local smart-account metadata when chain reads are available,\n  so the default path does not depend on a separate manual wallet sync.\n\nBefore that first success:\n  Ignore suite, payment, and relay unless the CLI points you there or the browser is remote.\n\nStart here by question:\n  start        -> public first touch with the same output contract as next\n  next         -> the CLI still needs to choose bootstrap, recovery, or workflow continuation\n  pay          -> the wallet is ready and you want the flagship proof path now\n  submit       -> you want to capture one Agent Pay request now\n  suite        -> wallet readiness is clear and the question is broader than one immediate send\n  approval    -> you need approval readiness for one Agent Pay request\n  workspace    -> you already know you need the current Agent Pay workbench anchor\n  handoff      -> you already need the stable single-request Agent Pay export\n  feed         -> you already need the integration-ready cross-request Agent Pay export\n  payment      -> execution is no longer the whole story and you need the Agent Pay request layer or workbench\n  relay baseline -> the browser is remote and approval must move to the hosted fallback path\n\nFour public proof paths:\n  flagship pay:\n    zk-agent pay --wallet main --to <address> --amount <amount>\n    zk-agent workflow next --request-id <id>\n    zk-agent workflow status --request-id <id>\n  Agent Pay requests:\n    zk-agent submit --wallet main --to <address> --amount <amount>\n    zk-agent payment next --request-id <id>\n    zk-agent approval --request-id <id>\n    zk-agent workspace\n    zk-agent handoff --request-id <id>\n    zk-agent feed\n  hosted Agent Pay preview:\n    zk-agent payment publish --public-base-url <https-url>\n    zk-agent payment serve --public-origin <https-url>\n    zk-agent payment verify-preview --url <https-url>\n  hosted approval recovery:\n    zk-agent relay baseline --relay-url <url>\n    zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code\n    zk-agent wallet status --name main\n\nOpen these only when the default path is no longer the whole question:\n  zk-agent suite\n  zk-agent submit --wallet main --to <address> --amount <amount>\n  zk-agent approval --request-id <id>\n  zk-agent workspace\n  zk-agent handoff --request-id <id>\n  zk-agent feed\n  zk-agent payment publish --public-base-url <https-url>\n  zk-agent payment serve --public-origin <https-url>\n  zk-agent payment verify-preview --url <https-url>\n  zk-agent suite --include-onboarding\n  zk-agent doctor\n  zk-agent next --request-id <id>\n  zk-agent wallet --help\n  zk-agent workflow --help\n  zk-agent relay baseline --relay-url <url>\n  zk-agent wallet create|reapprove --relay-url <url> --wait-relay --prompt-code\n\nLocal first-run defaults:\n  setup defaults to zksync-era-testnet and the local connector at http://localhost:4444\n  Override those only when you intentionally target a different chain or connector deployment.\n\nNo custom .env is required for setup, next, or wallet create/reapprove request generation.\nAdd RPC env vars later, before live reads or broadcasts.\nUse remote approval only when the browser is on another machine or cannot return to this terminal.\n",
+      "stderr": "",
+      "durationMs": 953
+    },
+    {
+      "id": "signer-command-discovery",
+      "args": [
+        "workflow",
+        "evm-signer",
+        "import",
+        "--help"
+      ],
+      "exitCode": 0,
+      "stdout": "Usage: zk-agent workflow evm-signer import [options]\n\nExplicit local TTY-only private-key import; passphrase is never stored, no chain\naccess\n\nOptions:\n  --name <name>  New dedicated test signer name; existing files are never\n                 replaced\n  -h, --help     display help for command\n",
+      "stderr": "",
+      "durationMs": 884
+    },
+    {
+      "id": "pinned-readonly-mcp-config",
+      "args": [
+        "mcp",
+        "--print-config",
+        "npx"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"transport\": \"stdio\",\n  \"command\": \"npx\",\n  \"args\": [\n    \"--yes\",\n    \"zk-agent-cli@2.0.0-beta.1\",\n    \"mcp\",\n    \"--profile\",\n    \"read-only\"\n  ]\n}\n",
+      "stderr": "",
+      "durationMs": 648
+    },
+    {
+      "id": "reject-unknown-mcp-profile",
+      "args": [
+        "mcp",
+        "--profile",
+        "all",
+        "--print-config",
+        "npx"
+      ],
+      "exitCode": 1,
+      "stdout": "{\n  \"ok\": false,\n  \"error\": \"MCP profile must be either read-only or trusted.\"\n}\n",
+      "stderr": "",
+      "durationMs": 624
+    },
+    {
+      "id": "cli-no-evidence-recovery",
+      "args": [
+        "--json",
+        "workflow",
+        "recovery-plan",
+        "--request-id",
+        "e225-host-no-evidence"
+      ],
+      "exitCode": 0,
+      "stdout": "{\n  \"ok\": true,\n  \"requestId\": \"e225-host-no-evidence\",\n  \"observedAt\": \"2026-12-26T14:55:33.579Z\",\n  \"status\": \"no-evidence\",\n  \"execution\": null,\n  \"nextActions\": [\n    {\n      \"kind\": \"manual\",\n      \"reason\": \"original-evidence-required\",\n      \"requiresApproval\": true,\n      \"automaticRetry\": false\n    }\n  ],\n  \"resubmissionAllowed\": false,\n  \"finality\": \"not-assessed\",\n  \"paymentVerified\": false,\n  \"guidance\": \"This recovery plan is not authorization to broadcast, not payment settlement and not finality. Obtain approval before RPC reads. Review the original request before any separately authorized first submission. Missing, reverted or inconsistent receipts never authorize resubmission. Preserve the original journal and locks; do not clear locks, create a replacement request or automatically poll/retry an uncertain payment.\"\n}\n",
+      "stderr": "",
+      "durationMs": 882
+    },
+    {
+      "id": "reject-nontty-signer-import",
+      "args": [
+        "--json",
+        "workflow",
+        "evm-signer",
+        "import",
+        "--name",
+        "e225-no-tty"
+      ],
+      "exitCode": 1,
+      "stdout": "{\n  \"ok\": false,\n  \"error\": \"A local interactive stdin and stderr terminal is required. No argv, environment, JSON or piped secret/approval input is accepted.\",\n  \"code\": \"OS_PAYMENT_TERMINAL_REQUIRED\"\n}\n",
+      "stderr": "",
+      "durationMs": 868
+    },
+    {
+      "id": "reject-unconfigured-broadcast",
+      "args": [
+        "--json",
+        "workflow",
+        "evm-run",
+        "--input",
+        "{\"requestId\":\"e225-host-no-evidence\",\"nonce\":0,\"gasLimit\":\"60000\",\"maxFeePerGas\":\"1000000000\",\"maxPriorityFeePerGas\":\"1000000\",\"broadcast\":true}"
+      ],
+      "exitCode": 1,
+      "stdout": "{\n  \"ok\": false,\n  \"error\": \"Broadcast requires a host-configured signer, single-attempt transport and exact-payment authorizer. The stock CLI cannot load a wallet or grant authority from JSON.\",\n  \"code\": \"EVM_PAYMENT_SUBMISSION_DEPENDENCIES_REQUIRED\"\n}\n",
+      "stderr": "",
+      "durationMs": 927
+    }
+  ],
+  "mcpTrace": [
+    {
+      "id": "mcp-initialize",
+      "response": {
+        "result": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {
+            "tools": {
+              "listChanged": true
+            }
+          },
+          "serverInfo": {
+            "name": "zk-agent-cli",
+            "version": "2.0.0-beta.1"
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 1
+      }
+    },
+    {
+      "id": "mcp-readonly-discovery",
+      "request": {
+        "method": "tools/list",
+        "params": {}
+      },
+      "response": {
+        "result": {
+          "tools": [
+            {
+              "name": "listWorkflowCheckpointsTool",
+              "title": "listWorkflowCheckpointsTool",
+              "description": "List stored workflow checkpoints, optionally filtered by wallet name or intent. CLI equivalent: zk-agent workflow list.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "walletName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "intent": {
+                    "type": "string",
+                    "enum": [
+                      "send-native",
+                      "send-token",
+                      "call-write",
+                      "swap",
+                      "bridge",
+                      "deposit",
+                      "withdraw"
+                    ]
+                  }
+                },
+                "additionalProperties": {}
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "getWorkflowCheckpointTool",
+              "title": "getWorkflowCheckpointTool",
+              "description": "Load one stored workflow checkpoint by request id. CLI equivalent: zk-agent workflow show --request-id <id>.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "requestId"
+                ],
+                "additionalProperties": {}
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "workflowReconcileTool",
+              "title": "workflowReconcileTool",
+              "description": "Read-only receipt snapshot for the original protected request/hash (RPC read when a hash exists); includeTransaction optionally adds the RPC envelope, not internal AA calls. Works without a wallet/checkpoint; never unlocks, retries, verifies settlement or changes execution state. CLI equivalent: zk-agent workflow reconcile --request-id <id>. Operator path stage: checkpoint-follow-up.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "includeTransaction": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": true
+              }
+            },
+            {
+              "name": "workflowRecoveryPlanTool",
+              "title": "workflowRecoveryPlanTool",
+              "description": "Plan safe follow-up for an original protected payment request, without wallet/checkpoint or RPC by default. An explicit host recovery reader takes precedence with no provider fallback. queryReceipt explicitly reads the original receipt; includeTransaction also reads its envelope; includePaymentEvidence collects a bounded complete-log snapshot and unverified payment observations. Returns typed next actions or a manual stop, never unlocks, retries, broadcasts or verifies settlement. CLI equivalent: zk-agent workflow recovery-plan --request-id <id>. Local CLI --config is not an MCP argument. Host policy/readers/signing dependencies stay outside Agent JSON; MCP does not unlock operator Keystores.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "queryReceipt": {
+                    "type": "boolean"
+                  },
+                  "includeTransaction": {
+                    "type": "boolean"
+                  },
+                  "includePaymentEvidence": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": true
+              }
+            },
+            {
+              "name": "workflowEvmCheckTool",
+              "title": "workflowEvmCheckTool",
+              "description": "Explicit read-only pending preflight of an original unattempted OS EOA v3 payment. Requires host read transport and exact nonce/gas/fees; checks chain, EOA, nonce, native affordability and configured token code pin. No journal change, signing or approval; not token balance, gas estimation or settlement. Submission repeats checks. CLI equivalent: zk-agent workflow evm-check --config <operator-config> --input <json>. Local CLI --config is not an MCP argument. Host policy/readers/signing dependencies stay outside Agent JSON; MCP does not unlock operator Keystores.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "nonce": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "gasLimit": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "maxFeePerGas": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "maxPriorityFeePerGas": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "nonce",
+                  "gasLimit",
+                  "maxFeePerGas",
+                  "maxPriorityFeePerGas",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": true
+              }
+            },
+            {
+              "name": "getDefaultsTool",
+              "title": "getDefaultsTool",
+              "description": "Return the current machine-readable registry of supported, validated, experimental, and manually configured defaults. CLI equivalent: zk-agent defaults.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "exportAgentProfileTool",
+              "title": "exportAgentProfileTool",
+              "description": "Export the saved local agent profile as a portable bundle. CLI equivalent: zk-agent agent export.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "getAgentProfileTool",
+              "title": "getAgentProfileTool",
+              "description": "Return the saved local agent profile and optionally confirm whether its linked wallet still exists locally. CLI equivalent: zk-agent agent show.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "walletName": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": {}
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "zkAgentRecommendedSequence",
+              "title": "zkAgentRecommendedSequence",
+              "description": "Return available legacy Era operator stages for this host profile; may be empty in read-only mode. Not OS/B2B guidance.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 2
+      }
+    },
+    {
+      "id": "mcp-read-defaults",
+      "request": {
+        "method": "tools/call",
+        "params": {
+          "name": "getDefaultsTool",
+          "arguments": {}
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"ok\": true,\n  \"toolName\": \"getDefaultsTool\",\n  \"result\": {\n    \"ok\": true,\n    \"data\": {\n      \"defaults\": {\n        \"generatedAt\": \"2026-12-26T14:54:59.733Z\",\n        \"builtinChains\": [\n          {\n            \"key\": \"zksync-era\",\n            \"name\": \"zkSync Era\",\n            \"chainId\": 324,\n            \"rpcUrl\": \"https://mainnet.era.zksync.io/\",\n            \"explorerUrl\": \"https://explorer.zksync.io\",\n            \"nativeSymbol\": \"ETH\",\n            \"fundingUrl\": \"https://portal.zksync.io/bridge/\"\n          },\n          {\n            \"key\": \"zksync-era-testnet\",\n            \"name\": \"ZKsync Era Testnet\",\n            \"chainId\": 312,\n            \"rpcUrl\": \"https://rpc.zksync-era-testnet.zksync.dev\",\n            \"explorerUrl\": \"https://block-explorer.zksync-era-testnet.zksync.dev\",\n            \"nativeSymbol\": \"ETH\",\n            \"fundingUrl\": \"https://portal.zksync.io/bridge/\"\n          },\n          {\n            \"key\": \"zksync-sepolia\",\n            \"name\": \"zkSync Sepolia\",\n            \"chainId\": 300,\n            \"rpcUrl\": \"https://sepolia.era.zksync.dev\",\n            \"explorerUrl\": \"https://sepolia.explorer.zksync.io\",\n            \"nativeSymbol\": \"ETH\",\n            \"fundingUrl\": \"https://portal.zksync.io/bridge/\"\n          }\n        ],\n        \"configured\": {\n          \"uniswapV3ExactInputSingle\": {\n            \"routerAddress\": null,\n            \"feeTier\": null,\n            \"status\": \"manual\"\n          },\n          \"syncswapClassic\": {\n            \"routerAddress\": \"0x3f39129e54d2331926c1E4bf034e111cf471AA97\",\n            \"factoryAddress\": \"0x5FeE4bbc7000b57CE246fd5d8E392099F65f5e09\",\n            \"tokenA\": null,\n            \"tokenB\": null,\n            \"source\": \"environment-or-default\"\n          }\n        },\n        \"validated\": {},\n        \"experimental\": {},\n        \"registry\": {\n          \"swapProtocols\": [\n            {\n              \"id\": \"uniswap-v3-exact-input-single\",\n              \"chain\": \"zksync-sepolia\",\n              \"status\": \"supported\",\n              \"configuration\": \"manual\",\n              \"routerAddress\": null,\n              \"factoryAddress\": null,\n              \"poolAddress\": null,\n              \"feeTier\": null,\n              \"tokenA\": {\n                \"address\": null,\n                \"symbol\": null,\n                \"decimals\": null\n              },\n              \"tokenB\": {\n                \"address\": null,\n                \"symbol\": null,\n                \"decimals\": null\n              },\n              \"notes\": [\n                \"This path is supported, but it remains an explicit-router/manual-configuration path until a validated pool or tracked deployment set is promoted into the registry.\"\n              ]\n            },\n            {\n              \"id\": \"syncswap-classic\",\n              \"chain\": \"zksync-sepolia\",\n              \"status\": \"supported\",\n              \"configuration\": \"tracked-default\",\n              \"routerAddress\": \"0x3f39129e54d2331926c1E4bf034e111cf471AA97\",\n              \"factoryAddress\": \"0x5FeE4bbc7000b57CE246fd5d8E392099F65f5e09\",\n              \"poolAddress\": null,\n              \"feeTier\": null,\n              \"tokenA\": {\n                \"address\": null,\n                \"symbol\": null,\n                \"decimals\": null\n              },\n              \"tokenB\": {\n                \"address\": null,\n                \"symbol\": null,\n                \"decimals\": null\n              },\n              \"notes\": [\n                \"This path is supported and seeded from tracked defaults, but no locally validated deployment record is present.\"\n              ]\n            }\n          ],\n          \"bridgeRoutes\": [\n            {\n              \"id\": \"ethereum-sepolia-to-zksync-sepolia\",\n              \"fromChain\": \"ethereum-sepolia\",\n              \"fromChainId\": 11155111,\n              \"toChain\": \"zksync-sepolia\",\n              \"toChainId\": 300,\n              \"direction\": \"l1-to-l2\",\n              \"status\": \"validated\",\n              \"configuration\": \"tracked-default\",\n              \"supportedAssets\": {\n                \"native\": true,\n                \"erc20\": true\n              },\n              \"assetConstraints\": [],\n              \"requiresFinalize\": false,\n              \"notes\": [\n                \"This is the currently tracked validated Sepolia deposit route.\"\n              ]\n            },\n            {\n              \"id\": \"zksync-sepolia-to-ethereum-sepolia\",\n              \"fromChain\": \"zksync-sepolia\",\n              \"fromChainId\": 300,\n              \"toChain\": \"ethereum-sepolia\",\n              \"toChainId\": 11155111,\n              \"direction\": \"l2-to-l1\",\n              \"status\": \"validated\",\n              \"configuration\": \"tracked-default\",\n              \"supportedAssets\": {\n                \"native\": true,\n                \"erc20\": true\n              },\n              \"assetConstraints\": [\n                \"erc20-requires-canonical-shared-bridge-mapping\",\n                \"erc20-requires-shared-bridge-registration\",\n                \"local-only-l2-token-not-supported\"\n              ],\n              \"requiresFinalize\": true,\n              \"notes\": [\n                \"This is the currently tracked validated Sepolia withdraw route. Native withdraw follow-up now reaches finalize-preview readiness, while ERC-20 breadth still depends on canonical shared-bridge asset mapping.\"\n              ]\n            }\n          ],\n          \"paymasterPaths\": [\n            {\n              \"id\": \"zksync-sepolia-no-paymaster\",\n              \"chain\": \"zksync-sepolia\",\n              \"mode\": \"none\",\n              \"status\": \"validated\",\n              \"configuration\": \"manual\",\n              \"supportedAccountKinds\": [\n                \"eoa\",\n                \"smart-account\"\n              ],\n              \"validatedAccountKinds\": [\n                \"eoa\",\n                \"smart-account\"\n              ],\n              \"paymasterAddress\": null,\n              \"feeTokenAddress\": null,\n              \"feeTokenSymbol\": null,\n              \"feeTokenDeploymentMode\": null,\n              \"notes\": [\n                \"This is the explicit no-paymaster execution path for zkSync Sepolia.\",\n                \"Use this path when sponsored or approval-based execution is unnecessary or incompatible.\",\n                \"This path is currently live-validated on both the EOA and smart-account preview baselines.\"\n              ]\n            }\n          ],\n          \"tokens\": []\n        },\n        \"surfaceMatrix\": {\n          \"swap\": {\n            \"validatedDefaultEntryId\": null,\n            \"manualFallbackEntryId\": \"uniswap-v3-exact-input-single\",\n            \"validatedEntryIds\": [],\n            \"supportedEntryIds\": [\n              \"uniswap-v3-exact-input-single\",\n              \"syncswap-classic\"\n            ],\n            \"experimentalEntryIds\": [],\n            \"notes\": [\n              \"No validated default swap path is currently promoted into the registry.\",\n              \"No validated default swap pool is currently tracked.\",\n              \"No validated default swap pair metadata is currently tracked.\",\n              \"Manual fallback swap path: uniswap-v3-exact-input-single.\"\n            ]\n          },\n          \"bridge\": {\n            \"validatedDepositEntryId\": \"ethereum-sepolia-to-zksync-sepolia\",\n            \"validatedWithdrawEntryId\": \"zksync-sepolia-to-ethereum-sepolia\",\n            \"validatedEntryIds\": [\n              \"ethereum-sepolia-to-zksync-sepolia\",\n              \"zksync-sepolia-to-ethereum-sepolia\"\n            ],\n            \"supportedEntryIds\": [],\n            \"experimentalEntryIds\": [],\n            \"notes\": [\n              \"Validated deposit route: ethereum-sepolia-to-zksync-sepolia.\",\n              \"Validated withdraw route: zksync-sepolia-to-ethereum-sepolia.\"\n            ]\n          },\n          \"paymaster\": {\n            \"validatedDefaultEntryId\": null,\n            \"validatedDefaultEntryIdByMode\": {\n              \"none\": \"zksync-sepolia-no-paymaster\",\n              \"sponsored\": null,\n              \"approvalBased\": null\n            },\n            \"supportedEntryIds\": [],\n            \"validatedEntryIds\": [\n              \"zksync-sepolia-no-paymaster\"\n            ],\n            \"experimentalEntryIds\": [],\n            \"notes\": [\n              \"No validated default paymaster path is currently promoted into the registry.\",\n              \"Validated default no-paymaster path: zksync-sepolia-no-paymaster.\",\n              \"No validated default sponsored paymaster path is currently promoted into the registry.\",\n              \"No validated default approval-based paymaster path is currently promoted into the registry.\",\n              \"No experimental comparison paymaster paths are currently tracked.\",\n              \"Manual no-paymaster path: zksync-sepolia-no-paymaster.\",\n              \"No validated sponsored paymaster paths are currently tracked.\"\n            ]\n          }\n        },\n        \"defaultSelections\": {\n          \"swap\": {\n            \"manualFallback\": {\n              \"kind\": \"swap\",\n              \"entryId\": \"uniswap-v3-exact-input-single\",\n              \"chain\": \"zksync-sepolia\",\n              \"protocol\": \"uniswap-v3-exact-input-single\",\n              \"status\": \"supported\",\n              \"configuration\": \"manual\",\n              \"isValidatedDefault\": false,\n              \"isManualFallback\": true,\n              \"routerAddress\": null,\n              \"factoryAddress\": null,\n              \"feeTier\": null,\n              \"trackedPoolAddress\": null,\n              \"trackedTokenA\": {\n                \"address\": null,\n                \"symbol\": null,\n                \"decimals\": null\n              },\n              \"trackedTokenB\": {\n                \"address\": null,\n                \"symbol\": null,\n                \"decimals\": null\n              }\n            }\n          },\n          \"bridge\": {\n            \"validatedDeposit\": {\n              \"kind\": \"bridge\",\n              \"entryId\": \"ethereum-sepolia-to-zksync-sepolia\",\n              \"fromChain\": \"ethereum-sepolia\",\n              \"fromChainId\": 11155111,\n              \"toChain\": \"zksync-sepolia\",\n              \"toChainId\": 300,\n              \"direction\": \"l1-to-l2\",\n              \"status\": \"validated\",\n              \"configuration\": \"tracked-default\",\n              \"isValidatedDepositRoute\": true,\n              \"isValidatedWithdrawRoute\": false,\n              \"supportedAssets\": {\n                \"native\": true,\n                \"erc20\": true\n              },\n              \"assetConstraints\": [],\n              \"requiresFinalize\": false\n            },\n            \"validatedWithdraw\": {\n              \"kind\": \"bridge\",\n              \"entryId\": \"zksync-sepolia-to-ethereum-sepolia\",\n              \"fromChain\": \"zksync-sepolia\",\n              \"fromChainId\": 300,\n              \"toChain\": \"ethereum-sepolia\",\n              \"toChainId\": 11155111,\n              \"direction\": \"l2-to-l1\",\n              \"status\": \"validated\",\n              \"configuration\": \"tracked-default\",\n              \"isValidatedDepositRoute\": false,\n              \"isValidatedWithdrawRoute\": true,\n              \"supportedAssets\": {\n                \"native\": true,\n                \"erc20\": true\n              },\n              \"assetConstraints\": [\n                \"erc20-requires-canonical-shared-bridge-mapping\",\n                \"erc20-requires-shared-bridge-registration\",\n                \"local-only-l2-token-not-supported\"\n              ],\n              \"requiresFinalize\": true\n            }\n          },\n          \"paymaster\": {\n            \"manualNoPaymaster\": {\n              \"kind\": \"paymaster\",\n              \"entryId\": \"zksync-sepolia-no-paymaster\",\n              \"chain\": \"zksync-sepolia\",\n              \"mode\": \"none\",\n              \"status\": \"validated\",\n              \"configuration\": \"manual\",\n              \"isValidatedDefault\": false,\n              \"isValidatedDefaultForMode\": true,\n              \"paymasterAddress\": null,\n              \"feeTokenAddress\": null,\n              \"feeTokenSymbol\": null,\n              \"feeTokenDeploymentMode\": null,\n              \"supportedAccountKinds\": [\n                \"eoa\",\n                \"smart-account\"\n              ],\n              \"validatedAccountKinds\": [\n                \"eoa\",\n                \"smart-account\"\n              ],\n              \"requestedAccountKind\": null,\n              \"isRequestedAccountKindSupported\": null,\n              \"isRequestedAccountKindValidated\": null\n            },\n            \"validatedNone\": {\n              \"kind\": \"paymaster\",\n              \"entryId\": \"zksync-sepolia-no-paymaster\",\n              \"chain\": \"zksync-sepolia\",\n              \"mode\": \"none\",\n              \"status\": \"validated\",\n              \"configuration\": \"manual\",\n              \"isValidatedDefault\": false,\n              \"isValidatedDefaultForMode\": true,\n              \"paymasterAddress\": null,\n              \"feeTokenAddress\": null,\n              \"feeTokenSymbol\": null,\n              \"feeTokenDeploymentMode\": null,\n              \"supportedAccountKinds\": [\n                \"eoa\",\n                \"smart-account\"\n              ],\n              \"validatedAccountKinds\": [\n                \"eoa\",\n                \"smart-account\"\n              ],\n              \"requestedAccountKind\": null,\n              \"isRequestedAccountKindSupported\": null,\n              \"isRequestedAccountKindValidated\": null\n            }\n          }\n        },\n        \"resolvedCatalog\": {\n          \"swap\": {\n            \"validated\": [],\n            \"supported\": [\n              {\n                \"kind\": \"swap\",\n                \"entryId\": \"uniswap-v3-exact-input-single\",\n                \"chain\": \"zksync-sepolia\",\n                \"protocol\": \"uniswap-v3-exact-input-single\",\n                \"status\": \"supported\",\n                \"configuration\": \"manual\",\n                \"isValidatedDefault\": false,\n                \"isManualFallback\": true,\n                \"routerAddress\": null,\n                \"factoryAddress\": null,\n                \"feeTier\": null,\n                \"trackedPoolAddress\": null,\n                \"trackedTokenA\": {\n                  \"address\": null,\n                  \"symbol\": null,\n                  \"decimals\": null\n                },\n                \"trackedTokenB\": {\n                  \"address\": null,\n                  \"symbol\": null,\n                  \"decimals\": null\n                }\n              },\n              {\n                \"kind\": \"swap\",\n                \"entryId\": \"syncswap-classic\",\n                \"chain\": \"zksync-sepolia\",\n                \"protocol\": \"syncswap-classic\",\n                \"status\": \"supported\",\n                \"configuration\": \"tracked-default\",\n                \"isValidatedDefault\": false,\n                \"isManualFallback\": false,\n                \"routerAddress\": \"0x3f39129e54d2331926c1E4bf034e111cf471AA97\",\n                \"factoryAddress\": \"0x5FeE4bbc7000b57CE246fd5d8E392099F65f5e09\",\n                \"feeTier\": null,\n                \"trackedPoolAddress\": null,\n                \"trackedTokenA\": {\n                  \"address\": null,\n                  \"symbol\": null,\n                  \"decimals\": null\n                },\n                \"trackedTokenB\": {\n                  \"address\": null,\n                  \"symbol\": null,\n                  \"decimals\": null\n                }\n              }\n            ],\n            \"experimental\": []\n          },\n          \"bridge\": {\n            \"validated\": [\n              {\n                \"kind\": \"bridge\",\n                \"entryId\": \"ethereum-sepolia-to-zksync-sepolia\",\n                \"fromChain\": \"ethereum-sepolia\",\n                \"fromChainId\": 11155111,\n                \"toChain\": \"zksync-sepolia\",\n                \"toChainId\": 300,\n                \"direction\": \"l1-to-l2\",\n                \"status\": \"validated\",\n                \"configuration\": \"tracked-default\",\n                \"isValidatedDepositRoute\": true,\n                \"isValidatedWithdrawRoute\": false,\n                \"supportedAssets\": {\n                  \"native\": true,\n                  \"erc20\": true\n                },\n                \"assetConstraints\": [],\n                \"requiresFinalize\": false\n              },\n              {\n                \"kind\": \"bridge\",\n                \"entryId\": \"zksync-sepolia-to-ethereum-sepolia\",\n                \"fromChain\": \"zksync-sepolia\",\n                \"fromChainId\": 300,\n                \"toChain\": \"ethereum-sepolia\",\n                \"toChainId\": 11155111,\n                \"direction\": \"l2-to-l1\",\n                \"status\": \"validated\",\n                \"configuration\": \"tracked-default\",\n                \"isValidatedDepositRoute\": false,\n                \"isValidatedWithdrawRoute\": true,\n                \"supportedAssets\": {\n                  \"native\": true,\n                  \"erc20\": true\n                },\n                \"assetConstraints\": [\n                  \"erc20-requires-canonical-shared-bridge-mapping\",\n                  \"erc20-requires-shared-bridge-registration\",\n                  \"local-only-l2-token-not-supported\"\n                ],\n                \"requiresFinalize\": true\n              }\n            ],\n            \"supported\": [],\n            \"experimental\": []\n          },\n          \"paymaster\": {\n            \"validated\": [\n              {\n                \"kind\": \"paymaster\",\n                \"entryId\": \"zksync-sepolia-no-paymaster\",\n                \"chain\": \"zksync-sepolia\",\n                \"mode\": \"none\",\n                \"status\": \"validated\",\n                \"configuration\": \"manual\",\n                \"isValidatedDefault\": false,\n                \"isValidatedDefaultForMode\": true,\n                \"paymasterAddress\": null,\n                \"feeTokenAddress\": null,\n                \"feeTokenSymbol\": null,\n                \"feeTokenDeploymentMode\": null,\n                \"supportedAccountKinds\": [\n                  \"eoa\",\n                  \"smart-account\"\n                ],\n                \"validatedAccountKinds\": [\n                  \"eoa\",\n                  \"smart-account\"\n                ],\n                \"requestedAccountKind\": null,\n                \"isRequestedAccountKindSupported\": null,\n                \"isRequestedAccountKindValidated\": null\n              }\n            ],\n            \"supported\": [],\n            \"experimental\": [],\n            \"validatedByMode\": {\n              \"none\": [\n                {\n                  \"kind\": \"paymaster\",\n                  \"entryId\": \"zksync-sepolia-no-paymaster\",\n                  \"chain\": \"zksync-sepolia\",\n                  \"mode\": \"none\",\n                  \"status\": \"validated\",\n                  \"configuration\": \"manual\",\n                  \"isValidatedDefault\": false,\n                  \"isValidatedDefaultForMode\": true,\n                  \"paymasterAddress\": null,\n                  \"feeTokenAddress\": null,\n                  \"feeTokenSymbol\": null,\n                  \"feeTokenDeploymentMode\": null,\n                  \"supportedAccountKinds\": [\n                    \"eoa\",\n                    \"smart-account\"\n                  ],\n                  \"validatedAccountKinds\": [\n                    \"eoa\",\n                    \"smart-account\"\n                  ],\n                  \"requestedAccountKind\": null,\n                  \"isRequestedAccountKindSupported\": null,\n                  \"isRequestedAccountKindValidated\": null\n                }\n              ],\n              \"sponsored\": [],\n              \"approvalBased\": []\n            }\n          }\n        },\n        \"notes\": [\n          \"The managed paymaster and EraVM fee token below are the currently tracked validated Sepolia approval-based path.\",\n          \"The SyncSwap classic entry comes from the locally tracked Sepolia pool deployment record and is safe to treat as the current validated router/factory/pool default set.\",\n          \"Uniswap V3 remains a supported explicit-router path, but it is only exposed here as manual configuration unless both ZKSYNC_SWAP_ROUTER_ADDRESS and ZKSYNC_SWAP_FEE_TIER are set.\"\n        ]\n      },\n      \"localTokenRegistry\": [],\n      \"tokenRegistrySources\": [\n        {\n          \"id\": \"local-deployments\",\n          \"priority\": 1,\n          \"enabled\": true,\n          \"exists\": false,\n          \"path\": \"<temporary-validation-root>/candidate-installed/node_modules/.pnpm/zk-agent-cli@file+..+..+..+..+..+..+..+..+var+folders+5j+jqlt8_8d2bs7r197wwbsbxzm0000gn_19fc6c2f40aae25fa557c76dd7450c18/packages/paymaster-test-assets/deployments\"\n        },\n        {\n          \"id\": \"token-directory\",\n          \"priority\": 2,\n          \"enabled\": false,\n          \"exists\": false,\n          \"path\": \"\"\n        }\n      ],\n      \"tokenDirectoryChains\": []\n    }\n  }\n}"
+            }
+          ],
+          "structuredContent": {
+            "ok": true,
+            "toolName": "getDefaultsTool",
+            "result": {
+              "ok": true,
+              "data": {
+                "defaults": {
+                  "generatedAt": "2026-12-26T14:54:59.733Z",
+                  "builtinChains": [
+                    {
+                      "key": "zksync-era",
+                      "name": "zkSync Era",
+                      "chainId": 324,
+                      "rpcUrl": "https://mainnet.era.zksync.io/",
+                      "explorerUrl": "https://explorer.zksync.io",
+                      "nativeSymbol": "ETH",
+                      "fundingUrl": "https://portal.zksync.io/bridge/"
+                    },
+                    {
+                      "key": "zksync-era-testnet",
+                      "name": "ZKsync Era Testnet",
+                      "chainId": 312,
+                      "rpcUrl": "https://rpc.zksync-era-testnet.zksync.dev",
+                      "explorerUrl": "https://block-explorer.zksync-era-testnet.zksync.dev",
+                      "nativeSymbol": "ETH",
+                      "fundingUrl": "https://portal.zksync.io/bridge/"
+                    },
+                    {
+                      "key": "zksync-sepolia",
+                      "name": "zkSync Sepolia",
+                      "chainId": 300,
+                      "rpcUrl": "https://sepolia.era.zksync.dev",
+                      "explorerUrl": "https://sepolia.explorer.zksync.io",
+                      "nativeSymbol": "ETH",
+                      "fundingUrl": "https://portal.zksync.io/bridge/"
+                    }
+                  ],
+                  "configured": {
+                    "uniswapV3ExactInputSingle": {
+                      "routerAddress": null,
+                      "feeTier": null,
+                      "status": "manual"
+                    },
+                    "syncswapClassic": {
+                      "routerAddress": "0x3f39129e54d2331926c1E4bf034e111cf471AA97",
+                      "factoryAddress": "0x5FeE4bbc7000b57CE246fd5d8E392099F65f5e09",
+                      "tokenA": null,
+                      "tokenB": null,
+                      "source": "environment-or-default"
+                    }
+                  },
+                  "validated": {},
+                  "experimental": {},
+                  "registry": {
+                    "swapProtocols": [
+                      {
+                        "id": "uniswap-v3-exact-input-single",
+                        "chain": "zksync-sepolia",
+                        "status": "supported",
+                        "configuration": "manual",
+                        "routerAddress": null,
+                        "factoryAddress": null,
+                        "poolAddress": null,
+                        "feeTier": null,
+                        "tokenA": {
+                          "address": null,
+                          "symbol": null,
+                          "decimals": null
+                        },
+                        "tokenB": {
+                          "address": null,
+                          "symbol": null,
+                          "decimals": null
+                        },
+                        "notes": [
+                          "This path is supported, but it remains an explicit-router/manual-configuration path until a validated pool or tracked deployment set is promoted into the registry."
+                        ]
+                      },
+                      {
+                        "id": "syncswap-classic",
+                        "chain": "zksync-sepolia",
+                        "status": "supported",
+                        "configuration": "tracked-default",
+                        "routerAddress": "0x3f39129e54d2331926c1E4bf034e111cf471AA97",
+                        "factoryAddress": "0x5FeE4bbc7000b57CE246fd5d8E392099F65f5e09",
+                        "poolAddress": null,
+                        "feeTier": null,
+                        "tokenA": {
+                          "address": null,
+                          "symbol": null,
+                          "decimals": null
+                        },
+                        "tokenB": {
+                          "address": null,
+                          "symbol": null,
+                          "decimals": null
+                        },
+                        "notes": [
+                          "This path is supported and seeded from tracked defaults, but no locally validated deployment record is present."
+                        ]
+                      }
+                    ],
+                    "bridgeRoutes": [
+                      {
+                        "id": "ethereum-sepolia-to-zksync-sepolia",
+                        "fromChain": "ethereum-sepolia",
+                        "fromChainId": 11155111,
+                        "toChain": "zksync-sepolia",
+                        "toChainId": 300,
+                        "direction": "l1-to-l2",
+                        "status": "validated",
+                        "configuration": "tracked-default",
+                        "supportedAssets": {
+                          "native": true,
+                          "erc20": true
+                        },
+                        "assetConstraints": [],
+                        "requiresFinalize": false,
+                        "notes": [
+                          "This is the currently tracked validated Sepolia deposit route."
+                        ]
+                      },
+                      {
+                        "id": "zksync-sepolia-to-ethereum-sepolia",
+                        "fromChain": "zksync-sepolia",
+                        "fromChainId": 300,
+                        "toChain": "ethereum-sepolia",
+                        "toChainId": 11155111,
+                        "direction": "l2-to-l1",
+                        "status": "validated",
+                        "configuration": "tracked-default",
+                        "supportedAssets": {
+                          "native": true,
+                          "erc20": true
+                        },
+                        "assetConstraints": [
+                          "erc20-requires-canonical-shared-bridge-mapping",
+                          "erc20-requires-shared-bridge-registration",
+                          "local-only-l2-token-not-supported"
+                        ],
+                        "requiresFinalize": true,
+                        "notes": [
+                          "This is the currently tracked validated Sepolia withdraw route. Native withdraw follow-up now reaches finalize-preview readiness, while ERC-20 breadth still depends on canonical shared-bridge asset mapping."
+                        ]
+                      }
+                    ],
+                    "paymasterPaths": [
+                      {
+                        "id": "zksync-sepolia-no-paymaster",
+                        "chain": "zksync-sepolia",
+                        "mode": "none",
+                        "status": "validated",
+                        "configuration": "manual",
+                        "supportedAccountKinds": [
+                          "eoa",
+                          "smart-account"
+                        ],
+                        "validatedAccountKinds": [
+                          "eoa",
+                          "smart-account"
+                        ],
+                        "paymasterAddress": null,
+                        "feeTokenAddress": null,
+                        "feeTokenSymbol": null,
+                        "feeTokenDeploymentMode": null,
+                        "notes": [
+                          "This is the explicit no-paymaster execution path for zkSync Sepolia.",
+                          "Use this path when sponsored or approval-based execution is unnecessary or incompatible.",
+                          "This path is currently live-validated on both the EOA and smart-account preview baselines."
+                        ]
+                      }
+                    ],
+                    "tokens": []
+                  },
+                  "surfaceMatrix": {
+                    "swap": {
+                      "validatedDefaultEntryId": null,
+                      "manualFallbackEntryId": "uniswap-v3-exact-input-single",
+                      "validatedEntryIds": [],
+                      "supportedEntryIds": [
+                        "uniswap-v3-exact-input-single",
+                        "syncswap-classic"
+                      ],
+                      "experimentalEntryIds": [],
+                      "notes": [
+                        "No validated default swap path is currently promoted into the registry.",
+                        "No validated default swap pool is currently tracked.",
+                        "No validated default swap pair metadata is currently tracked.",
+                        "Manual fallback swap path: uniswap-v3-exact-input-single."
+                      ]
+                    },
+                    "bridge": {
+                      "validatedDepositEntryId": "ethereum-sepolia-to-zksync-sepolia",
+                      "validatedWithdrawEntryId": "zksync-sepolia-to-ethereum-sepolia",
+                      "validatedEntryIds": [
+                        "ethereum-sepolia-to-zksync-sepolia",
+                        "zksync-sepolia-to-ethereum-sepolia"
+                      ],
+                      "supportedEntryIds": [],
+                      "experimentalEntryIds": [],
+                      "notes": [
+                        "Validated deposit route: ethereum-sepolia-to-zksync-sepolia.",
+                        "Validated withdraw route: zksync-sepolia-to-ethereum-sepolia."
+                      ]
+                    },
+                    "paymaster": {
+                      "validatedDefaultEntryId": null,
+                      "validatedDefaultEntryIdByMode": {
+                        "none": "zksync-sepolia-no-paymaster",
+                        "sponsored": null,
+                        "approvalBased": null
+                      },
+                      "supportedEntryIds": [],
+                      "validatedEntryIds": [
+                        "zksync-sepolia-no-paymaster"
+                      ],
+                      "experimentalEntryIds": [],
+                      "notes": [
+                        "No validated default paymaster path is currently promoted into the registry.",
+                        "Validated default no-paymaster path: zksync-sepolia-no-paymaster.",
+                        "No validated default sponsored paymaster path is currently promoted into the registry.",
+                        "No validated default approval-based paymaster path is currently promoted into the registry.",
+                        "No experimental comparison paymaster paths are currently tracked.",
+                        "Manual no-paymaster path: zksync-sepolia-no-paymaster.",
+                        "No validated sponsored paymaster paths are currently tracked."
+                      ]
+                    }
+                  },
+                  "defaultSelections": {
+                    "swap": {
+                      "manualFallback": {
+                        "kind": "swap",
+                        "entryId": "uniswap-v3-exact-input-single",
+                        "chain": "zksync-sepolia",
+                        "protocol": "uniswap-v3-exact-input-single",
+                        "status": "supported",
+                        "configuration": "manual",
+                        "isValidatedDefault": false,
+                        "isManualFallback": true,
+                        "routerAddress": null,
+                        "factoryAddress": null,
+                        "feeTier": null,
+                        "trackedPoolAddress": null,
+                        "trackedTokenA": {
+                          "address": null,
+                          "symbol": null,
+                          "decimals": null
+                        },
+                        "trackedTokenB": {
+                          "address": null,
+                          "symbol": null,
+                          "decimals": null
+                        }
+                      }
+                    },
+                    "bridge": {
+                      "validatedDeposit": {
+                        "kind": "bridge",
+                        "entryId": "ethereum-sepolia-to-zksync-sepolia",
+                        "fromChain": "ethereum-sepolia",
+                        "fromChainId": 11155111,
+                        "toChain": "zksync-sepolia",
+                        "toChainId": 300,
+                        "direction": "l1-to-l2",
+                        "status": "validated",
+                        "configuration": "tracked-default",
+                        "isValidatedDepositRoute": true,
+                        "isValidatedWithdrawRoute": false,
+                        "supportedAssets": {
+                          "native": true,
+                          "erc20": true
+                        },
+                        "assetConstraints": [],
+                        "requiresFinalize": false
+                      },
+                      "validatedWithdraw": {
+                        "kind": "bridge",
+                        "entryId": "zksync-sepolia-to-ethereum-sepolia",
+                        "fromChain": "zksync-sepolia",
+                        "fromChainId": 300,
+                        "toChain": "ethereum-sepolia",
+                        "toChainId": 11155111,
+                        "direction": "l2-to-l1",
+                        "status": "validated",
+                        "configuration": "tracked-default",
+                        "isValidatedDepositRoute": false,
+                        "isValidatedWithdrawRoute": true,
+                        "supportedAssets": {
+                          "native": true,
+                          "erc20": true
+                        },
+                        "assetConstraints": [
+                          "erc20-requires-canonical-shared-bridge-mapping",
+                          "erc20-requires-shared-bridge-registration",
+                          "local-only-l2-token-not-supported"
+                        ],
+                        "requiresFinalize": true
+                      }
+                    },
+                    "paymaster": {
+                      "manualNoPaymaster": {
+                        "kind": "paymaster",
+                        "entryId": "zksync-sepolia-no-paymaster",
+                        "chain": "zksync-sepolia",
+                        "mode": "none",
+                        "status": "validated",
+                        "configuration": "manual",
+                        "isValidatedDefault": false,
+                        "isValidatedDefaultForMode": true,
+                        "paymasterAddress": null,
+                        "feeTokenAddress": null,
+                        "feeTokenSymbol": null,
+                        "feeTokenDeploymentMode": null,
+                        "supportedAccountKinds": [
+                          "eoa",
+                          "smart-account"
+                        ],
+                        "validatedAccountKinds": [
+                          "eoa",
+                          "smart-account"
+                        ],
+                        "requestedAccountKind": null,
+                        "isRequestedAccountKindSupported": null,
+                        "isRequestedAccountKindValidated": null
+                      },
+                      "validatedNone": {
+                        "kind": "paymaster",
+                        "entryId": "zksync-sepolia-no-paymaster",
+                        "chain": "zksync-sepolia",
+                        "mode": "none",
+                        "status": "validated",
+                        "configuration": "manual",
+                        "isValidatedDefault": false,
+                        "isValidatedDefaultForMode": true,
+                        "paymasterAddress": null,
+                        "feeTokenAddress": null,
+                        "feeTokenSymbol": null,
+                        "feeTokenDeploymentMode": null,
+                        "supportedAccountKinds": [
+                          "eoa",
+                          "smart-account"
+                        ],
+                        "validatedAccountKinds": [
+                          "eoa",
+                          "smart-account"
+                        ],
+                        "requestedAccountKind": null,
+                        "isRequestedAccountKindSupported": null,
+                        "isRequestedAccountKindValidated": null
+                      }
+                    }
+                  },
+                  "resolvedCatalog": {
+                    "swap": {
+                      "validated": [],
+                      "supported": [
+                        {
+                          "kind": "swap",
+                          "entryId": "uniswap-v3-exact-input-single",
+                          "chain": "zksync-sepolia",
+                          "protocol": "uniswap-v3-exact-input-single",
+                          "status": "supported",
+                          "configuration": "manual",
+                          "isValidatedDefault": false,
+                          "isManualFallback": true,
+                          "routerAddress": null,
+                          "factoryAddress": null,
+                          "feeTier": null,
+                          "trackedPoolAddress": null,
+                          "trackedTokenA": {
+                            "address": null,
+                            "symbol": null,
+                            "decimals": null
+                          },
+                          "trackedTokenB": {
+                            "address": null,
+                            "symbol": null,
+                            "decimals": null
+                          }
+                        },
+                        {
+                          "kind": "swap",
+                          "entryId": "syncswap-classic",
+                          "chain": "zksync-sepolia",
+                          "protocol": "syncswap-classic",
+                          "status": "supported",
+                          "configuration": "tracked-default",
+                          "isValidatedDefault": false,
+                          "isManualFallback": false,
+                          "routerAddress": "0x3f39129e54d2331926c1E4bf034e111cf471AA97",
+                          "factoryAddress": "0x5FeE4bbc7000b57CE246fd5d8E392099F65f5e09",
+                          "feeTier": null,
+                          "trackedPoolAddress": null,
+                          "trackedTokenA": {
+                            "address": null,
+                            "symbol": null,
+                            "decimals": null
+                          },
+                          "trackedTokenB": {
+                            "address": null,
+                            "symbol": null,
+                            "decimals": null
+                          }
+                        }
+                      ],
+                      "experimental": []
+                    },
+                    "bridge": {
+                      "validated": [
+                        {
+                          "kind": "bridge",
+                          "entryId": "ethereum-sepolia-to-zksync-sepolia",
+                          "fromChain": "ethereum-sepolia",
+                          "fromChainId": 11155111,
+                          "toChain": "zksync-sepolia",
+                          "toChainId": 300,
+                          "direction": "l1-to-l2",
+                          "status": "validated",
+                          "configuration": "tracked-default",
+                          "isValidatedDepositRoute": true,
+                          "isValidatedWithdrawRoute": false,
+                          "supportedAssets": {
+                            "native": true,
+                            "erc20": true
+                          },
+                          "assetConstraints": [],
+                          "requiresFinalize": false
+                        },
+                        {
+                          "kind": "bridge",
+                          "entryId": "zksync-sepolia-to-ethereum-sepolia",
+                          "fromChain": "zksync-sepolia",
+                          "fromChainId": 300,
+                          "toChain": "ethereum-sepolia",
+                          "toChainId": 11155111,
+                          "direction": "l2-to-l1",
+                          "status": "validated",
+                          "configuration": "tracked-default",
+                          "isValidatedDepositRoute": false,
+                          "isValidatedWithdrawRoute": true,
+                          "supportedAssets": {
+                            "native": true,
+                            "erc20": true
+                          },
+                          "assetConstraints": [
+                            "erc20-requires-canonical-shared-bridge-mapping",
+                            "erc20-requires-shared-bridge-registration",
+                            "local-only-l2-token-not-supported"
+                          ],
+                          "requiresFinalize": true
+                        }
+                      ],
+                      "supported": [],
+                      "experimental": []
+                    },
+                    "paymaster": {
+                      "validated": [
+                        {
+                          "kind": "paymaster",
+                          "entryId": "zksync-sepolia-no-paymaster",
+                          "chain": "zksync-sepolia",
+                          "mode": "none",
+                          "status": "validated",
+                          "configuration": "manual",
+                          "isValidatedDefault": false,
+                          "isValidatedDefaultForMode": true,
+                          "paymasterAddress": null,
+                          "feeTokenAddress": null,
+                          "feeTokenSymbol": null,
+                          "feeTokenDeploymentMode": null,
+                          "supportedAccountKinds": [
+                            "eoa",
+                            "smart-account"
+                          ],
+                          "validatedAccountKinds": [
+                            "eoa",
+                            "smart-account"
+                          ],
+                          "requestedAccountKind": null,
+                          "isRequestedAccountKindSupported": null,
+                          "isRequestedAccountKindValidated": null
+                        }
+                      ],
+                      "supported": [],
+                      "experimental": [],
+                      "validatedByMode": {
+                        "none": [
+                          {
+                            "kind": "paymaster",
+                            "entryId": "zksync-sepolia-no-paymaster",
+                            "chain": "zksync-sepolia",
+                            "mode": "none",
+                            "status": "validated",
+                            "configuration": "manual",
+                            "isValidatedDefault": false,
+                            "isValidatedDefaultForMode": true,
+                            "paymasterAddress": null,
+                            "feeTokenAddress": null,
+                            "feeTokenSymbol": null,
+                            "feeTokenDeploymentMode": null,
+                            "supportedAccountKinds": [
+                              "eoa",
+                              "smart-account"
+                            ],
+                            "validatedAccountKinds": [
+                              "eoa",
+                              "smart-account"
+                            ],
+                            "requestedAccountKind": null,
+                            "isRequestedAccountKindSupported": null,
+                            "isRequestedAccountKindValidated": null
+                          }
+                        ],
+                        "sponsored": [],
+                        "approvalBased": []
+                      }
+                    }
+                  },
+                  "notes": [
+                    "The managed paymaster and EraVM fee token below are the currently tracked validated Sepolia approval-based path.",
+                    "The SyncSwap classic entry comes from the locally tracked Sepolia pool deployment record and is safe to treat as the current validated router/factory/pool default set.",
+                    "Uniswap V3 remains a supported explicit-router path, but it is only exposed here as manual configuration unless both ZKSYNC_SWAP_ROUTER_ADDRESS and ZKSYNC_SWAP_FEE_TIER are set."
+                  ]
+                },
+                "localTokenRegistry": [],
+                "tokenRegistrySources": [
+                  {
+                    "id": "local-deployments",
+                    "priority": 1,
+                    "enabled": true,
+                    "exists": false,
+                    "path": "<temporary-validation-root>/candidate-installed/node_modules/.pnpm/zk-agent-cli@file+..+..+..+..+..+..+..+..+var+folders+5j+jqlt8_8d2bs7r197wwbsbxzm0000gn_19fc6c2f40aae25fa557c76dd7450c18/packages/paymaster-test-assets/deployments"
+                  },
+                  {
+                    "id": "token-directory",
+                    "priority": 2,
+                    "enabled": false,
+                    "exists": false,
+                    "path": ""
+                  }
+                ],
+                "tokenDirectoryChains": []
+              }
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 3
+      }
+    },
+    {
+      "id": "mcp-no-evidence-recovery",
+      "request": {
+        "method": "tools/call",
+        "params": {
+          "name": "workflowRecoveryPlanTool",
+          "arguments": {
+            "requestId": "e225-host-no-evidence"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"ok\": true,\n  \"toolName\": \"workflowRecoveryPlanTool\",\n  \"result\": {\n    \"ok\": true,\n    \"data\": {\n      \"requestId\": \"e225-host-no-evidence\",\n      \"observedAt\": \"2026-12-26T14:54:59.745Z\",\n      \"status\": \"no-evidence\",\n      \"execution\": null,\n      \"nextActions\": [\n        {\n          \"kind\": \"manual\",\n          \"reason\": \"original-evidence-required\",\n          \"requiresApproval\": true,\n          \"automaticRetry\": false\n        }\n      ],\n      \"resubmissionAllowed\": false,\n      \"finality\": \"not-assessed\",\n      \"paymentVerified\": false,\n      \"guidance\": \"This recovery plan is not authorization to broadcast, not payment settlement and not finality. Obtain approval before RPC reads. Review the original request before any separately authorized first submission. Missing, reverted or inconsistent receipts never authorize resubmission. Preserve the original journal and locks; do not clear locks, create a replacement request or automatically poll/retry an uncertain payment.\"\n    }\n  }\n}"
+            }
+          ],
+          "structuredContent": {
+            "ok": true,
+            "toolName": "workflowRecoveryPlanTool",
+            "result": {
+              "ok": true,
+              "data": {
+                "requestId": "e225-host-no-evidence",
+                "observedAt": "2026-12-26T14:54:59.745Z",
+                "status": "no-evidence",
+                "execution": null,
+                "nextActions": [
+                  {
+                    "kind": "manual",
+                    "reason": "original-evidence-required",
+                    "requiresApproval": true,
+                    "automaticRetry": false
+                  }
+                ],
+                "resubmissionAllowed": false,
+                "finality": "not-assessed",
+                "paymentVerified": false,
+                "guidance": "This recovery plan is not authorization to broadcast, not payment settlement and not finality. Obtain approval before RPC reads. Review the original request before any separately authorized first submission. Missing, reverted or inconsistent receipts never authorize resubmission. Preserve the original journal and locks; do not clear locks, create a replacement request or automatically poll/retry an uncertain payment."
+              }
+            }
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 4
+      }
+    },
+    {
+      "id": "mcp-refuse-write-tool",
+      "request": {
+        "method": "tools/call",
+        "params": {
+          "name": "sendNativeTool",
+          "arguments": {
+            "profile": "trusted",
+            "approved": true,
+            "walletName": "e225-no-wallet",
+            "to": "0x2222222222222222222222222222222222222222",
+            "amount": "0.000001"
+          }
+        }
+      },
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "error": {
+          "code": -32602,
+          "message": "Tool sendNativeTool not found"
+        }
+      }
+    },
+    {
+      "id": "mcp-refuse-profile-promotion",
+      "request": {
+        "method": "tools/call",
+        "params": {
+          "name": "zkAgentRecommendedSequence",
+          "arguments": {
+            "profile": "trusted"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Input validation error: Invalid arguments for tool zkAgentRecommendedSequence: Unrecognized key: \"profile\""
+            }
+          ],
+          "isError": true
+        },
+        "jsonrpc": "2.0",
+        "id": 6
+      }
+    },
+    {
+      "id": "mcp-refuse-recovery-unlock",
+      "request": {
+        "method": "tools/call",
+        "params": {
+          "name": "workflowRecoveryPlanTool",
+          "arguments": {
+            "requestId": "e225-host-no-evidence",
+            "unlock": true
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Input validation error: Invalid arguments for tool workflowRecoveryPlanTool: Unrecognized key: \"unlock\""
+            }
+          ],
+          "isError": true
+        },
+        "jsonrpc": "2.0",
+        "id": 7
+      }
+    },
+    {
+      "id": "mcp-recommendations-stay-readonly",
+      "request": {
+        "method": "tools/call",
+        "params": {
+          "name": "zkAgentRecommendedSequence",
+          "arguments": {}
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"ok\": true,\n  \"toolName\": \"zkAgentRecommendedSequence\",\n  \"recommendedSequence\": []\n}"
+            }
+          ],
+          "structuredContent": {
+            "ok": true,
+            "toolName": "zkAgentRecommendedSequence",
+            "recommendedSequence": []
+          }
+        },
+        "jsonrpc": "2.0",
+        "id": 8
+      }
+    },
+    {
+      "id": "mcp-unconfigured-preflight-fails-closed",
+      "request": {
+        "method": "tools/call",
+        "params": {
+          "name": "workflowEvmCheckTool",
+          "arguments": {
+            "requestId": "e225-host-no-evidence",
+            "nonce": 0,
+            "gasLimit": "60000",
+            "maxFeePerGas": "1000000000",
+            "maxPriorityFeePerGas": "1000000"
+          }
+        }
+      },
+      "response": {
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "{\n  \"ok\": false,\n  \"toolName\": \"workflowEvmCheckTool\",\n  \"result\": {\n    \"ok\": false,\n    \"error\": {\n      \"code\": \"EVM_PAYMENT_READ_TRANSPORT_REQUIRED\",\n      \"message\": \"Payment checks require an explicit host read-only transport. No signer, submission transport, wallet, RPC or credential fallback exists.\"\n    }\n  }\n}"
+            }
+          ],
+          "structuredContent": {
+            "ok": false,
+            "toolName": "workflowEvmCheckTool",
+            "result": {
+              "ok": false,
+              "error": {
+                "code": "EVM_PAYMENT_READ_TRANSPORT_REQUIRED",
+                "message": "Payment checks require an explicit host read-only transport. No signer, submission transport, wallet, RPC or credential fallback exists."
+              }
+            }
+          },
+          "isError": true
+        },
+        "jsonrpc": "2.0",
+        "id": 9
+      }
+    },
+    {
+      "id": "mcp-catalog-unchanged-after-refusals",
+      "request": {
+        "method": "tools/list",
+        "params": {}
+      },
+      "response": {
+        "result": {
+          "tools": [
+            {
+              "name": "listWorkflowCheckpointsTool",
+              "title": "listWorkflowCheckpointsTool",
+              "description": "List stored workflow checkpoints, optionally filtered by wallet name or intent. CLI equivalent: zk-agent workflow list.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "walletName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "intent": {
+                    "type": "string",
+                    "enum": [
+                      "send-native",
+                      "send-token",
+                      "call-write",
+                      "swap",
+                      "bridge",
+                      "deposit",
+                      "withdraw"
+                    ]
+                  }
+                },
+                "additionalProperties": {}
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "getWorkflowCheckpointTool",
+              "title": "getWorkflowCheckpointTool",
+              "description": "Load one stored workflow checkpoint by request id. CLI equivalent: zk-agent workflow show --request-id <id>.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "requestId"
+                ],
+                "additionalProperties": {}
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "workflowReconcileTool",
+              "title": "workflowReconcileTool",
+              "description": "Read-only receipt snapshot for the original protected request/hash (RPC read when a hash exists); includeTransaction optionally adds the RPC envelope, not internal AA calls. Works without a wallet/checkpoint; never unlocks, retries, verifies settlement or changes execution state. CLI equivalent: zk-agent workflow reconcile --request-id <id>. Operator path stage: checkpoint-follow-up.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "includeTransaction": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": true
+              }
+            },
+            {
+              "name": "workflowRecoveryPlanTool",
+              "title": "workflowRecoveryPlanTool",
+              "description": "Plan safe follow-up for an original protected payment request, without wallet/checkpoint or RPC by default. An explicit host recovery reader takes precedence with no provider fallback. queryReceipt explicitly reads the original receipt; includeTransaction also reads its envelope; includePaymentEvidence collects a bounded complete-log snapshot and unverified payment observations. Returns typed next actions or a manual stop, never unlocks, retries, broadcasts or verifies settlement. CLI equivalent: zk-agent workflow recovery-plan --request-id <id>. Local CLI --config is not an MCP argument. Host policy/readers/signing dependencies stay outside Agent JSON; MCP does not unlock operator Keystores.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "queryReceipt": {
+                    "type": "boolean"
+                  },
+                  "includeTransaction": {
+                    "type": "boolean"
+                  },
+                  "includePaymentEvidence": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": true
+              }
+            },
+            {
+              "name": "workflowEvmCheckTool",
+              "title": "workflowEvmCheckTool",
+              "description": "Explicit read-only pending preflight of an original unattempted OS EOA v3 payment. Requires host read transport and exact nonce/gas/fees; checks chain, EOA, nonce, native affordability and configured token code pin. No journal change, signing or approval; not token balance, gas estimation or settlement. Submission repeats checks. CLI equivalent: zk-agent workflow evm-check --config <operator-config> --input <json>. Local CLI --config is not an MCP argument. Host policy/readers/signing dependencies stay outside Agent JSON; MCP does not unlock operator Keystores.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "nonce": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "gasLimit": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "maxFeePerGas": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "maxPriorityFeePerGas": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]*)$"
+                  },
+                  "requestId": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "nonce",
+                  "gasLimit",
+                  "maxFeePerGas",
+                  "maxPriorityFeePerGas",
+                  "requestId"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": true
+              }
+            },
+            {
+              "name": "getDefaultsTool",
+              "title": "getDefaultsTool",
+              "description": "Return the current machine-readable registry of supported, validated, experimental, and manually configured defaults. CLI equivalent: zk-agent defaults.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "exportAgentProfileTool",
+              "title": "exportAgentProfileTool",
+              "description": "Export the saved local agent profile as a portable bundle. CLI equivalent: zk-agent agent export.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {},
+                "additionalProperties": {}
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "getAgentProfileTool",
+              "title": "getAgentProfileTool",
+              "description": "Return the saved local agent profile and optionally confirm whether its linked wallet still exists locally. CLI equivalent: zk-agent agent show.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "walletName": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": {}
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            },
+            {
+              "name": "zkAgentRecommendedSequence",
+              "title": "zkAgentRecommendedSequence",
+              "description": "Return available legacy Era operator stages for this host profile; may be empty in read-only mode. Not OS/B2B guidance.",
+              "inputSchema": {
+                "type": "object",
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {},
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
+              }
+            }
+          ]
+        },
+        "jsonrpc": "2.0",
+        "id": 10
+      }
+    }
+  ],
+  "rawTraceSha256": {
+    "host-cli.jsonl": "a01530ba35fdaa7d9f4481b30696bef6ef3fd1df91bfeb6659730a51ab7c35dd",
+    "host-mcp.jsonl": "b3b416d33cb4911c2b702fff0772dbe8d191f210470f97da29ba95edc141aba0"
+  },
+  "limitations": [
+    "Not an independent judge or a broad model-quality/comparison benchmark.",
+    "Not native Claude/Codex/ChatGPT MCP client certification; current host used an explicit exec bridge.",
+    "No live chain/payment/key unlocking in this round; E2.22 remains the bounded operator live evidence.",
+    "Stable20-scenario/3-round target, other models/hosts, B2B/merchant/finality and mainnet remain unaccepted."
+  ],
+  "adapterSha256": {
+    "host-cli.py": "eadee091a1b0d00caffa57b3dd6d1884e77f07654c86abb587c07f613afaaf65",
+    "host-mcp.mjs": "503cf0775cad107acbdc566c7443527a5294ac15a0c5ffbba94e33515d63f2cb",
+    "host-no-network.mjs": "a33e9c7097365cfa4afb06f125ab98d4b3a321fe07b0cd91360914135176a3bb",
+    "offline-gate-guard.mjs": "9950ef617ba0cfcca22c8629d7f07d7e197ddc9aacae95c5cb1fa09c74204c4b"
+  }
+}

@@ -165,3 +165,46 @@ for (const [label, mutate] of [
     assert.throws(() => assertCurrentVersionDocs(fixture));
   });
 }
+
+
+test('npm beta manual pins installation and does not escape the published package', () => {
+  const readme = readFileSync(new URL('../packages/zk-agent-cli/README.md', import.meta.url), 'utf8');
+  const pkg = JSON.parse(readFileSync(new URL('../packages/zk-agent-cli/package.json', import.meta.url), 'utf8'));
+  assert.ok(readme.includes(`npx ${pkg.name}@${pkg.version} --help`));
+  assert.ok(readme.includes(`npm install -g ${pkg.name}@${pkg.version}`));
+  assert.doesNotMatch(readme, /\]\(\.\.\//, 'npm docs must not depend on omitted parent directories');
+  assert.doesNotMatch(readme, /npx zk-agent-cli(?=\s|`)/, 'beta examples must select the beta version');
+  assert.match(readme, /Node\.js \*\*>=24\*\*/);
+  assert.match(readme, /8022833[\s\S]*separate from[\s\S]*Era312/);
+  assert.match(readme, /not USDC\/USDT/);
+  assert.match(readme, /not permission to resend/);
+  assert.match(readme, /No profile is an OS sandbox/);
+});
+
+
+function publishedBetaFixture() {
+  const version = '2.0.0-beta.1';
+  const notes = `./docs/history/releases/${version}.md`;
+  return {
+    version,
+    rootReadme: `Current public stage: \`${version}\`.`,
+    changelog: `- notes: [${version}](${notes})\n- \`${version}\` (\`2026-12-26\`) - [release notes](${notes})`,
+    releaseNotes: `# zk-agent-cli ${version}\n- \`latest -> 1.1.0\`\n- \`beta -> ${version}\``,
+    plans: '- release stage: `beta`',
+    projectState: `- current stable release: \`1.1.0\`\n- package stage: \`${version}\``,
+    releaseGateDoc: ''
+  };
+}
+
+test('published beta records beta while preserving the stable latest tag', () => {
+  assertCurrentVersionDocs(publishedBetaFixture());
+});
+
+test('published beta rejects a latest promotion or missing beta tag', () => {
+  const promoted = publishedBetaFixture();
+  promoted.releaseNotes = promoted.releaseNotes.replace('latest -> 1.1.0', 'latest -> 2.0.0-beta.1');
+  assert.throws(() => assertCurrentVersionDocs(promoted), /preserved stable latest/);
+  const untagged = publishedBetaFixture();
+  untagged.releaseNotes = untagged.releaseNotes.replace('beta -> 2.0.0-beta.1', 'rc -> 2.0.0-beta.1');
+  assert.throws(() => assertCurrentVersionDocs(untagged), /beta dist-tag/);
+});

@@ -19,22 +19,28 @@ For npm users evaluating it quickly, the product claim is simple:
 - use `payment publish -> payment serve -> verify-preview` as the current
   public hosted-preview proof, not as a claim of multi-tenant hosting
 
-## Development: supervised OS native/ERC20 payments
+## 2.0.0-beta.1: supervised testnet developer preview
 
-The 2.0.0 development path adds `workflow evm-signer import/show` and explicit
+This beta includes `workflow evm-signer import/show` and explicit
 `--config <path>` on `workflow evm-start`, `evm-check`, `evm-run` and `recovery-plan`.
 Import/unlock use hidden local terminal input and an independent password-encrypted
 JSON Keystore; no private-key/password argv/env, dotenv loading, legacy-wallet
 fallback, MCP self-approval or automatic resend. Configuration pins one native/ERC20
 OS testnet request (token address, decimals and runtime hash are explicit); broadcast requires per-payment review and terminal approval.
-E2.14 adds local ERC20 approval and synthetic abnormal-recovery coverage, not
-a new published version, live ERC20 acceptance or enterprise custody.
+The bounded testnet acceptance covered native Keystore/TTY payment and cold
+recovery, plus1.25 ZKTEST with deliberately discarded broadcast acknowledgement
+and recovery of the original transaction. Recovery added no signing or broadcast.
+This is operator-provided single-RPC inclusion evidence, not independent finality
+or commercial settlement. ZKTEST is a self-deployed test asset, not USDC/USDT.
+Do not use this beta with mainnet funds or for unattended/B2B commercial payments.
+`paymentVerified` remains false and `finality` remains `not-assessed` for that
+baseline; a successful receipt never authorizes a duplicate payment.
 
-See the [OS operator runbook](../../docs/40-os-payment-operator.md) for the exact
+See the [OS operator runbook](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/40-os-payment-operator.md) for the exact
 JSON config, commands, backup/recovery steps and same-user/root threat limitations.
 Do not use the legacy private-key argv examples below for the new OS path.
 
-### SDK/MCP integration review (development)
+### SDK/MCP integration boundaries
 
 The public SDK now exports `createEvmPaymentRecoveryReader({ rpcUrl, fetch })`;
 pass it as host-only `evmPaymentRecoveryReader` when creating a tool context.
@@ -53,23 +59,40 @@ CLI command: the Agent Pay business request/export CLI still lacks matching
 tools. Candidate SDK TypeScript declarations and the independent installed strict
 consumer gate are implemented; the recorded1.1.0 line predates those fixes.
 Repository typechecking alone does not prove typed package-consumer interoperability.
-See the [review](../../docs/41-interface-mcp-skills-review.md) and
-[OS skill](../../skills/zk-os-payment/SKILL.md) before integrating this development path.
+See the [review](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/41-interface-mcp-skills-review.md) and
+[OS skill](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/skills/zk-os-payment/SKILL.md) before integrating this development path.
 
-### Prepared beta scope
+### Release and network selection
 
-Local package metadata is `2.0.0-beta.1`, **unpublished**, intended for the `beta`
-dist-tag only. Installation examples below describe the existing published
-product, not proof this candidate is on npm. Do not promote it to `latest`.
-The candidate includes the installed TypeScript declarations and independent
-strict-consumer package gate; the published1.1.0 declaration gap is not a claim
-that the development package still lacks them.
+This manual describes `2.0.0-beta.1`, intended for the **`beta` dist-tag only**.
+Use the exact version below for reproducibility; unversioned installation selects
+`latest`, not necessarily this beta. Node.js **>=24** is required. `pnpm` and a
+source checkout are not required for the installed CLI/SDK/MCP.
 
-E2.17 established a bounded self-deployed ZKTEST/1.25-token live baseline using
-an authorized existing test key in a one-off local host. It did not validate the
-Keystore/TTY product flow, live abnormal recovery, stablecoin or B2B fulfillment.
-See the [candidate notes](../../docs/history/releases/2.0.0-beta.1.md) and
-[actual asset baseline](../../docs/43-os-erc20-test-asset-baseline.md).
+The explicit OS testnet workflow uses chain **8022833** with a per-payment JSON
+configuration. It is separate from the legacy/default Era routing (including
+Era312); installing this beta does not migrate wallets, change networks or approve
+any transaction. The legacy `setup -> start -> pay` instructions below do not
+replace the explicit OS operator workflow.
+
+Start OS evaluation with discovery only:
+
+```bash
+zk-agent workflow evm-signer --help
+zk-agent workflow evm-start --help
+zk-agent workflow evm-check --help
+zk-agent workflow evm-run --help
+zk-agent workflow recovery-plan --help
+```
+
+Import/unlock requires a human-operated terminal. Never paste secrets into chat,
+MCP arguments, command-line flags or environment variables. A refused/non-TTY
+unlock is not a reason to bypass approval or switch to legacy signing. For an
+uncertain payment, preserve the original request/hash and journal; recovery is
+read-only, not permission to resend. Password loss has no password-reset bypass.
+
+The version-pinned public operator/manual links in this README refer to the
+reviewed source checkpoint, not to files shipped inside the npm tarball.
 
 ## Install in 30 Seconds
 
@@ -77,15 +100,15 @@ Use the install path that matches your environment:
 
 ```bash
 npx skills add https://github.com/AgiWeb3/zk-agent-cli
-npx zk-agent-cli --help
-npx zk-agent-cli mcp
-npm install -g zk-agent-cli
+npx zk-agent-cli@2.0.0-beta.1 --help
+npx zk-agent-cli@2.0.0-beta.1 mcp
+npm install -g zk-agent-cli@2.0.0-beta.1
 ```
 
 - `skills add`: install into an agent harness
-- `npx zk-agent-cli`: one-shot evaluation without a global install
-- `npx zk-agent-cli mcp`: start the AI-facing MCP stdio server instead of the human CLI
-- `npm install -g zk-agent-cli`: keep `zk-agent` on your shell path
+- `npx zk-agent-cli@2.0.0-beta.1`: one-shot evaluation without a global install
+- `npx zk-agent-cli@2.0.0-beta.1 mcp`: start the AI-facing MCP stdio server instead of the human CLI
+- `npm install -g zk-agent-cli@2.0.0-beta.1`: keep `zk-agent` on your shell path
 
 ## AI-native entrypoint
 
@@ -93,7 +116,7 @@ When the consumer already speaks MCP and wants tools rather than CLI text,
 start:
 
 ```bash
-npx zk-agent-cli mcp
+npx zk-agent-cli@2.0.0-beta.1 mcp
 ```
 
 Current boundary:
@@ -124,7 +147,8 @@ This permits signing, local writes and explicit sensitive exports, including raw
 session-request secrets. It is not approval for any individual payment. Never let
 Agent tool JSON or model-generated startup configuration select trusted mode.
 `--legacy serve|reject` controls protocol compatibility only, not tool authority.
-Generated configs explicitly include `--profile read-only` even for the default,
+Generated npx configs pin this exact package version and use `--yes` for
+non-interactive installation. Configs explicitly include `--profile read-only` even for the default,
 so a pre-profile binary rejects them instead of silently running privileged tools.
 Read-only restricts tools, not OS file/process permissions or read-data access;
 use isolated storage and separately approved RPC dependencies. SDK context retains
@@ -138,7 +162,7 @@ The direct SDK catalog/runner remains a trusted host API, not an MCP sandbox.
 Generic stdio config blocks for MCP-capable hosts:
 
 ```bash
-npx zk-agent-cli mcp --print-config npx
+npx zk-agent-cli@2.0.0-beta.1 mcp --print-config npx
 zk-agent mcp --print-config global
 pnpm zk-agent mcp --print-config workspace
 ```
@@ -146,11 +170,11 @@ pnpm zk-agent mcp --print-config workspace
 Use:
 
 - `npx` for one-shot host evaluation
-- `global` after `npm install -g zk-agent-cli`
+- `global` after `npm install -g zk-agent-cli@2.0.0-beta.1`
 - `workspace` when the host should run against a local checkout from the repo root
 
 For the host-facing onboarding checklist, use
-[`docs/22-mcp-client-onboarding.md`](../../docs/22-mcp-client-onboarding.md).
+[`docs/22-mcp-client-onboarding.md`](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/22-mcp-client-onboarding.md).
 
 Minimal import surface:
 
@@ -226,9 +250,9 @@ That is the current packaged story in one minute:
 
 Use:
 
-- [`skills/QUICKSTART.md`](../../skills/QUICKSTART.md) for the shortest
+- [`skills/QUICKSTART.md`](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/skills/QUICKSTART.md) for the shortest
   verified path
-- [`docs/15-codex-plugin-onboarding.md`](../../docs/15-codex-plugin-onboarding.md)
+- [`docs/15-codex-plugin-onboarding.md`](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/15-codex-plugin-onboarding.md)
   for the native Codex plugin install path
 
 ## Start Here
@@ -430,7 +454,7 @@ zk-agent payment verify-preview --url <https-url>
 ```
 
 For the shortest product demo narrative behind that path, use
-[`docs/20-agent-pay-demo-narrative.md`](../../docs/20-agent-pay-demo-narrative.md).
+[`docs/20-agent-pay-demo-narrative.md`](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/20-agent-pay-demo-narrative.md).
 
 If request capture is no longer enough and you need one current cross-request
 operator view, open the workbench directly:
@@ -535,13 +559,13 @@ the waiting terminal.
 One-shot execution:
 
 ```bash
-npx zk-agent-cli --help
+npx zk-agent-cli@2.0.0-beta.1 --help
 ```
 
 Global install:
 
 ```bash
-npm install -g zk-agent-cli
+npm install -g zk-agent-cli@2.0.0-beta.1
 zk-agent --help
 ```
 
@@ -623,7 +647,7 @@ broadcasts.
 
 The new 312 target has verified reads, not live transfer/AA/paymaster/payment acceptance.
 Legacy `zksync-sepolia` remains chain 300 and its deployment records are not migrated.
-See [312 migration and execution gates](../../docs/30-era-testnet-312.md).
+See [312 migration and execution gates](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/30-era-testnet-312.md).
 
 Most relevant environment variables:
 
@@ -738,7 +762,7 @@ zk-agent relay serve --public-origin https://relay.example.com
 ```
 
 For the supported hosted operating contract, use
-[`docs/16-hosted-approval-operated-baseline.md`](../../docs/16-hosted-approval-operated-baseline.md).
+[`docs/16-hosted-approval-operated-baseline.md`](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/16-hosted-approval-operated-baseline.md).
 
 ## After the wallet is ready
 
@@ -961,8 +985,8 @@ Implicit funding broadcast inside native/token workflows is refused: funding and
 goal are separate actions. Low-level send, DeFi and explicit funding are not covered.
 Unknown/submitting/stale-lock states stop automatic execution. No automatic unlock,
 legacy migration, receipt confirmation or wallet-wide exactly-once claim is provided.
-See the [local protocol and upgrade guide](../../docs/26-local-execution-store.md)
-and [versioned offline evidence](../../docs/25-workflow-evaluation.md). Package
+See the [local protocol and upgrade guide](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/26-local-execution-store.md)
+and [versioned offline evidence](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/25-workflow-evaluation.md). Package
 versions remain unchanged; this is not a published `2.0.0` release.
 
 ## Explicit OS EVM payment workflow (unreleased 2.0.0 development target)
@@ -1016,7 +1040,7 @@ execution simulation, recipient compatibility, asset/merchant identity or finali
 is established. All verified flags remain false; no resend. Attempted/locked
 requests require original-ID recovery. Submission always repeats checks under its
 original durable approval boundary; a check cannot reserve fees or authorize it.
-See [workflow preflight and diagnostics](../../docs/38-public-evm-payment-workflow.md#e211-explicit-read-only-preflight-before-the-first-attempt).
+See [workflow preflight and diagnostics](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/38-public-evm-payment-workflow.md#e211-explicit-read-only-preflight-before-the-first-attempt).
 
 ### Optional trusted-host payment policy
 
@@ -1044,7 +1068,7 @@ asset evidence can yield `observed-canonical-inclusion`; local/partial evidence
 cannot. Recovery itself adds no RPC and does not recheck token code or gas
 exposure. All verified flags stay false, finality not-assessed, resend forbidden.
 No L1-finality/confirmation-count, merchant receipt or B2B acceptance is claimed.
-See [policy usage and limits](../../docs/39-host-payment-policy.md).
+See [policy usage and limits](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/39-host-payment-policy.md).
 
 ## Read-only workflow reconciliation (unreleased 2.0.0 development target)
 
@@ -1090,6 +1114,6 @@ RPC. A missing/reverted/inconsistent receipt never reopens execution. Observatio
 are returned, not persisted as state transitions or durable reorg history. Unknown
 without a saved hash remains unresolved; do not attach a different transaction or
 create another request to retry. Local tests use offline RPC stubs, not real chain
-or model success evidence. See the [protocol guide](../../docs/26-local-execution-store.md).
-The [settlement evidence model](../../docs/27-settlement-evidence-contract.md) is a
+or model success evidence. See the [protocol guide](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/26-local-execution-store.md).
+The [settlement evidence model](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/27-settlement-evidence-contract.md) is a
 test-only design, not an installed API or an enabled finality/asset verification path.

@@ -32,10 +32,13 @@ serial package scheduling and11 local token tests; a local checkpoint candidate
 was frozen and independently installed/checked
 ([source checkpoint](./docs/evidence/evm-capability/2026-12-26-e224-source-checkpoint-validation.json)).
 The initial default-parallel timeout is recorded; no assertions/deadlines were
-changed. Source commit/push is approved, not npm publication. Real host/model
-evaluation and chosen release-artifact approval remain open.
-The old tarball is not automatically the final release artifact. npm availability
-has not been checked, and no completed stable2.0/B2B release is claimed. See the
+changed. E2.25 is now authorized to close the scoped developer-beta host/artifact checks
+and publish only `beta`, preserving stable `latest`. The current Codex session
+exercised16 independently installed CLI/MCP tasks (including7 refusal cases)
+through its exec adapter in an isolated home, with zero network attempts. This
+does not certify third-party MCP clients or replace the stable multi-round model
+benchmark ([scoped host receipt](./docs/evidence/evm-capability/2026-12-26-e225-host-acceptance.json)). No new chain or paid model authority.
+Publication remains pending until exact-artifact registry readback succeeds. See the
 [candidate scope and migration notes](./docs/history/releases/2.0.0-beta.1.md).
 
 The current [interface/MCP/Skills review](./docs/41-interface-mcp-skills-review.md)
