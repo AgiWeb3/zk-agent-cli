@@ -12,7 +12,8 @@ Important boundary:
 
 - the Solidity source is checked in here
 - the exported zkSync EraVM artifacts for the current first-party profiles are
-  checked in under `artifacts/`
+  generated under `artifacts/` (Git-ignored); source checkouts must run
+  `compile:eravm` before artifact-dependent commands
 - the packaged `zk-agent-cli` release now bundles those exported artifacts so
   built-in `--profile` predict/deploy flows work from the npm package too
 - `ZK_AGENT_ACCOUNT_PROFILES_ROOT` is only needed when you want to override the
@@ -28,6 +29,23 @@ The Hardhat zkSync config for this package must keep
 `zksolc.settings.enableEraVMExtensions = true`; without it, native smart-account
 validation paths that touch zkSync system contracts can deploy successfully but
 fail at runtime.
+
+For the funded Era Testnet312 development target, use the workspace read-only
+preflight after compilation:
+
+```bash
+# Run from the workspace root; an explicit public wallet address must be configured.
+pnpm --filter @zk-agent/account-profiles compile:eravm
+pnpm preflight:era312-contracts -- --chain-id 312
+pnpm test:era312-contracts
+```
+
+This prepares the existing `create2Account` account recipe and native `create`
+hook recipes without a signer, estimates each on312, and never broadcasts.
+It does not load the legacy deployment configuration or reuse its addresses.
+The existing `deploy:*` utilities below remain legacy300 tools and are **not**
+the312 deployment path. An estimate is not execution approval or AA acceptance.
+See [network and acceptance details](../../docs/30-era-testnet-312.md).
 
 This writes:
 

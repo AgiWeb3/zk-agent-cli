@@ -1,0 +1,168 @@
+{
+  "format": "zk-agent-era312-contract-preflight-validation",
+  "version": 1,
+  "recordedAt": "2026-12-24T11:34:28.628Z",
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "report": "docs/evidence/contract-preflight/2026-12-24-era312-contracts.json",
+  "scope": "read-only deployment feasibility and quote tooling; no Solidity behavior changes or spending",
+  "validation": {
+    "eraVmCompile": {
+      "status": "passed",
+      "solidityFiles": 55,
+      "zksolc": "1.5.15",
+      "zkvmSolc": "0.8.30-1.0.2",
+      "command": "pnpm --filter @zk-agent/account-profiles compile:eravm"
+    },
+    "focusedOfflineTests": {
+      "status": "passed",
+      "tests": 42
+    },
+    "releaseScriptTests": {
+      "status": "passed",
+      "tests": 100,
+      "skipped": 0,
+      "command": "pnpm test:release-scripts"
+    },
+    "typecheck": {
+      "status": "passed",
+      "command": "pnpm --filter @zk-agent/account-profiles typecheck"
+    },
+    "syntax": "passed",
+    "markdownLinks": {
+      "status": "passed",
+      "files": 88
+    },
+    "liveReadOnly": {
+      "status": "passed",
+      "requests": 15,
+      "allFourQuotesPassed": true,
+      "bothChainIdentitiesRechecked": true,
+      "pinnedBlockHashRechecked": true
+    },
+    "artifactSha256Matches": "passed",
+    "quoteSumAccounting": "passed",
+    "fullReleaseGate": "not-rerun-this-increment"
+  },
+  "generatedArtifacts": {
+    "gitTracked": false,
+    "compileRequiredForSourceCheckout": true,
+    "unitTestsUseFixtures": true
+  },
+  "nextProposedScope": {
+    "chainId": 312,
+    "owner": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "contracts": [
+      "sed-lite",
+      "native-cap-hook"
+    ],
+    "independentBufferedQuoteWei": "619059447500000",
+    "proposedGasFeeCeilingWei": "1000000000000000",
+    "ceilingApproved": false,
+    "transactionsAuthorized": 0,
+    "accountFundingIncluded": false,
+    "paymasterFundingIncluded": false
+  },
+  "sourceDigests": [
+    {
+      "path": "scripts/era312-contract-preflight.mjs",
+      "sha256": "8c02b1a9db1d689dfd17ca0d50b1e614fb0d77f97868c1ffd0d8bb5c34b9799f"
+    },
+    {
+      "path": "scripts/era312-contract-preflight.test.mjs",
+      "sha256": "7b754ed7280bf97a9861d0363447dea998dc0e222214c9ee30e14a73706a9b50"
+    },
+    {
+      "path": "scripts/testnet-baseline.mjs",
+      "sha256": "273d44dd69eb76610b628a04e80e80b99c65323ce86401bfb97c275b7257438b"
+    },
+    {
+      "path": "packages/agent-core/src/chains.ts",
+      "sha256": "f01edf38d8c50a3dfd63556ff00e51da2e1e2993782c18a1f13e3716087de6a1"
+    },
+    {
+      "path": "package.json",
+      "sha256": "bfa9885e1476a8b7623d0825a251f73ba635a1f80a792c658dfbd96c27473133"
+    },
+    {
+      "path": "packages/account-profiles/hardhat.config.cjs",
+      "sha256": "0a762dd4038a3006d962a5e6f710989b6e1fc701962741e33e13e0ef0d32fa25"
+    },
+    {
+      "path": "packages/account-profiles/scripts/export-eravm-artifacts.mjs",
+      "sha256": "de74ac28da478caf2686a3fabfd962c0c67e09789bce1ed795db91a9f0add53a"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/Account.sol",
+      "sha256": "c626b309fdd3e2273430701b569f64bea584ff828a58f6799483bdeb445ac641"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/Auth.sol",
+      "sha256": "7506b9dbf0c982127c160a5c1e167ee1bd7a0b7b3633d077cb0c11009f8df9ff"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/BootloaderAuth.sol",
+      "sha256": "7047c6e8f69d40f667ed41b0a6ac9a203bdd2c74f2ef8f4945c603ee522e5667"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/EOAValidator.sol",
+      "sha256": "0ffcfdf3edf5693aba76f84d85563990a6b9af65e16d87a6ae5101459ce007e0"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/IValidationHook.sol",
+      "sha256": "2c6de412c1ad747026900d24dfee648b1fda0ebcdc125ff319a64e1d08b048a7"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/IValidator.sol",
+      "sha256": "c81fb8edfda59df276f3d3d46063dc98567d15b6af43196a943857a00d246e1a"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/ModuleAuth.sol",
+      "sha256": "e96ab6df87d710a4a81cda984577fba19b1e98d72364ba522b7d6e3104480884"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/ModuleManager.sol",
+      "sha256": "14a3cb5acad406b3c7131d9c73152a8bee3c031a8222423f3d8b87460e85c530"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/NativePerTxLimitHook.sol",
+      "sha256": "117b6c0c1082879a21189354944c28d0090a2d030fa7c5c43b391fa2fbc658cd"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/OwnerManager.sol",
+      "sha256": "3f79068b5e66c2f052c644d5f5d228ac273992f5de60a0be50c02b903f976bb2"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/SelfAuth.sol",
+      "sha256": "4cd87995828277c0a97b5cf54212f85d62af7e7ab280b752e02597c876782991"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/TargetAllowlistHook.sol",
+      "sha256": "7e5a610b22bb9b01e9d4db672019b24d9d1b9219b6b4d11c762dc3e6dbc1b7d2"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/TargetSelectorAllowlistHook.sol",
+      "sha256": "168531c7a9a21a6022ff5b55a5b2e165147fbf43f8a9dd807ccca7a105d6f1e4"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/ValidationHookManager.sol",
+      "sha256": "ca607285aa5c41a21de84fee932ede6eb4d1ee5b006eddac698d44787559de60"
+    },
+    {
+      "path": "packages/account-profiles/contracts/sed-lite/ValidatorManager.sol",
+      "sha256": "d5cd36f1931624f8b64c7a5196bea8cd87024723537af9398c0554487bc0eb88"
+    }
+  ],
+  "notEstablished": [
+    "Deployment/broadcast approval",
+    "Actual312 contract deployment and runtime behavior",
+    "AA/session/policy rejection or paymaster execution",
+    "Protocol finality",
+    "Verified merchant payment and recovery"
+  ],
+  "secrets": {
+    "privateKeysParsed": false,
+    "privateKeysPrinted": false,
+    "transactionsSigned": 0,
+    "transactionsBroadcast": 0
+  }
+}

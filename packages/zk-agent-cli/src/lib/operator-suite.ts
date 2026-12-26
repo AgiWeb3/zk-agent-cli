@@ -1,3 +1,4 @@
+import { DEFAULT_TESTNET_CHAIN } from '@zk-agent/agent-core';
 import { buildSetupRecommendedPaths, formatRecommendedPath } from './onboarding-paths.js';
 import {
   buildApprovalRecommendedCommand,
@@ -235,7 +236,7 @@ export function buildOperatorSuitePayload(
   options: BuildOperatorSuiteOptions = {}
 ): OperatorSuitePayload {
   const walletName = options.walletName?.trim() || 'main';
-  const chain = options.chain?.trim() || 'zksync-sepolia';
+  const chain = options.chain?.trim() || DEFAULT_TESTNET_CHAIN;
   const includeOnboarding = options.includeOnboarding === true;
   const flagshipCommand = buildWorkflowPayRecommendedCommand(walletName);
   const publicFlagshipCommand = buildTopLevelPayRecommendedCommand(walletName);

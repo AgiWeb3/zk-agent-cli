@@ -3009,6 +3009,9 @@ test('standard tool registry lists stable tool names and descriptions', async ()
     'getWorkflowCheckpointTool',
     'workflowReconcileTool',
     'workflowRecoveryPlanTool',
+    'workflowEvmStartTool',
+    'workflowEvmRunTool',
+    'workflowEvmCheckTool',
     'updateWorkflowCheckpointTool',
     'deleteWorkflowCheckpointTool',
     'workflowStatusByCheckpointTool',
@@ -3045,7 +3048,7 @@ test('standard tool registry lists stable tool names and descriptions', async ()
   ]);
 
   const listed = listStandardAgentTools(context);
-  assert.equal(listed.length, 60);
+  assert.equal(listed.length, 63);
   assert.equal(listed[0]?.name, 'topLevelNextTool');
   assert.equal(listed[0]?.group, 'entrypoint');
   assert.equal(listed[1]?.name, 'workflowPayTool');

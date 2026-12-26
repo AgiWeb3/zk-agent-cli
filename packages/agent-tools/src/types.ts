@@ -1,5 +1,7 @@
+import type { EvmPaymentSubmissionDependencies, EvmPaymentReadTransport, EvmPaymentRecoveryReader } from '@zk-agent/provider-zksync-wallet';
 import type {
   WorkflowExecutionStore,
+  WorkflowPaymentPolicy,
   DefiProvider,
   ProjectConfig,
   WalletRequestRecord,
@@ -38,6 +40,14 @@ export type AgentToolResult<Output> = AgentToolSuccess<Output> | AgentToolFailur
 
 export interface AgentToolContext {
   executionStore?: WorkflowExecutionStore;
+  /** Trusted host configuration, not part of any tool input. */
+  evmPaymentSubmission?: EvmPaymentSubmissionDependencies;
+  /** Separate explicit read access; never derived from signing dependencies. */
+  evmPaymentReadTransport?: EvmPaymentReadTransport;
+  /** Explicit original-hash read source. If supplied, never fall back to the wallet provider. */
+  evmPaymentRecoveryReader?: EvmPaymentRecoveryReader;
+  /** Trusted host pins; never accepted from tool JSON. */
+  evmPaymentPolicy?: WorkflowPaymentPolicy;
   provider: WalletProvider;
   defiProvider?: DefiProvider;
   loadProjectConfig(): Promise<ProjectConfig | null>;

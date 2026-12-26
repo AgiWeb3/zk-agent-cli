@@ -1,3 +1,4 @@
+import { buildDeclarations } from './build-declarations.mjs';
 import * as esbuild from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -67,4 +68,5 @@ cpSync(join(sourceConnectorUiRoot, 'dist'), bundledConnectorUiRoot, {
   recursive: true
 });
 
-console.log('Build complete: dist/index.js, dist/sdk.js, dist/mcp.js');
+buildDeclarations();
+console.log('Build complete: dist/index.js, dist/sdk.js, dist/mcp.js and public declarations');

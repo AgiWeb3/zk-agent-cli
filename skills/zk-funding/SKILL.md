@@ -1,9 +1,24 @@
 ---
 name: zk-funding
-description: Funding-specific decision guide for zk-agent-cli on zkSync. Covers route-aware funding guidance, the workflow-first `workflow fund` surface, Sepolia deposit-vs-bridge expectations, stored-workflow funding follow-up, and the bounded `smoke:funding-readiness` validation smoke. Use this skill only when the task is specifically about gas funding, L1->L2 top-up guidance, or workflow funding fallback rather than default product routing, AA paymaster coverage, or broader DeFi actions.
+description: Choose route-aware Era funding guidance and workflow fund follow-up for zk-agent-cli when gas or a top-up is the active blocker. Covers deposit versus bridge expectations, stored-workflow funding and bounded funding smoke validation. Not default OS funding support, generic approval repair or paymaster compatibility.
 ---
 
 # zk-agent-cli Funding Skill
+
+These are legacy Era capabilities, not OS candidate defaults or proof that its
+bridges, paymasters or USDC/USDT are accepted. For OS native payments use
+[the OS payment skill](../zk-os-payment/SKILL.md). Never retry an uncertain
+payment by changing an ID, paymaster, fee, route or storage root. Diagnose or
+preview alternatives only after establishing that no submission was attempted;
+otherwise preserve the original evidence and use read-only recovery.
+
+`zksync-sepolia` examples below refer to legacy chain300 and its historical
+assets/deployments, not fresh-workspace default `zksync-era-testnet`312.
+Chain312 execution/AA/paymaster/DeFi is not accepted by those examples; the
+standard DeFi provider explicitly stops with `ERA_TESTNET_DEFI_NOT_VALIDATED`.
+Do not switch to300, reuse its contract addresses on312, or fund a route merely
+to make an old example run. Inspect the selected original chain and report an
+unsupported capability when the required current registry/evidence is absent.
 
 ## Scope
 

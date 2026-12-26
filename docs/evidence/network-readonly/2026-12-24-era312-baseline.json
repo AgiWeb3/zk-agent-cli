@@ -1,0 +1,202 @@
+{
+  "format": "zk-agent-testnet-baseline",
+  "version": 1,
+  "startedAt": "2026-12-24T10:45:44.614Z",
+  "finishedAt": "2026-12-24T10:45:53.198Z",
+  "collectionOk": true,
+  "productAcceptance": "not-established",
+  "paymentAcceptance": "not-established",
+  "safety": {
+    "readOnly": true,
+    "explicitEraChainId": 312,
+    "walletSource": "ZKSYNC_SEPOLIA_WALLET_ADDRESS",
+    "publicConfigNamespace": "ZKSYNC_ERA_TESTNET",
+    "privateKeyLoaded": false,
+    "walletSessionLoaded": false,
+    "globalConfigLoaded": false,
+    "automaticRpcFallback": false,
+    "transactionsSigned": 0,
+    "transactionsBroadcast": 0,
+    "allowedMethods": [
+      "eth_chainId",
+      "eth_blockNumber",
+      "eth_getBlockByNumber",
+      "eth_getBalance",
+      "eth_getCode",
+      "eth_call",
+      "eth_gasPrice"
+    ]
+  },
+  "productRegistry": {
+    "chain": "zksync-era-testnet",
+    "chainId": 312,
+    "selectedEraIdentitySupported": true
+  },
+  "networks": {
+    "ethereumSepolia": {
+      "expectedChainId": 11155111,
+      "rpcSource": "ETHEREUM_SEPOLIA_RPC_URL",
+      "requestsSent": 16,
+      "methodsUsed": [
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getBlockByNumber",
+        "eth_getBalance",
+        "eth_getCode",
+        "eth_gasPrice",
+        "eth_call"
+      ],
+      "tokens": [
+        {
+          "source": "ETHEREUM_SEPOLIA_USDC_TOKEN_ADDRESS",
+          "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+          "status": "observed",
+          "hasCode": true,
+          "byteLength": 1798,
+          "decimals": 6,
+          "symbol": "USDC",
+          "rawBalance": "59000000",
+          "balance": "59.0"
+        },
+        {
+          "source": "ETHEREUM_SEPOLIA_USDT_TOKEN_ADDRESS",
+          "address": "0xaa8e23fb1079ea71e0a56f48a2aa51851d8433d0",
+          "status": "observed",
+          "hasCode": true,
+          "byteLength": 5462,
+          "decimals": 6,
+          "symbol": "USDT",
+          "rawBalance": "0",
+          "balance": "0.0"
+        }
+      ],
+      "contracts": [],
+      "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "actualChainId": "11155111",
+      "block": {
+        "number": "12402460",
+        "hash": "0x85c4db626ede258c58ce9362dbba2f65cb895696ccbb67dbda8bd29e71960cb0",
+        "timestamp": "2026-12-24T10:45:36.000Z",
+        "ageSecondsAtObservation": 10
+      },
+      "nativeBalance": {
+        "status": "observed",
+        "rawWei": "366098924526769684",
+        "eth": "0.366098924526769684"
+      },
+      "walletCode": {
+        "status": "observed",
+        "hasCode": false,
+        "byteLength": 0
+      },
+      "gasPrice": {
+        "status": "observed",
+        "wei": "3571410",
+        "pinnedToBlock": false
+      },
+      "snapshotConsistency": "rechecked",
+      "status": "observed"
+    },
+    "eraTestnet": {
+      "expectedChainId": 312,
+      "rpcSource": "ZKSYNC_ERA_TESTNET_RPC_URL",
+      "requestsSent": 8,
+      "methodsUsed": [
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getBlockByNumber",
+        "eth_getBalance",
+        "eth_getCode",
+        "eth_gasPrice"
+      ],
+      "tokens": [
+        {
+          "source": "ZKSYNC_ERA_TESTNET_TEST_TOKEN",
+          "status": "not_configured"
+        },
+        {
+          "source": "ZKSYNC_ERA_TESTNET_PAYMASTER_TOKEN",
+          "status": "not_configured"
+        },
+        {
+          "source": "ZKSYNC_ERA_TESTNET_USDC_TOKEN_ADDRESS",
+          "status": "not_configured"
+        },
+        {
+          "source": "ZKSYNC_ERA_TESTNET_USDT_TOKEN_ADDRESS",
+          "status": "not_configured"
+        }
+      ],
+      "contracts": [
+        {
+          "source": "ZKSYNC_ERA_TESTNET_PAYMASTER_ADDRESS",
+          "status": "not_configured"
+        },
+        {
+          "source": "ZKSYNC_ERA_TESTNET_SED_NATIVE_CAP_HOOK_ADDRESS",
+          "status": "not_configured"
+        },
+        {
+          "source": "ZKSYNC_ERA_TESTNET_SED_TARGET_ALLOWLIST_HOOK_ADDRESS",
+          "status": "not_configured"
+        },
+        {
+          "source": "ZKSYNC_ERA_TESTNET_SED_SELECTOR_ALLOWLIST_HOOK_ADDRESS",
+          "status": "not_configured"
+        },
+        {
+          "source": "ZKSYNC_ERA_TESTNET_SWAP_ROUTER_ADDRESS",
+          "status": "not_configured"
+        },
+        {
+          "source": "ZKSYNC_ERA_TESTNET_SYNCSWAP_ROUTER_ADDRESS",
+          "status": "not_configured"
+        },
+        {
+          "source": "ZKSYNC_ERA_TESTNET_SYNCSWAP_CLASSIC_FACTORY_ADDRESS",
+          "status": "not_configured"
+        }
+      ],
+      "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "actualChainId": "312",
+      "block": {
+        "number": "52566",
+        "hash": "0xa28c34590b66f3af70ac4c73a72711f0f7340ce0398d493f3984bdff08e1a0a1",
+        "timestamp": "2026-12-24T10:45:34.000Z",
+        "ageSecondsAtObservation": 17
+      },
+      "nativeBalance": {
+        "status": "observed",
+        "rawWei": "0",
+        "eth": "0.0"
+      },
+      "walletCode": {
+        "status": "observed",
+        "hasCode": false,
+        "byteLength": 0
+      },
+      "gasPrice": {
+        "status": "observed",
+        "wei": "25000000",
+        "pinnedToBlock": false
+      },
+      "snapshotConsistency": "rechecked",
+      "status": "observed",
+      "rpcConfigurationSource": "builtin-network-default"
+    }
+  },
+  "blockers": [
+    "ERA_CONFIGURED_ADDRESS_HAS_NO_NATIVE_GAS",
+    "ERA_ASSET_CONFIGURATION_INCOMPLETE",
+    "LIVE_AGENT_TASK_NOT_TESTED",
+    "LIVE_PAYMENT_NOT_VERIFIED"
+  ],
+  "limitations": [
+    "Only the public configured wallet address is inspected; other encrypted wallets and signer control are not checked.",
+    "RPC observations and block rechecks are not independent verification, finality or a trustless proof.",
+    "Contract code presence does not establish issuer authenticity, ABI compatibility, AA execution or paymaster sponsorship.",
+    "Gas price is an unpinned quote; no transaction budget or balance sufficiency is established.",
+    "L1 raw reads do not establish generic Ethereum wallet command support or a completed bridge lifecycle.",
+    "A collected read-only baseline is not live execution compatibility, a real-agent task pass or verified merchant payment."
+  ]
+}

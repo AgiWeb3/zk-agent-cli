@@ -5,6 +5,14 @@ description: Relay-specific decision guide for zk-agent-cli on zkSync. Covers re
 
 # zk-agent-cli Relay Skill
 
+For the unreleased OS EOA/Keystore path, use
+[the OS payment skill](../zk-os-payment/SKILL.md) instead. These Era session and
+relay commands do not configure OS signing or approval. Do not ask for secrets
+in chat, argv, environment variables or tool inputs. `signer show` below only
+inspects legacy signer availability; it does not attach or repair a key. Legacy
+attachment requires a separately approved local procedure, not Agent-collected
+private-key parameters.
+
 ## Scope
 
 Use this skill when the task is specifically about:
@@ -69,11 +77,11 @@ zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-co
 zk-agent next
 ```
 
-If approval is still present and only the local signer is missing, repair that
-locally instead:
+If approval is still present and only the local signer is missing, inspect its status
+before choosing a separately approved repair procedure:
 
 ```bash
-zk-agent wallet signer attach --name main --private-key <hex>
+zk-agent wallet signer show --name main
 ```
 
 ## Serve behind a public URL

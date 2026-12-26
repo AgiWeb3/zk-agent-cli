@@ -17,7 +17,8 @@
     "deploy:token:eravm": "pnpm run build && node dist/deployEraVmToken.js",
     "clean:eravm": "hardhat clean --config ./hardhat.config.cjs",
     "deploy:paymaster": "pnpm run build && node dist/deployManagedPaymaster.js",
-    "deploy:pool:syncswap-classic": "pnpm run build && node dist/deploySyncSwapClassicPool.js"
+    "deploy:pool:syncswap-classic": "pnpm run build && node dist/deploySyncSwapClassicPool.js",
+    "test:token:local": "node --test ./scripts/standard-token-local.test.mjs"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

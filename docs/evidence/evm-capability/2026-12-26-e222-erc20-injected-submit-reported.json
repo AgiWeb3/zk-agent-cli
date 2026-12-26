@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.22",
+  "source": [
+    "operator-pasted source-host submit JSON",
+    "agent-verified public source-host claim/finished/attempt ledger; no real wallet or journal read"
+  ],
+  "requestId": "e222-erc20-abnormal-20261226-132807",
+  "reportedSubmit": {
+    "ok": false,
+    "phase": "submit",
+    "seal": "4cf9fb73cafd91720234c80f4cdc9b1f50b6a0da48111d96cece516baba610bf",
+    "code": "WORKFLOW_EXECUTION_UNCERTAIN",
+    "transactionHash": "0xa02416dc14d0d5b9b65a5b2daa3c9888a8ba1406421f7f977b299d76628c5dce",
+    "faultInjected": true,
+    "counts": {
+      "reads": 12,
+      "signatures": 1,
+      "broadcasts": 1,
+      "discardedAcks": 1
+    },
+    "ledgerSha256": "d2f0747c6d7c4fc07a8286df0e6cfb19ab17de1cd56eca6bc4f10f6377bb087a",
+    "paymentVerified": false,
+    "resubmissionAllowed": false,
+    "finality": "not-assessed"
+  },
+  "publicAuditVerification": {
+    "observedAt": "2026-12-26T13:49:30.070963+00:00",
+    "submitClaimMatches": true,
+    "ledgerSha256": "d2f0747c6d7c4fc07a8286df0e6cfb19ab17de1cd56eca6bc4f10f6377bb087a",
+    "ledgerEvents": 15,
+    "independentlyCounted": {
+      "reads": 12,
+      "signatures": 1,
+      "broadcasts": 1,
+      "discardedAcks": 1
+    },
+    "allAuditHashesMatchOriginal": true,
+    "recoverClaimAndFinishedAbsent": true,
+    "remainingSharedHostReads": 8,
+    "remainingBatchReadAttempts": 8,
+    "remainingSignatureAttempts": 0,
+    "remainingBroadcastAttempts": 0,
+    "accounting": "native39 reads inferred from reported attempts + ERC20 prep5 counted + submit12 audited =56/64; extra unreported commands require reconciliation"
+  },
+  "assessment": {
+    "expectedMatchingAckLossInjected": true,
+    "independentReceiptOrChainInclusionVerified": false,
+    "paymentOrFinalityVerified": false,
+    "resubmissionAllowed": false,
+    "next": "ONE cold source-host recover with same ID/hash/plan/seal/storage;8 remaining readonly RPC attempts; no unlock/sign/broadcast; audit-only writes, payment journal unchanged",
+    "retryOnAnyResult": false
+  },
+  "budget": {
+    "nativePhaseReadsInferred": 39,
+    "erc20PreparationReadsCounted": 5,
+    "erc20SubmitReadsAudited": 12,
+    "batchReadsUsed": 56,
+    "maxBatchReadAttempts": 64,
+    "remainingReadAttempts": 8,
+    "batchSignatureAttemptsUsed": 2,
+    "maxBatchSignatureAttempts": 2,
+    "batchBroadcastAttemptsUsed": 2,
+    "maxBatchBroadcastAttempts": 2,
+    "extraAttempts": "stop and reconcile any unreported executions"
+  },
+  "validation": {
+    "publicManifest231Entries": "matched",
+    "recoverClaimAbsent": true,
+    "newAgentRpcAttempts": 0,
+    "agentRealCredentialOrJournalReads": 0,
+    "newAgentSignatures": 0,
+    "newAgentBroadcasts": 0,
+    "productSourceOrOriginalPlanChanged": false
+  },
+  "expectedSuccessfulColdRecovery": {
+    "phase": "recover",
+    "originalTransactionHash": "0xa02416dc14d0d5b9b65a5b2daa3c9888a8ba1406421f7f977b299d76628c5dce",
+    "status": "included-success if observed; never assumed in advance",
+    "cumulativeErc20HostCounts": {
+      "reads": 20,
+      "signatures": 1,
+      "broadcasts": 1,
+      "discardedAcks": 1
+    },
+    "note": "counts are shared cumulative totals; cold phase must add zero signatures/broadcasts; missing/reverted/inconsistent/failed evidence stops without retry"
+  }
+}

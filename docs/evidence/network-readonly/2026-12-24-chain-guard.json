@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-24",
+  "title": "Fail-closed wallet RPC chain identity fix",
+  "baseRevision": "61f12d7",
+  "changes": {
+    "provider": "packages/provider-zksync-wallet/src/provider.ts",
+    "guardedEntrypoints": [
+      "getBalances",
+      "call",
+      "getFundingInfo",
+      "inspectWallet",
+      "sendNative shared preflight",
+      "sendToken shared preflight",
+      "writeContract shared preflight",
+      "nonce-based planSmartAccountDeployment",
+      "deploySmartAccount preflight"
+    ],
+    "errors": [
+      "RPC_CHAIN_MISMATCH",
+      "RPC_CHAIN_INVALID",
+      "RPC_CHAIN_QUERY_FAILED",
+      "WALLET_CHAIN_MISMATCH"
+    ],
+    "probeTimeoutMs": 15000,
+    "probeMaxAttempts": 1,
+    "probeTransport": "Fresh eth_chainId using a clone of the same SDK connection, without starting SDK discovery retries.",
+    "sdkNetworkChecksDisabled": false,
+    "registryOrSessionMigration": false,
+    "newDependencies": false,
+    "packageVersionsChanged": false,
+    "offlineCreate2PredictionPreserved": true,
+    "offlineCreate2SignerConnectedToRpc": false,
+    "offlineCreate2SupportedNetworkValidationPreserved": true
+  },
+  "validation": {
+    "preFixTargetedRegression": {
+      "status": "failed-as-expected",
+      "tests": 2
+    },
+    "focused": {
+      "status": "passed",
+      "tests": 51,
+      "provider": 35,
+      "toolSdkMcp": 8,
+      "realCli": 8
+    },
+    "walletSuite": {
+      "status": "passed",
+      "tests": 179
+    },
+    "defiSuite": {
+      "status": "passed",
+      "tests": 37
+    },
+    "workspaceTypecheck": "passed",
+    "workspaceBuild": "passed",
+    "releaseGate": {
+      "status": "passed",
+      "command": "pnpm validate:release -- --json",
+      "skippedSteps": [],
+      "steps": [
+        {
+          "id": "release-script-tests",
+          "title": "Release-script unit tests",
+          "command": "pnpm run test:release-scripts",
+          "ok": true,
+          "durationMs": 1822
+        },
+        {
+          "id": "release-check",
+          "title": "Published package release gate",
+          "command": "pnpm run release:check",
+          "ok": true,
+          "durationMs": 85275
+        },
+        {
+          "id": "agent-tools-tests",
+          "title": "Agent-tools package tests",
+          "command": "pnpm --filter @zk-agent/agent-tools test",
+          "ok": true,
+          "durationMs": 18348
+        },
+        {
+          "id": "cli-tests",
+          "title": "CLI package tests",
+          "command": "pnpm --filter zk-agent-cli test",
+          "ok": true,
+          "durationMs": 98488
+        }
+      ],
+      "initialFailureResolved": "Packed create2 prediction accidentally required RPC; preserve fully local prediction and supported-network validation without changing release-gate assertions."
+    },
+    "strictTouchedTsTests": {
+      "status": "passed",
+      "files": 3
+    },
+    "cliHelp": "passed",
+    "docsLinkCheck": {
+      "status": "passed",
+      "markdownFiles": 86
+    },
+    "diffCheck": "passed",
+    "evidenceConsistencyAndRedaction": "passed"
+  },
+  "liveReadOnlyRecheck": {
+    "observedAt": "2026-12-24T02:44:46.366Z",
+    "scope": "live-existing-era-endpoint-chain-guard-only",
+    "status": "passed-fail-closed",
+    "expectedRegistryChainId": 300,
+    "upstreamObservedChainIds": [
+      "312"
+    ],
+    "rpcMethods": [
+      "eth_chainId",
+      "eth_chainId",
+      "eth_chainId"
+    ],
+    "checks": [
+      {
+        "surface": "wallet-provider.getBalances",
+        "ok": false,
+        "code": "RPC_CHAIN_MISMATCH",
+        "expectedChainId": 300,
+        "actualChainId": "312"
+      },
+      {
+        "surface": "agent-tools.callContractTool",
+        "ok": false,
+        "code": "RPC_CHAIN_MISMATCH",
+        "expectedChainId": 300,
+        "actualChainId": "312"
+      },
+      {
+        "surface": "actual-cli.call",
+        "exitCode": 1,
+        "ok": false,
+        "code": "RPC_CHAIN_MISMATCH",
+        "expectedChainId": 300,
+        "actualChainId": "312"
+      }
+    ],
+    "safety": {
+      "publicConfigurationOnly": true,
+      "privateKeyLoaded": false,
+      "walletDecrypted": false,
+      "signing": false,
+      "broadcast": false,
+      "businessRpcAllowedByProxy": false,
+      "storageEntries": 0,
+      "globalConfigModified": false,
+      "registryModified": false
+    },
+    "limitations": [
+      "Only expected rejection was checked; no current balances, chain-312 compatibility, deployment, L1 bridge or payment acceptance."
+    ],
+    "directCli": {
+      "observedAt": "2026-12-24T02:53:44.842Z",
+      "transport": "actual-configured-endpoint-no-proxy",
+      "ok": false,
+      "exitCode": 1,
+      "code": "RPC_CHAIN_MISMATCH",
+      "expectedChainId": 300,
+      "actualChainId": "312",
+      "note": "Read-mode CLI with public address and isolated storage; no credentials printed, signing or broadcast."
+    }
+  },
+  "testDevelopmentNotes": [
+    "Real CLI regression exposed background SDK network-discovery retries after chain-query errors. Identity probing now uses a bounded one-shot connection request; RPC errors and HTTP 429/503 regressions exit cleanly with one request.",
+    "First wallet-suite run exposed five existing paymaster preview fixtures that did not mock the new chain probe. Those five read-only built-in testnet probes returned mismatches before key access/preview work; fixture preflight is now stubbed and the complete wallet suite passes. No signing or broadcast occurred.",
+    "The temporary tool regression was moved into the CLI integration suite, which already declares SDK dependencies; no dependency was added.",
+    "December 23 historical live evidence is retained unchanged; this artifact records the fix and expected rejection, not working chain-312 business operations.",
+    "Packed release smoke caught that create2 address prediction must remain local. Pure prediction now uses an unconnected signer (no constructor network discovery), while nonce-based prediction and every actual deployment retain chain verification. Added local-prediction and actual-create2-deployment regressions; no gate assertions changed.",
+    "Final review retains supported-network validation even for pure local create2 prediction. Its unsupported-network regression rejects before key/RPC access; final source is revalidated by the full gate."
+  ],
+  "limitations": [
+    "No chain-312 registration, execution-profile compatibility, wallet/session migration, new assets, funding or deployment.",
+    "Generic Ethereum Sepolia wallet call/balance support remains absent; its December 23 balances were not queried again.",
+    "Guard checks RPC identity before these wallet operations; it is not an endpoint trust proof or an atomic pin against a network changing later during execution.",
+    "Independent DeFi L1 signer/deposit/finalize and DeFi provider read paths are not newly guarded by this patch. Wallet-writer calls use the guarded shared wallet preflight.",
+    "Receipt/envelope readers keep their existing WORKFLOW_* chain guards and errors unchanged.",
+    "No real signing/broadcast/deployment/funding, mainnet requests, paid models, publishing or version bump."
+  ]
+}

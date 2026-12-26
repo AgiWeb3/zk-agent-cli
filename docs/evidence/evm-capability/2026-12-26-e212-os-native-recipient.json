@@ -1,0 +1,993 @@
+{
+  "schemaVersion": 1,
+  "scope": "authorized-os-native-independent-recipient",
+  "startedAt": "2026-12-26T04:46:50.329Z",
+  "status": "included-success",
+  "stage": "local-replay-refusal",
+  "policy": {
+    "chainId": 8022833,
+    "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+    "account": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "recipient": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+    "amount": "0.000001",
+    "value": "1000000000000",
+    "feeCeiling": "100000000000000",
+    "requestId": "os-native-recipient-20261226-e212",
+    "walletName": "explicit-test-eoa"
+  },
+  "hostPaymentPolicy": {
+    "id": "os-native-recipient-e212",
+    "requestId": "os-native-recipient-20261226-e212",
+    "chainId": 8022833,
+    "sender": "0x523226698d86a8696d90c1fbfd3dfffeba5ccd28",
+    "recipient": "0xe2f4a51246efa6e9ede0e8ac55ae036f34b0ddbf",
+    "amount": "0.000001",
+    "asset": {
+      "kind": "native"
+    },
+    "maxGasFeeWei": "100000000000000",
+    "confirmation": "testnet-inclusion-only"
+  },
+  "officialNetworkCheck": {
+    "status": "verified-before-rpc",
+    "source": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+    "httpStatus": 200,
+    "completedAt": "2026-12-26T04:43:03.234087+00:00",
+    "chainId": 8022833,
+    "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+    "htmlSha256": "26b202d0bf74a29be9ca9bf6dae70d7b32a4629d8a17bdb98939b25c70a672bd",
+    "visibleNetworkExcerpt": "n the following details for the ZKsync OS Developer Preview testnet: Network details Property Value Network Name ZKsync OS Developer Preview RPC URL https://zksync-os-testnet-alpha.zksync.dev/ WebSocket URL wss://zksync-os-testnet-alpha.zksync.dev/ws Chain ID 8022833 Currency Symbol ETH Block Explorer URL https://zksync-os-testnet-alpha.staging-scan-v2.zksync.dev/ Explorer Verification API https://block-explorer-api.zksync-os-testnet-alpha.zksync.dev/api Get funds for your wallet Once you have your wallet connected to the ZKsync OS Developer Preview environment, you can bridge testnet ETH from Sepolia Testnet. You can get testnet funds on Sepolia from one of many testnet faucets . Bridging testnet ETH The easiest way to bridge funds to the testnet is by using the ZKsync OS Portal to bridge testnet ETH over. You can also bridge funds in your terminal with cast or in a script using zksync-js as shown in the examples below. Bridging with cast export BRIDGEHUB_ADDRESS = 0xc4fd2580c3487bba18d63f50301",
+    "scope": "Official target listing only; not a live chain/VM/asset/finality or merchant observation."
+  },
+  "offlineGate": {
+    "status": "passed",
+    "completedAt": "2026-12-26T04:46:49.515175+00:00",
+    "hostTests": 18,
+    "focusedRegressionTests": 196,
+    "skipped": 0,
+    "actualRunnerMockProbe": {
+      "status": "passed",
+      "mockReads": 14,
+      "actualCredentialsRead": false,
+      "signatures": 0,
+      "broadcasts": 0,
+      "pendingCheck": "passed",
+      "journalUnchangedByCheck": true
+    },
+    "hostSourceDigests": {
+      "host.mjs": "66dfafa6c2ec9a3a3f57bd67b6da3ac254e4f86fed6652fe221f45054c3dd452",
+      "run-live.mjs": "0356b4db4a6b3f2fccfaeeb6d6f76665585551a6280ea84e0a1cba64f8dd3b39",
+      "host.test.mjs": "8b5a58870d119b4160a2920cd0affc40f9a4a41a2f0b012308bad184f0a6eab2"
+    },
+    "applicationSourceDigests": {
+      "packages/agent-core/src/os-preview-target.json": "c76f8e58bdd3fe8849af93402c1eed11ba77cd31169c41c92f4101b9a34deaf7",
+      "packages/agent-core/src/payment-capabilities.ts": "e95a2114e313d00db4fb5d175879de5f3a767300c2913ced4d466727676df279",
+      "packages/agent-core/src/transaction-evidence.ts": "bc2340df531b48f9394d46d9a47cf629361c684dadd026694c87ee135e3e1f6e",
+      "packages/agent-core/src/workflow-payment-evidence.ts": "4cf41ac128ed507b5ac9600f06f9decb30fe60ec0df374e3996e7c72190414f9",
+      "packages/agent-core/src/workflow-payment-policy.ts": "9f994057f850bf877e3fa36c32eb6400bbe90df7bde78e9d4b02ce4045c0a531",
+      "packages/agent-tools/src/workflow-evm-payment-tools.ts": "5038af862ca71ae739c9960d3b4e67500da1a5c261c27cf8562ceb8fa4527976",
+      "packages/provider-zksync-wallet/src/evm-payment-candidate.ts": "7be5d5d51a619eb5bd9bf5a1751db0c4e6ee44206fee0282f6ecc193ea32bf85",
+      "packages/provider-zksync-wallet/src/evm-payment-preflight.ts": "61b72b656a80e20f916452658c50c86ec900a8170b2604e7c2dc2d2750fbba4a",
+      "packages/provider-zksync-wallet/src/evm-payment-submission.ts": "35a5351ea065ade5bc9c34eb84cf3c1101403697e006e59c2347fb5a93c03a85",
+      "packages/provider-zksync-wallet/src/evm-payment-transport.ts": "d2b92fcf6f866337c9f9fb7a3ceccfb43b6515dbd67a7145c483aadc7537abeb",
+      "packages/provider-zksync-wallet/src/evm-payment-workflow.ts": "89435b24e08ad2d87366dc5306dda8165ef448fca8e1428026dabeade9522a1e",
+      "packages/provider-zksync-wallet/src/evm-workflow-candidate.ts": "597fc31a2e48f15c71636d35f5e6325d881d6ca42c61a8fb06e191c7ed05de17",
+      "packages/provider-zksync-wallet/src/transaction-evidence-rpc.ts": "3dd3c804af1d460ab32c170ecbe44282a6b6329f29274b25b9b65d4118d5f9cd",
+      "packages/provider-zksync-wallet/src/transaction-evidence.ts": "57148498799c4f850a5f8eec3ba2937541bac329a9b7369c0dcfc6b8cbe6f931",
+      "packages/account-profiles/src/artifacts.ts": "ccb626faa6c7472a2349e7b3e753538aee37b9e51c09a992d78d2e48459cf1c1",
+      "packages/account-profiles/src/config.ts": "e7352a5eb8b64125677bcd59bcf171c081b89f7ab9b2957ec375f732e9f51963",
+      "packages/account-profiles/src/daily-spend-limit.ts": "13b69cd91c6211a0885cfe730a801d995b61e5e423359be1f42fc494f658c40b",
+      "packages/account-profiles/src/deployNativePerTxLimitHook.ts": "deb7add08dabad1d4c77a644eb281078321303dac7013d1c2bfbef0282c0f298",
+      "packages/account-profiles/src/deployTargetAllowlistHook.ts": "7485338ba84833ee0c44ad071f271421b5d91f4bfcfdabc84931aa0e9dee080a",
+      "packages/account-profiles/src/deployTargetSelectorAllowlistHook.ts": "ff6570a44336fcf06bf2081ee39d0df9a671f66a82502fdbc4e2146d054fd721",
+      "packages/account-profiles/src/index.ts": "77b31c735b6a2eee5d69c20b5eb0e249da51f0cde08a355750475cc75d67e3dd",
+      "packages/account-profiles/src/profiles.ts": "ef83d17fd586d4b46a68707eeaab7a6b8f8fb3f402e6c5195b1ac9fddb58271e",
+      "packages/account-profiles/src/sed-lite.ts": "2a5d72a93811a8eb1a7a082b8bf998490cd96f3723c1f5f79be0a8b0fb12750e",
+      "packages/agent-core/src/chains.ts": "f01edf38d8c50a3dfd63556ff00e51da2e1e2993782c18a1f13e3716087de6a1",
+      "packages/agent-core/src/errors.ts": "989fc6fcebc6e81bf45fb85814ffb2f935e89cc731f1bddc2756ce24aaa69378",
+      "packages/agent-core/src/funding.ts": "132a8b790da13543cca03e3cdb13068745d5a744d9e781e00305d56e5992be6a",
+      "packages/agent-core/src/index.ts": "38deb6f5c4a0b9f370f155528459e9125e13056fc2b88a52037aca641d4b7e39",
+      "packages/agent-core/src/local-file-persistence.ts": "6e1a9fb88046c5d94b0f2ce4633d2cc0fd8eec42086dee638463d9fef1ea7e65",
+      "packages/agent-core/src/local-token-metadata.ts": "2c0938b56084bfdbbaeb8761b021cc7d87770f4d3abd59871fc2f4d48e634edd",
+      "packages/agent-core/src/providers.ts": "f6c4aa19ce0d3531d0c4134355a98c5b95cf13e21546447602da7d67001e0a57",
+      "packages/agent-core/src/session-policy-presets.ts": "8c1a9015bacea8f568f5e266098e2e069c3158a6be9f0405fd60ec829fb0d03b",
+      "packages/agent-core/src/storage.ts": "159ad01ff9ef5cff3399f43f91a8a7e2e42e0aa827e5b0a4c1cba516a47155e0",
+      "packages/agent-core/src/token-directory.ts": "a3cc83e202543e91e281d32f09d88c2bf28aaf576ab77bd443379a7c70fa23c8",
+      "packages/agent-core/src/tokens.ts": "49c42470b073beef54700fc9ea1d512fe1c0642f2991e1324efb7abc75164a71",
+      "packages/agent-core/src/transaction-observation.ts": "998419d7da210740097c6f8c3620a19a516ed2072f4dd83e845576eac6e17b41",
+      "packages/agent-core/src/validated-defaults.ts": "d728a54321f3622a2a4762be82f44c19916883d30b42b9345176719b0665ead0",
+      "packages/agent-core/src/validation-errors.ts": "58f2e61753728b4babc9c3d9eccb29a141ed03561a05249f67d09141bd31e562",
+      "packages/agent-core/src/wallet-next.ts": "182e984002ecc3fd3c8de3b4dca1b396d67a5a1f8f2f955c817b466eb53afb82",
+      "packages/agent-core/src/wallet-session.ts": "cc944a8913c33708cb3426d556508d9125b8cd9e6c7bb256b34b5b4a32d77647",
+      "packages/agent-core/src/workflow-checkpoint.ts": "2f4ac5f17e86ffa743f8dc03fda314fd27f3d7c48380308b7b5bb1467bd78ebd",
+      "packages/agent-core/src/workflow-execution-store.ts": "176f032695c0d9cec0a52bd0ecf88af66429163b993b00fd7c72b32d2e9f4d6d",
+      "packages/agent-core/src/workflow-execution.ts": "c0f16f6941be7482f94a2ea0f834b6af5bec7eece53c3df7cb108a4371811f22",
+      "packages/agent-core/src/workflow-plan.ts": "95f439d2cf5e3818d830c90cca0452e01cc1be5ac3142cfc357015aed8895372",
+      "packages/agent-core/src/workflow-reconcile.ts": "9a8f174555a1a2c6f99044edcbdbc4d69ed330f1128cef0d45256e2db571d588",
+      "packages/agent-core/src/workflow-recovery-plan.ts": "3acd7e76a4bd0a94c0d7943cd51bea58b7edff75c644c75a10036efdb432d269",
+      "packages/agent-core/src/workflow-run.ts": "33f439291b61dc9a17b5ef6199bed1a3797554fc4b43fa79c652334f3f2467fb",
+      "packages/agent-core/src/workflow-status.ts": "b727881b469985dd191839677db691094df19d839f991cad3b24c770add5fb0a",
+      "packages/agent-core/src/workflow-validation.ts": "7e8adbeb2c587c69f4bd546da9b945a10ac31fcb8aba0dee63a2ad327ffba353",
+      "packages/agent-pay/src/approval.ts": "88d0e993d2021e6239900955f7313b2faa2c1c05e0be5cd71c7f64ec7f1c3968",
+      "packages/agent-pay/src/dashboard.ts": "a9e993a340a5d37dd2e3f78dd24ba825d2a096c21dac5fe1fcaec6e856b7246f",
+      "packages/agent-pay/src/descriptor.ts": "152f2a13e47c939e1ec80a5a7df61f4dfc619b7dcb2ab1bae83f571f96c77c9e",
+      "packages/agent-pay/src/execution-plan.ts": "8949ee1436c63f8c9fc593bc99f616fa80da0e45c8830746351590ab1cb3a1cb",
+      "packages/agent-pay/src/execution.ts": "b47d2c0b97658966d991c56011a3048d7b61754f333ffb31959f517ecca257bb",
+      "packages/agent-pay/src/feed.ts": "ef117716ed38131ef96891536a3121031f5a123a4598f38ec244f2ecde5b5fc3",
+      "packages/agent-pay/src/handoff.ts": "7f884209e4a921e7399aa5999378ae1307f74576198d0d679644b885970e7d3d",
+      "packages/agent-pay/src/index.ts": "e2bae38425af1dfdfee4ba95ee48ad5f05e909d7dc0d0ce91ff445f3ea9eeb9d",
+      "packages/agent-pay/src/ingress.ts": "c22fd48d0d2d7f53484ce6caad319fe2de2e670dbe7d1a7b9e373cc64771df80",
+      "packages/agent-pay/src/inspection-summary.ts": "c175b10fc86f71e302b97fc1ee742c7188b015d83c80fbdc46f428bb4a9700a6",
+      "packages/agent-pay/src/intent.ts": "92c1368295257f66c876fc467781844bfdcf97b34e62c43651757bcd94fb8abc",
+      "packages/agent-pay/src/lifecycle.ts": "3ed4181fc8b17fd8fd85fe09c93edf1e178cf14edf3eec5dcbe210a62ed0c31c",
+      "packages/agent-pay/src/next.ts": "a5cf02d9279bfe822ee8281680a80ef1cbeb110fef383d7b282783efc01cc1b4",
+      "packages/agent-pay/src/parties.ts": "532ba43732605d43faf34906d313e518ce33f38621119ac0de77b5126f0ba37f",
+      "packages/agent-pay/src/payment-request.ts": "60b104f463a1ee28b2242ceeae15603a8ce0877b01bebc3a4cfc3cd94da1408b",
+      "packages/agent-pay/src/queue.ts": "126d49b40eb48423e9fa3ef5d8910b36ad411711a27cc6c5681c651cac331c54",
+      "packages/agent-pay/src/quote.ts": "f6c77e913d905d512792e34d4b2ca032fa1897dc92c33a5741de838808f8a4da",
+      "packages/agent-pay/src/report.ts": "cb99fe285ca7840d6d7287e365195c7077120ec2b0a3e03347330effdea72ab2",
+      "packages/agent-pay/src/service.ts": "bcbecd700765c01152170cdacb8bc6ab00b83e79984eae4c20187df016d616e4",
+      "packages/agent-pay/src/settlement.ts": "2ef7fe84423500e77a4609ab3fbe1259ab26f2f3d2e19dddeef0f96cf7aa2f53",
+      "packages/agent-pay/src/share.ts": "ebc7325bdab167be14a407dd3fa7a4170bcb1f80d01c4d55a483a8c8c228e449",
+      "packages/agent-pay/src/storage.ts": "c793cf642fda675f6ee46b5d2709718e363067b60a5f68078b1b855538a4c1ad",
+      "packages/agent-session-protocol/src/connector.ts": "2352d31654494d19b2d11f1edabf90d7d0013f05ea5a544f0574ef993fbaf51a",
+      "packages/agent-session-protocol/src/constants.ts": "7ed9a75694df572af4d8c2c0bf5dbcae60b6bfd1e2d2f3bea93692fa03b0ddd7",
+      "packages/agent-session-protocol/src/crypto.ts": "09916c83017649c34206dc75583b4ec56236e3b16aa684a1b41d82f78fba9e5f",
+      "packages/agent-session-protocol/src/encoding.ts": "04f04b782d7a82205ff9074ef42985599d03055056379a77b3b48e82e1cd9a62",
+      "packages/agent-session-protocol/src/index.ts": "796a87f169f8756b96cf6e93785eea70b12a7b1fac375e97236dd4984357947b",
+      "packages/agent-session-protocol/src/types.ts": "e819568004148c80305ac8c4a832ac90144b3edba4774dea8927ad07712ce31d",
+      "packages/agent-tools/src/agent-profile-followup.ts": "b5ea54bc1c77f78f5a0bda055807ce4eec0b2194ceefea2c4255b50870972b0e",
+      "packages/agent-tools/src/agent-profile-summary.ts": "40ab13b6fe36b2d587dd9ac1c8ec90fe822a54e8dfa8b99b4e72c74032d75bdf",
+      "packages/agent-tools/src/bridge-preview-tool.ts": "71b4105bc83839ab7bebf32367fdd519f25e03ebe27154bb3a89af8ef2e1d736",
+      "packages/agent-tools/src/bridge-status-tool.ts": "19338542421dc262aa6a561c3902c60de6abe66a554847e83ebd3b3f931da589",
+      "packages/agent-tools/src/call-contract-tool.ts": "0a629c3ddf68edcb7c5d03a26ce860f25af47b7572f821f84a2a699dd2c1069e",
+      "packages/agent-tools/src/create-toolset.ts": "58999b648bf5f7e505548a96b272b2ab1d82f631e64a9fddafa49a4a2737e741",
+      "packages/agent-tools/src/create-wallet-tool.ts": "5c318ac40ae56ae5fa294957f411a764d9005dea5d4c25caf23da02768d3fae4",
+      "packages/agent-tools/src/create-zksync-toolset.ts": "dd13ff50a795bcdaa6e66fe05976dcd8931012c6db9976cd54be519b4930377c",
+      "packages/agent-tools/src/deposit-preview-tool.ts": "04fa129976e3f5025adbcd90d408a8f2dd476e457f6c818276639e1f7d62538d",
+      "packages/agent-tools/src/deposit-status-tool.ts": "d3566204e35edaa98f6a8f880172af672ce3bc1b96d80a9aae5c9a16d78a8f99",
+      "packages/agent-tools/src/export-agent-profile-tool.ts": "2c6dc699ca5622351a6f3e092215d6d244967660080b976941412f1b69e40084",
+      "packages/agent-tools/src/get-agent-profile-tool.ts": "38bf0b684fd4ac12fa4b9832aeee519ec6d9d1873f5b0568c8afab52583da7e1",
+      "packages/agent-tools/src/get-assets-tool.ts": "6a2e7d02343e4f81e0c7519eb193b1376684f67ffb914b1def2cd187b23a46a3",
+      "packages/agent-tools/src/get-balances-tool.ts": "cf15e3d3a3785130f9c60069ebc95a0774ddcafd5478b63ac6c334c31ec7a539",
+      "packages/agent-tools/src/get-defaults-tool.ts": "3865d86a9c79b793e6a04a4e8140b48b336642c639015835b8bb53da5f786e91",
+      "packages/agent-tools/src/get-funding-info-tool.ts": "aa4af598659d32105358d8501d16ec5dc35eaaaad8f1ed62f940af4d8b534241",
+      "packages/agent-tools/src/import-agent-profile-tool.ts": "6f631131c4bda779e9445ea1f53cd1038dfbf13e0e25f6dab5ea2c9841ce23dc",
+      "packages/agent-tools/src/index.ts": "d6c1ccb1be28298623cc7266998fb72b1fd721d3a4f211710fae339c72306d66",
+      "packages/agent-tools/src/list-tokens-tool.ts": "1fc93c6c80d9857f9eccedaedff24f8868a4471d21b9fb018824ceb39feb62e1",
+      "packages/agent-tools/src/resolve-token-tool.ts": "550e7d8d832b58d0cd12bd7f4d15d11cbb5f1fc58c5d4323ac3f831694e75536",
+      "packages/agent-tools/src/run-standard-tool.ts": "8e528282010ee1947f87ecc48c15664b0fd5c14a16a046562043741a9dba8e03",
+      "packages/agent-tools/src/run-tool.ts": "2bb96277998acf64d7ba0185957a23b480c43a4eb51bbaf9f93809d7b0317fb4",
+      "packages/agent-tools/src/send-native-tool.ts": "1eff57b28d41482deacd9b8dbf5d1db4c5e7b5ae791efdb9c0b8042861158f37",
+      "packages/agent-tools/src/send-token-tool.ts": "f69fe346c9e5b2855efb79278e95b9874c2a326932efd02e68976daf379ce6bf",
+      "packages/agent-tools/src/set-agent-profile-tool.ts": "851c120d0e1bc0f13eb4b065718b67e1b3922131bfbd5f8ac7ed16bd0c6c2e22",
+      "packages/agent-tools/src/smart-account-tools.ts": "b5af46548aaa9c4ee3d19e9dd084e494b057d709226a6a8065b0a5754d5c226f",
+      "packages/agent-tools/src/smoke-broadcast.ts": "9ecc1ac5123deb207bfa3df5a3e9674ab8dc46921b7d72341a1adf8be9348f9d",
+      "packages/agent-tools/src/smoke-flagship-workflow.ts": "5aadb179264496dcf72efea837b2bb5b0d5057ed0bd908c59a9e47ecefe6df58",
+      "packages/agent-tools/src/smoke-funding-readiness.ts": "ddd04da44586e3d71f3d68ac57c0d4c49aeae1fd19380a73292f7fbbd303446e",
+      "packages/agent-tools/src/smoke-lifecycle.ts": "53fb293ddad08b8e05d95c338b1b68c1b5fbc662bc32991d2b250890599736ef",
+      "packages/agent-tools/src/smoke-operator-path.ts": "aa4da079a791199acfc7eb835ef49376653b9fcf584572b4857446579ce4cf33",
+      "packages/agent-tools/src/smoke-paymaster-success.ts": "6d3715a154e00e8ae722c371142d1b495fdf948b0db77943d1e4b1d8c86406a1",
+      "packages/agent-tools/src/smoke-policy.ts": "0af78e5e302193fec7272250283b8fd8363279604155912d403f6fb1959074ce",
+      "packages/agent-tools/src/smoke-product-path.ts": "14b65672ca5edce3b67836b933c77869a3a3478907db7a217aaab33b54d47565",
+      "packages/agent-tools/src/smoke-readonly.ts": "2d2d38a957dfc89567065d497bd22a74b279f8be7d0bf1a6d301cc488e0cfa83",
+      "packages/agent-tools/src/smoke-summary.ts": "1b672b0f5e29c5070b6889fb208a41c3e4a847ef20687d2906902e0f762cba49",
+      "packages/agent-tools/src/smoke-swap-success.ts": "e53059e3b65aa86a16cd4affede41bcc41ae64742501a9bdeb368e138c95ae10",
+      "packages/agent-tools/src/smoke-withdraw-followup.ts": "e29e06e9afd626a569a8601712b9be70035c72d3032a5d13a1518574ed25c681",
+      "packages/agent-tools/src/swap-preview-tool.ts": "721a591087880c6899b3489ba39288d3cbf81995c66e51ff762abb5715a6559d",
+      "packages/agent-tools/src/tool-helpers.ts": "3c8675956eb6b6199c7418ca8d994fdc015a14b35db2079890015fb0173d87a0",
+      "packages/agent-tools/src/top-level-next-tool.ts": "9c7df93e173cbe5a0062958c29cc3d11e685431d0f81b2c396ecc7c3caf130a2",
+      "packages/agent-tools/src/types.ts": "ad0753ae0a0933991488fba585c09f09a60a1d3f7eddb213b746bf96bdb531ec",
+      "packages/agent-tools/src/wallet-lifecycle-tools.ts": "9c9c5b7cbf4e5d5922a13eb47d7ac2ed4ddb4c5ee242ba478fbc4769247b30b2",
+      "packages/agent-tools/src/wallet-next-tool.ts": "5d97e73e1a2fb094a0e037d48d7e66df7a076fddd36efb192691a4f4bb2bfeb7",
+      "packages/agent-tools/src/wallet-status-tool.ts": "7cf22d0839f62e07391b50202597557cef1d9032d0788cd0c9304c79d903691f",
+      "packages/agent-tools/src/withdraw-finalize-preview-tool.ts": "c87912679d00884544c7e6fa37984599e81303c467f6c9875ab18704654ece90",
+      "packages/agent-tools/src/withdraw-preview-tool.ts": "2c586df0d5ed6e3b1f63f6d8289162ccbe20a60cca9e95a93e7b893aff667004",
+      "packages/agent-tools/src/withdraw-status-tool.ts": "3f5e245f29554ad0a31d81076df2f7c3fbe2560fe3b96ac0fc3ddeaf36e78a75",
+      "packages/agent-tools/src/workflow-checkpoint-tools.ts": "7c910832fd2ff79f15fa8587fa1ed4b3148051e5c7cc25b6070f37c8cd096773",
+      "packages/agent-tools/src/workflow-followups.ts": "2fa6f5c71251daeb1950fe64d55bca7d719b8dd0f611ec0a63d9e6fda2934b7f",
+      "packages/agent-tools/src/workflow-fund-tool.ts": "d02d0502ac3e5d86e7ee8bacff2879e37dc852f257ba3c8480cbd3b68f248263",
+      "packages/agent-tools/src/workflow-intent-tools.ts": "b6e1148874cadf77dbd3984c6611bcb4fb9906750edf16752b6222f286a23edb",
+      "packages/agent-tools/src/workflow-next-tool.ts": "780a5d2958fb0dce2fad71a2f8ae2a8dc64969af2f44d40626eba5bdfa03db6a",
+      "packages/agent-tools/src/workflow-orchestrator-tool.ts": "9e2714ee6e0c69d55698c47ee78dcb8a53d15a261eed111f67d2de997723a352",
+      "packages/agent-tools/src/workflow-plan-tool.ts": "87cc4113aa71e1c204e3f49217329bf0596cd715ac9e7eadd169f2ec0eadc066",
+      "packages/agent-tools/src/workflow-reconcile-tool.ts": "4f0c5a0496fd4bc0706addb66966dc361463a38ba05ba7979710f96e8f7483a9",
+      "packages/agent-tools/src/workflow-recovery-plan-tool.ts": "a68069d713aaf0fb1cd6587b3c1188d05df8a60db8480ade6fc9f2f8c7ad520e",
+      "packages/agent-tools/src/workflow-run-tool.ts": "48b2823b51095402216b9ebcd0b7b837a2b8dcd613195ae5d52ab797a0632acf",
+      "packages/agent-tools/src/workflow-status-tool.ts": "bf211d91aeb2990c94d43c794337cc63cefe9cbcb777b2d3e2e712cd516734c9",
+      "packages/agent-tools/src/write-contract-tool.ts": "520b617e8b5d23fe7bc8b79b79aca250bad71928405c4550e55afd3bb59bca01",
+      "packages/paymaster-test-assets/src/artifacts.ts": "33429337ae1734e502823cc3b47fd39e01b5de8c365ddbb9480ed6aa75b52f45",
+      "packages/paymaster-test-assets/src/compile.ts": "7d1b6132592395ec6067a8a6aa15452f7a473f23f96116bbadea60993560c935",
+      "packages/paymaster-test-assets/src/compiler.ts": "e2fdf20e690d339e036da89871831a9dd90148a14594bcc7243f45e0c4cc0a6c",
+      "packages/paymaster-test-assets/src/config.ts": "2b2e17a6d23553240730f91c7d36dae9bbf0c6dec07766cc7cd51cf185f78141",
+      "packages/paymaster-test-assets/src/deploy.ts": "1ae25adaccc2f11b8040975c4d33d508ed5237e3570df15dc101ecbaf6cba26e",
+      "packages/paymaster-test-assets/src/deployEraVmToken.ts": "d1f0155a51f13d168743614ba2339add56276e5d4ad9727e1d949ef240427ac6",
+      "packages/paymaster-test-assets/src/deployManagedPaymaster.ts": "10d7b069e3fe96247280300736f5014c22d656ee012bad9e22b00e63858f8b23",
+      "packages/paymaster-test-assets/src/deploySyncSwapClassicPool.ts": "7b75b0d5e547d717970fdaba37019823eabeae63ba719dbe34b403626867a1a2",
+      "packages/paymaster-test-assets/src/index.ts": "f987fb01d433b742d09c511058a2930e05b03d10416547bbdb7ce4e1970ef631",
+      "packages/paymaster-test-assets/src/solc.d.ts": "474141033d165a78439fb6d1af375f0ccf86f265abc19af8e929dfe55d6aecaf",
+      "packages/plugin-identity/src/index.ts": "fee24b8f25abd016903944f648be010b2ebd86b678b735e756823a9bce2fe958",
+      "packages/provider-zksync-defi/src/index.ts": "23858a503375f7232355aca46b1476961b27c85765bd0b8e3eff2bd9384ba83d",
+      "packages/provider-zksync-wallet/src/index.ts": "991626b6bcbb5c424bb3339a0ca9b3cfbf4f61b3861432e31e30364b055c4397",
+      "packages/provider-zksync-wallet/src/paymaster-errors.ts": "ac039cde2f67138d7d5b903a6d4752a30f3cde00e314d8d74d7fb55d7e568e9e",
+      "packages/provider-zksync-wallet/src/provider.ts": "57711a7e4bb60dd90d4b70cb7ccd6748cb4f597d63c4ee91476bb949fff67e94",
+      "packages/provider-zksync-wallet/src/transaction-observation.ts": "5a3a9627c25114e5374bc3056133b7dd587d71588ebc84db9faccc30f7216809",
+      "packages/provider-zksync-wallet/src/transaction-receipt.ts": "73aaec51ef1efed009be02fc55cf18fb7cdac6800108d3e31adbaef783174fbb",
+      "packages/zk-agent-cli/src/cli-entry.ts": "067e57ac5b7e1ab14da29534c7c292bf46b12ee8dad7f8f3f408f8eab34c375e",
+      "packages/zk-agent-cli/src/cli.ts": "ce19716a1cafa638aa50f7029f71b43820fb10eb318a07bb7f8961bc40978200",
+      "packages/zk-agent-cli/src/commands/agent.ts": "b6891ae3b00e6529d3e16f98f717d99e398672070995bcb6d619280f460f4e7e",
+      "packages/zk-agent-cli/src/commands/defaults.ts": "42581ab23ed30e928de6c37e8d70cdb9804212cb566e8b05846a45388e0a1224",
+      "packages/zk-agent-cli/src/commands/doctor.ts": "057c691248fe3770f7337600f6a958adafef8d5417e3f52b1ed93d3cea0a5bb4",
+      "packages/zk-agent-cli/src/commands/mcp.ts": "8e588078312c147caba8501f276b78a773f8fa5799c19f4b754f52910ff2953d",
+      "packages/zk-agent-cli/src/commands/next.ts": "190cb0acec7055fe8eeb44d1f43f57bac622a0873a2d454baf1353ad753c4a49",
+      "packages/zk-agent-cli/src/commands/operations.ts": "b20baebbf0a4af8b08a31f8a5a6b86314ce4ae29b48ec59b665c174b81539163",
+      "packages/zk-agent-cli/src/commands/payment.ts": "adeb9f3a38af5c3e9d901901ac3ac496546fc2f0ae0d858fb936109dd8bfc8ab",
+      "packages/zk-agent-cli/src/commands/relay.ts": "e8f5ac5d48659678c3530d6d1ad13d15f70a801b6a55e0efbdc3b375de166d7f",
+      "packages/zk-agent-cli/src/commands/resolve-token.ts": "a7f11ce008aba6ef5037e5d6528d4f9fb3d8e9b0bdeb1636a70f2b6003b47abe",
+      "packages/zk-agent-cli/src/commands/setup.ts": "7431a008d0c14af0d820f6e81666c00426df611c7089761c4dc943df70710be9",
+      "packages/zk-agent-cli/src/commands/suite.ts": "5a88b4135a514c7410101f5feec9fa5e7adea799f9be197b12c4ec97195c07e6",
+      "packages/zk-agent-cli/src/commands/tokens.ts": "d6a09a6ddcdbfcda48218944a697b86c2c1a9cf6c65dede3f30dd2808d54db11",
+      "packages/zk-agent-cli/src/commands/wallet.ts": "711a0663ec706dba409d999a882098f475013e979a88819bd8b0776088122b69",
+      "packages/zk-agent-cli/src/commands/workflow.ts": "b41ebefdb1abde2b6d54e3f4aa9eedb76ce1b44a31662b88c62a329bdfb8414b",
+      "packages/zk-agent-cli/src/index.ts": "067e57ac5b7e1ab14da29534c7c292bf46b12ee8dad7f8f3f408f8eab34c375e",
+      "packages/zk-agent-cli/src/lib/agent-followup.ts": "eefb76e52bcd2466a7c1239601e1d2e4f849c966bb37e44f76648415dceaad85",
+      "packages/zk-agent-cli/src/lib/agent-profile.ts": "6b6245c879c173bb5c45ea7632b515bd109db46e013e44e1eff1caf9168dec88",
+      "packages/zk-agent-cli/src/lib/discovery-summary.ts": "4cb744d1cd77a566cfd6158432ee96b788fbf68318d8a49b1c81638c23bd7093",
+      "packages/zk-agent-cli/src/lib/fund.ts": "293eb01d65f758044b76548b2da1e8fd78232b76fd2975ff4a17d47ff62f8805",
+      "packages/zk-agent-cli/src/lib/http.ts": "053225d70be8bb168a1279276ef5035edac1a230e81fc5fa71d275ce33d0e332",
+      "packages/zk-agent-cli/src/lib/io.ts": "c2967e65a04c312daad31927921e6c919852eef0de022d015158c327774e1984",
+      "packages/zk-agent-cli/src/lib/local-token-metadata.ts": "1d459fb985c106d397a44097bb1e3196a0fd32c646326ced97e103f5f1ac0a1c",
+      "packages/zk-agent-cli/src/lib/onboarding-paths.ts": "7e465ec310659b73a293564265053edd590b93dab94a2309f0e7713c4fe7e698",
+      "packages/zk-agent-cli/src/lib/onboarding-summary.ts": "4c8e9ce900acedc770188a321c37baaca5ec0de7396df32e8422e505112e3a8e",
+      "packages/zk-agent-cli/src/lib/operator-suite.ts": "77381b4e902742a3aa11b8cc48c0a43cdc3025bc108b31057905e66c5fa57176",
+      "packages/zk-agent-cli/src/lib/preview-next-command.ts": "30f7f8d2ad536c860615f88f4a138142e6d741c30f7197febd6d7d88580c0d71",
+      "packages/zk-agent-cli/src/lib/product-entry-summary.ts": "5ff5699e054a06be73d46e1338377e3dac882972ca27e329a37026f23b133580",
+      "packages/zk-agent-cli/src/lib/recommended-commands.ts": "58a18635b072d7c1dbb421b28698ce01bd666d31efbe47001adc106dd4698a39",
+      "packages/zk-agent-cli/src/lib/relay.ts": "e2a58a168055dea4f78118c017e200f8113b5ee89028e4d1c384926ae3336d36",
+      "packages/zk-agent-cli/src/lib/static-server.ts": "beaa038754f7932a5451390ab706469f9b604eec7e3737642bf45daf478ed420",
+      "packages/zk-agent-cli/src/lib/suite-handoff.ts": "d02078c4c10fbfce38e837c9fb3055ed6c48c423c4e30bbc21433ca4736e99a7",
+      "packages/zk-agent-cli/src/lib/swap-defaults.ts": "92874b09d161c3374d8564fb3941b7a3776f31c93279f64a3d2eb48213713380",
+      "packages/zk-agent-cli/src/lib/token-input.ts": "39e0a0dfa708894753f151dc2bbf035e06278c33ee675c85e4edd16863c319c5",
+      "packages/zk-agent-cli/src/lib/validated-defaults.ts": "07c3c1c3e15cc3dcb246f52128b7baa621de0d13ac78912ffdac4d30bf730153",
+      "packages/zk-agent-cli/src/lib/wallet-next.ts": "4b5ec6ec74b3676a0acc71cf254c2aa235756de8646fc960169f120bb9edd4c9",
+      "packages/zk-agent-cli/src/lib/workflow-run.ts": "a940f67463c30d69097dba372c4cd79e438cc5d4804baa60419e37a86d8d8395",
+      "packages/zk-agent-cli/src/lib/workflow.ts": "af3f269d57a6d1ad6c04c45d422b9169016d9c1bbba017452a40e0b42c7a344c",
+      "packages/zk-agent-cli/src/mcp-server.ts": "aeebd516234eb1d4c4fdef7e32fc8fc601be77ae8607a36c556ae76f1cd3c9e3",
+      "packages/zk-agent-cli/src/mcp.ts": "1c5a76eb65b11c3d912428def341b10866833aec938d73ab329d915a67f924bf",
+      "packages/zk-agent-cli/src/sdk.ts": "eb2a06fc65c2e37e7caa504a7f70b17d116b1317ce12d16975e207b98655d921",
+      "packages/zk-agent-cli/src/smoke-discovery.ts": "e8f98f9adf1346ff4bfe7f4d36fa6633a4195954358699a3b7b749a235d6c674",
+      "packages/zk-agent-cli/src/smoke-hosted-operated-baseline.ts": "3fdb5aaf782f915310837d979db6a015d69fa48e77704154ea0e7207279066b3",
+      "packages/zk-agent-cli/src/smoke-hosted-recovery.ts": "df5144bc2342505d9ae68416a34919639289e7dff452a1b20519b12c6e41e655",
+      "packages/zk-agent-cli/src/smoke-hosted-relay.ts": "f6abafbf79a4dc303cfebc9fe8fc9a331aa3bb8cfd6887d7ba2ca9856b633790",
+      "packages/zk-agent-cli/src/smoke-payment-hosted-preview.ts": "73edb290bac147feca3c3ade53f552437529ea609dc62dff1f2e3b75d814dcb4",
+      "packages/zk-agent-cli/src/smoke-remote-approval.ts": "c3541f6f556fec14ae0f31adfbd9040079070f92c84ba7cc3809884a0181b8cf",
+      "packages/zk-connector-ui/src/App.tsx": "bef6deb3611a381370eb94375a43224a83e5cc2c5b85430c85560c8b1e6dbee9",
+      "packages/zk-connector-ui/src/index.css": "d1f8868bde018c23b37c703e3b49d1cbc9a130eb4155e1388c2a89b68ad0358a",
+      "packages/zk-connector-ui/src/main.tsx": "33abb555bcb0b051ba99ee6919b88802c7971a9a46e303eb97178cf47dfd2022"
+    },
+    "logDigests": {
+      "host-tests.log": "36c277295a205e55bf5a4f2abf2382ae1e5cc592c1de9ba1e7d5f91e5fbbabc1",
+      "regression-tests.log": "7cb97149b65a9d8003a1c78c12bd87690a5bb6c90b1b2bb1f85c2a4c9ef39416",
+      "dry-run.log": "4e828a7fe921d87a8b41e84e837b2fec44aee4edcd8754ecd3e161c5ba56d33b"
+    },
+    "realRpcCallsBeforeExecution": 0
+  },
+  "signingCalls": 1,
+  "authorizationCalls": 1,
+  "rpcRequests": [
+    {
+      "ordinal": 1,
+      "phase": "prepare",
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T04:46:50.335Z",
+      "completedAt": "2026-12-26T04:46:51.321Z"
+    },
+    {
+      "ordinal": 2,
+      "phase": "prepare",
+      "method": "eth_getCode",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-26T04:46:51.327Z",
+      "completedAt": "2026-12-26T04:46:52.275Z"
+    },
+    {
+      "ordinal": 3,
+      "phase": "prepare",
+      "method": "eth_getTransactionCount",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-26T04:46:52.280Z",
+      "completedAt": "2026-12-26T04:46:52.568Z"
+    },
+    {
+      "ordinal": 4,
+      "phase": "prepare",
+      "method": "eth_getBalance",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-26T04:46:52.572Z",
+      "completedAt": "2026-12-26T04:46:52.861Z"
+    },
+    {
+      "ordinal": 5,
+      "phase": "prepare",
+      "method": "eth_getCode",
+      "params": [
+        "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+        "pending"
+      ],
+      "startedAt": "2026-12-26T04:46:52.865Z",
+      "completedAt": "2026-12-26T04:46:53.155Z"
+    },
+    {
+      "ordinal": 6,
+      "phase": "prepare",
+      "method": "eth_getBalance",
+      "params": [
+        "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+        "latest"
+      ],
+      "startedAt": "2026-12-26T04:46:53.159Z",
+      "completedAt": "2026-12-26T04:46:53.423Z"
+    },
+    {
+      "ordinal": 7,
+      "phase": "prepare",
+      "method": "eth_gasPrice",
+      "params": [],
+      "startedAt": "2026-12-26T04:46:53.431Z",
+      "completedAt": "2026-12-26T04:46:53.716Z"
+    },
+    {
+      "ordinal": 8,
+      "phase": "prepare",
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "latest",
+        false
+      ],
+      "startedAt": "2026-12-26T04:46:53.721Z",
+      "completedAt": "2026-12-26T04:46:53.993Z"
+    },
+    {
+      "ordinal": 9,
+      "phase": "prepare",
+      "method": "eth_estimateGas",
+      "params": [
+        {
+          "from": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+          "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+          "value": "0xe8d4a51000",
+          "data": "0x",
+          "type": "0x2",
+          "nonce": "0x1",
+          "maxFeePerGas": "0x13175d3c",
+          "maxPriorityFeePerGas": "0x32e8f8a"
+        },
+        "pending"
+      ],
+      "startedAt": "2026-12-26T04:46:53.998Z",
+      "completedAt": "2026-12-26T04:46:54.286Z"
+    },
+    {
+      "ordinal": 10,
+      "phase": "check",
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T04:46:54.335Z",
+      "completedAt": "2026-12-26T04:46:54.601Z"
+    },
+    {
+      "ordinal": 11,
+      "phase": "check",
+      "method": "eth_getCode",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-26T04:46:54.605Z",
+      "completedAt": "2026-12-26T04:46:54.865Z"
+    },
+    {
+      "ordinal": 12,
+      "phase": "check",
+      "method": "eth_getTransactionCount",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-26T04:46:54.870Z",
+      "completedAt": "2026-12-26T04:46:55.132Z"
+    },
+    {
+      "ordinal": 13,
+      "phase": "check",
+      "method": "eth_getBalance",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-26T04:46:55.137Z",
+      "completedAt": "2026-12-26T04:46:55.422Z"
+    },
+    {
+      "ordinal": 14,
+      "phase": "check",
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T04:46:55.427Z",
+      "completedAt": "2026-12-26T04:46:55.716Z"
+    },
+    {
+      "ordinal": 15,
+      "phase": "submit",
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T04:46:55.876Z",
+      "completedAt": "2026-12-26T04:46:56.137Z"
+    },
+    {
+      "ordinal": 16,
+      "phase": "submit",
+      "method": "eth_getCode",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-26T04:46:56.142Z",
+      "completedAt": "2026-12-26T04:46:56.405Z"
+    },
+    {
+      "ordinal": 17,
+      "phase": "submit",
+      "method": "eth_getTransactionCount",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-26T04:46:56.408Z",
+      "completedAt": "2026-12-26T04:46:56.693Z"
+    },
+    {
+      "ordinal": 18,
+      "phase": "submit",
+      "method": "eth_getBalance",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-26T04:46:56.698Z",
+      "completedAt": "2026-12-26T04:46:56.986Z"
+    },
+    {
+      "ordinal": 19,
+      "phase": "submit",
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T04:46:57.089Z",
+      "completedAt": "2026-12-26T04:46:57.349Z"
+    },
+    {
+      "ordinal": 20,
+      "phase": "submit",
+      "method": "eth_sendRawTransaction",
+      "params": [
+        "[signed-bytes-not-retained]"
+      ],
+      "startedAt": "2026-12-26T04:46:57.367Z",
+      "completedAt": "2026-12-26T04:46:57.632Z"
+    },
+    {
+      "ordinal": 21,
+      "phase": "recovery",
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T04:47:00.669Z",
+      "completedAt": "2026-12-26T04:47:00.930Z"
+    },
+    {
+      "ordinal": 22,
+      "phase": "recovery",
+      "method": "eth_getTransactionReceipt",
+      "params": [
+        "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb"
+      ],
+      "startedAt": "2026-12-26T04:47:00.935Z",
+      "completedAt": "2026-12-26T04:47:01.199Z"
+    },
+    {
+      "ordinal": 23,
+      "phase": "recovery",
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "0xc979d",
+        false
+      ],
+      "startedAt": "2026-12-26T04:47:01.205Z",
+      "completedAt": "2026-12-26T04:47:01.470Z"
+    },
+    {
+      "ordinal": 24,
+      "phase": "recovery",
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T04:47:01.474Z",
+      "completedAt": "2026-12-26T04:47:01.763Z"
+    },
+    {
+      "ordinal": 25,
+      "phase": "recovery",
+      "method": "eth_getTransactionByHash",
+      "params": [
+        "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb"
+      ],
+      "startedAt": "2026-12-26T04:47:01.769Z",
+      "completedAt": "2026-12-26T04:47:02.054Z"
+    },
+    {
+      "ordinal": 26,
+      "phase": "recovery",
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T04:47:02.059Z",
+      "completedAt": "2026-12-26T04:47:02.347Z"
+    },
+    {
+      "ordinal": 27,
+      "phase": "recovery",
+      "method": "eth_getTransactionReceipt",
+      "params": [
+        "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb"
+      ],
+      "startedAt": "2026-12-26T04:47:02.351Z",
+      "completedAt": "2026-12-26T04:47:02.645Z"
+    },
+    {
+      "ordinal": 28,
+      "phase": "recovery",
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "0xc979d",
+        false
+      ],
+      "startedAt": "2026-12-26T04:47:02.650Z",
+      "completedAt": "2026-12-26T04:47:02.914Z"
+    },
+    {
+      "ordinal": 29,
+      "phase": "post",
+      "method": "eth_getBalance",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "latest"
+      ],
+      "startedAt": "2026-12-26T04:47:02.925Z",
+      "completedAt": "2026-12-26T04:47:03.210Z"
+    },
+    {
+      "ordinal": 30,
+      "phase": "post",
+      "method": "eth_getBalance",
+      "params": [
+        "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+        "latest"
+      ],
+      "startedAt": "2026-12-26T04:47:03.215Z",
+      "completedAt": "2026-12-26T04:47:03.480Z"
+    },
+    {
+      "ordinal": 31,
+      "phase": "post",
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T04:47:03.484Z",
+      "completedAt": "2026-12-26T04:47:03.769Z"
+    }
+  ],
+  "authorizationVerified": false,
+  "assetIdentityVerified": false,
+  "paymentVerified": false,
+  "finality": "not-assessed",
+  "resubmissionAllowed": false,
+  "rawSignedBytesRetained": false,
+  "journal": {
+    "storage": "~/.zk-agent/validation/os-native-recipient-20261226-e212",
+    "keepOriginalStorageRoot": true,
+    "oneRunClaimRetained": true
+  },
+  "recipientOwnership": "user-supplied-not-independently-authenticated",
+  "rpcBudget": {
+    "totalRequests": 31,
+    "readRequests": 30,
+    "broadcastAttempts": 1,
+    "phase": "post",
+    "stopped": false,
+    "readLimit": 32
+  },
+  "preflight": {
+    "chainId": 8022833,
+    "senderCode": "0x",
+    "recipientCode": "0x",
+    "nonce": 1,
+    "senderPendingBalanceWei": "48046104459675200",
+    "recipientLatestBalanceWei": "0",
+    "gasPriceWei": "160149150",
+    "baseFeePerGasWei": "106766100",
+    "latestBlockNumber": "825244",
+    "latestBlockHash": "0xc7e825e1c422a3eab3c89847340a624dffe22c1f39b0603cda3d8a8b04c4230c",
+    "maxFeePerGas": "320298300",
+    "maxPriorityFeePerGas": "53383050",
+    "gasLimit": "25398",
+    "estimatedGas": "21165",
+    "worstCaseFeeWei": "8134936223400"
+  },
+  "preview": {
+    "paymentPolicy": {
+      "id": "os-native-recipient-e212",
+      "digest": "d0fed1d31a491ef16002c0c9d09581e5de519ab9202d723d19f344682c2d3210",
+      "confirmation": "testnet-inclusion-only"
+    },
+    "scope": "os-evm-payment-workflow",
+    "mode": "preview",
+    "request": {
+      "requestId": "os-native-recipient-20261226-e212",
+      "walletName": "explicit-test-eoa",
+      "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "chainId": 8022833,
+      "goal": {
+        "intent": "send-native",
+        "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+        "amount": "0.000001"
+      }
+    },
+    "unsignedTransactionHash": "0x8585f4210681de111f41f760102bbe4c50fd04fe43e994ede05f77b831024153",
+    "transaction": {
+      "type": 2,
+      "chainId": 8022833,
+      "nonce": 1,
+      "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+      "data": "0x",
+      "value": "1000000000000",
+      "gasLimit": "25398",
+      "maxFeePerGas": "320298300",
+      "maxPriorityFeePerGas": "53383050"
+    },
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false,
+    "schemaVersion": 3,
+    "state": "reserved"
+  },
+  "readonlyCheck": {
+    "paymentPolicy": {
+      "id": "os-native-recipient-e212",
+      "digest": "d0fed1d31a491ef16002c0c9d09581e5de519ab9202d723d19f344682c2d3210",
+      "confirmation": "testnet-inclusion-only"
+    },
+    "scope": "os-evm-payment-workflow",
+    "mode": "check",
+    "request": {
+      "requestId": "os-native-recipient-20261226-e212",
+      "walletName": "explicit-test-eoa",
+      "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "chainId": 8022833,
+      "goal": {
+        "intent": "send-native",
+        "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+        "amount": "0.000001"
+      }
+    },
+    "unsignedTransactionHash": "0x8585f4210681de111f41f760102bbe4c50fd04fe43e994ede05f77b831024153",
+    "transaction": {
+      "type": 2,
+      "chainId": 8022833,
+      "nonce": 1,
+      "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+      "data": "0x",
+      "value": "1000000000000",
+      "gasLimit": "25398",
+      "maxFeePerGas": "320298300",
+      "maxPriorityFeePerGas": "53383050"
+    },
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false,
+    "readOnly": true,
+    "readiness": "pending-checks-passed",
+    "pendingNonce": 1,
+    "pendingNativeBalanceWei": "48046104459675200",
+    "requiredNativeBalanceWei": "9134936223400",
+    "runtimeCodePin": "not-configured",
+    "signerChecked": false,
+    "tokenBalance": "not-assessed",
+    "executionSimulation": "not-performed",
+    "consistency": "non-atomic-pending-reads"
+  },
+  "checkLeftJournalUnchanged": true,
+  "signer": {
+    "source": "existing-exact-test-key-field",
+    "field": "ZKSYNC_SEPOLIA_WALLET_PRIVATE_KEY",
+    "address": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "addressMatched": true,
+    "providerAttached": false
+  },
+  "exactPreviewAuthorized": true,
+  "durableHashAtBroadcast": "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb",
+  "submission": {
+    "txHash": "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb",
+    "chainId": 8022833,
+    "from": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+    "data": "0x",
+    "value": "1000000000000",
+    "scope": "os-evm-payment-workflow",
+    "mode": "broadcast",
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false,
+    "paymentPolicy": {
+      "id": "os-native-recipient-e212",
+      "digest": "d0fed1d31a491ef16002c0c9d09581e5de519ab9202d723d19f344682c2d3210",
+      "confirmation": "testnet-inclusion-only"
+    }
+  },
+  "execution": {
+    "schemaVersion": 3,
+    "provenance": "new-request",
+    "state": "submitted",
+    "request": {
+      "requestId": "os-native-recipient-20261226-e212",
+      "walletName": "explicit-test-eoa",
+      "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "chainId": 8022833,
+      "goal": {
+        "intent": "send-native",
+        "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+        "amount": "0.000001"
+      }
+    },
+    "action": {
+      "requestId": "os-native-recipient-20261226-e212",
+      "phase": "goal",
+      "walletName": "explicit-test-eoa",
+      "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "chainId": 8022833,
+      "approvalReference": "approval-v1:4719b110958920bf4fde6f6057a081fd1d3948bc59ad8e5caadc0d13f1ca5211",
+      "goal": {
+        "intent": "send-native",
+        "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+        "amount": "0.000001"
+      },
+      "execution": {
+        "accountKind": "eoa",
+        "profile": null,
+        "executionAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "encoding": "evm-eip1559-direct-v1"
+      }
+    },
+    "txHash": "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb",
+    "locked": false
+  },
+  "localRecovery": {
+    "requestId": "os-native-recipient-20261226-e212",
+    "observedAt": "2026-12-26T04:46:57.654Z",
+    "status": "receipt-check-available",
+    "execution": {
+      "schemaVersion": 3,
+      "provenance": "new-request",
+      "state": "submitted",
+      "request": {
+        "requestId": "os-native-recipient-20261226-e212",
+        "walletName": "explicit-test-eoa",
+        "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "chainId": 8022833,
+        "goal": {
+          "intent": "send-native",
+          "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+          "amount": "0.000001"
+        }
+      },
+      "action": {
+        "requestId": "os-native-recipient-20261226-e212",
+        "phase": "goal",
+        "walletName": "explicit-test-eoa",
+        "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "chainId": 8022833,
+        "approvalReference": "approval-v1:4719b110958920bf4fde6f6057a081fd1d3948bc59ad8e5caadc0d13f1ca5211",
+        "goal": {
+          "intent": "send-native",
+          "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+          "amount": "0.000001"
+        },
+        "execution": {
+          "accountKind": "eoa",
+          "profile": null,
+          "executionAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+          "encoding": "evm-eip1559-direct-v1"
+        }
+      },
+      "txHash": "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb",
+      "locked": false
+    },
+    "nextActions": [
+      {
+        "kind": "tool",
+        "toolName": "workflowRecoveryPlanTool",
+        "arguments": {
+          "requestId": "os-native-recipient-20261226-e212",
+          "queryReceipt": true
+        },
+        "effect": "rpc-read",
+        "readOnly": true,
+        "requiresApproval": true,
+        "automaticRetry": false
+      }
+    ],
+    "resubmissionAllowed": false,
+    "finality": "not-assessed",
+    "paymentVerified": false,
+    "guidance": "This recovery plan is not authorization to broadcast, not payment settlement and not finality. Obtain approval before RPC reads. Review the original request before any separately authorized first submission. Missing, reverted or inconsistent receipts never authorize resubmission. Preserve the original journal and locks; do not clear locks, create a replacement request or automatically poll/retry an uncertain payment.",
+    "paymentPolicy": {
+      "id": "os-native-recipient-e212",
+      "digest": "d0fed1d31a491ef16002c0c9d09581e5de519ab9202d723d19f344682c2d3210",
+      "confirmation": "testnet-inclusion-only",
+      "configuration": "current-host-policy",
+      "requestMatch": "matched-request-pins",
+      "confirmationStatus": "not-observed",
+      "runtimeCodePin": "not-observed-by-recovery",
+      "feeExposure": "not-observed-by-recovery",
+      "approvalBindingVerified": false,
+      "authorizationVerified": false,
+      "assetIdentityVerified": false,
+      "paymentVerified": false,
+      "finality": "not-assessed",
+      "resubmissionAllowed": false
+    }
+  },
+  "receiptCosts": {
+    "gasUsed": "21000",
+    "effectiveGasPriceWei": "160149150",
+    "actualFeeWei": "3363132150000"
+  },
+  "recovery": {
+    "requestId": "os-native-recipient-20261226-e212",
+    "observedAt": "2026-12-26T04:47:02.919Z",
+    "status": "included-success",
+    "execution": {
+      "schemaVersion": 3,
+      "provenance": "new-request",
+      "state": "submitted",
+      "request": {
+        "requestId": "os-native-recipient-20261226-e212",
+        "walletName": "explicit-test-eoa",
+        "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "chainId": 8022833,
+        "goal": {
+          "intent": "send-native",
+          "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+          "amount": "0.000001"
+        }
+      },
+      "action": {
+        "requestId": "os-native-recipient-20261226-e212",
+        "phase": "goal",
+        "walletName": "explicit-test-eoa",
+        "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "chainId": 8022833,
+        "approvalReference": "approval-v1:4719b110958920bf4fde6f6057a081fd1d3948bc59ad8e5caadc0d13f1ca5211",
+        "goal": {
+          "intent": "send-native",
+          "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+          "amount": "0.000001"
+        },
+        "execution": {
+          "accountKind": "eoa",
+          "profile": null,
+          "executionAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+          "encoding": "evm-eip1559-direct-v1"
+        }
+      },
+      "txHash": "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb",
+      "locked": false
+    },
+    "receiptOutcome": "included-success",
+    "observation": {
+      "chainId": 8022833,
+      "txHash": "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb",
+      "receipt": {
+        "txHash": "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb",
+        "blockNumber": "825245",
+        "blockHash": "0xafbdd55cb650c532acf7074b2d7090472cd206d09e75fafa2f07509de373dacb",
+        "status": "success",
+        "canonical": true
+      }
+    },
+    "transactionObservation": {
+      "chainId": 8022833,
+      "txHash": "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb",
+      "transaction": {
+        "txHash": "0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb",
+        "from": "0x523226698d86a8696d90c1fbfd3dfffeba5ccd28",
+        "to": "0xe2f4a51246efa6e9ede0e8ac55ae036f34b0ddbf",
+        "value": "1000000000000",
+        "input": "0x",
+        "type": "2",
+        "blockNumber": "825245",
+        "blockHash": "0xafbdd55cb650c532acf7074b2d7090472cd206d09e75fafa2f07509de373dacb"
+      }
+    },
+    "nextActions": [
+      {
+        "kind": "manual",
+        "reason": "settlement-evidence-required",
+        "requiresApproval": true,
+        "automaticRetry": false
+      }
+    ],
+    "resubmissionAllowed": false,
+    "finality": "not-assessed",
+    "paymentVerified": false,
+    "guidance": "This recovery plan is not authorization to broadcast, not payment settlement and not finality. Obtain approval before RPC reads. Review the original request before any separately authorized first submission. Missing, reverted or inconsistent receipts never authorize resubmission. Preserve the original journal and locks; do not clear locks, create a replacement request or automatically poll/retry an uncertain payment.",
+    "paymentEvidence": {
+      "collection": "collected",
+      "source": "single-rpc-readonly",
+      "consistency": "matched-bookends",
+      "logCount": 0,
+      "inclusion": "included-success",
+      "action": "matched-envelope",
+      "asset": "native-call-observed",
+      "confirmation": {
+        "status": "not-assessed",
+        "reason": "network-policy-not-selected"
+      },
+      "amountBaseUnits": "1000000000000",
+      "writable": false,
+      "authorizationVerified": false,
+      "assetIdentityVerified": false,
+      "paymentVerified": false,
+      "finality": "not-assessed",
+      "resubmissionAllowed": false
+    },
+    "paymentPolicy": {
+      "id": "os-native-recipient-e212",
+      "digest": "d0fed1d31a491ef16002c0c9d09581e5de519ab9202d723d19f344682c2d3210",
+      "confirmation": "testnet-inclusion-only",
+      "configuration": "current-host-policy",
+      "requestMatch": "matched-request-pins",
+      "confirmationStatus": "observed-canonical-inclusion",
+      "runtimeCodePin": "not-observed-by-recovery",
+      "feeExposure": "not-observed-by-recovery",
+      "approvalBindingVerified": false,
+      "authorizationVerified": false,
+      "assetIdentityVerified": false,
+      "paymentVerified": false,
+      "finality": "not-assessed",
+      "resubmissionAllowed": false
+    }
+  },
+  "balanceObservation": {
+    "senderAfterWei": "48041741327525200",
+    "recipientBeforeWei": "0",
+    "recipientAfterWei": "1000000000000",
+    "recipientDeltaWei": "1000000000000",
+    "expectedValueWei": "1000000000000",
+    "recipientDeltaMatchesValue": true,
+    "consistency": "separate-non-atomic-reads-not-proof-of-exclusive-causality"
+  },
+  "replayRefusedWithoutSignerOrRpc": true,
+  "completedAt": "2026-12-26T04:47:03.781Z"
+}

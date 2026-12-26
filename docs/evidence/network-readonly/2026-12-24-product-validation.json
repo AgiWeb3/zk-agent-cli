@@ -1,0 +1,142 @@
+{
+  "format": "zk-agent-testnet-baseline-validation",
+  "version": 1,
+  "date": "2026-12-24",
+  "repository": {
+    "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+    "branch": "feat/workflow-execution-v2",
+    "uncommittedChanges": true,
+    "packageVersion": "1.1.0"
+  },
+  "productPriorities": [
+    "ZKsync-native counterpart to Polygon Agent CLI measured by complete agent tasks",
+    "ZKsync Agent Payment as the commercialization core, requiring verified onchain settlement"
+  ],
+  "liveReadOnly": {
+    "artifact": "docs/evidence/network-readonly/2026-12-24-product-baseline.json",
+    "startedAt": "2026-12-24T05:27:10.274Z",
+    "finishedAt": "2026-12-24T05:27:21.672Z",
+    "collectionOk": true,
+    "requestsSent": 34,
+    "chainIds": [
+      "11155111",
+      "312"
+    ],
+    "productRegistryChainId": 300,
+    "transactionsSigned": 0,
+    "transactionsBroadcast": 0,
+    "walletDecrypted": false,
+    "scope": "Configured public wallet only; no encrypted-wallet inventory or historical-transaction audit."
+  },
+  "checks": [
+    {
+      "command": "pnpm test:testnet-baseline",
+      "status": "passed",
+      "tests": 28,
+      "kind": "offline-script-and-isolated-child-process"
+    },
+    {
+      "command": "pnpm --filter @zk-agent/agent-pay test",
+      "status": "passed",
+      "tests": 26,
+      "kind": "offline-full-package-suite"
+    },
+    {
+      "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test packages/agent-core/tests/workflow-settlement-contract.test.ts packages/agent-core/tests/workflow-recovery-plan.test.ts packages/agent-core/tests/workflow-execution-binding.test.ts packages/agent-core/tests/transaction-observation.test.ts",
+      "status": "passed",
+      "tests": 205,
+      "kind": "offline-focused-core"
+    },
+    {
+      "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test packages/zk-agent-cli/tests/payment-cli.test.mjs packages/zk-agent-cli/tests/mcp-stdio.test.mjs packages/zk-agent-cli/tests/rpc-chain-cli.test.mjs packages/zk-agent-cli/tests/rpc-chain-tools.test.ts",
+      "status": "passed",
+      "tests": 32,
+      "kind": "offline-payment-CLI-packed-MCP-and-chain-guards"
+    },
+    {
+      "command": "pnpm typecheck",
+      "status": "passed",
+      "kind": "workspace"
+    },
+    {
+      "command": "pnpm --filter zk-agent-cli build",
+      "status": "passed",
+      "kind": "CLI-SDK-MCP-connector-build"
+    },
+    {
+      "command": "pnpm --filter @zk-agent/agent-pay build",
+      "status": "passed",
+      "kind": "package-build"
+    },
+    {
+      "command": "pnpm test:release-scripts",
+      "status": "passed",
+      "tests": 57,
+      "kind": "offline-root-scripts-including-28-baseline-tests"
+    },
+    {
+      "command": "pnpm docs:check-links",
+      "status": "passed",
+      "markdownFiles": 87,
+      "kind": "documentation"
+    },
+    {
+      "command": "pnpm exec tsc --noEmit --target ES2023 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --esModuleInterop --allowImportingTsExtensions packages/agent-pay/tests/payment-request.test.ts",
+      "status": "passed",
+      "kind": "explicit-strict-TS-test-check"
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed",
+      "kind": "whitespace"
+    },
+    {
+      "method": "Assert live report chain IDs, balances, unique missing-code counts, read-method allowlist, no endpoint/secret fields or signing, and SHA-256 artifact digests.",
+      "status": "passed",
+      "kind": "evidence-consistency-and-redaction"
+    }
+  ],
+  "paymentReportFix": {
+    "initialExistingSuite": {
+      "passed": 23,
+      "failed": 1
+    },
+    "deterministicRegressionsFailingBeforeFix": 2,
+    "fullSuiteAfterFix": {
+      "passed": 26,
+      "failed": 0
+    },
+    "rootCause": "Stable timestamp-only sorting preserved oldest append order for equal-millisecond events in the same payment request.",
+    "change": "Reverse a copy of each request history before stable timestamp-descending sorting; preserve original history and settlement semantics.",
+    "crossRequestTieChronologyClaimed": false
+  },
+  "officialNetworkReferences": [
+    {
+      "url": "https://docs.zksync.io/zksync-network/zksync-era/network-details",
+      "retrievedAt": "2026-12-24T05:31:12.043Z",
+      "httpStatus": 200,
+      "observation": "Network details list Era testnet chain ID 312."
+    },
+    {
+      "url": "https://www.zksync.io/blog/zksync-era-testnet-chain-312",
+      "retrievedAt": "2026-12-24T05:31:12.627Z",
+      "httpStatus": 200,
+      "observation": "Announcement describes a fresh deployment on Ethereum Sepolia replacing the testnet identified as 300."
+    }
+  ],
+  "limitations": [
+    "Live agent/model tasks and payment/merchant settlement remain not established.",
+    "Agent Pay local paid/confirmed state labels do not independently establish receipt, transfer semantics or finality.",
+    "Current SDK/AA/paymaster execution compatibility on 312 is not verified by network documentation or raw reads.",
+    "No private key/session access, transaction signing, broadcasts, funding, deployment, paid model usage or global configuration changes.",
+    "Full workspace tests and full release gate were not rerun this increment.",
+    "No claim that legacy chain-300 assets/contracts were lost or historical transfers failed."
+  ],
+  "artifactDigests": {
+    "scripts/testnet-baseline.mjs": "e3bf21cdedd9bbdbe5fd6331c23dfea8f1ddb234ca95f695f8a496a570aed72f",
+    "scripts/testnet-baseline.test.mjs": "f694d1983fb137a04309ddf881e48066d9ed070a5fbb59a7c933d942b43f1996",
+    "packages/agent-pay/src/report.ts": "cb99fe285ca7840d6d7287e365195c7077120ec2b0a3e03347330effdea72ab2",
+    "packages/agent-pay/tests/payment-request.test.ts": "b1e8ec9e11b8cbb22f254c4de1dc63459801b9b1959899a9d3010672205281d4",
+    "docs/evidence/network-readonly/2026-12-24-product-baseline.json": "72c19d9da25666c05623b020dc9cb0ab8e0abb2befc0a0e96b634ecdefe18aa5"
+  }
+}

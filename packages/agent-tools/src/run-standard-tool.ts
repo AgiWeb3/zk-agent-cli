@@ -1,4 +1,4 @@
-import { AgentError } from '@zk-agent/agent-core';
+import { AgentError, DEFAULT_TESTNET_CHAIN, OS_EVM_PAYMENT_CANDIDATE } from '@zk-agent/agent-core';
 
 import {
   createStandardAgentTools,
@@ -92,7 +92,7 @@ const OPERATOR_PATH_STAGE_METADATA: Record<
 };
 
 const EXAMPLE_WALLET_NAME = 'main';
-const EXAMPLE_CHAIN = 'zksync-sepolia';
+const EXAMPLE_CHAIN = DEFAULT_TESTNET_CHAIN;
 const EXAMPLE_L1_CHAIN = 'ethereum-sepolia';
 const EXAMPLE_CONNECTOR_URL = 'http://localhost:4444';
 const EXAMPLE_RELAY_URL = 'http://127.0.0.1:8787';
@@ -376,6 +376,26 @@ const STANDARD_AGENT_TOOL_LIST_METADATA: Record<
   getWorkflowCheckpointTool: {
     group: 'checkpoint',
     cliCommand: 'zk-agent workflow show --request-id <id>'
+  },
+  workflowEvmStartTool: {
+    group: 'workflow',
+    cliCommand: 'zk-agent workflow evm-start --config <operator-config> --input <json>',
+    exampleInput: { requestId: 'os-native-example-001', walletName: 'os-test',
+      from: EXAMPLE_TOKEN_ADDRESS, chainId: OS_EVM_PAYMENT_CANDIDATE.chainId,
+      goal: { intent: 'send-native', to: EXAMPLE_RECIPIENT, amount: '0.000001', paymaster: { mode: 'none' } },
+      nonce: 0, gasLimit: '60000', maxFeePerGas: '1000000000', maxPriorityFeePerGas: '1000000' }
+  },
+  workflowEvmRunTool: {
+    group: 'workflow',
+    cliCommand: 'zk-agent workflow evm-run --config <operator-config> --input <json>',
+    exampleInput: { requestId: EXAMPLE_WORKFLOW_REQUEST_ID, nonce: 0,
+      gasLimit: '21000', maxFeePerGas: '1000000000', maxPriorityFeePerGas: '0' }
+  },
+  workflowEvmCheckTool: {
+    group: 'read',
+    cliCommand: 'zk-agent workflow evm-check --config <operator-config> --input <json>',
+    exampleInput: { requestId: EXAMPLE_WORKFLOW_REQUEST_ID, nonce: 0,
+      gasLimit: '21000', maxFeePerGas: '1000000000', maxPriorityFeePerGas: '0' }
   },
   workflowRecoveryPlanTool: {
     group: 'read',

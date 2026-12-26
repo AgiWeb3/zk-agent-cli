@@ -1,4 +1,5 @@
 import { Command } from 'commander';
+import { DEFAULT_TESTNET_CHAIN } from '@zk-agent/agent-core';
 
 import { printResult } from '../lib/io.js';
 import { buildOperatorSuitePayload, operatorSuiteLines } from '../lib/operator-suite.js';
@@ -15,7 +16,7 @@ export function createSuiteCommand(): Command {
   return new Command('suite')
     .description('Show the flagship and post-flagship zkSync-native packaged suite')
     .option('--wallet <name>', 'Wallet name used in example commands', 'main')
-    .option('--chain <chain>', 'Chain key used in example commands', 'zksync-sepolia')
+    .option('--chain <chain>', 'Chain key used in example commands', DEFAULT_TESTNET_CHAIN)
     .option('--include-onboarding', 'Include the first-run preflight and wallet-bootstrap map', false)
     .addHelpText(
       'after',

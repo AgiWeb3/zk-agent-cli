@@ -1,0 +1,253 @@
+{
+  "format": "zk-agent-readonly-payment-evidence-validation",
+  "version": 1,
+  "status": "passed",
+  "recordedAt": "2026-12-25T04:14:32.595763+00:00",
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "branch": "feat/workflow-execution-v2",
+  "workingTree": "Uncommitted development changes include earlier batches. Source digests identify this validation, not a released commit.",
+  "scope": "E2.3 internal single-RPC full receipt-log snapshot with matched bookends and offline E2.2 handoff; mock chain responses only",
+  "tooling": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "validation": {
+    "newFocusedTests": {
+      "status": "passed",
+      "tests": 89,
+      "skipped": 0,
+      "note": "Subset of full workspace total; mock RPC only, not chain/model acceptance.",
+      "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test packages/provider-zksync-wallet/tests/transaction-evidence.test.ts"
+    },
+    "strictNewTestTypecheck": {
+      "status": "passed",
+      "command": "pnpm exec tsc --noEmit --target ES2023 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --resolveJsonModule --allowJs --esModuleInterop packages/provider-zksync-wallet/tests/transaction-evidence.test.ts"
+    },
+    "workspaceTests": {
+      "status": "passed",
+      "command": "pnpm test",
+      "tests": 1474,
+      "packages": {
+        "agent-core": 526,
+        "agent-pay": 26,
+        "provider-zksync-defi": 38,
+        "provider-zksync-wallet": 346,
+        "agent-tools": 160,
+        "zk-agent-cli": 370,
+        "agent-session-protocol": 8
+      },
+      "skipped": 0,
+      "note": "Includes the 89 focused tests; counts must not be added together."
+    },
+    "workspaceTypecheck": {
+      "status": "passed",
+      "command": "pnpm typecheck"
+    },
+    "workspaceBuild": {
+      "status": "passed",
+      "command": "pnpm build"
+    },
+    "sourceCliHelp": {
+      "status": "passed",
+      "command": "pnpm zk-agent --help"
+    },
+    "fullReleaseGate": {
+      "status": "passed",
+      "command": "pnpm validate:release",
+      "exitCode": 0,
+      "skippedStages": [],
+      "stages": {
+        "release-script-tests": {
+          "status": "passed",
+          "tests": 135
+        },
+        "release-check": {
+          "status": "passed",
+          "artifact": "zk-agent-cli-1.1.0.tgz",
+          "note": "Local tarball/standalone/installed package validation, not publication."
+        },
+        "agent-tools-tests": {
+          "status": "passed",
+          "tests": 160
+        },
+        "cli-tests": {
+          "status": "passed",
+          "tests": 370
+        }
+      }
+    },
+    "builtSurfaces": {
+      "status": "passed",
+      "exports": {
+        "core": {
+          "readTransactionEvidence": false,
+          "readTransactionReceiptEvidence": false,
+          "inspectOfflineWorkflowPaymentEvidence": false
+        },
+        "provider": {
+          "readTransactionEvidence": false,
+          "readTransactionReceiptEvidence": false,
+          "inspectOfflineWorkflowPaymentEvidence": false
+        },
+        "sdk": {
+          "readTransactionEvidence": false,
+          "readTransactionReceiptEvidence": false,
+          "inspectOfflineWorkflowPaymentEvidence": false
+        },
+        "mcp": {
+          "readTransactionEvidence": false,
+          "readTransactionReceiptEvidence": false,
+          "inspectOfflineWorkflowPaymentEvidence": false
+        }
+      },
+      "builtinChainIds": [
+        300,
+        312,
+        324
+      ],
+      "note": "Run using node --import tsx: workspace dependencies export TypeScript sources. Initial invocation without the loader failed module resolution; no source fix or workaround to the test gate was needed."
+    },
+    "preservedBaselines": {
+      "packages/agent-core/tests/fixtures/workflow-settlement-model.ts": {
+        "unchangedFromHead": true,
+        "sha256": "9d4606a7d7d2eaedc9020070ac57763829d490d9388e24593b19504351eb6d25"
+      },
+      "packages/agent-tools/evals/workflow-eval.mjs": {
+        "unchangedFromHead": true,
+        "sha256": "6e887559f1f7389af1131c467490ccbbb601a1dda0c2ca1d883af26dcc82dbff"
+      },
+      "pnpm-lock.yaml": {
+        "unchangedFromHead": true,
+        "sha256": "0bff541443c7af7db7da46a97a0054ce7f922391aa661ff954f6aea1d493e689"
+      },
+      "existingE22Sources": {
+        "count": 22,
+        "unchanged": {
+          "packages/agent-core/src/workflow-payment-evidence.ts": true,
+          "packages/agent-core/tests/workflow-payment-evidence.test.ts": true,
+          "packages/agent-core/src/workflow-execution-store.ts": true,
+          "packages/agent-core/src/workflow-execution.ts": true,
+          "packages/agent-core/src/workflow-recovery-plan.ts": true,
+          "packages/agent-core/src/workflow-reconcile.ts": true,
+          "packages/agent-core/src/transaction-observation.ts": true,
+          "packages/agent-core/src/payment-capabilities.ts": true,
+          "packages/agent-core/src/os-preview-target.json": true,
+          "packages/agent-core/src/index.ts": true,
+          "packages/agent-core/tests/fixtures/workflow-settlement-model.ts": true,
+          "packages/agent-core/tests/workflow-settlement-contract.test.ts": true,
+          "packages/agent-core/tests/workflow-unsigned-evaluation.test.ts": true,
+          "packages/provider-zksync-wallet/src/evm-payment-candidate.ts": true,
+          "packages/provider-zksync-wallet/src/evm-workflow-candidate.ts": true,
+          "packages/provider-zksync-wallet/src/index.ts": true,
+          "packages/zk-agent-cli/src/sdk.ts": true,
+          "packages/agent-tools/evals/workflow-scenarios.json": true,
+          "package.json": true,
+          "pnpm-lock.yaml": true,
+          "packages/zk-agent-cli/src/smoke-hosted-recovery.ts": true,
+          "packages/zk-agent-cli/tests/smoke-hosted-recovery-runtime.test.mjs": true
+        }
+      }
+    },
+    "logDigests": {
+      "focused.log": "4a4742862748dded6a8c3d8faff8e390168c637ae1144c94d0968ae82c4f86d3",
+      "strict-tests.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test.log": "b08f474d539c05a0fca6c04b9f6d239a985cb088f55a75ab1503f0b39bcaac60",
+      "typecheck.log": "5d83e17cc6088c2587d5f35b3d644815f80a99f2132318ccaf0bed558392c564",
+      "build.log": "5eb56c0105dfdb6aa63971afce49afff869d4e3349e665707e158706c287f6d6",
+      "help.log": "89a221eb2bc009e07e7a5588c5b5e1f8e9e768b3634a72ed9a738dba21d15abd",
+      "built-surfaces.json": "ffec8fcca505a23b871bb8cc6617181df298305043d40b8d21ed6cd15d6f661d",
+      "release.log": "f187a8ae8f0f8b743a470620835b8d7a72afe66b43a1a105574b1f928560a2d0",
+      "workflow-v2.json": "d9d4c2f0ee0055dae43689b8538f34bb3b48badad3bf10d8585fe29d47b19303",
+      "docs-links.log": "4e9ef205b27aaf448ef816a74fdc09a1c846c08a7faa629a4ed7c5e6d2693eda"
+    },
+    "unchangedWorkflowCatalogV2": {
+      "status": "passed",
+      "command": "pnpm --silent eval:workflow --json",
+      "summary": {
+        "total": 30,
+        "passed": 30,
+        "unmet": 0,
+        "errors": 0
+      },
+      "report": "docs/evidence/evm-capability/2026-12-25-e23-readonly-evidence-workflow-v2.json",
+      "networkAttempts": 0,
+      "realTransactions": 0,
+      "note": "Unchanged L1 offline catalog, not real-model or onchain-payment acceptance."
+    },
+    "documentationLinks": {
+      "status": "passed",
+      "command": "pnpm docs:check-links",
+      "markdownFiles": 101
+    },
+    "hygiene": {
+      "status": "passed",
+      "trackedDiff": "git diff --check",
+      "untrackedTextFiles": 58,
+      "untrackedJsonParsed": 19,
+      "sourceDigestsRechecked": 15
+    }
+  },
+  "validationEnvironment": {
+    "localCredentialFiles": "Real repository .env/.env.local excluded with temporary import guard; synthetic fixtures remain readable.",
+    "storage": "Explicit isolated temporary directories in new journal tests.",
+    "dependenciesAdded": false
+  },
+  "officialSourceReview": {
+    "sources": [
+      {
+        "url": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+        "httpStatus": 200,
+        "retrievedAt": "2026-12-25T04:06:38.726101+00:00",
+        "sha256": "26b202d0bf74a29be9ca9bf6dae70d7b32a4629d8a17bdb98939b25c70a672bd",
+        "bytes": 300190,
+        "transport": "system curl, TLS certificate validation enabled",
+        "review": "Reviewed candidate preview chain/RPC identity; no candidate-bound executable finality contract established."
+      },
+      {
+        "url": "https://docs.zksync.io/zksync-network/zksync-os/faqs",
+        "httpStatus": 200,
+        "retrievedAt": "2026-12-25T04:06:59.338048+00:00",
+        "sha256": "638591e9288a97acfd2a8f128afaac831409668c542ff9182aeae4d941346b25",
+        "bytes": 287874,
+        "transport": "system curl, TLS certificate validation enabled",
+        "review": "Reviewed preview description; not evidence that a network finality policy is selected or validated."
+      }
+    ],
+    "policySelected": false,
+    "conclusion": "These two reviewed candidate-specific pages do not establish an executable finality policy. No claim is made about absence of information elsewhere. No EraVM policy or arbitrary confirmation count applied.",
+    "retrievalLimitation": "Python urllib was blocked by local certificate-chain configuration. System curl succeeded with normal TLS validation; no bypass used."
+  },
+  "boundaries": {
+    "liveRpcCalls": 0,
+    "realTransactions": 0,
+    "writable": false,
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false,
+    "newBarrelExports": false,
+    "networkRegistered": false,
+    "defaultChainChanged": false,
+    "versionChanged": false,
+    "published": false,
+    "note": "Documentation HTTP reads are not chain RPC. Log completeness is relative to the single RPC response, not an independent proof."
+  },
+  "sourceDigests": {
+    "packages/provider-zksync-wallet/src/transaction-receipt.ts": "73aaec51ef1efed009be02fc55cf18fb7cdac6800108d3e31adbaef783174fbb",
+    "packages/provider-zksync-wallet/src/transaction-evidence.ts": "57148498799c4f850a5f8eec3ba2937541bac329a9b7369c0dcfc6b8cbe6f931",
+    "packages/provider-zksync-wallet/src/transaction-observation.ts": "5a3a9627c25114e5374bc3056133b7dd587d71588ebc84db9faccc30f7216809",
+    "packages/provider-zksync-wallet/tests/transaction-evidence.test.ts": "c283cd255cafe65b6009725ed69ab2919bbab2cd89be44dd018e985191fcd3f2",
+    "packages/provider-zksync-wallet/tests/transaction-receipt.test.ts": "ae0df4051a2f52ccecebcb97a49783010d884a738cd1a9b6a190cab04e83103f",
+    "packages/agent-core/src/workflow-payment-evidence.ts": "0ff014ba7ea96512722a5fc4f7eff8ad5e64a950bbf905aab86475c906a54aff",
+    "packages/agent-core/src/workflow-execution.ts": "df2323b82fdb6a3fbf7faa48235f2daf4f78c33217cd4d43169516e741c98cc2",
+    "packages/agent-core/src/workflow-execution-store.ts": "ac5fbcaa850b13d08639a451f9c4fe6c8a5ffbacaf14f614d04c67880d4fa783",
+    "packages/agent-core/src/workflow-reconcile.ts": "e6fb8365b37fb7716f291ee4a3d4878c044446052dc7310b9f1da17c7d6cce65",
+    "packages/agent-core/src/workflow-recovery-plan.ts": "9c899f6cbf35f80237448c8f5bc74671c13d942c2441f099965596654343e096",
+    "packages/agent-core/tests/fixtures/workflow-settlement-model.ts": "9d4606a7d7d2eaedc9020070ac57763829d490d9388e24593b19504351eb6d25",
+    "packages/provider-zksync-wallet/src/index.ts": "ff82e67440112fdafd3b9153fa7ca93394f32040c4cbff4a478cc1bfc5017bd5",
+    "packages/provider-zksync-wallet/src/provider.ts": "2232dee549e8c0ed0002580bb0d24e59427fbc988e8e57ca911db5de8aaaa71b",
+    "package.json": "9d01b84104d4823786eeebf8a3dc06c57cec4818c2b9ed3ca02f76555a26abb2",
+    "pnpm-lock.yaml": "0bff541443c7af7db7da46a97a0054ce7f922391aa661ff954f6aea1d493e689"
+  }
+}

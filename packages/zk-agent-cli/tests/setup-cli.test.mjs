@@ -102,7 +102,7 @@ test('setup command returns the default first-run recommendations', async () => 
     const result = await runCliJson(['setup'], env);
 
     assert.equal(result.ok, true);
-    assert.equal(result.config.defaultChain, 'zksync-sepolia');
+    assert.equal(result.config.defaultChain, 'zksync-era-testnet');
     assert.deepEqual(result.onboardingSummary, {
       stage: 'wallet-bootstrap',
       baseline: 'local-first',
@@ -111,7 +111,7 @@ test('setup command returns the default first-run recommendations', async () => 
       walletExists: null,
       approvalReady: null,
       localExecutionKeyStored: null,
-      defaultChain: 'zksync-sepolia',
+      defaultChain: 'zksync-era-testnet',
       connectorUrl: 'http://localhost:4444',
       relayUrl: null,
       nextAction: 'zk-agent next',
@@ -156,7 +156,7 @@ test('setup command returns the default first-run recommendations', async () => 
       walletExists: null,
       approvalReady: null,
       localExecutionKeyStored: null,
-      defaultChain: 'zksync-sepolia',
+      defaultChain: 'zksync-era-testnet',
       connectorUrl: 'http://localhost:4444',
       relayUrl: null,
       nextAction: 'zk-agent next',
@@ -203,8 +203,8 @@ test('setup help explains the local-first path, relay fallback, and env boundary
 
     assert.match(help, /Use `setup` once at the beginning:/);
     assert.match(help, /It writes the local default chain and connector URL/);
-    assert.match(help, /Validated first-run baseline:/);
-    assert.match(help, /Default chain:\s+zksync-sepolia/);
+    assert.match(help, /Local first-run defaults:/);
+    assert.match(help, /Default chain:\s+zksync-era-testnet/);
     assert.match(help, /Connector URL:\s+http:\/\/localhost:4444/);
     assert.match(help, /After setup, choose the entrypoint that fits:/);
     assert.match(help, /zk-agent start\s+-> public first touch/);
@@ -336,8 +336,8 @@ test('top-level help prints the default first-run path around zk-agent start and
     assert.match(help, /zk-agent wallet --help/);
     assert.match(help, /zk-agent workflow --help/);
     assert.match(help, /zk-agent wallet create\|reapprove --relay-url <url> --wait-relay --prompt-code/);
-    assert.match(help, /Validated first-run baseline:/);
-    assert.match(help, /setup defaults to zksync-sepolia and the local connector at http:\/\/localhost:4444/);
+    assert.match(help, /Local first-run defaults:/);
+    assert.match(help, /setup defaults to zksync-era-testnet and the local connector at http:\/\/localhost:4444/);
     assert.match(
       help,
       /zk-agent pay --wallet main --to <address> --amount <amount>/
@@ -381,7 +381,7 @@ test('setup command accepts --format json as the explicit machine-readable mode'
 
     const payload = JSON.parse(result.stdout);
     assert.equal(payload.ok, true);
-    assert.equal(payload.config.defaultChain, 'zksync-sepolia');
+    assert.equal(payload.config.defaultChain, 'zksync-era-testnet');
     assert.equal(payload.recommendedCommands.next, 'zk-agent next');
   } finally {
     await rm(homeDir, { recursive: true, force: true });
@@ -881,4 +881,34 @@ test('withdraw-status help exposes wait options for finalize follow-up', async (
   } finally {
     await rm(homeDir, { recursive: true, force: true });
   }
+});
+
+test('new setup defaults do not overwrite existing legacy testnet or mainnet configuration', async () => {
+  for (const chain of ['zksync-sepolia', 'zksync-era']) {
+    const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-setup-preserve-network-'));
+    try {
+      const env = createCliEnv(homeDir);
+      const original = await runCliJson(['setup', '--default-chain', chain], env);
+      const repeated = await runCliJson(['setup'], env);
+      assert.deepEqual(repeated.config, original.config);
+      assert.equal(repeated.config.defaultChain, chain);
+      const request = await runCliJson(['wallet', 'create', '--name', 'preserved-network'], env);
+      assert.equal(request.chain, chain);
+      assert.equal(request.chainId, chain === 'zksync-sepolia' ? 300 : 324);
+    } finally { await rm(homeDir, { recursive: true, force: true }); }
+  }
+});
+
+
+test('wallet request without setup uses 312 and can explicitly retain the legacy 300 identity', async () => {
+  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-fresh-wallet-network-'));
+  try {
+    const env = createCliEnv(homeDir);
+    const current = await runCliJson(['wallet', 'create', '--name', 'new-testnet'], env);
+    assert.equal(current.chain, 'zksync-era-testnet');
+    assert.equal(current.chainId, 312);
+    const legacy = await runCliJson(['wallet', 'create', '--name', 'legacy', '--chain', 'zksync-sepolia'], env);
+    assert.equal(legacy.chain, 'zksync-sepolia');
+    assert.equal(legacy.chainId, 300);
+  } finally { await rm(homeDir, { recursive: true, force: true }); }
 });

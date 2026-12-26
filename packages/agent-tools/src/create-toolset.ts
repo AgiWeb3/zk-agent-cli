@@ -1,3 +1,4 @@
+import { createWorkflowEvmRunTool, createWorkflowEvmStartTool, createWorkflowEvmCheckTool } from './workflow-evm-payment-tools.js';
 import {
   createLocalWorkflowExecutionStore,
   deleteWalletRequest,
@@ -94,6 +95,10 @@ async function defaultLoadWallet(walletName: string): Promise<WalletSessionRecor
 export function createAgentToolContext(context: {
   provider: AgentToolContext['provider'];
   executionStore?: AgentToolContext['executionStore'];
+  evmPaymentSubmission?: AgentToolContext['evmPaymentSubmission'];
+  evmPaymentReadTransport?: AgentToolContext['evmPaymentReadTransport'];
+  evmPaymentRecoveryReader?: AgentToolContext['evmPaymentRecoveryReader'];
+  evmPaymentPolicy?: AgentToolContext['evmPaymentPolicy'];
   defiProvider?: AgentToolContext['defiProvider'];
   loadProjectConfig?: AgentToolContext['loadProjectConfig'];
   loadWallet?: AgentToolContext['loadWallet'];
@@ -114,6 +119,10 @@ export function createAgentToolContext(context: {
     context.loadWorkflowCheckpoint || context.saveWorkflowCheckpoint ||
     context.listWorkflowCheckpointIds || context.deleteWorkflowCheckpoint);
   return {
+    evmPaymentSubmission: context.evmPaymentSubmission,
+    evmPaymentReadTransport: context.evmPaymentReadTransport,
+    evmPaymentRecoveryReader: context.evmPaymentRecoveryReader,
+    evmPaymentPolicy: context.evmPaymentPolicy,
     executionStore: context.executionStore ?? (customStorage ? undefined : createLocalWorkflowExecutionStore()),
     provider: context.provider,
     defiProvider: context.defiProvider,
@@ -163,6 +172,9 @@ export function createStandardAgentTools(context: AgentToolContext) {
     getWorkflowCheckpointTool: createGetWorkflowCheckpointTool(context),
     workflowReconcileTool: createWorkflowReconcileTool(context),
     workflowRecoveryPlanTool: createWorkflowRecoveryPlanTool(context),
+    workflowEvmStartTool: createWorkflowEvmStartTool(context),
+    workflowEvmRunTool: createWorkflowEvmRunTool(context),
+    workflowEvmCheckTool: createWorkflowEvmCheckTool(context),
     updateWorkflowCheckpointTool: createUpdateWorkflowCheckpointTool(context),
     deleteWorkflowCheckpointTool: createDeleteWorkflowCheckpointTool(context),
     workflowStatusByCheckpointTool: createWorkflowStatusByCheckpointTool(context),
@@ -231,6 +243,9 @@ export function listStandardAgentToolNames(): StandardAgentToolName[] {
     'getWorkflowCheckpointTool',
     'workflowReconcileTool',
     'workflowRecoveryPlanTool',
+    'workflowEvmStartTool',
+    'workflowEvmRunTool',
+    'workflowEvmCheckTool',
     'updateWorkflowCheckpointTool',
     'deleteWorkflowCheckpointTool',
     'workflowStatusByCheckpointTool',

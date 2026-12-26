@@ -28,13 +28,20 @@ export interface WorkflowExecutionRequest {
 
 export interface WorkflowExecutionInspection {
   /** Absent only for pre-v2 custom adapters continuing existing v1 requests. */
-  schemaVersion?: 1 | 2;
+  schemaVersion?: 1 | 2 | 3;
   provenance: 'new-request' | 'absent';
   state: 'reserved' | LocalWorkflowExecutionRecord['state'];
   request?: WorkflowExecutionRequest;
   action?: LocalWorkflowPaymentAction;
   txHash?: string;
   locked: boolean;
+}
+
+/** Valid only during the locked v3 submission callback. Await before broadcasting.
+ * Supply only the locally validated signed hash, never raw signed bytes or an RPC guess.
+ */
+export interface WorkflowSignedHashSubmissionContext {
+  persistSignedTransactionHash(txHash: string): Promise<void>;
 }
 
 /**
@@ -47,6 +54,14 @@ export interface WorkflowExecutionInspection {
 export interface WorkflowExecutionStore {
   /** Opt-in contract: new allocations are v2 and inspect reports their revision. */
   readonly requestSchemaVersion?: 2;
+  /** Independent opt-in protocol: durable local signed hash before broadcast. */
+  readonly signedHashSubmissionVersion?: 1;
+  createSignedHashRequest?(request: WorkflowExecutionRequest): Promise<void>;
+  executeWithSignedHash?<T extends { txHash?: string }>(
+    request: WorkflowExecutionRequest,
+    action: LocalWorkflowPaymentAction,
+    submit: (context: WorkflowSignedHashSubmissionContext) => Promise<T>
+  ): Promise<T>;
   createRequest(request: WorkflowExecutionRequest): Promise<void>;
   assertRequest(request: WorkflowExecutionRequest): Promise<void>;
   inspect(requestId: string): Promise<WorkflowExecutionInspection | null>;
@@ -55,6 +70,21 @@ export interface WorkflowExecutionStore {
     action: LocalWorkflowPaymentAction,
     submit: () => Promise<T>
   ): Promise<T>;
+}
+
+export type SignedHashWorkflowExecutionStore = WorkflowExecutionStore & Required<Pick<
+  WorkflowExecutionStore, 'signedHashSubmissionVersion' | 'createSignedHashRequest' | 'executeWithSignedHash'
+>>;
+
+/** A capability declaration alone is insufficient; every protocol method is required. */
+export function requireSignedHashWorkflowExecutionStore(store?: WorkflowExecutionStore): SignedHashWorkflowExecutionStore {
+  const adapter = requireWorkflowExecutionStore(store, true);
+  if (adapter.signedHashSubmissionVersion !== 1 || typeof adapter.createSignedHashRequest !== 'function' ||
+      typeof adapter.executeWithSignedHash !== 'function') {
+    throw new AgentError('WORKFLOW_EXECUTION_ADAPTER_INCOMPATIBLE',
+      'This payment requires the negotiated v3 signed-hash submission protocol. No downgrade, migration or default-store fallback is permitted.');
+  }
+  return adapter as SignedHashWorkflowExecutionStore;
 }
 
 export function isWorkflowPaymentGoal(goal: WorkflowGoalInput): goal is WorkflowPaymentGoal {
@@ -81,9 +111,11 @@ export function requireWorkflowExecutionStore(store?: WorkflowExecutionStore, ne
 
 export function workflowExecutionSchemaVersion(
   store: WorkflowExecutionStore, evidence: WorkflowExecutionInspection
-): 1 | 2 {
+): 1 | 2 | 3 {
   const version = evidence.schemaVersion ?? (store.requestSchemaVersion === undefined ? 1 : undefined);
-  if ((version !== 1 && version !== 2) || (version === 2 && store.requestSchemaVersion !== 2)) {
+  if ((version !== 1 && version !== 2 && version !== 3) ||
+      (version === 2 && store.requestSchemaVersion !== 2) ||
+      (version === 3 && store.signedHashSubmissionVersion !== 1)) {
     throw new AgentError('WORKFLOW_EXECUTION_ADAPTER_INCOMPATIBLE',
       'Execution-store schema negotiation failed. Do not downgrade, backfill or switch storage to retry.');
   }
@@ -105,7 +137,9 @@ export async function assertWorkflowBroadcastProvenance(input: {
   const evidence = await store.inspect(input.requestId);
   if (!evidence || evidence.provenance !== 'new-request') throw new AgentError('WORKFLOW_EXECUTION_PROVENANCE_REQUIRED',
     'No trusted new-request evidence is available. Inspect the original request; do not recreate it to retry.');
-  workflowExecutionSchemaVersion(store, evidence);
+  const version = workflowExecutionSchemaVersion(store, evidence);
+  if (evidence.action?.unsignedEvaluation !== undefined) throw new AgentError('WORKFLOW_UNSIGNED_EVALUATION_ONLY',
+    'This identity contains only an unsigned offline evaluation, not payment authorization. It cannot enter the broadcast workflow.');
   if (evidence.locked || ['submitting', 'submitted', 'unknown'].includes(evidence.state)) {
     throw new AgentError(evidence.locked ? 'WORKFLOW_EXECUTION_LOCKED' :
       evidence.state === 'submitted' ? 'WORKFLOW_GOAL_ALREADY_SUBMITTED' : 'WORKFLOW_EXECUTION_UNCERTAIN',
@@ -113,6 +147,8 @@ export async function assertWorkflowBroadcastProvenance(input: {
     { requestId: input.requestId, state: evidence.state, txHash: evidence.txHash,
       suggestedAction: 'Inspect the original request and transaction; never clear locks, change roots or create a new identity to retry an uncertain payment.' });
   }
+  if (version === 3) throw new AgentError('WORKFLOW_SIGNED_HASH_PROTOCOL_REQUIRED',
+    'This v3 request requires an explicit signed-hash submission adapter; the legacy workflow cannot submit it.');
 }
 
 /** A fingerprint of public approval material, NOT a signature or authorization check. */
@@ -177,8 +213,10 @@ export function workflowPaymentAction(
 }
 
 /** Explicit selection for callers whose checkpoint callbacks still use this local store. */
-export function createLocalWorkflowExecutionStore(): WorkflowExecutionStore {
+export function createLocalWorkflowExecutionStore(): SignedHashWorkflowExecutionStore {
   return createLocalExecutionStore();
 }
 
-export type { LocalWorkflowPaymentAction };
+export type { LocalWorkflowPaymentAction, LocalWorkflowExecutionRecord };
+
+export { prepareLocalUnsignedWorkflowEvaluation } from './workflow-execution-store.js';

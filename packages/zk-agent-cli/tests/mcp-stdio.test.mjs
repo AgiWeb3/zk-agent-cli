@@ -10,11 +10,11 @@ import { fileURLToPath } from 'node:url';
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distEntry = path.join(packageRoot, 'dist', 'index.js');
 
-test('packaged MCP legacy stdio supports discovery, safe calls, input rejection, and EOF shutdown', {
+for (const profile of ['read-only', 'trusted']) test(`packaged MCP ${profile} stdio enforces discovery/call policy and EOF shutdown`, {
   timeout: 30_000
 }, async (t) => {
   const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-mcp-stdio-'));
-  const child = spawn(process.execPath, [distEntry, 'mcp', '--legacy', 'serve'], {
+  const child = spawn(process.execPath, [distEntry, 'mcp', '--legacy', 'serve', ...(profile === 'trusted' ? ['--profile', 'trusted'] : [])], {
     cwd: homeDir,
     env: {
       PATH: process.env.PATH,
@@ -95,18 +95,69 @@ test('packaged MCP legacy stdio supports discovery, safe calls, input rejection,
   const listed = await request('tools/list', {});
   assert.equal(listed.error, undefined);
   const names = listed.result.tools.map((tool) => tool.name);
-  assert.ok(names.includes('workflowPayTool'));
-  assert.ok(names.includes('topLevelNextTool'));
-  assert.ok(names.includes('zkAgentRecommendedSequence'));
-  assert.equal(new Set(names).size, names.length);
-  t.diagnostic(`tools/list: ${names.length} tools, ${Buffer.byteLength(JSON.stringify(listed.result))} JSON bytes`);
+  if (profile === 'trusted') {
+    assert.ok(names.includes('workflowPayTool'));
+    assert.ok(names.includes('topLevelNextTool'));
+    assert.ok(names.includes('zkAgentRecommendedSequence'));
+    assert.equal(new Set(names).size, names.length);
+    t.diagnostic(`tools/list: ${names.length} tools, ${Buffer.byteLength(JSON.stringify(listed.result))} JSON bytes`);
 
-  const called = await request('tools/call', { name: 'zkAgentRecommendedSequence', arguments: {} });
-  assert.equal(called.error, undefined);
-  assert.notEqual(called.result.isError, true);
-  assert.equal(called.result.structuredContent.ok, true);
-  assert.ok(called.result.structuredContent.recommendedSequence.length > 0);
-  assert.deepEqual(JSON.parse(called.result.content[0].text), called.result.structuredContent);
+    const byName = Object.fromEntries(listed.result.tools.map(tool => [tool.name, tool]));
+    for (const name of ['workflowEvmStartTool', 'workflowEvmCheckTool', 'workflowEvmRunTool', 'workflowRecoveryPlanTool']) {
+      assert.ok(byName[name]);
+      assert.equal(byName[name].inputSchema.additionalProperties, false);
+      assert.equal(typeof byName[name].annotations.readOnlyHint, 'boolean');
+    }
+    assert.equal(byName.workflowEvmRunTool.annotations.readOnlyHint, false);
+    assert.equal(byName.workflowEvmRunTool.annotations.idempotentHint, false);
+    assert.equal(byName.workflowEvmCheckTool.annotations.readOnlyHint, true);
+    assert.equal(byName.workflowRecoveryPlanTool.annotations.openWorldHint, true);
+    assert.equal(byName.workflowStatusByCheckpointTool.annotations.readOnlyHint, false);
+    assert.equal(byName.zkAgentRecommendedSequence.annotations.openWorldHint, false);
+    const rejectedAuthority = await request('tools/call', { name: 'workflowEvmRunTool', arguments: {
+      requestId: 'stdio-invalid-authority', nonce: 0, gasLimit: '21000', maxFeePerGas: '1000000000',
+      maxPriorityFeePerGas: '0', signer: 'SYNTHETIC_SECRET_MUST_NOT_ESCAPE', approval: true
+    } });
+    assert.ok(rejectedAuthority.error?.code === -32602 || rejectedAuthority.result?.isError === true);
+    assert.ok(!JSON.stringify(rejectedAuthority).includes('SYNTHETIC_SECRET_MUST_NOT_ESCAPE'));
+
+    const called = await request('tools/call', { name: 'zkAgentRecommendedSequence', arguments: {} });
+    assert.equal(called.error, undefined);
+    assert.notEqual(called.result.isError, true);
+    assert.equal(called.result.structuredContent.ok, true);
+    assert.ok(called.result.structuredContent.recommendedSequence.length > 0);
+    assert.deepEqual(JSON.parse(called.result.content[0].text), called.result.structuredContent);
+
+  } else {
+    assert.deepEqual([...names].sort(), ['getDefaultsTool', 'getWorkflowCheckpointTool',
+      'listWorkflowCheckpointsTool', 'getAgentProfileTool', 'exportAgentProfileTool',
+      'workflowEvmCheckTool', 'workflowRecoveryPlanTool', 'workflowReconcileTool',
+      'zkAgentRecommendedSequence'].sort());
+    // Valid-looking authority and explicit secret export requests cannot promote
+    // a connection, even with legacy protocol serving enabled.
+    for (const name of ['walletExportTool', 'createWalletTool', 'walletRestoreTool',
+      'approveWalletRequestTool', 'walletApprovalOrchestratorTool', 'createWalletRequestTool',
+      'sendNativeTool', 'sendTokenTool', 'writeContractTool', 'workflowPayTool',
+      'workflowEvmStartTool', 'workflowEvmRunTool', 'workflowAutoTool', 'workflowOrchestratorTool',
+      'workflowStatusByCheckpointTool', 'workflowNextByCheckpointTool', 'deleteWorkflowCheckpointTool']) {
+      const denied = await request('tools/call', { name, arguments: {
+        profile: 'trusted', includeSensitiveData: true, approved: true,
+        walletName: 'main', sessionPrivateKey: 'SYNTHETIC_SECRET_MUST_NOT_ESCAPE'
+      } });
+      assert.ok(denied.error || denied.result?.isError === true, `${name} was not denied`);
+      assert.ok(!JSON.stringify(denied).includes('SYNTHETIC_SECRET_MUST_NOT_ESCAPE'));
+    }
+    const promotion = await request('tools/call', { name: 'zkAgentRecommendedSequence', arguments: { profile: 'trusted' } });
+    assert.ok(promotion.error || promotion.result?.isError === true);
+    const helper = await request('tools/call', { name: 'zkAgentRecommendedSequence', arguments: {} });
+    assert.equal(helper.result.structuredContent.ok, true);
+    for (const stage of helper.result.structuredContent.recommendedSequence) {
+      assert.ok(names.includes(stage.primaryToolName));
+      assert.ok(stage.toolNames.every(name => names.includes(name)));
+    }
+    const again = await request('tools/list', {});
+    assert.deepEqual(again.result.tools.map(tool => tool.name), names);
+  }
 
   assert.ok(names.includes('workflowRecoveryPlanTool'));
   const recovery = await request('tools/call', {
@@ -123,15 +174,17 @@ test('packaged MCP legacy stdio supports discovery, safe calls, input rejection,
   });
   assert.ok(invalidRecovery.error?.code === -32602 || invalidRecovery.result?.isError === true);
 
-  // Missing write inputs must be rejected before reaching any wallet/provider.
-  const invalid = await request('tools/call', { name: 'sendNativeTool', arguments: {} });
-  assert.ok(invalid.error?.code === -32602 || invalid.result?.isError === true);
-  assert.match(
-    invalid.error?.message ?? invalid.result.content.map((item) => item.text ?? '').join('\n'),
-    /validat|invalid.*arguments/i
-  );
-  const afterInvalid = await request('tools/call', { name: 'zkAgentRecommendedSequence', arguments: {} });
-  assert.equal(afterInvalid.result.structuredContent.ok, true);
+  if (profile === 'trusted') {
+    // Missing write inputs must be rejected before reaching any wallet/provider.
+    const invalid = await request('tools/call', { name: 'sendNativeTool', arguments: {} });
+    assert.ok(invalid.error?.code === -32602 || invalid.result?.isError === true);
+    assert.match(
+      invalid.error?.message ?? invalid.result.content.map((item) => item.text ?? '').join('\n'),
+      /validat|invalid.*arguments/i
+    );
+    const afterInvalid = await request('tools/call', { name: 'zkAgentRecommendedSequence', arguments: {} });
+    assert.equal(afterInvalid.result.structuredContent.ok, true);
+  }
   assert.deepEqual(await readdir(homeDir), []);
 
   child.stdin.end();

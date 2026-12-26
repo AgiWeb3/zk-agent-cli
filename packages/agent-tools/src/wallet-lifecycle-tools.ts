@@ -710,6 +710,12 @@ async function resolveApprovedPayloadFromInput(
 function stripSensitiveWalletRecord(wallet: WalletSessionRecord): WalletSessionRecord {
   return {
     ...wallet,
+    localExecutionAuthority: wallet.localExecutionAuthority
+      ? {
+          ...wallet.localExecutionAuthority,
+          privateKey: undefined
+        }
+      : wallet.localExecutionAuthority,
     sessionPayload: wallet.sessionPayload
       ? {
           ...wallet.sessionPayload,
@@ -1400,10 +1406,10 @@ export function createWalletSyncTool(context: AgentToolContext) {
 export function createWalletExportTool(context: AgentToolContext) {
   return createAgentTool<WalletExportToolInput, WalletExportRecord>({
     name: 'walletExportTool',
-    description: 'Export a locally stored wallet into a portable backup bundle.',
+    description: 'Export a locally stored wallet into a portable backup bundle, redacted by default. Legacy includeSensitiveData=true discloses signing secrets; only use in a separately authorized trusted backup environment, never as model-requested approval.',
     execute: async (input) =>
       withWalletRecord(context, input, async (wallet, currentInput) =>
-        buildWalletExportRecord(wallet, Boolean(currentInput.includeSensitiveData))
+        buildWalletExportRecord(wallet, currentInput.includeSensitiveData === true)
       )
   });
 }

@@ -1,6 +1,6 @@
 {
   "name": "zk-agent-cli",
-  "version": "1.1.0",
+  "version": "2.0.0-beta.1",
   "description": "Local-first zkSync-native CLI for wallet readiness, flagship pay, hosted approval fallback, and Agent Pay follow-up.",
   "license": "MIT",
   "type": "module",
@@ -34,9 +34,16 @@
     "zk-agent": "dist/index.js",
     "zksync-agent": "dist/index.js"
   },
+  "types": "./dist/sdk.d.ts",
   "exports": {
-    ".": "./dist/sdk.js",
-    "./mcp": "./dist/mcp.js",
+    ".": {
+      "types": "./dist/sdk.d.ts",
+      "default": "./dist/sdk.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp.d.ts",
+      "default": "./dist/mcp.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -45,7 +52,7 @@
   ],
   "publishConfig": {
     "access": "public",
-    "tag": "latest"
+    "tag": "beta"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -59,11 +66,12 @@
     "smoke:hosted-operated-baseline": "node --import tsx ./src/smoke-hosted-operated-baseline.ts",
     "smoke:remote-approval": "node --import tsx ./src/smoke-remote-approval.ts",
     "typecheck": "tsc --noEmit",
+    "test:os-payment-pty": "pnpm --filter @zk-agent/agent-core build && pnpm run build && node --import ../../scripts/ensure-test-storage-isolation.mjs --import tsx --test ./tests/os-payment-pty.integration.ts ./tests/os-payment-acceptance-pty.integration.ts",
     "test:onboarding": "pnpm --filter @zk-agent/agent-core build && pnpm run build && node --import ../../scripts/ensure-test-storage-isolation.mjs --import tsx --test ./tests/setup-cli.test.mjs",
     "test:suite": "pnpm --filter @zk-agent/agent-core build && pnpm run build && node --import ../../scripts/ensure-test-storage-isolation.mjs --import tsx --test ./tests/suite-cli.test.mjs",
     "test:wallet-status": "pnpm --filter @zk-agent/agent-core build && node --import ../../scripts/ensure-test-storage-isolation.mjs --import tsx --test ./tests/wallet-status-cli.test.mjs",
     "test:product-surface": "pnpm --filter @zk-agent/agent-core build && pnpm run build && node --import ../../scripts/ensure-test-storage-isolation.mjs --import tsx --test ./tests/setup-cli.test.mjs ./tests/suite-cli.test.mjs ./tests/wallet-status-cli.test.mjs",
-    "test": "pnpm --filter @zk-agent/agent-core build && pnpm run build && node --import ../../scripts/ensure-test-storage-isolation.mjs --import tsx --test ./tests/*.test.mjs ./tests/*.test.ts"
+    "test": "pnpm --filter @zk-agent/agent-core build && pnpm run build && node --import ../../scripts/ensure-test-storage-isolation.mjs --import tsx --test --test-concurrency=4 ./tests/*.test.mjs ./tests/*.test.ts"
   },
   "engines": {
     "node": ">=24"

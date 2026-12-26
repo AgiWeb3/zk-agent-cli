@@ -34,6 +34,7 @@ import {
   type WalletRequestRecord,
   type WalletSessionRecord,
   type WorkflowCheckpointRecord,
+  type WorkflowPaymentPolicy,
   type WorkflowRunFundInput
 } from '@zk-agent/agent-core';
 import { loadAgentIdentitySummary, type AgentIdentitySummary } from '@zk-agent/plugin-identity';
@@ -43,7 +44,8 @@ import type {
   SessionPayload
 } from '@zk-agent/agent-session-protocol';
 import { ZkSyncDefiProvider } from '@zk-agent/provider-zksync-defi';
-import { ZkSyncWalletProvider } from '@zk-agent/provider-zksync-wallet';
+import { ZkSyncWalletProvider, createEvmPaymentWorkflow,
+  type EvmPaymentSubmissionDependencies, type EvmPaymentReadTransport } from '@zk-agent/provider-zksync-wallet';
 
 import {
   buildWorkflowPlan,
@@ -61,6 +63,7 @@ import {
   type WorkflowSwapProtocol
 } from '../lib/workflow.js';
 import { agentProfileLines } from '../lib/agent-profile.js';
+import { executeConfiguredOsPayment, loadOsPaymentConfig, recoverConfiguredOsPayment } from '../lib/os-payment-host.js';
 import { formatErrorPayload, printResult } from '../lib/io.js';
 import {
   resolveOptionalTokenInput,
@@ -98,6 +101,7 @@ import {
 } from '../lib/suite-handoff.js';
 import { summarizeBridgeAssetConstraints } from '../lib/validated-defaults.js';
 import { runWorkflow, type WorkflowGoalInput, type WorkflowRunResult } from '../lib/workflow-run.js';
+import { createOsPaymentSignerCommand } from './os-payment-signer.js';
 import {
   createFundCommand,
 } from './operations.js';
@@ -123,6 +127,9 @@ const defaultDefiProvider = new ZkSyncDefiProvider({
 });
 
 export interface WorkflowCommandDeps {
+  evmPaymentSubmission?: EvmPaymentSubmissionDependencies;
+  evmPaymentReadTransport?: EvmPaymentReadTransport;
+  evmPaymentPolicy?: WorkflowPaymentPolicy;
   provider: WalletProvider;
   defiProvider: DefiProvider;
   publishWalletRequestToRelay(
@@ -135,6 +142,9 @@ function resolveWorkflowCommandDeps(
   deps: Partial<WorkflowCommandDeps> | undefined
 ): WorkflowCommandDeps {
   return {
+    evmPaymentSubmission: deps?.evmPaymentSubmission,
+    evmPaymentReadTransport: deps?.evmPaymentReadTransport,
+    evmPaymentPolicy: deps?.evmPaymentPolicy,
     provider: deps?.provider ?? defaultProvider,
     defiProvider: deps?.defiProvider ?? defaultDefiProvider,
     publishWalletRequestToRelay:
@@ -3092,25 +3102,58 @@ export function createWorkflowCommand(deps?: Partial<WorkflowCommandDeps>): Comm
       });
     });
 
+  workflow.addCommand(createOsPaymentSignerCommand());
+
+  for (const [command, method] of [['evm-start', 'start'], ['evm-run', 'run'], ['evm-check', 'check']] as const) {
+    workflow.command(command)
+      .description(method === 'start'
+        ? 'Reserve a new explicit OS EOA v3 payment and preview unsigned bytes; no signing or RPC'
+        : method === 'check' ? 'Read-only preflight of an unattempted v3 payment; explicit --config or host read transport, never signs or writes'
+          : 'Preview an original v3 payment; --config broadcast requires terminal approval and Keystore unlock, otherwise trusted host injection')
+      .requiredOption('--input <json>', 'Strict JSON object; no @file, credential, RPC or authority overrides')
+      .option('--config <path>', 'Explicit non-secret OS operator config; native/ERC20 test EOA with exact asset pins, no dotenv or legacy wallet fallback')
+      .action(withWorkflowInputErrorHandling(async (options: { input: string; config?: string }) => {
+        let input;
+        try { input = JSON.parse(options.input); } catch {
+          throw new AgentError('EVM_PAYMENT_WORKFLOW_INPUT_INVALID', 'Expected a strict JSON payment object. File inputs are not accepted.');
+        }
+        const result = options.config !== undefined
+          ? await executeConfiguredOsPayment(method, input, loadOsPaymentConfig(options.config), { executionStore: localExecutionStore })
+          : await createEvmPaymentWorkflow({ executionStore: localExecutionStore, paymentPolicy: resolvedDeps.evmPaymentPolicy,
+            submission: method === 'run' ? resolvedDeps.evmPaymentSubmission : undefined,
+            readTransport: method === 'check' ? resolvedDeps.evmPaymentReadTransport : undefined })[method](input);
+        printResult([['payment', JSON.stringify(result)], ['payment verified', 'no'], ['resubmission allowed', 'no']],
+          { ok: true, ...result });
+      }));
+  }
+
   workflow
     .command('recovery-plan')
     .description('Plan safe payment follow-up from the original journal; local-only unless --query-receipt is explicit')
     .requiredOption('--request-id <id>', 'Original execution request id (wallet/checkpoint not required)')
     .option('--query-receipt', 'Explicitly query the original receipt over read-only RPC')
     .option('--include-transaction', 'With --query-receipt, also observe the original RPC envelope')
-    .action(withWorkflowInputErrorHandling(async (options: WorkflowRequestIdOptions & { queryReceipt?: boolean; includeTransaction?: boolean }) => {
-      const result = await planWorkflowRecovery({ requestId: options.requestId,
-        queryReceipt: options.queryReceipt, includeTransaction: options.includeTransaction }, {
-        executionStore: localExecutionStore,
-        getTransactionReceipt: resolvedDeps.provider.getTransactionReceipt?.bind(resolvedDeps.provider),
-        getTransaction: resolvedDeps.provider.getTransaction?.bind(resolvedDeps.provider)
-      });
+    .option('--include-payment-evidence', 'With --query-receipt, collect complete logs and envelope; not payment verification')
+    .option('--config <path>', 'Explicit OS operator config; original-ID read-only recovery, never unlocks or submits')
+    .action(withWorkflowInputErrorHandling(async (options: WorkflowRequestIdOptions & { queryReceipt?: boolean; includeTransaction?: boolean; includePaymentEvidence?: boolean; config?: string }) => {
+      const recoveryInput = { requestId: options.requestId,
+        queryReceipt: options.queryReceipt, includeTransaction: options.includeTransaction, includePaymentEvidence: options.includePaymentEvidence };
+      const result = options.config !== undefined
+        ? await recoverConfiguredOsPayment(recoveryInput, loadOsPaymentConfig(options.config), localExecutionStore)
+        : await planWorkflowRecovery(recoveryInput, {
+          executionStore: localExecutionStore,
+          paymentPolicy: resolvedDeps.evmPaymentPolicy,
+          getTransactionReceipt: resolvedDeps.provider.getTransactionReceipt?.bind(resolvedDeps.provider),
+          getTransaction: resolvedDeps.provider.getTransaction?.bind(resolvedDeps.provider),
+          getTransactionEvidence: resolvedDeps.provider.getTransactionEvidence?.bind(resolvedDeps.provider)
+        });
       printResult([
         ['request', result.requestId],
         ['recovery status', result.status],
         ['execution', result.execution?.state ?? 'absent'],
         ['locked', result.execution?.locked ? 'yes' : 'no'],
         ['receipt observation', result.receiptOutcome ?? 'not queried'],
+        ...(result.paymentEvidence ? [['payment evidence', JSON.stringify(result.paymentEvidence)] as [string, string]] : []),
         ['next actions', JSON.stringify(result.nextActions)],
         ['resubmission allowed', 'no'],
         ['payment verified', 'no'],

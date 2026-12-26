@@ -24,6 +24,8 @@ import {
   type TransactionReceiptQuery,
   type TransactionReceiptObservation,
   type TransactionObservation,
+  type TransactionEvidenceObservation,
+  OS_EVM_PAYMENT_READONLY_SOURCE,
   type CreateSessionRequestInput,
   type CreateSessionRequestResult,
   type FundingInfo,
@@ -49,6 +51,8 @@ import { ContractFactory, ECDSASmartAccount, Provider, Wallet, utils } from 'zks
 import { classifyKnownPaymasterValidationFailure } from './paymaster-errors.js';
 import { readTransactionReceipt } from './transaction-receipt.js';
 import { readTransactionObservation } from './transaction-observation.js';
+import { readTransactionEvidence } from './transaction-evidence.js';
+import { createTransactionEvidenceRpc } from './transaction-evidence-rpc.js';
 
 const providers = new Map<string, Provider>();
 const SYSTEM_CONTEXT_ADDRESS = '0x000000000000000000000000000000000000800b';
@@ -62,6 +66,60 @@ function getProvider(chainKey: string): Provider {
 
   const provider = new Provider(chain.rpcUrl);
   providers.set(chain.key, provider);
+  return provider;
+}
+
+async function getVerifiedProvider(
+  chainKey: string,
+  wallet?: Pick<WalletSessionRecord, 'chainId'>
+): Promise<Provider> {
+  const chain = resolveChain(chainKey);
+  const details = { chain: chain.key, expectedChainId: chain.chainId };
+  if (wallet && wallet.chainId !== chain.chainId) {
+    throw new AgentError(
+      'WALLET_CHAIN_MISMATCH',
+      'Wallet chain ID differs from the configured network.',
+      details
+    );
+  }
+
+  const provider = getProvider(chain.key);
+  let payload: unknown;
+  try {
+    // Use a single bounded request on the same connection. provider.send() starts
+    // SDK network-discovery retries, which can outlive a failed CLI operation.
+    const request = provider._getConnection();
+    request.timeout = 15_000;
+    request.setThrottleParams({ maxAttempts: 1 });
+    request.body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_chainId', params: [] });
+    request.setHeader('content-type', 'application/json');
+    const response = await request.send();
+    response.assertOk();
+    payload = response.bodyJson;
+  } catch {
+    throw new AgentError('RPC_CHAIN_QUERY_FAILED', 'Unable to verify RPC chain identity.', details);
+  }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new AgentError('RPC_CHAIN_INVALID', 'RPC returned an invalid chain ID response.', details);
+  }
+  const response = payload as Record<string, unknown>;
+  if (response.jsonrpc !== '2.0' || response.id !== 1) {
+    throw new AgentError('RPC_CHAIN_INVALID', 'RPC returned an invalid chain ID response.', details);
+  }
+  if (Object.hasOwn(response, 'error')) {
+    throw new AgentError('RPC_CHAIN_QUERY_FAILED', 'Unable to verify RPC chain identity.', details);
+  }
+  const actualChain = response.result;
+  if (typeof actualChain !== 'string' || !/^0x(?:0|[1-9a-fA-F][0-9a-fA-F]*)$/.test(actualChain)) {
+    throw new AgentError('RPC_CHAIN_INVALID', 'RPC returned an invalid chain ID.', details);
+  }
+  if (BigInt(actualChain) !== BigInt(chain.chainId)) {
+    throw new AgentError(
+      'RPC_CHAIN_MISMATCH',
+      'RPC chain ID differs from the configured network. Do not retry on another network or rewrite existing wallet/workflow identities.',
+      { ...details, actualChainId: BigInt(actualChain).toString() }
+    );
+  }
   return provider;
 }
 
@@ -926,7 +984,8 @@ function resolveCreate2PredictionSender(
 }
 
 async function resolveSmartAccountDeploymentContext(
-  input: SmartAccountDeploymentInput
+  input: SmartAccountDeploymentInput,
+  verifyNetwork = false
 ): Promise<ResolvedSmartAccountDeploymentContext> {
   const wallet = input.wallet;
   if (wallet.accountKind !== 'smart-account') {
@@ -949,8 +1008,13 @@ async function resolveSmartAccountDeploymentContext(
     );
   }
 
+  const chain = resolveChain(wallet.chain);
+  // create2 prediction is local address arithmetic, not network readiness.
+  // Nonce-based prediction and every actual deployment must verify the RPC first.
+  const provider = verifyNetwork || input.deploymentType === 'createAccount'
+    ? await getVerifiedProvider(chain.key, wallet)
+    : undefined;
   const sessionPrivateKey = requireWritableSession(wallet);
-  const provider = getProvider(wallet.chain);
   const signer = new Wallet(sessionPrivateKey, provider);
   const deployerAddress = await signer.getAddress();
   if (deployerAddress.toLowerCase() !== ownerAddress.toLowerCase()) {
@@ -1060,11 +1124,11 @@ async function resolveSmartAccountDeploymentContext(
 }
 
 async function inspectWalletRecord(wallet: WalletSessionRecord): Promise<WalletInspectionResult> {
+  const provider = await getVerifiedProvider(wallet.chain, wallet);
   const executionAddress = resolveExecutionAddress(wallet);
   const ownerAddress = resolveOwnerAddress(wallet);
   const sessionPrivateKey = resolveLocalExecutionPrivateKey(wallet);
   const derivedSignerAddress = deriveSignerAddress(sessionPrivateKey);
-  const provider = getProvider(wallet.chain);
   const code = await provider.getCode(executionAddress);
   const codeLength = hasDeployedCode(code) ? (code.length - 2) / 2 : 0;
   const blockers: string[] = [];
@@ -1434,6 +1498,16 @@ export class ZkSyncWalletProvider implements WalletProvider {
     return readTransactionObservation(query, getProvider(chain.key));
   }
 
+  async getTransactionEvidence(input: TransactionReceiptQuery): Promise<TransactionEvidenceObservation> {
+    const query = { chainId: input.chainId, txHash: input.txHash };
+    const builtin = listBuiltinChains().find((item) => item.chainId === query.chainId);
+    // Fixed preview source is read-only and separate from resolveChain/write support.
+    const source = builtin ?? (query.chainId === OS_EVM_PAYMENT_READONLY_SOURCE.chainId ? OS_EVM_PAYMENT_READONLY_SOURCE : undefined);
+    if (!source) throw new AgentError('WORKFLOW_EVIDENCE_CHAIN_UNSUPPORTED',
+      'No configured complete read-only evidence source exists for the original network.');
+    return readTransactionEvidence(query, createTransactionEvidenceRpc(source.rpcUrl));
+  }
+
   async createSessionRequest(
     input: CreateSessionRequestInput
   ): Promise<CreateSessionRequestResult> {
@@ -1548,7 +1622,7 @@ export class ZkSyncWalletProvider implements WalletProvider {
   async deploySmartAccount(
     input: SmartAccountDeploymentInput
   ): Promise<SmartAccountDeploymentResult> {
-    const context = await resolveSmartAccountDeploymentContext(input);
+    const context = await resolveSmartAccountDeploymentContext(input, true);
     const { artifact, constructorArgs, normalizedSalt, plan, signer } = context;
     const contractFactory = new ContractFactory(
       artifact.abi as any,
@@ -1610,7 +1684,7 @@ export class ZkSyncWalletProvider implements WalletProvider {
     const chain = resolveChain(input.chain);
     if (!isAddress(input.walletAddress)) throw new Error('Invalid wallet address');
 
-    const provider = getProvider(chain.key);
+    const provider = await getVerifiedProvider(chain.key);
     const balance = await provider.getBalance(input.walletAddress);
 
     return {
@@ -1635,13 +1709,12 @@ export class ZkSyncWalletProvider implements WalletProvider {
     if (input.from && !isAddress(input.from)) throw new Error('Invalid call sender address');
     if (!isHexData(input.data)) throw new Error('Call data must be a hex string');
 
-    const provider = getProvider(chain.key);
-    const network = await provider.getNetwork();
+    const provider = await getVerifiedProvider(chain.key);
     const result = await provider.call({
       to: input.to,
       from: input.from,
       data: input.data,
-      chainId: network.chainId,
+      chainId: chain.chainId,
       value: input.value ? BigInt(input.value) : undefined
     });
 
@@ -1708,7 +1781,7 @@ export class ZkSyncWalletProvider implements WalletProvider {
 
   async getFundingInfo(input: FundingInfoInput): Promise<FundingInfo> {
     const chain = resolveChain(input.chain);
-    const provider = getProvider(chain.key);
+    const provider = await getVerifiedProvider(chain.key);
     const bridgeAddresses = await provider.getDefaultBridgeAddresses();
     const fundingUrl = chain.fundingUrl || 'https://portal.zksync.io/bridge/';
     const token =
@@ -1719,6 +1792,28 @@ export class ZkSyncWalletProvider implements WalletProvider {
             decimals: input.decimals
           }
         : undefined;
+
+    if (chain.key === 'zksync-era-testnet') {
+      return {
+        walletName: input.walletName,
+        walletAddress: input.walletAddress,
+        chain: chain.key,
+        chainId: chain.chainId,
+        fundingUrl,
+        route: 'ethereum-sepolia -> zksync-era-testnet',
+        sourceChain: 'ethereum-sepolia',
+        sourceChainId: 11155111,
+        recommendedAction: 'portal',
+        requestedAmount: input.amount?.trim() || undefined,
+        token,
+        notes: [
+          'Chain 312 funding routes are not execution-validated. Do not reuse chain-300 deployments or bridge addresses.',
+          'Use the official portal only after reviewing its selected source/destination networks and transaction budget.',
+          'CLI DeFi/bridge execution for chain 312 remains blocked pending dedicated acceptance.',
+          `Discovered shared L1 bridge (not an execution proof): ${bridgeAddresses.sharedL1}`
+        ]
+      };
+    }
 
     if (chain.key === 'zksync-sepolia') {
       const notes = [

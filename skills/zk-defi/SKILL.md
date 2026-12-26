@@ -1,9 +1,24 @@
 ---
 name: zk-defi
-description: DeFi and action-path reference for zk-agent-cli on zkSync. Covers same-chain swaps, supported bridge routes, L1->L2 deposits, L2->L1 withdraws, lifecycle status checks, and current paymaster / fee-token caveats. All write paths preview by default unless --broadcast is supplied.
+description: Reference existing Era DeFi and action paths in zk-agent-cli, including swaps, supported bridges, deposits, withdrawals and lifecycle follow-up. Use for these explicit actions and fee-token caveats, not OS native-payment onboarding or a claim that OS bridges and assets are accepted. Preview before any separately authorized broadcast.
 ---
 
 # zk-agent-cli DeFi Skill
+
+These are legacy Era capabilities, not OS candidate defaults or proof that its
+bridges, paymasters or USDC/USDT are accepted. For OS native payments use
+[the OS payment skill](../zk-os-payment/SKILL.md). Never retry an uncertain
+payment by changing an ID, paymaster, fee, route or storage root. Diagnose or
+preview alternatives only after establishing that no submission was attempted;
+otherwise preserve the original evidence and use read-only recovery.
+
+`zksync-sepolia` examples below refer to legacy chain300 and its historical
+assets/deployments, not fresh-workspace default `zksync-era-testnet`312.
+Chain312 execution/AA/paymaster/DeFi is not accepted by those examples; the
+standard DeFi provider explicitly stops with `ERA_TESTNET_DEFI_NOT_VALIDATED`.
+Do not switch to300, reuse its contract addresses on312, or fund a route merely
+to make an old example run. Inspect the selected original chain and report an
+unsupported capability when the required current registry/evidence is absent.
 
 ## Scope
 

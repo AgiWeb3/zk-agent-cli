@@ -60,6 +60,7 @@ import {
 
 import {
   AgentError,
+  DEFAULT_TESTNET_CHAIN,
   buildLocalExecutionAuthority,
   parseSessionPolicyPreset,
   migrateWalletSessionRecord,
@@ -161,6 +162,7 @@ const NATIVE_TOKEN_DECIMALS = 18;
 const LOCAL_APPROVAL_BODY_LIMIT_BYTES = 512 * 1024;
 const LIVE_RPC_ENV_BY_CHAIN_KEY: Partial<Record<string, string>> = {
   'zksync-era': 'ZKSYNC_ERA_RPC_URL',
+  'zksync-era-testnet': 'ZKSYNC_ERA_TESTNET_RPC_URL',
   'zksync-sepolia': 'ZKSYNC_SEPOLIA_RPC_URL'
 };
 
@@ -3643,7 +3645,7 @@ export function createWalletCommand(deps?: Partial<WalletCommandDeps>): Command 
         intervalMs?: string;
       }) => {
       const config = await loadProjectConfig();
-      const chain = options.chain || config?.defaultChain || 'zksync-era';
+      const chain = options.chain || config?.defaultChain || DEFAULT_TESTNET_CHAIN;
       const connectorUrl = options.connectorUrl || config?.connectorUrl || 'http://localhost:4444';
 
       await loadPendingWalletRequests();

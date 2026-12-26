@@ -208,7 +208,7 @@ function expectedWalletSuiteHandoff(recommendedNow) {
   return {
     currentSurface: 'wallet',
     recommendedNow,
-    command: 'zk-agent suite',
+    command: 'zk-agent suite --chain zksync-sepolia',
     useWhen:
       'Use suite once wallet approval and local signer readiness are no longer the blocker and you want one packaged, question-first surface for flagship pay plus the current post-flagship Agent Pay, hosted preview, discovery, paymaster, funding, and hosted recovery slices.',
     paymentCommand: 'zk-agent payment submit --wallet main --to <address> --amount <amount>',
@@ -305,7 +305,7 @@ test('wallet status exposes the same paymaster token discovery contract as walle
       inspectPaymasterToken:
         'zk-agent resolve-token --chain zksync-sepolia --symbol <symbol> --role paymaster-fee-token',
       inspectToken: 'zk-agent resolve-token --chain zksync-sepolia --symbol <symbol>',
-      suite: 'zk-agent suite',
+      suite: 'zk-agent suite --chain zksync-sepolia',
       walletStatus: 'zk-agent wallet status --name main'
     });
     assert.deepEqual(result.tokenDiscoverySummary, {
@@ -349,7 +349,7 @@ test('wallet next includes approval-based paymaster token discovery commands', a
       inspectPaymasterToken:
         'zk-agent resolve-token --chain zksync-sepolia --symbol <symbol> --role paymaster-fee-token',
       inspectToken: 'zk-agent resolve-token --chain zksync-sepolia --symbol <symbol>',
-      suite: 'zk-agent suite',
+      suite: 'zk-agent suite --chain zksync-sepolia',
       walletStatus: 'zk-agent wallet status --name main'
     });
     assert.equal(result.tokenDiscoverySummary.includesPaymasterTokenDiscovery, true);

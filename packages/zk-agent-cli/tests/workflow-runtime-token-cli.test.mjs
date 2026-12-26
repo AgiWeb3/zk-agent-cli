@@ -45,7 +45,7 @@ function expectedWorkflowSuiteHandoff() {
   return {
     currentSurface: 'workflow',
     recommendedNow: false,
-    command: 'zk-agent suite',
+    command: 'zk-agent suite --chain zksync-sepolia',
     useWhen:
       'Use suite once wallet approval and local signer readiness are no longer the blocker and you want one packaged, question-first surface for flagship pay plus the current post-flagship Agent Pay, hosted preview, discovery, paymaster, funding, and hosted recovery slices.',
     paymentCommand: 'zk-agent payment submit --wallet main --to <address> --amount <amount>',

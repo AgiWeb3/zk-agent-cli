@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.18",
+  "status": "locally-validated-publication-pending",
+  "validationDate": "2026-12-26",
+  "candidateVersion": "2.0.0-beta.1",
+  "publicationStatus": "unpublished",
+  "intendedDistTag": "beta",
+  "registryQueried": false,
+  "registryQueryScope": "zk-agent-cli publication identity, version availability and dist-tags; no npm view/whoami/publish",
+  "publicHistoryChanged": false,
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "branch": "feat/workflow-execution-v2",
+  "liveOperations": {
+    "scope": "real chain and operator wallet credentials; synthetic tests and loopback fixtures excluded",
+    "credentialReads": 0,
+    "rpcRequests": 0,
+    "signatures": 0,
+    "broadcasts": 0
+  },
+  "externalOperations": {
+    "candidateRegistryQueries": 0,
+    "publishOperations": 0,
+    "gitPushOperations": 0,
+    "unexpectedPackageManagerBootstrap": {
+      "attempted": true,
+      "detail": "The first extra retained-package harness used a new HOME without a pinned Corepack cache and reported a pnpm12.31.0 download/bootstrap attempt before offline dependency resolution failed. No packet-level request trace was captured; this is not a claim of zero general network attempts.",
+      "correction": "Final retry used the existing pnpm10.30.3 cache directly, COREPACK_ENABLE_NETWORK=0, --offline and --ignore-scripts; CLI runtime HOME/storage were temporary. Candidate registry metadata/tags were not queried."
+    }
+  },
+  "fullValidation": {
+    "status": "passed",
+    "runtime": {
+      "node": "24.14.1",
+      "pnpm": "10.30.3",
+      "realRootDotenvLoading": "blocked by validation preload"
+    },
+    "workspaceTypecheck": {
+      "command": "pnpm typecheck",
+      "ok": true
+    },
+    "workspaceTests": {
+      "command": "pnpm test",
+      "passed": 1972,
+      "failed": 0,
+      "skipped": 0,
+      "byPackage": {
+        "packages/agent-core": 660,
+        "packages/agent-pay": 26,
+        "packages/provider-zksync-defi": 38,
+        "packages/provider-zksync-wallet": 599,
+        "packages/agent-tools": 160,
+        "packages/zk-agent-cli": 481,
+        "packages/agent-session-protocol": 8
+      }
+    },
+    "workspaceBuild": {
+      "command": "pnpm build",
+      "ok": true
+    },
+    "releaseGate": {
+      "ok": true,
+      "steps": [
+        {
+          "id": "release-script-tests",
+          "title": "Release-script unit tests",
+          "command": "pnpm run test:release-scripts",
+          "ok": true,
+          "durationMs": 3482
+        },
+        {
+          "id": "release-check",
+          "title": "Published package release gate",
+          "command": "pnpm run release:check",
+          "ok": true,
+          "durationMs": 96734
+        },
+        {
+          "id": "agent-tools-tests",
+          "title": "Agent-tools package tests",
+          "command": "pnpm --filter @zk-agent/agent-tools test",
+          "ok": true,
+          "durationMs": 17859
+        },
+        {
+          "id": "cli-tests",
+          "title": "CLI package tests",
+          "command": "pnpm --filter zk-agent-cli test",
+          "ok": true,
+          "durationMs": 158801
+        }
+      ]
+    },
+    "releaseGateSkippedStages": [],
+    "finalReleaseScriptsAndDocs": {
+      "command": "pnpm test:release-scripts",
+      "passed": 149,
+      "failed": 0,
+      "skipped": 0,
+      "markdownFilesChecked": 110
+    },
+    "focusedRegressionTests": {
+      "passed": 23,
+      "newTests": 14,
+      "includedInFinalReleaseScriptSuite": true
+    },
+    "checkOrdering": "Full four-stage gate completed before documentation-only result updates; final release-script suite reran all document assertions after wording correction. No runtime source, packaged README, manifest or build payload changed after the full gate."
+  },
+  "retainedPackage": {
+    "status": "passed",
+    "path": "packages/zk-agent-cli/.release-pack/zk-agent-cli-2.0.0-beta.1.tgz",
+    "sha256": "f746062eadff9996607285e51ba49019b4f2dd4e58f0a1fa37698d2834b58c36",
+    "bytes": 690361,
+    "files": 141,
+    "declarationFiles": 107,
+    "payloadDigest": "53b8f4c3360de599d4e5a0f4763324b281e4cce965e048a727a126ef7c19c1bd",
+    "payloadMatchesCurrentBuildAndReadme": true,
+    "publicManifestFieldsMatchSource": true,
+    "contentsAndLiteralSecretPathScreen": "passed-with-public-development-fixture-exception",
+    "publicDevelopmentFixture": {
+      "symbol": "READONLY_HELPER_PRIVATE_KEY",
+      "source": "packages/provider-zksync-defi/src/index.ts",
+      "matches": 3,
+      "publicAddress": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "matchesPublicDevelopmentMnemonic": true,
+      "usage": "read-only getFinalizeDepositParams/getFinalizeWithdrawalParams",
+      "notOperatorCredential": true,
+      "unchangedFromBatchBaseline": true
+    },
+    "ignoredByGit": true,
+    "independentInstallAndConsumer": {
+      "ok": true,
+      "version": "2.0.0-beta.1",
+      "offlineInstall": true,
+      "installLifecycleScripts": false,
+      "temporaryHomeAndStorage": true,
+      "cliHelp": true,
+      "packageMetadataVersion": true,
+      "aliasHelp": true,
+      "importedExports": {
+        "sdk": 13,
+        "mcp": 4
+      },
+      "strictConsumer": {
+        "strict": true,
+        "skipLibCheck": false,
+        "workspaceResolution": false,
+        "declarationCount": 104
+      }
+    },
+    "relationToGate": "Repacked after the gate removed its temporary tarball. Retained payload/manifest checked against current build and independently installed and strict-typechecked; no claim that the two gzip archives are byte-identical."
+  },
+  "reviewScope": {
+    "changedFileCount": 19,
+    "paths": [
+      "scripts/sync-release-version.mjs",
+      "scripts/sync-release-version.test.mjs",
+      "scripts/release-prepare.mjs",
+      "packages/zk-agent-cli/scripts/release-check.mjs",
+      "scripts/release-check.test.mjs",
+      "package.json",
+      "packages/zk-agent-cli/package.json",
+      ".codex-plugin/plugin.json",
+      "README.md",
+      "packages/zk-agent-cli/README.md",
+      "PLANS.md",
+      "PROJECT_STATE.md",
+      "CHANGELOG.md",
+      "docs/README.md",
+      "docs/11-npm-release-gate.md",
+      "docs/17-release-checklist.md",
+      "docs/24-next-release-roadmap.md",
+      "docs/history/releases/2.0.0-beta.1.md",
+      "docs/evidence/evm-capability/2026-12-26-e218-release-preparation-validation.json"
+    ],
+    "outsideScope": [],
+    "stagedFiles": 0,
+    "dependenciesChanged": false,
+    "lockfileChanged": false,
+    "agentsInstructionsChanged": false,
+    "preservedCurrentAndHistoryBlocks": "byte-identical to batch snapshot",
+    "preExistingEvidenceAndReleaseNotesUnchanged": 101,
+    "referenceContractsUnchanged": 428,
+    "envMetadataOnly": {
+      "mode": "0600",
+      "ignoredByGit": true,
+      "contentsRead": false,
+      "contentsHashed": false
+    },
+    "beforeSnapshotSha256": "d6ba65cf504c6b0fa6ed39e6b1c9f6d140cb70c8c227594de9b6969ffb7d8a2b"
+  },
+  "correctedCheckAttempts": [
+    "Literal scanner flagged a pre-existing public development helper fixture; exact mnemonic/address and read-only parameter-query use were verified locally. Only that unchanged symbol/value is excepted; it is not an operator credential and must never be funded.",
+    "Extra retained-package harness first hit Corepack bootstrap, then an incomplete repository-local store; final check uses the cached pinned manager and complete standalone store offline. No repository dependency or lockfile change.",
+    "Extra harness assumed unsupported --version; corrected to installed package metadata and the actual CLI/alias --help contracts, without changing runtime behavior.",
+    "Final doc-only edit removed wording required by an existing stable-line contract; restored the required current-development-target wording with the accurate E2.18 state. All149 release-script tests then passed; no assertion was weakened."
+  ],
+  "remainingGates": [
+    "Review the complete intended feature-branch changes, stage and commit under explicit approval; current worktree includes earlier uncommitted batches.",
+    "Explicit publication authorization, npm identity/version availability and exact beta-tag verification; no commit/tag/push/publish or cached-plugin update performed.",
+    "Separately approved Keystore/TTY real-chain product-flow acceptance.",
+    "Separately approved real abnormal-recovery and real host/model evaluation.",
+    "Stable2.0 and B2B merchant/order/fulfillment/reconciliation/finality acceptance remain open; self-deployed ZKTEST is not USDC/USDT."
+  ],
+  "localLogDigests": {
+    "focused-tests.log": "97f4c7173a4f692aa4e4d7d379392057f99860307ee10a874d40297449130a0b",
+    "version-preparation.log": "41c7749f7fa5cbedd26aa589d9b35318530c21e6cfd18a6b085c7fbaf30f4812",
+    "workspace-typecheck.log": "ddd235cc4f789ad57884d10551640c4e7e869454d58493e6745d037fde1b5443",
+    "workspace-tests.log": "5216dbdc92dbc7ee47e842438733fa1af3eda6358a9cc774332579c4096fdbb9",
+    "workspace-build.log": "5195bf248e662e2e54862feeb00e8ee1faeb8baa3f945a96510ba92ea5b6f5a9",
+    "validate-release.json": "a1f162d30ff6d270840fb3f20b178f14b298326a6e2685fdfdb0f2a5da250238",
+    "validate-release.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "final-release-script-tests.log": "d2b44bb1b4569f86bc9025b3c0b8a09b079372068eb1480cac64a3601437bd9d",
+    "retained-pack.log": "bc1f19735696db3ec30c11e771614c4e6c2842024e112db5aebe2b7bdbbf90be",
+    "retained-package-audit.json": "bfd56d29659932cf930476fc520cb37f12f7b1253270de5964fd2f5638cd83a1",
+    "retained-package-install.json": "7a69988e4273bea54e9fd66b0f97df0e29b15f0532374f9c8f3849aaee10eaa1",
+    "retained-package-install.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-package-install-bootstrap-failure.stderr.log": "5ab8f523f3904ce16883386356caf63095bf7dab2aefed6cf30f9c8bf33d3794",
+    "retained-package-install-repository-store-failure.stderr.log": "77fc2b82f8cff4160b2c4e181df7766b8b695fcfca1df0bd50b1616c993f191b",
+    "retained-package-install-unsupported-version-flag.stderr.log": "21d7fab556f77f6a7d854b69af2ad3b7d37f27d51000faf07fde89c878bd0d81",
+    "final-doc-wording-regression-failure.log": "073d95be9bedf819a7d0cf55e18bf8ac2454af6e1d399176d578e016f57b69d1"
+  },
+  "logsAreLocalOnly": true
+}

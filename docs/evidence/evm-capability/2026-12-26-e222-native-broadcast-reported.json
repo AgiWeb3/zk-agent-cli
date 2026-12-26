@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.22",
+  "event": "operator-reported-native-broadcast-ack-cold-recovery-pending",
+  "recordedAt": "2026-12-26T13:21:57.454674+00:00",
+  "source": "Exact public CLI result pasted by the operator. Agent has not independently opened real journal/Keystore or queried this hash.",
+  "requestId": "e222-native-20261226-130245",
+  "operatorReportedResult": {
+    "ok": true,
+    "txHash": "0xf9bdb462edbd70988778c783d2e2507be5cf8d5825d358003b854bc4e649417b",
+    "chainId": 8022833,
+    "from": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+    "data": "0x",
+    "value": "1000000000000",
+    "scope": "os-evm-payment-workflow",
+    "mode": "broadcast",
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false,
+    "paymentPolicy": {
+      "id": "e222-native-20261226-130245-policy",
+      "digest": "269ae22bdb8223133cea762fe9f1c236f4bf385c7fca550c59368bcf7e9d2e2e",
+      "confirmation": "testnet-inclusion-only"
+    }
+  },
+  "acceptance": {
+    "normalTerminalApprovalAndUnlock": "operator-reported through successful product broadcast output",
+    "receiptObserved": false,
+    "canonicalInclusionObserved": false,
+    "coldOriginalJournalRecoveryObserved": false,
+    "paymentVerified": false,
+    "approvalBindingVerified": false,
+    "assetIdentityVerified": false,
+    "resubmissionAllowed": false,
+    "finality": "not-assessed",
+    "releaseAuthorized": false
+  },
+  "readAccounting": {
+    "assumption": "One initial read-only diagnostic, one cancelled approval prompt, one subsequently successful product submit; no other operator RPC commands. Extra attempts require reconciliation.",
+    "verifiedDiagnosticAttempts": 16,
+    "inferredCancelledPreApprovalReads": 5,
+    "inferredSuccessfulSubmissionReads": 10,
+    "inferredTotalUsedBeforeColdRecovery": 31,
+    "remainingBeforeColdRecovery": 33,
+    "nextProductColdEvidenceMaximum": 8,
+    "projectedRemainingForLaterErc20Phase": 25,
+    "batchMaximum": 64,
+    "signatureAttemptsUsed": "1, inferred from operator-reported successful single-use signer path",
+    "broadcastAttemptsUsed": "1, inferred from operator-reported successful single-attempt product path"
+  },
+  "nextAction": {
+    "executor": "Operator runs one fresh product CLI process against the original request/config; agent does not read the real store.",
+    "command": "workflow recovery-plan --config ORIGINAL_NATIVE_CONFIG --request-id e222-native-20261226-130245 --query-receipt --include-payment-evidence",
+    "maxReadRpcAttempts": 8,
+    "keystoreUnlocks": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "retriesOrPolling": false,
+    "reason": "Read original signed hash from existing journal and observe receipt/envelope/bookends without a duplicate external diagnostic. Missing/reverted/inconsistent receipt stops; never resubmit."
+  },
+  "agentOperationsThisTurn": {
+    "realCredentialOrJournalReads": 0,
+    "rpcRequests": 0,
+    "keystoreUnlocks": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "publicationOperations": 0
+  }
+}

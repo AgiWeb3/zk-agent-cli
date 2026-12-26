@@ -1,0 +1,233 @@
+{
+  "format": "zk-agent-testnet-baseline",
+  "version": 1,
+  "startedAt": "2026-12-24T05:27:10.274Z",
+  "finishedAt": "2026-12-24T05:27:21.672Z",
+  "collectionOk": true,
+  "productAcceptance": "not-established",
+  "paymentAcceptance": "not-established",
+  "safety": {
+    "readOnly": true,
+    "explicitEraChainId": 312,
+    "walletSource": "ZKSYNC_SEPOLIA_WALLET_ADDRESS",
+    "privateKeyLoaded": false,
+    "walletSessionLoaded": false,
+    "globalConfigLoaded": false,
+    "automaticRpcFallback": false,
+    "transactionsSigned": 0,
+    "transactionsBroadcast": 0,
+    "allowedMethods": [
+      "eth_chainId",
+      "eth_blockNumber",
+      "eth_getBlockByNumber",
+      "eth_getBalance",
+      "eth_getCode",
+      "eth_call",
+      "eth_gasPrice"
+    ]
+  },
+  "productRegistry": {
+    "chain": "zksync-sepolia",
+    "chainId": 300,
+    "selectedEraIdentitySupported": false
+  },
+  "networks": {
+    "ethereumSepolia": {
+      "expectedChainId": 11155111,
+      "rpcSource": "ETHEREUM_SEPOLIA_RPC_URL",
+      "requestsSent": 16,
+      "methodsUsed": [
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getBlockByNumber",
+        "eth_getBalance",
+        "eth_getCode",
+        "eth_gasPrice",
+        "eth_call"
+      ],
+      "tokens": [
+        {
+          "source": "ETHEREUM_SEPOLIA_USDC_TOKEN_ADDRESS",
+          "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+          "status": "observed",
+          "hasCode": true,
+          "byteLength": 1798,
+          "decimals": 6,
+          "symbol": "USDC",
+          "rawBalance": "59000000",
+          "balance": "59.0"
+        },
+        {
+          "source": "ETHEREUM_SEPOLIA_USDT_TOKEN_ADDRESS",
+          "address": "0xaa8e23fb1079ea71e0a56f48a2aa51851d8433d0",
+          "status": "observed",
+          "hasCode": true,
+          "byteLength": 5462,
+          "decimals": 6,
+          "symbol": "USDT",
+          "rawBalance": "0",
+          "balance": "0.0"
+        }
+      ],
+      "contracts": [],
+      "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "actualChainId": "11155111",
+      "block": {
+        "number": "12400991",
+        "hash": "0x9a4c581fe39794c17c3df47fac8f458e093058ae901c3419fee81686671eabb7",
+        "timestamp": "2026-12-24T05:27:00.000Z",
+        "ageSecondsAtObservation": 11
+      },
+      "nativeBalance": {
+        "status": "observed",
+        "rawWei": "366098924526769684",
+        "eth": "0.366098924526769684"
+      },
+      "walletCode": {
+        "status": "observed",
+        "hasCode": false,
+        "byteLength": 0
+      },
+      "gasPrice": {
+        "status": "observed",
+        "wei": "64011708",
+        "pinnedToBlock": false
+      },
+      "snapshotConsistency": "rechecked",
+      "status": "observed"
+    },
+    "eraTestnet": {
+      "expectedChainId": 312,
+      "rpcSource": "ZKSYNC_SEPOLIA_RPC_URL",
+      "requestsSent": 18,
+      "methodsUsed": [
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getBlockByNumber",
+        "eth_getBalance",
+        "eth_getCode",
+        "eth_gasPrice"
+      ],
+      "tokens": [
+        {
+          "source": "ZKSYNC_SEPOLIA_TEST_TOKEN",
+          "address": "0xA0e40024ac1eC50416ab539AB533ce582080B885",
+          "status": "observed",
+          "hasCode": false,
+          "byteLength": 0
+        },
+        {
+          "source": "ZKSYNC_SEPOLIA_PAYMASTER_TOKEN",
+          "status": "alias",
+          "sameAs": "ZKSYNC_SEPOLIA_TEST_TOKEN"
+        },
+        {
+          "source": "ZKSYNC_SEPOLIA_USDC_TOKEN_ADDRESS",
+          "address": "0xAe045DE5638162fa134807Cb558E15A3F5A7F853",
+          "status": "observed",
+          "hasCode": false,
+          "byteLength": 0
+        },
+        {
+          "source": "ZKSYNC_SEPOLIA_USDT_TOKEN_ADDRESS",
+          "address": "0xc8217D924C98D7B956DaE221e020359A98E51b17",
+          "status": "observed",
+          "hasCode": false,
+          "byteLength": 0
+        }
+      ],
+      "contracts": [
+        {
+          "source": "ZKSYNC_SEPOLIA_PAYMASTER_ADDRESS",
+          "address": "0x6AF9771e57854BD9aC07fa66034F71F6d90a3F97",
+          "status": "observed",
+          "hasCode": false,
+          "byteLength": 0
+        },
+        {
+          "source": "ZKSYNC_SEPOLIA_SED_NATIVE_CAP_HOOK_ADDRESS",
+          "address": "0xC709133f19aEaa635492c000795f8f274d13aE22",
+          "status": "observed",
+          "hasCode": false,
+          "byteLength": 0
+        },
+        {
+          "source": "ZKSYNC_SEPOLIA_SED_TARGET_ALLOWLIST_HOOK_ADDRESS",
+          "address": "0x7d397543D22a01e38e73c1029af7EbdF6F8D13BD",
+          "status": "observed",
+          "hasCode": false,
+          "byteLength": 0
+        },
+        {
+          "source": "ZKSYNC_SEPOLIA_SED_SELECTOR_ALLOWLIST_HOOK_ADDRESS",
+          "address": "0x06FBe4ddda312311694DB81f9471b20E66101dEe",
+          "status": "observed",
+          "hasCode": false,
+          "byteLength": 0
+        },
+        {
+          "source": "ZKSYNC_SWAP_ROUTER_ADDRESS",
+          "address": "0x99c56385daBCE3E81d8499d0b8d0257aBC07E8A3",
+          "status": "observed",
+          "hasCode": false,
+          "byteLength": 0
+        },
+        {
+          "source": "ZKSYNC_SYNCSWAP_ROUTER_ADDRESS",
+          "address": "0x3f39129e54d2331926c1E4bf034e111cf471AA97",
+          "status": "observed",
+          "hasCode": false,
+          "byteLength": 0
+        },
+        {
+          "source": "ZKSYNC_SYNCSWAP_CLASSIC_FACTORY_ADDRESS",
+          "address": "0x5FeE4bbc7000b57CE246fd5d8E392099F65f5e09",
+          "status": "observed",
+          "hasCode": false,
+          "byteLength": 0
+        }
+      ],
+      "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "actualChainId": "312",
+      "block": {
+        "number": "52266",
+        "hash": "0x135d957aa2aa58b7e5d5d281c1a9c8288556c1687ba64f3280ea3114aa87b8ca",
+        "timestamp": "2026-12-24T05:27:10.000Z",
+        "ageSecondsAtObservation": 7
+      },
+      "nativeBalance": {
+        "status": "observed",
+        "rawWei": "0",
+        "eth": "0.0"
+      },
+      "walletCode": {
+        "status": "observed",
+        "hasCode": false,
+        "byteLength": 0
+      },
+      "gasPrice": {
+        "status": "observed",
+        "wei": "25000000",
+        "pinnedToBlock": false
+      },
+      "snapshotConsistency": "rechecked",
+      "status": "observed"
+    }
+  },
+  "blockers": [
+    "ERA_PRODUCT_CHAIN_UNSUPPORTED",
+    "ERA_CONFIGURED_ADDRESS_HAS_NO_NATIVE_GAS",
+    "ERA_CONFIGURED_TOKEN_CODE_MISSING",
+    "ERA_CONFIGURED_APP_CODE_MISSING",
+    "LIVE_AGENT_TASK_NOT_TESTED",
+    "LIVE_PAYMENT_NOT_VERIFIED"
+  ],
+  "limitations": [
+    "Only the public configured wallet address is inspected; other encrypted wallets and signer control are not checked.",
+    "RPC observations and block rechecks are not independent verification, finality or a trustless proof.",
+    "Contract code presence does not establish issuer authenticity, ABI compatibility, AA execution or paymaster sponsorship.",
+    "Gas price is an unpinned quote; no transaction budget or balance sufficiency is established.",
+    "L1 raw reads do not establish generic Ethereum wallet command support or a completed bridge lifecycle.",
+    "A collected read-only diagnostic is not product support for a new chain, a real-agent task pass or verified merchant payment."
+  ]
+}

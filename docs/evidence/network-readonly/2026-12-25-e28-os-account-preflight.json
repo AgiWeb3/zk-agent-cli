@@ -1,0 +1,135 @@
+{
+  "format": "zk-agent-os-account-readonly",
+  "version": 1,
+  "startedAt": "2026-12-25T14:04:38.424Z",
+  "target": {
+    "chainId": 8022833,
+    "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+    "address": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28"
+  },
+  "officialNetworkCheck": {
+    "source": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+    "checkedAt": "2026-12-25T14:07:12.901Z",
+    "method": "Direct HTTPS GET with TLS verification; official page text inspected and matched to the pinned chain/RPC.",
+    "timing": "Lookup attempts began before the RPC run; durable successful page verification was captured after the RPC run.",
+    "documentedChainId": 8022833,
+    "documentedRpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+    "documentedCurrency": "ETH",
+    "matchesPinnedTarget": true,
+    "pageSha256": "26b202d0bf74a29be9ca9bf6dae70d7b32a4629d8a17bdb98939b25c70a672bd"
+  },
+  "authorization": {
+    "scope": "One separately approved public-account preflight; not the prior six-read grant",
+    "maximumRpcRequests": 5,
+    "automaticRetries": false,
+    "fallback": false
+  },
+  "collectionOk": true,
+  "requestsSent": 5,
+  "calls": [
+    {
+      "id": 1,
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-25T14:04:38.427Z",
+      "outcome": "http-response-received",
+      "httpStatus": 200,
+      "completedAt": "2026-12-25T14:04:42.344Z"
+    },
+    {
+      "id": 2,
+      "method": "eth_getCode",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-25T14:04:42.348Z",
+      "outcome": "http-response-received",
+      "httpStatus": 200,
+      "completedAt": "2026-12-25T14:04:45.547Z"
+    },
+    {
+      "id": 3,
+      "method": "eth_getTransactionCount",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-25T14:04:45.550Z",
+      "outcome": "http-response-received",
+      "httpStatus": 200,
+      "completedAt": "2026-12-25T14:04:45.896Z"
+    },
+    {
+      "id": 4,
+      "method": "eth_getBalance",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-25T14:04:45.899Z",
+      "outcome": "http-response-received",
+      "httpStatus": 200,
+      "completedAt": "2026-12-25T14:04:46.633Z"
+    },
+    {
+      "id": 5,
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-25T14:04:46.636Z",
+      "outcome": "http-response-received",
+      "httpStatus": 200,
+      "completedAt": "2026-12-25T14:04:46.976Z"
+    }
+  ],
+  "trust": {
+    "source": "single-public-RPC",
+    "chainRecheck": "matched",
+    "stateTag": "pending",
+    "blockPinned": false,
+    "snapshotConsistency": "Chain IDs matched before/after; pending account reads are not a block-pinned snapshot.",
+    "accountOwnershipVerified": false,
+    "signerVerified": false
+  },
+  "safety": {
+    "environment": "cleared",
+    "home": "isolated-temporary",
+    "dotenvLoaded": false,
+    "userWalletOpened": false,
+    "privateKeysRead": false,
+    "signaturesProduced": 0,
+    "writeRpcRequests": 0,
+    "transactionsSent": 0,
+    "fundsMoved": false,
+    "contractsDeployed": 0,
+    "defaultChainChanged": false,
+    "journalRead": false,
+    "journalWritten": false
+  },
+  "acceptance": {
+    "paymentReady": false,
+    "paymentVerified": false,
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false,
+    "feeEstimateCollected": false
+  },
+  "actualChainId": "8022833",
+  "accountCode": {
+    "tag": "pending",
+    "empty": true,
+    "byteLength": 0
+  },
+  "pendingNonce": 0,
+  "balanceWei": "48049523753175200",
+  "balanceEth": "0.048049523753175200",
+  "fundingRequiredForNativeFees": false,
+  "recheckedChainId": "8022833",
+  "remainingGates": [
+    "Positive balance is not a fee estimate or payment authorization.",
+    "A real signer, recipient, amount and fee ceiling are not approved or verified.",
+    "Token identity, confirmation policy, independent merchant and B2B acceptance remain open."
+  ],
+  "completedAt": "2026-12-25T14:04:46.978Z"
+}

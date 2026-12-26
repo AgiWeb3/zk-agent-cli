@@ -125,3 +125,18 @@ test('default wallet provider exposes read-only envelopes and rejects unsupporte
     assert.equal(stub.calls.length, 2);
   } finally { Provider.prototype.send = original; }
 });
+
+
+test('312 envelopes retain both RPC and transaction chain checks independently of legacy 300', async (t) => {
+  let transaction = { ...rawTransaction(), chainId: '0x138' };
+  const stub = rpc(transaction, '0x138');
+  t.mock.method(Provider.prototype, 'send', (method: string, params: unknown[]) =>
+    method === 'eth_getTransactionByHash' ? Promise.resolve(transaction) : stub.send(method, params));
+  const provider = new ZkSyncWalletProvider();
+  const current = await provider.getTransaction({ ...query, chainId: 312 });
+  assert.equal(current.chainId, 312);
+  assert.equal(current.transaction!.type, '113');
+  await assert.rejects(() => provider.getTransaction(query), { code: 'WORKFLOW_TRANSACTION_CHAIN_MISMATCH' });
+  transaction = rawTransaction();
+  await assert.rejects(() => provider.getTransaction({ ...query, chainId: 312 }), { code: 'WORKFLOW_TRANSACTION_CHAIN_MISMATCH' });
+});

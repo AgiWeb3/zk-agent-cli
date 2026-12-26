@@ -1,0 +1,191 @@
+{
+  "format": "zk-agent-os-account-readonly-validation",
+  "version": 1,
+  "status": "completed-with-execution-order-caveat",
+  "scope": "One separately approved public-account preflight on the pinned OS candidate, reusing the existing explicit HTTP transport. Not genuine signer/funding/payment/B2B acceptance.",
+  "authorization": {
+    "state": "consumed",
+    "approvedRuns": 1,
+    "liveRuns": 1,
+    "maximumRpcRequests": 5,
+    "rpcRequestsAttempted": 5,
+    "remainingRequests": 0,
+    "automaticRetries": 0,
+    "writeRpcRequests": 0,
+    "consumedAt": "2026-12-25T14:04:46.978Z"
+  },
+  "observed": {
+    "collectionOk": true,
+    "chainId": "8022833",
+    "chainIdRechecked": true,
+    "account": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "pendingCodeEmpty": true,
+    "pendingNonce": 0,
+    "balanceWei": "48049523753175200",
+    "balanceEth": "0.048049523753175200"
+  },
+  "trustLimitations": [
+    "One public RPC source; not independent verification.",
+    "Pending account reads are not pinned to one block or an atomic snapshot.",
+    "An empty code response is not proof of account ownership or signer control.",
+    "Positive balance is not a fee estimate, authorization, payment, finality or B2B acceptance."
+  ],
+  "validation": {
+    "mockHarness": {
+      "status": "passed",
+      "checks": 17,
+      "liveRpcRequests": 0
+    },
+    "exactLiveCallScope": {
+      "status": "passed",
+      "calls": 5,
+      "maxCalls": 5,
+      "blockTag": "pending",
+      "wrongEndpointOrWriteRpc": false
+    },
+    "retainedDigests": {
+      "status": "passed",
+      "count": 53
+    },
+    "documentation": {
+      "status": "passed",
+      "command": "pnpm test:release-scripts",
+      "exitCode": 0,
+      "tests": 135,
+      "skipped": 0,
+      "markdownFilesChecked": 103
+    },
+    "hygiene": {
+      "status": "passed",
+      "command": "git diff --check and scoped UTF-8/newline/whitespace/JSON/local-path/hash checks",
+      "scopedFiles": 7,
+      "retainedDigestsMatched": 53
+    },
+    "executionOrder": {
+      "status": "deviation-recorded",
+      "required": "Complete the official-documentation verification before live RPC.",
+      "observed": "Lookup attempts began beforehand, but durable successful official-page verification was captured after the five live RPC reads.",
+      "correction": "Recorded actual source-check timing and initial runtime report digest; preserved all original RPC observations/timestamps. No additional RPC call or new operation was performed.",
+      "preRpcDocumentationGateClaimedPassed": false
+    }
+  },
+  "report": {
+    "path": "2026-12-25-e28-os-account-preflight.json",
+    "sha256": "6a807fc2af85fb6e6fc4ea5b3f77c3170e523b9505805d6bd4a220535f407c20"
+  },
+  "harness": {
+    "location": "temporary isolated validation workspace; not a new product command",
+    "sha256": "38d64ed770fd80a147d4f47bdb2602e926094e418ec09cac73780af9f5e1d96f",
+    "mockChecksSha256": "9cdd7482510fc425c2c69f89754977bc5ea6bbfe732a74079a6a07c227c63e14",
+    "singleRunClaim": "Created exclusively before live execution and retained; no restart/retry is authorized.",
+    "environment": "Empty inherited environment, isolated HOME/TMPDIR; dotenv reads blocked; no CLI/default tool-context bootstrap."
+  },
+  "retainedSourceAndHistoricalDigests": {
+    "packages/agent-core/src/os-preview-target.json": "c76f8e58bdd3fe8849af93402c1eed11ba77cd31169c41c92f4101b9a34deaf7",
+    "packages/provider-zksync-wallet/src/evm-payment-transport.ts": "d2b92fcf6f866337c9f9fb7a3ceccfb43b6515dbd67a7145c483aadc7537abeb",
+    "docs/evidence/network-readonly/2026-12-25-e24-os-preview-readonly.json": "7d862a3db122243841c3435762f05e64bdc303e9ce48cb5f8ecaac47d3671e98",
+    "docs/evidence/network-funding/2026-12-24-era312-deposit.json": "f9394bc696a1ca451a819f12e13c9bde4b1081a4cb5ff5690578140a2df4eea2",
+    "docs/evidence/evm-capability/2026-12-25-e28-public-workflow-validation.json": "1f6a8da45ef30ff395e1b9d833347f6625f123bb0eaebb2a8c344b9c09c8fdb0",
+    "packages/provider-zksync-wallet/src/index.ts": "7118b0823cebdaac3d8a31a0cf830fd4d64f34798f9bb8f0ca6a1d8ba0c17727",
+    "packages/provider-zksync-wallet/src/evm-payment-submission.ts": "a67fc68efcdda68de80b052174870563e673954cbe67622e3a2fbae9ef8152ae",
+    "packages/agent-tools/src/types.ts": "d37b099d6e84253ca82b76d1015aadc9e89d023e7c6eef304b1cca0669841d65",
+    "packages/agent-tools/src/index.ts": "d6c1ccb1be28298623cc7266998fb72b1fd721d3a4f211710fae339c72306d66",
+    "packages/agent-tools/src/create-toolset.ts": "d242b22037c77035d22144a6b7f912c0aae01831d02be8995afc4d7f11169cbd",
+    "packages/agent-tools/src/create-zksync-toolset.ts": "5feaafd410bf36849a4b4aba90c936bcd8250e43562a0bc979b5e3c676b77283",
+    "packages/agent-tools/src/run-standard-tool.ts": "bd354e20f08a1012a607548c65e032de4a4d387e80f8f3a29e5f58491d1710e8",
+    "packages/zk-agent-cli/src/sdk.ts": "c31284ced325241e3c743e7fd787aa6f1c4fdf04af493044f564ac982411c405",
+    "packages/zk-agent-cli/src/mcp-server.ts": "9dab933a0c1cea7f9d190085f523e7ff288e1703912c7398cd227c5484604f37",
+    "packages/zk-agent-cli/src/commands/workflow.ts": "cb06655b4222e83a4172c88fb6f4cc99a11ac50b1cb71848e67351f44e277c29",
+    "packages/agent-tools/tests/toolset.test.ts": "1cfce6719ae4c18f0b9c947b4722042918016f7659f6affc7cf779b61604a424",
+    "packages/provider-zksync-wallet/src/evm-payment-workflow.ts": "251764bbb689a2a05bc4d065c57543ebf26527c7694b49273eabc3792064aa0a",
+    "packages/agent-tools/src/workflow-evm-payment-tools.ts": "bf1db77cc7c959e07710c12014690362827b4e7c8b370255b272b32efbcb26a9",
+    "packages/provider-zksync-wallet/tests/fixtures/evm-payment-workflow.ts": "f50292a9dee2a625bceedc403eb52d2ee557a4ad326453ac34cc2208b1a36b37",
+    "packages/provider-zksync-wallet/tests/evm-payment-workflow.test.ts": "475b0d0b11e41247114fc340bec8ea153354d8d3b6cf741494ab90faa4af06f7",
+    "packages/zk-agent-cli/tests/workflow-evm-payment.test.ts": "e5880dc6b4547b7f48a82a974fcfd7eac3b243e654f4ccd097035600d5edc14e",
+    "packages/agent-core/src/workflow-execution.ts": "c0f16f6941be7482f94a2ea0f834b6af5bec7eece53c3df7cb108a4371811f22",
+    "packages/agent-core/src/workflow-execution-store.ts": "176f032695c0d9cec0a52bd0ecf88af66429163b993b00fd7c72b32d2e9f4d6d",
+    "packages/agent-core/src/workflow-recovery-plan.ts": "dceebb8342c395ad4a13f1251e35a813121346ac09c1555c7d99bd5c7cb9ac3c",
+    "packages/agent-core/src/workflow-reconcile.ts": "9a8f174555a1a2c6f99044edcbdbc4d69ed330f1128cef0d45256e2db571d588",
+    "packages/agent-core/src/workflow-payment-evidence.ts": "4cf41ac128ed507b5ac9600f06f9decb30fe60ec0df374e3996e7c72190414f9",
+    "packages/agent-core/tests/workflow-signed-hash.test.ts": "1649044a833f6160628ae662046454d5336cd3b44d5b942bf0d0bea4202d758b",
+    "packages/agent-core/tests/fixtures/workflow-signed-hash.mjs": "00b3f35934bd339c96f1badc03218ba096442d43bc86e416ad3692ebe5dae21b",
+    "packages/agent-core/tests/fixtures/workflow-signed-hash-worker.mjs": "c2eae152877df021c45b347ee38785064b1b27f5f096647aa2fd05f25efeece2",
+    "packages/provider-zksync-wallet/tests/evm-payment-signed-hash.test.ts": "cce24dd69584a57c3a8fa28681ecdd2e655273b75bfc11219ef6cd90aee29e08",
+    "packages/zk-agent-cli/tests/workflow-signed-hash-recovery.test.ts": "312e25f018296d67d1532b5c773bde411ba38b4048e7b10b186963c2235b63dc",
+    "packages/provider-zksync-wallet/tests/evm-payment-submission.test.ts": "0676c100cf99faf7b75f4c7a59fa5f5b2543432b6adb1225ed7e7850e0915751",
+    "packages/agent-core/src/transaction-evidence.ts": "bc2340df531b48f9394d46d9a47cf629361c684dadd026694c87ee135e3e1f6e",
+    "packages/agent-core/src/providers.ts": "f6c4aa19ce0d3531d0c4134355a98c5b95cf13e21546447602da7d67001e0a57",
+    "packages/agent-core/src/payment-capabilities.ts": "e95a2114e313d00db4fb5d175879de5f3a767300c2913ced4d466727676df279",
+    "packages/agent-core/src/index.ts": "d55bc72a54a42b0b1414d2f5569013e7c15e08bb6f130ef77bfa0f6d6bffb000",
+    "packages/agent-core/tests/workflow-payment-recovery.test.ts": "88b5b49cd2d919882a1518ba64a0c7b5f99d4973435bdca0b0cf68e02b81f69f",
+    "packages/provider-zksync-wallet/src/provider.ts": "57711a7e4bb60dd90d4b70cb7ccd6748cb4f597d63c4ee91476bb949fff67e94",
+    "packages/provider-zksync-wallet/src/transaction-evidence-rpc.ts": "3dd3c804af1d460ab32c170ecbe44282a6b6329f29274b25b9b65d4118d5f9cd",
+    "packages/provider-zksync-wallet/src/transaction-evidence.ts": "57148498799c4f850a5f8eec3ba2937541bac329a9b7369c0dcfc6b8cbe6f931",
+    "packages/provider-zksync-wallet/tests/transaction-evidence-rpc.test.ts": "e71d0a0f635c8b412cbfe9bcb97ce61189211cfe3693fe12da8f9fe636b87e37",
+    "packages/agent-tools/src/workflow-recovery-plan-tool.ts": "4a69c07e408eb9c97d96db5fd970e31d10d49cdbbeed169a80e9016040f7b977",
+    "packages/zk-agent-cli/tests/workflow-payment-recovery.test.ts": "4ec7e2388d829569a67e136a721b7fc5cdf95c6150ab872f639f055784526fcc",
+    "package.json": "9d01b84104d4823786eeebf8a3dc06c57cec4818c2b9ed3ca02f76555a26abb2",
+    "pnpm-lock.yaml": "0bff541443c7af7db7da46a97a0054ce7f922391aa661ff954f6aea1d493e689",
+    "packages/agent-core/tests/fixtures/workflow-settlement-model.ts": "9d4606a7d7d2eaedc9020070ac57763829d490d9388e24593b19504351eb6d25",
+    "packages/agent-tools/evals/workflow-eval.mjs": "6e887559f1f7389af1131c467490ccbbb601a1dda0c2ca1d883af26dcc82dbff",
+    "packages/agent-tools/evals/workflow-scenarios.json": "ba42ac5498a560ca9bfb2161c8a871ffb9c3448b248b96c0b07c40e2b6d08853",
+    "packages/provider-zksync-wallet/tests/evm-payment-transport.test.ts": "a134600ecf3789239c18f24d85bc6e2c3a7bb23ff8e3de5f78deb6bdfdd60fe9",
+    "docs/evidence/evm-capability/2026-12-25-e26-transport-validation.json": "42ac46431975bc181fa43e790061b9540ff67a22371fe3ecf29c1b46bc42c74c",
+    "docs/evidence/evm-capability/2026-12-25-e26-transport-workflow-v2.json": "8933c6fc7d7d39990ef1f6f9ffd06fe5c0901d785deee69e4b49d3525f4f880c",
+    "docs/evidence/evm-capability/2026-12-25-e27-signed-hash-validation.json": "ab6475e52d7c09fa10408aafca1e74b7783880a08e8a73e0aa515ff9857feb9b",
+    "docs/evidence/evm-capability/2026-12-25-e27-signed-hash-workflow-v2.json": "a11b18858fcf86f9563d0e7d01606d14f558768b2c11c80c679f16cbdd582842"
+  },
+  "nonActions": {
+    "walletOpened": false,
+    "userCredentialsLoaded": false,
+    "signaturesProduced": 0,
+    "fundsMoved": false,
+    "deployed": false,
+    "defaultChainChanged": false,
+    "requestOrJournalChanged": false,
+    "versionChanged": false,
+    "commitOrPush": false,
+    "published": false
+  },
+  "officialSourceReview": {
+    "source": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+    "retrievedAt": "2026-12-25T14:07:12.901Z",
+    "httpStatus": 200,
+    "checks": {
+      "chainIdListed": true,
+      "rpcListed": true,
+      "nativeCurrencyEthListed": true
+    },
+    "htmlSha256": "26b202d0bf74a29be9ca9bf6dae70d7b32a4629d8a17bdb98939b25c70a672bd",
+    "rpcRequests": 0
+  },
+  "metadataCorrection": {
+    "reason": "The temporary harness initialized the official-page check as completed before RPC. Prior lookup attempts did not produce durable page evidence; successful direct page capture occurred after RPC. Corrected the new report metadata to its actual retrieval time/order before finalization.",
+    "initialRuntimeReportSha256": "bb821a2d693cda0afe43c404cb9f387484d42e53842c67f8b2480c4c6e7d3fc8",
+    "correctedFields": [
+      "officialNetworkCheck"
+    ],
+    "rpcObservationsAndTimestampsUnchanged": true,
+    "additionalRpcRequests": 0,
+    "environmentNote": "Python documentation retrieval failed certificate validation without disabling TLS; a clean-environment Node HTTPS GET succeeded. RPC was not retried."
+  },
+  "completedAt": "2026-12-25T14:10:44.519334+00:00",
+  "documentationDigests": {
+    "README.md": "74b8a869a00bd10fe30c79f7f59bec1a341ff1ee37784a40d2a41ed7895408e9",
+    "PLANS.md": "5302feded67214c8358e7ad6c237bbe543ee2b595531380e7c04c70ba68f3aac",
+    "PROJECT_STATE.md": "c9e98f5cf337cebfe92b38bb6088f0bffc4f130dd364b9e701a8dd73aec67b74",
+    "docs/evidence/README.md": "60f81018f905d2d0cf2d8e3e379131594d21da7436b680cb5b41de4abb6f632a",
+    "docs/37-readonly-recovery-and-live-validation.md": "63afe286f36313cae27b04a252de28b758165788a4572c4acb90b28484e685f0"
+  },
+  "validationLogDigests": {
+    "mock-checks.json": "9cdd7482510fc425c2c69f89754977bc5ea6bbfe732a74079a6a07c227c63e14",
+    "mock-checks.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live-summary.json": "859ca38f4095cc13e76d3e107d27fefa36ed99a4226c5c853df4425b04abf433",
+    "live.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "live.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "official-source-fetch.json": "da8d9b05cb390fcfe606841f46b9e6304590585af421df2f74e18e5f6802df9c",
+    "official-source-check.json": "e2d134a74447f8c12b2e1fc537af04400630bf4b81b76524e9bb7c151cc92f56",
+    "documentation-gate.log": "2a098b8da6f385c19edcaa13a8e1537e99dbea88da6f5e3f7c40b1d356957767",
+    "documentation-gate.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+  }
+}

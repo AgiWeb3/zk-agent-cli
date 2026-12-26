@@ -140,6 +140,13 @@ interface BridgeRouteInput {
 
 function getDefaultProvider(chainKey: string): DefiProviderLike {
   const chain = resolveChain(chainKey);
+  if (chain.chainId === 312) {
+    throw new AgentError(
+      'ERA_TESTNET_DEFI_NOT_VALIDATED',
+      'Chain 312 DeFi/bridge execution is not yet validated. Wallet reads are supported; do not reuse chain-300 deployments.',
+      { chain: chain.key, chainId: chain.chainId }
+    );
+  }
   const existing = providers.get(chain.key);
   if (existing) return existing;
 

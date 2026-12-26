@@ -1,0 +1,275 @@
+{
+  "format": "zk-agent-evm-payment-transport-validation",
+  "version": 1,
+  "status": "passed",
+  "recordedAt": "2026-12-25T05:45:57.026630+00:00",
+  "scope": "E2.7 specifically approved opt-in v3 durable local signed hash before broadcast, same journal/locks, internal EOA adapter and original-hash read-only recovery. Default allocations remain v2; no migration or public OS write activation.",
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "validation": {
+    "focused": {
+      "status": "passed",
+      "tests": 295,
+      "newTests": 68,
+      "newTestsByArea": {
+        "core": 37,
+        "provider": 27,
+        "cliSdkMcp": 4
+      },
+      "note": "Includes four independent-process SIGKILL points and same-ID concurrent workers; overlapping regression counts, not chain/model acceptance."
+    },
+    "strictTestTypes": {
+      "status": "passed",
+      "command": "pnpm exec tsc --noEmit --strict --allowJs --target ES2023 --module NodeNext --moduleResolution NodeNext --resolveJsonModule --esModuleInterop --skipLibCheck packages/agent-core/tests/workflow-signed-hash.test.ts packages/provider-zksync-wallet/tests/evm-payment-signed-hash.test.ts packages/zk-agent-cli/tests/workflow-signed-hash-recovery.test.ts"
+    },
+    "workspaceTests": {
+      "status": "passed",
+      "command": "pnpm test",
+      "packages": {
+        "packages/agent-core": 633,
+        "packages/agent-pay": 26,
+        "packages/provider-zksync-defi": 38,
+        "packages/provider-zksync-wallet": 504,
+        "packages/agent-tools": 160,
+        "packages/zk-agent-cli": 378,
+        "packages/agent-session-protocol": 8
+      },
+      "total": 1747,
+      "skipped": 0
+    },
+    "workspaceTypecheck": {
+      "status": "passed",
+      "command": "pnpm typecheck"
+    },
+    "workspaceBuild": {
+      "status": "passed",
+      "command": "pnpm build"
+    },
+    "help": {
+      "status": "passed",
+      "command": "pnpm zk-agent --help"
+    },
+    "releaseGate": {
+      "status": "passed",
+      "command": "pnpm validate:release",
+      "initialResult": {
+        "releaseScripts": 135,
+        "localPackageProof": "passed",
+        "toolTests": 160,
+        "cliTests": 378,
+        "cliPassed": 376,
+        "cliFailed": 2,
+        "failures": [
+          "Existing smoke-hosted-recovery-runtime.test.mjs expiry test observed RELAY_APPROVAL_TIMEOUT instead of expected RELAY_APPROVAL_EXPIRED.",
+          "Existing workflow-await-local-cli.test.mjs workflow start cleanup reported ENOTEMPTY."
+        ],
+        "note": "Previously full workspace passed; cause not yet established. No skipped stages or changed timeouts."
+      },
+      "isolatedFailureRecheck": {
+        "status": "passed",
+        "tests": 13,
+        "skipped": 0,
+        "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test packages/zk-agent-cli/tests/smoke-hosted-recovery-runtime.test.mjs packages/zk-agent-cli/tests/workflow-await-local-cli.test.mjs",
+        "note": "Both previously failing files passed unchanged, with original timeouts and assertions; subsequent full original four-stage gate also passed. Timing sensitivity is suspected, not a proven root cause."
+      },
+      "stages": 4,
+      "skippedStages": 0,
+      "releaseScriptTests": 135,
+      "localPackageProof": [
+        "tarball",
+        "standalone",
+        "clean-machine-install",
+        "installed-sdk-and-mcp"
+      ],
+      "toolTests": 160,
+      "cliTests": 378,
+      "note": "Initial failed gate and isolated recheck retained; final full gate passed without skips, source changes, timeout increases or relaxed assertions. Local gates do not authorize publish or live payment."
+    },
+    "workflowCatalog": {
+      "status": "passed",
+      "catalogVersion": 2,
+      "summary": {
+        "total": 30,
+        "passed": 30,
+        "unmet": 0,
+        "errors": 0
+      },
+      "networkAttempts": 0,
+      "realTransactions": 0,
+      "report": "2026-12-25-e27-signed-hash-workflow-v2.json",
+      "sha256": "a11b18858fcf86f9563d0e7d01606d14f558768b2c11c80c679f16cbdd582842",
+      "note": "Unchanged L1 offline criteria, not v3 coverage or live/model acceptance."
+    },
+    "builtSurfaces": {
+      "status": "passed",
+      "builtinChainIds": [
+        300,
+        312,
+        324
+      ],
+      "candidateRegistered": false,
+      "defaultRequestSchemaVersion": 2,
+      "signedHashSubmissionVersion": 1,
+      "signedHashMethodsBuilt": true,
+      "internalAdapterPubliclyExported": false,
+      "internalTransportPubliclyExported": false,
+      "recoveryExportsPreserved": true,
+      "recoverySchemaRejectsWriteFields": true,
+      "defaultProviderEvidenceCapability": true,
+      "globalBroadcastCapabilityStillRejected": true,
+      "networkAttempts": 0,
+      "actualNetworkOrSigning": false
+    },
+    "retainedDigests": {
+      "status": "passed",
+      "count": 24,
+      "note": "Twenty of E2.6 retained digests plus its transport source/test and two historical E2.6 reports; six former retained files intentionally changed in this approved batch."
+    },
+    "hygiene": {
+      "status": "passed",
+      "gitDiffCheck": "passed",
+      "scopedTextFiles": 23,
+      "utf8": true,
+      "finalNewline": true,
+      "trailingWhitespace": false,
+      "jsonValid": true,
+      "sourceDigestsVerified": 13,
+      "retainedDigestsVerified": 24
+    },
+    "finalDocumentation": {
+      "status": "passed",
+      "command": "pnpm test:release-scripts",
+      "releaseScriptTests": 135,
+      "markdownFiles": 102,
+      "note": "Reran after final plan/state/roadmap/evidence-index updates; runtime digests unchanged."
+    },
+    "developmentCorrections": [
+      "Initial core process-kill test incorrectly expected a lock after normal submitted return; corrected to released lock plus ALREADY_SUBMITTED refusal.",
+      "Provider nullable ethers hash type required explicit string validation; typecheck passed after correction.",
+      "Temporary built probe initially used id instead of verified chainId field; corrected probe, no repository change."
+    ],
+    "logDigests": {
+      "new-focused.log": "b037313b588038d8c38c33f5418b259f7bb031473bbdfd025b9beb3dab555bb8",
+      "focused.log": "1150f727fc0a07c59aa26d5e50f41b296f9e93aaeb6c29a64b06790985fe9320",
+      "strict-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "typecheck.log": "5d83e17cc6088c2587d5f35b3d644815f80a99f2132318ccaf0bed558392c564",
+      "test.log": "3cf0fa70649257ea66208cc143c812caebcab50d2e13e04792d9032a0ce69966",
+      "build.log": "9bf6925ab7d9e8def1134f7e9287e7a72e3e5dc7b62b544300cf6e84ffe25af5",
+      "help.log": "89a221eb2bc009e07e7a5588c5b5e1f8e9e768b3634a72ed9a738dba21d15abd",
+      "built-probe-initial.log": "76431d5d784ac3de54f2b7520d1c342e67f6fc1f220cbeca2067e13b224ce5ae",
+      "built-probe.log": "7ce8f7da91810181fb12a12a8a833dc8e4e7c5e0f01ef50766937a349187ac82",
+      "release-gate-initial.log": "b218c26c2e30a655a50806e8de51c696e7dd5ee301e87ad66165aad13c98de7b",
+      "gate-failure-focused.log": "bd80e75ca8cb1107790cc7750725066b94e114de12350cffbe41f65a8c6b10ed",
+      "release-gate-rerun.log": "7927172f1a683641120bfc06a91386e5a3c1927c63c49cb764ce6027003ad315",
+      "final-release-scripts.log": "56a09367d6692dd5023c234ab0868c0356d57359ee33e4c326bd5ee9073c0487"
+    }
+  },
+  "boundaries": {
+    "protocolExplicitlyApproved": true,
+    "journalSchemaChanged": true,
+    "optInJournalSchemaVersion": 3,
+    "defaultRequestSchemaVersion": 2,
+    "signedHashSubmissionVersion": 1,
+    "hashRecoveryProtocolImplemented": true,
+    "legacyV1V2Migrated": false,
+    "legacyV2UnknownWithoutHashFixed": false,
+    "walletCredentialsRead": false,
+    "privateKeysRead": false,
+    "actualSignaturesProduced": 0,
+    "liveRpcRequests": 0,
+    "realTransactions": 0,
+    "fundsMoved": false,
+    "contractsDeployed": 0,
+    "publicSubmissionAdapterExportedOrRegistered": false,
+    "productionWriteActivated": false,
+    "registryChanged": false,
+    "defaultChainChanged": false,
+    "productionDependenciesAdded": false,
+    "versionChanged": false,
+    "commitOrPush": false,
+    "published": false,
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false,
+    "rawSignedBytesPersistedInJournal": false
+  },
+  "remainingGates": [
+    "Explicit public target-OS workflow and trusted signer wiring on the existing runtime; no implicit writable registry or default change.",
+    "Separate scoped authority for genuine journal/RPC reads, credential access, signing and small testnet payment before live validation. Stage A one-run read approval is consumed; Stage B/C/D/E remain incomplete.",
+    "Trusted asset identity, production confirmation policy and independent merchant/B2B authority, receipt and delivery reconciliation."
+  ],
+  "sourceDigests": {
+    "packages/agent-core/src/workflow-execution.ts": "c0f16f6941be7482f94a2ea0f834b6af5bec7eece53c3df7cb108a4371811f22",
+    "packages/agent-core/src/workflow-execution-store.ts": "176f032695c0d9cec0a52bd0ecf88af66429163b993b00fd7c72b32d2e9f4d6d",
+    "packages/agent-core/src/workflow-recovery-plan.ts": "dceebb8342c395ad4a13f1251e35a813121346ac09c1555c7d99bd5c7cb9ac3c",
+    "packages/agent-core/src/workflow-reconcile.ts": "9a8f174555a1a2c6f99044edcbdbc4d69ed330f1128cef0d45256e2db571d588",
+    "packages/agent-core/src/workflow-payment-evidence.ts": "4cf41ac128ed507b5ac9600f06f9decb30fe60ec0df374e3996e7c72190414f9",
+    "packages/provider-zksync-wallet/src/evm-payment-submission.ts": "f143fc4ca936625064ec416bd9be32501106d45f8ea4646e2d1fff57db97dd80",
+    "packages/agent-tools/src/index.ts": "f9484e7dfa866c28f8749a773e5bf08f71158870b4e9af21a86393e3d7ffe6f4",
+    "packages/zk-agent-cli/src/sdk.ts": "bf0aba1963dfa67dbe8f82a22fd708615c7a4568cdfa71c99fdba6e4984569df",
+    "packages/agent-core/tests/workflow-signed-hash.test.ts": "1649044a833f6160628ae662046454d5336cd3b44d5b942bf0d0bea4202d758b",
+    "packages/agent-core/tests/fixtures/workflow-signed-hash.mjs": "00b3f35934bd339c96f1badc03218ba096442d43bc86e416ad3692ebe5dae21b",
+    "packages/agent-core/tests/fixtures/workflow-signed-hash-worker.mjs": "c2eae152877df021c45b347ee38785064b1b27f5f096647aa2fd05f25efeece2",
+    "packages/provider-zksync-wallet/tests/evm-payment-signed-hash.test.ts": "cce24dd69584a57c3a8fa28681ecdd2e655273b75bfc11219ef6cd90aee29e08",
+    "packages/zk-agent-cli/tests/workflow-signed-hash-recovery.test.ts": "312e25f018296d67d1532b5c773bde411ba38b4048e7b10b186963c2235b63dc"
+  },
+  "approvedRuntimeChangeBaseDigests": {
+    "packages/agent-core/src/workflow-execution.ts": "df2323b82fdb6a3fbf7faa48235f2daf4f78c33217cd4d43169516e741c98cc2",
+    "packages/agent-core/src/workflow-execution-store.ts": "ac5fbcaa850b13d08639a451f9c4fe6c8a5ffbacaf14f614d04c67880d4fa783",
+    "packages/agent-core/src/workflow-recovery-plan.ts": "1644a59b8ff624e8bc8f2b8fcef190486f71d7c187a289d17e9bff6d61ad28b6",
+    "packages/agent-core/src/workflow-reconcile.ts": "e6fb8365b37fb7716f291ee4a3d4878c044446052dc7310b9f1da17c7d6cce65",
+    "packages/agent-core/src/workflow-payment-evidence.ts": "5768a802de6ef1add4459ae33fbd48447070b9a38c60b19585c7151899719232",
+    "packages/provider-zksync-wallet/src/evm-payment-submission.ts": "fdeb7b5295d1c5b016cd10a4da888cc5464de7542f16fb9daff406304e991d1c",
+    "packages/agent-tools/src/index.ts": "69ce29de3502bc2ab46d804cf261b12d827995413210cdeb9ebcddb4811f8132",
+    "packages/zk-agent-cli/src/sdk.ts": "1d18ddcea0fdbdf02efa934d314c36e47ca7d7695f6bca2a1217c4eff89f0e50"
+  },
+  "retainedSourceAndHistoricalDigests": {
+    "packages/provider-zksync-wallet/tests/evm-payment-submission.test.ts": "0676c100cf99faf7b75f4c7a59fa5f5b2543432b6adb1225ed7e7850e0915751",
+    "packages/agent-core/src/transaction-evidence.ts": "bc2340df531b48f9394d46d9a47cf629361c684dadd026694c87ee135e3e1f6e",
+    "packages/agent-core/src/providers.ts": "f6c4aa19ce0d3531d0c4134355a98c5b95cf13e21546447602da7d67001e0a57",
+    "packages/agent-core/src/payment-capabilities.ts": "e95a2114e313d00db4fb5d175879de5f3a767300c2913ced4d466727676df279",
+    "packages/agent-core/src/index.ts": "d55bc72a54a42b0b1414d2f5569013e7c15e08bb6f130ef77bfa0f6d6bffb000",
+    "packages/agent-core/tests/workflow-payment-recovery.test.ts": "88b5b49cd2d919882a1518ba64a0c7b5f99d4973435bdca0b0cf68e02b81f69f",
+    "packages/provider-zksync-wallet/src/provider.ts": "57711a7e4bb60dd90d4b70cb7ccd6748cb4f597d63c4ee91476bb949fff67e94",
+    "packages/provider-zksync-wallet/src/transaction-evidence-rpc.ts": "3dd3c804af1d460ab32c170ecbe44282a6b6329f29274b25b9b65d4118d5f9cd",
+    "packages/provider-zksync-wallet/src/transaction-evidence.ts": "57148498799c4f850a5f8eec3ba2937541bac329a9b7369c0dcfc6b8cbe6f931",
+    "packages/provider-zksync-wallet/tests/transaction-evidence-rpc.test.ts": "e71d0a0f635c8b412cbfe9bcb97ce61189211cfe3693fe12da8f9fe636b87e37",
+    "packages/agent-tools/src/workflow-recovery-plan-tool.ts": "4a69c07e408eb9c97d96db5fd970e31d10d49cdbbeed169a80e9016040f7b977",
+    "packages/zk-agent-cli/src/commands/workflow.ts": "dccf6d2cb21d5704ec9bfafe5f6cc5ec0142d2ca0893cf456f7497ef2aebe107",
+    "packages/zk-agent-cli/src/mcp-server.ts": "0c1932ff52308a8bf7991741f63e1a3c23a0254dda68f6f4ae9bf0f0d1cc1921",
+    "packages/zk-agent-cli/tests/workflow-payment-recovery.test.ts": "4ec7e2388d829569a67e136a721b7fc5cdf95c6150ab872f639f055784526fcc",
+    "package.json": "9d01b84104d4823786eeebf8a3dc06c57cec4818c2b9ed3ca02f76555a26abb2",
+    "pnpm-lock.yaml": "0bff541443c7af7db7da46a97a0054ce7f922391aa661ff954f6aea1d493e689",
+    "packages/agent-core/tests/fixtures/workflow-settlement-model.ts": "9d4606a7d7d2eaedc9020070ac57763829d490d9388e24593b19504351eb6d25",
+    "packages/agent-tools/evals/workflow-eval.mjs": "6e887559f1f7389af1131c467490ccbbb601a1dda0c2ca1d883af26dcc82dbff",
+    "packages/agent-tools/evals/workflow-scenarios.json": "ba42ac5498a560ca9bfb2161c8a871ffb9c3448b248b96c0b07c40e2b6d08853",
+    "docs/evidence/network-readonly/2026-12-25-e24-os-preview-readonly.json": "7d862a3db122243841c3435762f05e64bdc303e9ce48cb5f8ecaac47d3671e98",
+    "packages/provider-zksync-wallet/src/evm-payment-transport.ts": "d2b92fcf6f866337c9f9fb7a3ceccfb43b6515dbd67a7145c483aadc7537abeb",
+    "packages/provider-zksync-wallet/tests/evm-payment-transport.test.ts": "a134600ecf3789239c18f24d85bc6e2c3a7bb23ff8e3de5f78deb6bdfdd60fe9",
+    "docs/evidence/evm-capability/2026-12-25-e26-transport-validation.json": "42ac46431975bc181fa43e790061b9540ff67a22371fe3ecf29c1b46bc42c74c",
+    "docs/evidence/evm-capability/2026-12-25-e26-transport-workflow-v2.json": "8933c6fc7d7d39990ef1f6f9ffd06fe5c0901d785deee69e4b49d3525f4f880c"
+  },
+  "validationEnvironment": {
+    "localDotenvReads": "blocked by temporary validation preload; no real .env loaded",
+    "storage": "isolated temporary fixture roots",
+    "http": "explicit mocked fetch; ambient live fetch forbidden in integration tests",
+    "signatures": "public synthetic fixtures, no real signing",
+    "runtime": {
+      "node": "v24.14.1",
+      "pnpm": "10.30.3"
+    }
+  },
+  "workingTree": "Pre-existing uncommitted changes retained. Only scoped E2.7 runtime/type exports, five new test/fixture files, current docs and separate evidence updated; no commit/reset/push/release.",
+  "documentationDigests": {
+    "PLANS.md": "3a1e900e60db002aa22bc5fd65c97c95a3d2c4845268d4445da18682f43a101f",
+    "README.md": "48e26e3806088d0ddb2a2b2a47c64df6bc1cad8b9c51f9a18df6de710634addb",
+    "PROJECT_STATE.md": "e8737dc93661e1b76f210ad83f5b22b3671a43aeb5de913c5939ef0950283abd",
+    "docs/26-local-execution-store.md": "0c2673fb796361c0d19ca6d7a66d7cc6993f7aa806dd9d455d3ddbc4a95e1924",
+    "docs/37-readonly-recovery-and-live-validation.md": "e36a96fcd1877d99e665b9d0ae18d57066e488c26f456452bb3f9289e1aa3ce7",
+    "docs/24-next-release-roadmap.md": "f1f935f0194719e9a3ef27254953a8922cb8d5a7d36cc35127f896a8a50b31c7",
+    "docs/README.md": "97a8f19f6f839e0936eb50bc38fd537ebd8644d505c3e6779588fe1920d5a9e6",
+    "docs/evidence/README.md": "a8d113215e2a02b561c358ed96dfa873ac6058844842934c2d0c6a34f32b7a00"
+  },
+  "completedAt": "2026-12-25T05:56:43.711060+00:00"
+}

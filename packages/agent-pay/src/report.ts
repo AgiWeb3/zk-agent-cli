@@ -254,7 +254,8 @@ export function buildPaymentRequestsReport(
 
   const recentActivity = records
     .flatMap((record) =>
-      record.history.map((event) => ({
+      // Stable timestamp sorting retains newest append order for same-request ties.
+      [...record.history].reverse().map((event) => ({
         requestId: record.requestId,
         walletId: record.walletId,
         walletName: record.walletName,

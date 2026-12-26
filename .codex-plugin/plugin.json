@@ -1,7 +1,7 @@
 {
   "name": "zk-agent-cli",
-  "version": "1.1.0",
-  "description": "Local-first zkSync Era and ZK Stack agent plugin with wallet-session recovery, hosted relay approval, workflow guidance, and SED smart-account operations.",
+  "version": "2.0.0-beta.1",
+  "description": "Local-first ZKsync agent skills for Era wallet/workflow operations and the unreleased supervised OS native-payment development path.",
   "author": {
     "name": "AgiWeb3",
     "url": "https://github.com/AgiWeb3"
@@ -23,7 +23,7 @@
   "interface": {
     "displayName": "zk-agent-cli",
     "shortDescription": "Operate zkSync wallets and workflows from Codex or ChatGPT.",
-    "longDescription": "Adds the maintained zk-agent-cli skill bundle for local-first wallet setup, session recovery, hosted relay approval, and workflow-first zkSync execution.",
+    "longDescription": "Adds the zk-agent-cli skill bundle for Era workflows and explicitly separated OS native-payment development: operator Keystore boundaries, human approval and original-ID recovery. Skills do not unlock keys or auto-configure MCP signing.",
     "developerName": "AgiWeb3",
     "category": "Developer Tools",
     "capabilities": [

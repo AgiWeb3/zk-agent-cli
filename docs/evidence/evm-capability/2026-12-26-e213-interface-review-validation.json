@@ -1,0 +1,278 @@
+{
+  "format": "zk-agent-evm-capability-validation",
+  "version": 1,
+  "batch": {
+    "filesChanged": 36,
+    "files": [
+      ".codex-plugin/plugin.json",
+      "PLANS.md",
+      "PROJECT_STATE.md",
+      "README.md",
+      "docs/40-os-payment-operator.md",
+      "docs/41-interface-mcp-skills-review.md",
+      "docs/README.md",
+      "docs/evidence/README.md",
+      "docs/evidence/evm-capability/2026-12-26-e213-interface-review-validation.json",
+      "packages/agent-tools/src/create-toolset.ts",
+      "packages/agent-tools/src/create-zksync-toolset.ts",
+      "packages/agent-tools/src/run-standard-tool.ts",
+      "packages/agent-tools/src/types.ts",
+      "packages/agent-tools/src/wallet-lifecycle-tools.ts",
+      "packages/agent-tools/src/workflow-recovery-plan-tool.ts",
+      "packages/provider-zksync-wallet/src/evm-payment-recovery-reader.ts",
+      "packages/provider-zksync-wallet/src/index.ts",
+      "packages/zk-agent-cli/README.md",
+      "packages/zk-agent-cli/scripts/release-check.mjs",
+      "packages/zk-agent-cli/src/commands/mcp.ts",
+      "packages/zk-agent-cli/src/mcp-server.ts",
+      "packages/zk-agent-cli/src/sdk.ts",
+      "packages/zk-agent-cli/tests/interface-contracts.test.ts",
+      "packages/zk-agent-cli/tests/mcp-stdio.test.mjs",
+      "packages/zk-agent-cli/tests/skills-contract.test.ts",
+      "packages/zk-agent-cli/tests/workflow-evm-check.test.ts",
+      "skills/QUICKSTART.md",
+      "skills/SKILL.md",
+      "skills/zk-aa/SKILL.md",
+      "skills/zk-agent-pay/SKILL.md",
+      "skills/zk-defi/SKILL.md",
+      "skills/zk-discovery/SKILL.md",
+      "skills/zk-funding/SKILL.md",
+      "skills/zk-os-payment/SKILL.md",
+      "skills/zk-paymaster/SKILL.md",
+      "skills/zk-relay/SKILL.md"
+    ],
+    "sha256ExcludingThisReceipt": {
+      ".codex-plugin/plugin.json": "d567cc74670130500e08ac7d0f7ef70691c6d8dcb061c2c4370c6db5f594db1e",
+      "PLANS.md": "9263fc0af55fb9122ff0a8d2023842260a3f0f2f078ac981f4ef83c87da52d33",
+      "PROJECT_STATE.md": "fa4422d8d48f7c246e7295af6667deb48c125e9106127b9fc2acafaae3ad07b5",
+      "README.md": "204593a898e319a4ef4e9d317e0b1be44bd2d42806f7d4deef3d08a0a7463418",
+      "docs/40-os-payment-operator.md": "22b4cfcdb77f44b03212d32b3902893fe37380176abae6fb0f2b961785591d8e",
+      "docs/41-interface-mcp-skills-review.md": "50cacb3734ce8d30c4caf960388c74fef7fe9378d36b2972f72d739d79bca1c4",
+      "docs/README.md": "88281dc362778868b135341d898ed28f70dc09f95c97fdee7cf277e274abe664",
+      "docs/evidence/README.md": "98f812cc535686479f7d3473393050c0f9e3af1856c4d79a16ec5f2022576da4",
+      "packages/agent-tools/src/create-toolset.ts": "56d1f5b46b0b6be7914a2a505565266ba50dca62bb7afbab16c80d2039c93b52",
+      "packages/agent-tools/src/create-zksync-toolset.ts": "e67644fc541055ab721ff0eac90a04461f028bb2083016db13419cb9e078faa5",
+      "packages/agent-tools/src/run-standard-tool.ts": "8240ea2e96cff916d9a4c71a316149535c057466a4b51f6a49aa30a34a1daad5",
+      "packages/agent-tools/src/types.ts": "b78796f05267b59e78f1a2471c3efa7825c7ef44e565ef2688692c3522b08194",
+      "packages/agent-tools/src/wallet-lifecycle-tools.ts": "329094b9b7ad6bddb587f7da7dc6629a5b4faf6859c5cb36a58817de19aa7f59",
+      "packages/agent-tools/src/workflow-recovery-plan-tool.ts": "e90abf053af3343b149938684cd2be6b32c266d63facd5354675719f202f3adb",
+      "packages/provider-zksync-wallet/src/evm-payment-recovery-reader.ts": "1b43d977bff27f9faff631632b9935a3ea6b5930838ef95076952641f559ad33",
+      "packages/provider-zksync-wallet/src/index.ts": "6a34efc39d82dbe64046d4667ddd72672c6a3e1674fb4e0d6ca76526d1a2d5ef",
+      "packages/zk-agent-cli/README.md": "3471ef20d993c710f2520ea3103d94a60f4616bcff36a71f51165dc163068204",
+      "packages/zk-agent-cli/scripts/release-check.mjs": "81b934679ef2a2f4473f378fe6ee8d23fe3ee9827556fcedf2f804ec406c6244",
+      "packages/zk-agent-cli/src/commands/mcp.ts": "95c63f070a4f94a15084df5d0776c3a22f60f77962b5830e7d65c4696e82f4cf",
+      "packages/zk-agent-cli/src/mcp-server.ts": "42440f30ea154f84b88066601d59c6c5b9de0f3f4fcea1725997a0dd3d9fbb39",
+      "packages/zk-agent-cli/src/sdk.ts": "94b9be4dd7f8a65955120d559cceb1da86f659e95af41c8fc0ff592474564294",
+      "packages/zk-agent-cli/tests/interface-contracts.test.ts": "ae95a0cfbb4bb197bb29a946ae6740ea6d020a3acb51defcf6916f76e247169e",
+      "packages/zk-agent-cli/tests/mcp-stdio.test.mjs": "72e25a832c3a7e3c663da61b33066daec1bad7bd72c2a7bc957796e51a67e993",
+      "packages/zk-agent-cli/tests/skills-contract.test.ts": "6b979822aae25f52ec95cf4ab05df0069809dc009893a960d6a99833d726ddc1",
+      "packages/zk-agent-cli/tests/workflow-evm-check.test.ts": "88115ca28489d6e9cac788ec248876ccfd6e9f4e8cf1d62471d3d14189886d21",
+      "skills/QUICKSTART.md": "6f1220721fdf0d06a6810d60047176b5e3192d501c0a10d06cc3cd081ce3fac7",
+      "skills/SKILL.md": "c97098847ba551527462d05ef026ae03c2bcff2ae5e9a9229d069064f7403859",
+      "skills/zk-aa/SKILL.md": "d4919e1a004fb668293bb25c6f4e2b1c73e68a945b1f8a99a92c4fc34a0dfc9b",
+      "skills/zk-agent-pay/SKILL.md": "296bb74b80bd3f95eba4aa5fe070d92bbd606242a51159d20a91fe2dde6c8108",
+      "skills/zk-defi/SKILL.md": "ee1c44b06aaf93973928d357ab136ef01842f64bd2d85c1c640be6e3d38d8738",
+      "skills/zk-discovery/SKILL.md": "e5dc3e80dc45e4de946bd874f41f9c348c43397fdf4b342d508ebdfff5600e61",
+      "skills/zk-funding/SKILL.md": "e1077822c20c179e88436fb600f0fc8cec860a3248733b1e491b72a2c1b1415d",
+      "skills/zk-os-payment/SKILL.md": "1bd63b492836d5ea0767ba0c0ff58410459f63b57370ec52df94a610d4df8672",
+      "skills/zk-paymaster/SKILL.md": "8d1d63e673acb89b0904d14609d81af5777cb4f63f2477bbe8631591bcbed938",
+      "skills/zk-relay/SKILL.md": "2462ce9c02cce9381aac0385ebf46047717d70877c2c9fb8406115bdb6f3c014"
+    },
+    "id": "E2.13-interface-mcp-skills-review"
+  },
+  "status": "passed",
+  "recordedAt": "2026-12-26T07:00:47.257341+00:00",
+  "scope": "Bounded local structural inventory and interface integration review with regression. Not exhaustive security, live-chain, Agent success-rate or commercial B2B acceptance.",
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "inventory": {
+    "cliRootCommands": 34,
+    "cliNodesIncludingRoot": 173,
+    "cliLeafCommands": 157,
+    "standardTools": 63,
+    "explicitMcpInputSchemas": 63,
+    "mcpToolsIncludingHelper": 64,
+    "skills": 9,
+    "aliasesCountedSeparately": false,
+    "structuralInventorySha256": "d8bdd5c2caffc18c7448b1a007a6fbe4df06afbbb92364a669050f668cdd736b"
+  },
+  "validation": {
+    "newRegressionCases": {
+      "tests": 9,
+      "status": "passed",
+      "note": "Seven interface/redaction cases and two skill command/config cases; overlap with workspace/release gates."
+    },
+    "focusedFinal": {
+      "tests": 18,
+      "status": "passed",
+      "skipped": 0,
+      "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test --test-concurrency=4 packages/zk-agent-cli/tests/interface-contracts.test.ts packages/zk-agent-cli/tests/skills-contract.test.ts packages/zk-agent-cli/tests/workflow-evm-check.test.ts"
+    },
+    "workspaceTypecheck": {
+      "status": "passed",
+      "command": "pnpm typecheck"
+    },
+    "newTestStrictTypes": {
+      "status": "passed",
+      "method": "tsc with temporary config extending tsconfig.base.json; strict/noEmit/allowJs/checkJs:false; two new test files and imported dependencies"
+    },
+    "workspaceTests": {
+      "status": "passed",
+      "command": "pnpm test",
+      "tests": 1946,
+      "packages": {
+        "agent-core": 660,
+        "agent-pay": 26,
+        "provider-zksync-defi": 38,
+        "provider-zksync-wallet": 599,
+        "agent-tools": 160,
+        "zk-agent-cli": 455,
+        "agent-session-protocol": 8
+      },
+      "skipped": 0
+    },
+    "workspaceBuild": {
+      "status": "passed",
+      "command": "pnpm build"
+    },
+    "releaseGate": {
+      "status": "passed",
+      "command": "pnpm validate:release -- --json",
+      "skipFlags": [],
+      "steps": [
+        {
+          "id": "release-script-tests",
+          "title": "Release-script unit tests",
+          "command": "pnpm run test:release-scripts",
+          "ok": true,
+          "durationMs": 4606
+        },
+        {
+          "id": "release-check",
+          "title": "Published package release gate",
+          "command": "pnpm run release:check",
+          "ok": true,
+          "durationMs": 90874
+        },
+        {
+          "id": "agent-tools-tests",
+          "title": "Agent-tools package tests",
+          "command": "pnpm --filter @zk-agent/agent-tools test",
+          "ok": true,
+          "durationMs": 20183
+        },
+        {
+          "id": "cli-tests",
+          "title": "CLI package tests",
+          "command": "pnpm --filter zk-agent-cli test",
+          "ok": true,
+          "durationMs": 143779
+        }
+      ]
+    },
+    "markdownLinks": {
+      "status": "passed",
+      "files": 107,
+      "command": "pnpm docs:check-links"
+    },
+    "skillFrontmatter": {
+      "status": "passed",
+      "files": 9,
+      "method": "System Ruby YAML.safe_load and supported-field/name/unique-name/description/length checks; no angle brackets or scaffold TODOs. Python skill-creator validator unavailable because PyYAML is not installed; no dependencies installed."
+    },
+    "syntheticDefaultRedaction": {
+      "status": "passed",
+      "beforeFix": {
+        "sensitiveDataIncluded": false,
+        "sdkExposedSyntheticExecutionMarker": true,
+        "mcpExposedSyntheticExecutionMarker": true
+      },
+      "afterFix": "Both known secret fields absent from default SDK/MCP JSON and public restore results; internal original/restored records retain markers. Explicit legacy sensitive backup compatibility preserved. Only invalid non-key marker strings used; no real wallets read."
+    },
+    "runtimeStableAfterChecks": {
+      "status": "passed",
+      "paths": 16,
+      "sha256": {
+        "packages/agent-tools/src/create-toolset.ts": "56d1f5b46b0b6be7914a2a505565266ba50dca62bb7afbab16c80d2039c93b52",
+        "packages/agent-tools/src/create-zksync-toolset.ts": "e67644fc541055ab721ff0eac90a04461f028bb2083016db13419cb9e078faa5",
+        "packages/agent-tools/src/run-standard-tool.ts": "8240ea2e96cff916d9a4c71a316149535c057466a4b51f6a49aa30a34a1daad5",
+        "packages/agent-tools/src/types.ts": "b78796f05267b59e78f1a2471c3efa7825c7ef44e565ef2688692c3522b08194",
+        "packages/agent-tools/src/wallet-lifecycle-tools.ts": "329094b9b7ad6bddb587f7da7dc6629a5b4faf6859c5cb36a58817de19aa7f59",
+        "packages/agent-tools/src/workflow-recovery-plan-tool.ts": "e90abf053af3343b149938684cd2be6b32c266d63facd5354675719f202f3adb",
+        "packages/provider-zksync-wallet/src/evm-payment-recovery-reader.ts": "1b43d977bff27f9faff631632b9935a3ea6b5930838ef95076952641f559ad33",
+        "packages/provider-zksync-wallet/src/index.ts": "6a34efc39d82dbe64046d4667ddd72672c6a3e1674fb4e0d6ca76526d1a2d5ef",
+        "packages/zk-agent-cli/scripts/release-check.mjs": "81b934679ef2a2f4473f378fe6ee8d23fe3ee9827556fcedf2f804ec406c6244",
+        "packages/zk-agent-cli/src/commands/mcp.ts": "95c63f070a4f94a15084df5d0776c3a22f60f77962b5830e7d65c4696e82f4cf",
+        "packages/zk-agent-cli/src/mcp-server.ts": "42440f30ea154f84b88066601d59c6c5b9de0f3f4fcea1725997a0dd3d9fbb39",
+        "packages/zk-agent-cli/src/sdk.ts": "94b9be4dd7f8a65955120d559cceb1da86f659e95af41c8fc0ff592474564294",
+        "packages/zk-agent-cli/tests/interface-contracts.test.ts": "ae95a0cfbb4bb197bb29a946ae6740ea6d020a3acb51defcf6916f76e247169e",
+        "packages/zk-agent-cli/tests/mcp-stdio.test.mjs": "72e25a832c3a7e3c663da61b33066daec1bad7bd72c2a7bc957796e51a67e993",
+        "packages/zk-agent-cli/tests/skills-contract.test.ts": "6b979822aae25f52ec95cf4ab05df0069809dc009893a960d6a99833d726ddc1",
+        "packages/zk-agent-cli/tests/workflow-evm-check.test.ts": "88115ca28489d6e9cac788ec248876ccfd6e9f4e8cf1d62471d3d14189886d21"
+      }
+    },
+    "finalDocumentationRecheck": {
+      "status": "passed",
+      "releaseScriptTests": 135,
+      "markdownFiles": 107,
+      "newRegressionCases": 9,
+      "skipped": 0,
+      "note": "After final documentation and skill routing consolidation; no runtime/test/gate source changes since complete workspace and release gates."
+    },
+    "cleanup": {
+      "status": "passed",
+      "gitDiffCheck": true,
+      "newFileWhitespaceCheck": true,
+      "highConfidenceCredentialAndMachineLocalPathScan": "No matches in batch-added text; heuristic plus manual review, not a proof of absence.",
+      "preservedNonBatchSnapshotFiles": true,
+      "rootSkillBodyUnder500Lines": true
+    }
+  },
+  "developmentFailuresResolved": [
+    "Initial new no-storage test attempted snapshotFiles before the temporary root existed; changed the fixture assertion to verify the root remains absent.",
+    "First full workspace run failed one exact CLI metadata expectation; updated it to the explicit --config mapping and reran all checks.",
+    "Initial redaction callback test compared un-serialized undefined fields with JSON text; normalized both sides to wire JSON before comparing."
+  ],
+  "knownOpenGaps": [
+    {
+      "id": "legacy-mcp-trust-profile",
+      "priority": "high",
+      "status": "requires-separate-approval",
+      "summary": "Legacy explicit sensitive wallet export and raw createWalletTool sessionSecretKey output remain; a host-controlled least-privilege catalog/compatibility policy is not implemented. Default MCP is not a no-secrets sandbox."
+    },
+    {
+      "id": "published-sdk-declarations",
+      "priority": "release-quality",
+      "status": "confirmed-not-fixed",
+      "summary": "Built SDK has no public .d.ts; an isolated strict consumer reproduces TS7016. Runtime package import success is not typed-consumer interoperability.",
+      "diagnosticCodes": [
+        7016
+      ]
+    },
+    {
+      "id": "b2b-business-tool-bindings",
+      "status": "not-implemented",
+      "summary": "Agent Pay submit/workspace/handoff/feed CLI shell lacks matching standard tools; no arbitrary-CLI escape tool added."
+    },
+    {
+      "id": "asset-and-business-acceptance",
+      "status": "not-validated",
+      "summary": "Native-only OS operator; ERC20 real assets/abnormal recovery, enterprise authorization, cross-ID invoice idempotency, independent merchant verification and fulfillment/reconciliation remain incomplete."
+    },
+    {
+      "id": "model-and-installed-plugin-validation",
+      "status": "not-run",
+      "summary": "No paid/live model behavioral evaluation or new installed-plugin/cache upgrade validation. Source Skills changes are not automatically delivered to existing installations."
+    }
+  ],
+  "boundaries": {
+    "credentialAndPreservedLiveJournalAccess": false,
+    "realRpcQueriesPerformed": false,
+    "fundedAccountSignatures": 0,
+    "fundsMovement": false,
+    "deployment": false,
+    "dependencyOrPackageVersionChanges": false,
+    "commitPushOrRelease": false,
+    "installedPluginCacheModified": false,
+    "note": "Tests use isolated storage, mock RPC/local servers, public synthetic signatures and random unfunded test credentials. JavaScript sandbox/skill prose are not a same-user/root isolation boundary."
+  }
+}

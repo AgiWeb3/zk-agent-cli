@@ -5,6 +5,19 @@ description: AA-specific decision guide for zk-agent-cli on zkSync. Covers smart
 
 # zk-agent-cli AA Skill
 
+For the unreleased OS EOA/Keystore path, use
+[the OS payment skill](../zk-os-payment/SKILL.md) instead. These Era session and
+relay commands do not configure OS signing or approval. Do not ask for secrets
+in chat, argv, environment variables or tool inputs. `signer show` below only
+inspects legacy signer availability; it does not attach or repair a key. Legacy
+attachment requires a separately approved local procedure, not Agent-collected
+private-key parameters.
+
+Fresh workspaces select Era312; legacy chain300 AA examples and profiles do not
+prove AA deployment, paymaster or payment acceptance on312. Do not copy deployment
+addresses across chains or auto-deploy to repair missing code. Inspect the actual
+wallet chain and preserve its existing config unless a migration is approved.
+
 ## Scope
 
 Use this skill when the task is specifically about:
@@ -58,11 +71,11 @@ zk-agent next
 zk-agent pay --wallet main --to <address> --amount <amount>
 ```
 
-If approval is still present but the local execution signer is missing, repair
-it locally instead of forcing a new approval round-trip:
+If approval is still present but the local execution signer is missing, inspect
+its status before choosing a separately approved repair procedure:
 
 ```bash
-zk-agent wallet signer attach --name main --private-key <hex>
+zk-agent wallet signer show --name main
 zk-agent next
 ```
 

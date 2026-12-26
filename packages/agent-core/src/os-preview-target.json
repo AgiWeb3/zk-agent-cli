@@ -1,0 +1,9 @@
+{
+  "key": "zksync-os-developer-preview",
+  "chainId": 8022833,
+  "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+  "documentedVm": "evm",
+  "source": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+  "sourceCheckedOn": "2026-12-25",
+  "scope": "evaluation-only"
+}

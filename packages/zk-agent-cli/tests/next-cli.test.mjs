@@ -198,7 +198,7 @@ function expectedSuiteHandoff(surface, recommendedNow) {
       return {
         currentSurface: 'next',
         recommendedNow,
-        command: 'zk-agent suite',
+        command: 'zk-agent suite --chain zksync-sepolia',
         useWhen:
           'Use suite once wallet approval and local signer readiness are no longer the blocker and you want one packaged, question-first surface for flagship pay plus the current post-flagship Agent Pay, hosted preview, discovery, paymaster, funding, and hosted recovery slices.',
         paymentCommand: 'zk-agent payment submit --wallet main --to <address> --amount <amount>',
@@ -243,7 +243,7 @@ function expectedSuiteHandoff(surface, recommendedNow) {
       return {
         currentSurface: 'workflow',
         recommendedNow,
-        command: 'zk-agent suite',
+        command: 'zk-agent suite --chain zksync-sepolia',
         useWhen:
           'Use suite once wallet approval and local signer readiness are no longer the blocker and you want one packaged, question-first surface for flagship pay plus the current post-flagship Agent Pay, hosted preview, discovery, paymaster, funding, and hosted recovery slices.',
         paymentCommand: 'zk-agent payment submit --wallet main --to <address> --amount <amount>',
@@ -643,7 +643,7 @@ test('top-level next recommends starting a workflow when the wallet is already r
     assert.deepEqual(result.recommendedCommands, {
       walletNext: 'zk-agent wallet next --name main',
       walletStatus: 'zk-agent wallet status --name main',
-      suite: 'zk-agent suite',
+      suite: 'zk-agent suite --chain zksync-sepolia',
       discoverAssets: 'zk-agent assets --wallet main',
       discoverOwnedTokens: 'zk-agent tokens --wallet main --owned',
       discoverTokens: 'zk-agent tokens --chain zksync-sepolia',
@@ -803,7 +803,7 @@ test('top-level next preserves an explicit sponsored paymaster override in walle
     assert.deepEqual(result.recommendedCommands, {
       walletNext: 'zk-agent wallet next --name main',
       walletStatus: 'zk-agent wallet status --name main',
-      suite: 'zk-agent suite',
+      suite: 'zk-agent suite --chain zksync-sepolia',
       discoverAssets: 'zk-agent assets --wallet main',
       discoverOwnedTokens: 'zk-agent tokens --wallet main --owned',
       discoverTokens: 'zk-agent tokens --chain zksync-sepolia',
@@ -865,7 +865,7 @@ test('top-level next adds paymaster fee-token discovery commands for approval-ba
     assert.deepEqual(result.recommendedCommands, {
       walletNext: 'zk-agent wallet next --name main',
       walletStatus: 'zk-agent wallet status --name main',
-      suite: 'zk-agent suite',
+      suite: 'zk-agent suite --chain zksync-sepolia',
       discoverAssets: 'zk-agent assets --wallet main',
       discoverOwnedTokens: 'zk-agent tokens --wallet main --owned',
       discoverPaymasterTokens: 'zk-agent tokens --chain zksync-sepolia --role paymaster-fee-token',
@@ -942,7 +942,7 @@ test('top-level next can summarize the next step for a stored workflow checkpoin
       resume: 'zk-agent workflow resume --request-id wf-next-001',
       delete: 'zk-agent workflow delete --request-id wf-next-001',
       walletStatus: 'zk-agent wallet status --name main',
-      suite: 'zk-agent suite',
+      suite: 'zk-agent suite --chain zksync-sepolia',
       nextAction: 'zk-agent wallet signer attach --name main --private-key <hex>'
     });
     assert.deepEqual(result.suiteHandoffSummary, expectedSuiteHandoff('workflow', false));
@@ -984,7 +984,7 @@ test('top-level next adds token discovery commands for tokenized workflow checkp
       resume: 'zk-agent workflow resume --request-id wf-next-token-001',
       delete: 'zk-agent workflow delete --request-id wf-next-token-001',
       walletStatus: 'zk-agent wallet status --name main',
-      suite: 'zk-agent suite',
+      suite: 'zk-agent suite --chain zksync-sepolia',
       nextAction: result.nextCommand,
       discoverAssets: 'zk-agent assets --wallet main',
       discoverOwnedTokens: 'zk-agent tokens --wallet main --owned',

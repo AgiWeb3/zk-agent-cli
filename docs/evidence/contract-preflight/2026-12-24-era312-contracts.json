@@ -1,0 +1,201 @@
+{
+  "format": "zk-agent-era312-contract-preflight",
+  "version": 1,
+  "startedAt": "2026-12-24T11:29:45.939Z",
+  "chain": "zksync-era-testnet",
+  "expectedChainId": 312,
+  "expectedL1ChainId": 11155111,
+  "collectionOk": true,
+  "preflightOk": true,
+  "executionAuthorized": false,
+  "executionAcceptance": "not-established",
+  "paymentAcceptance": "not-established",
+  "safety": {
+    "readOnly": true,
+    "privateKeyLoaded": false,
+    "walletSessionLoaded": false,
+    "globalConfigLoaded": false,
+    "transactionsSigned": 0,
+    "transactionsBroadcast": 0,
+    "automaticRpcFallback": false,
+    "allowedMethods": [
+      "eth_chainId",
+      "eth_blockNumber",
+      "eth_getBlockByNumber",
+      "eth_getBalance",
+      "eth_getCode",
+      "zks_L1ChainId",
+      "zks_estimateFee"
+    ]
+  },
+  "contracts": [
+    {
+      "id": "sed-lite",
+      "contractName": "Account",
+      "artifactPath": "packages/account-profiles/artifacts/sed-lite/Account.json",
+      "artifactSha256": "6a33fbe84b49fe9e1f9831357eeeaf772ad50d67fb97901a5537e3205de801a2",
+      "bytecodeHash": "0x010008ad8efcf154c57ac1e6b3ad046aa2c6a4222d615ef21efab84796848450",
+      "bytecodeBytes": 71072,
+      "deploymentType": "create2Account",
+      "constructorArgs": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28"
+      ],
+      "from": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "to": "0x0000000000000000000000000000000000010000",
+      "valueWei": "0",
+      "calldata": "0x5d3827000000000000000000000000000000000000000000000000000000000000000000010008ad8efcf154c57ac1e6b3ad046aa2c6a4222d615ef21efab84796848450000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020000000000000000000000000523226698d86a8696d90c1fbfd3dfffeba5ccd28",
+      "factoryDependencyHashes": [
+        "0x0100004f3108011eadafa0d2455a067417d74a5aed15447c4ab8f625718a97ee",
+        "0x010008ad8efcf154c57ac1e6b3ad046aa2c6a4222d615ef21efab84796848450"
+      ],
+      "rpcRequestSha256": "b841139646ca11fdceb4affbe4aa38130a76f95b51917e606e4f9845d68a105e",
+      "predictedAddress": "0x09967B98E894A3E285B649B6c274E98b1cA88e4f",
+      "validatorArtifactSha256": "d56e927532c8f252dcbfc4a52d54803fa6bbc110bd8aae50793b9dfdfea04603",
+      "status": "estimated-not-authorized",
+      "estimate": {
+        "gasLimit": "13266966",
+        "maxFeePerGasWei": "25000000",
+        "maxPriorityFeePerGasWei": "0",
+        "gasPerPubdataLimit": "48",
+        "quotedFeeWei": "331674150000000",
+        "pinnedToBlock": false,
+        "bufferedGasLimit": "17247056",
+        "bufferedMaxFeePerGasWei": "32500000",
+        "proposedFeeWei": "560529320000000",
+        "proposedFeeEth": "0.00056052932"
+      }
+    },
+    {
+      "id": "native-cap-hook",
+      "contractName": "NativePerTxLimitHook",
+      "artifactPath": "packages/account-profiles/artifacts/sed-lite/NativePerTxLimitHook.json",
+      "artifactSha256": "49d6f4bc17e62ea0a94f348901e89c94b5d9a7ea3c0bacd99cc851942ee9cbb9",
+      "bytecodeHash": "0x010000a93118e5b32e214878434041699051fe20385a93b07b543d5bcb4f5375",
+      "bytecodeBytes": 5408,
+      "deploymentType": "create",
+      "constructorArgs": [],
+      "from": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "to": "0x0000000000000000000000000000000000008006",
+      "valueWei": "0",
+      "calldata": "0x9c4d535b0000000000000000000000000000000000000000000000000000000000000000010000a93118e5b32e214878434041699051fe20385a93b07b543d5bcb4f537500000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000",
+      "factoryDependencyHashes": [
+        "0x010000a93118e5b32e214878434041699051fe20385a93b07b543d5bcb4f5375"
+      ],
+      "rpcRequestSha256": "c5588ae8cad78109776e92ce572590f12cf061164b59c555ccc66e8d2f1ded5b",
+      "status": "estimated-not-authorized",
+      "estimate": {
+        "gasLimit": "1385328",
+        "maxFeePerGasWei": "25000000",
+        "maxPriorityFeePerGasWei": "0",
+        "gasPerPubdataLimit": "48",
+        "quotedFeeWei": "34633200000000",
+        "pinnedToBlock": false,
+        "bufferedGasLimit": "1800927",
+        "bufferedMaxFeePerGasWei": "32500000",
+        "proposedFeeWei": "58530127500000",
+        "proposedFeeEth": "0.0000585301275"
+      }
+    },
+    {
+      "id": "target-allowlist-hook",
+      "contractName": "TargetAllowlistHook",
+      "artifactPath": "packages/account-profiles/artifacts/sed-lite/TargetAllowlistHook.json",
+      "artifactSha256": "692b79ad3246e47f9e2749db89d591ce234de1761ea6cf816ab27c01f234179c",
+      "bytecodeHash": "0x0100015d634e801d8049978acded58c17071b134a2f0181049238d70d5a721e3",
+      "bytecodeBytes": 11168,
+      "deploymentType": "create",
+      "constructorArgs": [],
+      "from": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "to": "0x0000000000000000000000000000000000008006",
+      "valueWei": "0",
+      "calldata": "0x9c4d535b00000000000000000000000000000000000000000000000000000000000000000100015d634e801d8049978acded58c17071b134a2f0181049238d70d5a721e300000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000",
+      "factoryDependencyHashes": [
+        "0x0100015d634e801d8049978acded58c17071b134a2f0181049238d70d5a721e3"
+      ],
+      "rpcRequestSha256": "ecd8ddf735d90d4ff7608ba5432cdaf63e8cfcdc2bb055a1458774ad73c837be",
+      "status": "estimated-not-authorized",
+      "estimate": {
+        "gasLimit": "2092268",
+        "maxFeePerGasWei": "25000000",
+        "maxPriorityFeePerGasWei": "0",
+        "gasPerPubdataLimit": "48",
+        "quotedFeeWei": "52306700000000",
+        "pinnedToBlock": false,
+        "bufferedGasLimit": "2719949",
+        "bufferedMaxFeePerGasWei": "32500000",
+        "proposedFeeWei": "88398342500000",
+        "proposedFeeEth": "0.0000883983425"
+      }
+    },
+    {
+      "id": "selector-allowlist-hook",
+      "contractName": "TargetSelectorAllowlistHook",
+      "artifactPath": "packages/account-profiles/artifacts/sed-lite/TargetSelectorAllowlistHook.json",
+      "artifactSha256": "ca59fb9a58f84d94264df5c60e90b4e0abc58be71c760cbeb7ce4cebe6279bfc",
+      "bytecodeHash": "0x010002f139f9de1fe7b504e0eea45c17649cb65f37adbd44add70c205a5fc677",
+      "bytecodeBytes": 24096,
+      "deploymentType": "create",
+      "constructorArgs": [],
+      "from": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "to": "0x0000000000000000000000000000000000008006",
+      "valueWei": "0",
+      "calldata": "0x9c4d535b0000000000000000000000000000000000000000000000000000000000000000010002f139f9de1fe7b504e0eea45c17649cb65f37adbd44add70c205a5fc67700000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000000",
+      "factoryDependencyHashes": [
+        "0x010002f139f9de1fe7b504e0eea45c17649cb65f37adbd44add70c205a5fc677"
+      ],
+      "rpcRequestSha256": "2c958d879d78d1d2e6f7304e1fa08bb27d610562dc4e81f0187f408ed5d6c5ed",
+      "status": "estimated-not-authorized",
+      "estimate": {
+        "gasLimit": "3872324",
+        "maxFeePerGasWei": "25000000",
+        "maxPriorityFeePerGasWei": "0",
+        "gasPerPubdataLimit": "48",
+        "quotedFeeWei": "96808100000000",
+        "pinnedToBlock": false,
+        "bufferedGasLimit": "5034022",
+        "bufferedMaxFeePerGasWei": "32500000",
+        "proposedFeeWei": "163605715000000",
+        "proposedFeeEth": "0.000163605715"
+      }
+    }
+  ],
+  "requestsSent": 15,
+  "methodsUsed": [
+    "eth_chainId",
+    "zks_L1ChainId",
+    "eth_blockNumber",
+    "eth_getBlockByNumber",
+    "eth_getBalance",
+    "eth_getCode",
+    "zks_estimateFee"
+  ],
+  "blockers": [],
+  "limitations": [
+    "Estimates are independent, unpinned fee quotes, not a sequential batch simulation or a spending approval.",
+    "Buffered fee proposals use 130% gas and 130% max fee; they are not valid signed-transaction caps or future fee guarantees.",
+    "Artifacts and factory dependencies are checked, not contract behavior, AA authorization, deployed code or merchant settlement.",
+    "Old300 deployment records, token addresses, wallet/session state and broadcast scripts are not migrated or enabled.",
+    "RPC/block rechecks are not independent verification or protocol finality."
+  ],
+  "walletSource": "ZKSYNC_SEPOLIA_WALLET_ADDRESS",
+  "deployer": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+  "rpcConfigurationSource": "builtin-network-default",
+  "actualChainId": "312",
+  "actualL1ChainId": "11155111",
+  "block": {
+    "number": "52605",
+    "hash": "0x235bf17be0696385b973e810897b50c57bc5ac495784440819bb32ac88ab9a0c"
+  },
+  "nativeBalance": {
+    "rawWei": "50114014730650436",
+    "eth": "0.050114014730650436"
+  },
+  "snapshotConsistency": "rechecked",
+  "independentQuoteSum": {
+    "proposedFeeWei": "871063505000000",
+    "proposedFeeEth": "0.000871063505",
+    "complete": true,
+    "balanceCoversQuotes": true
+  },
+  "finishedAt": "2026-12-24T11:29:55.207Z"
+}

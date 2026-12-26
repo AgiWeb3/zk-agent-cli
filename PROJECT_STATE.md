@@ -2,517 +2,1013 @@
 
 ## Snapshot
 
-- updated: `2026-12-23`
+- updated: `2026-12-26`
 - branch: `feat/workflow-execution-v2`
 - current stable release: `1.1.0`
-- next planned product line: `2.0.0` development target; package versions unchanged
-- current focus: protected native/token workflow execution and explicit legacy /
-  custom-adapter boundaries, before protocol breadth or hosted platform expansion
-- latest development increment: consolidated CLI/SDK/MCP payment recovery planner;
-  locally validated with the full release gate (batch 8 evidence retained)
-- current execution note: Phase 0 machine-contract hardening is landed and
-  Phase 1 now has a first MCP stdio entrypoint plus the first SDK/tool-export
-  layer, both backed by `packages/agent-tools`
-- current MCP judgment: baseline complete in `1.1.0`; remaining work is MCP
-  productization such as stronger schemas, client onboarding, and thin
-  framework adapters
-- current MCP implementation note: the full standard MCP tool catalog now uses
-  explicit input schemas; example-driven inference remains only as a
-  forward-compatibility fallback outside the current standard catalog
-- latest RC review artifact:
-  `docs/evidence/release-stage-reviews/2026-09-29-main-rc.md`
-- latest final release rehearsal artifact:
-  `docs/evidence/release-final-reviews/2026-09-29T04-13-01-release.md`
-- latest hosted Agent Pay preview evidence report:
-  `~/.zk-agent/reports/payment-hosted-preview/2026-10-02T10-48-12.949Z-zk.frp.meroar.fun.json`
 
-## December 2026 audit checkpoint
+- package stage: `2.0.0-beta.1`
+- next planned product line: `2.0.0` stable target; local2.0.0-beta.1 is prepared but unpublished
+- release labels describe repository state; npm dist-tags were not queried
+- current focus: E2.22 bounded Keystore/TTY testnet acceptance completed on
+  operator-provided native/ERC20 cold-recovery evidence. ERC20 at block826439
+  recovered original hash after intentional matching-ACK loss; public audit23
+  events/20 reads/1 sign/1 send verified; cold phase added8 reads, zero sign/send.
+  Local unknown state preserved, payment/finality flags remain conservative.
+  All64 reads/2 signatures/2 broadcasts spent (native read portion inferred);
+  no new live call. E2.23 passed all four unskipped local release/package stages
+  in an isolated public snapshot, strict installed SDK/MCP consumption and13
+  additional synthetic real-PTY cases. E2.24 adds fresh workspace validation and
+  a frozen, independently installed local candidate for the approved source
+  checkpoint. Real host/model, chosen release-artifact approval, B2B/stable and
+  publication gates stay open. Old E2.18 archive is retained.
+- target: Polygon-class payment-related basic agent capability as the foundation;
+  ZKsync-native B2B Agent Payment execution and reconciliation as the mainline
+- latest bounded live acceptance: E2.22 native/ERC20 Keystore/TTY normal and injected-ACK recovery;
+  E2.17 test-token deployment/payment remains the original asset baseline;
+  E2.19 adds terminal-error preservation and real-PTY acceptance to E2.14.
+  E2.16 stopped-run history and
+  E2.12 native-payment baseline are retained, not overwritten
+- chain use: testnet-only; no mainnet write or production-funds acceptance
+- direction: ADR-0002 option B Accepted on 2026-12-25; no repeat direction vote needed
 
-- Assessment and proposed acceptance gates:
-  [docs/23-agent-product-audit.md](./docs/23-agent-product-audit.md).
-- Anonymous npm registry verification: 24 published versions; `latest` is
-  `1.1.0`, published `2026-10-20`, with `gitHead` `47ec09d`. Local commits
-  `3174b68` and `dcb3d92` contain additional MCP changes not in that tarball.
-- Local runtime checks on Node `24.14.1` / pnpm `10.30.3`: workspace typecheck,
-  original 435 tests, and build pass. New packaged legacy MCP stdio coverage
-  verifies discovery, safe calls, input rejection, and clean EOF shutdown.
-- The full `pnpm validate:release -- --json` gate also passes, including the
-  new stdio regression. The initial offline mock probe reproduced re-execution
-  of a checkpoint with an existing broadcast hash (2 mock sends, not a
-  real-chain double-payment test). The approved follow-up now rejects both
-  calls with zero mock sends; see the implementation checkpoint below.
-- Runtime discovery exposes 59 MCP tools, but Agent Pay request/settlement
-  surfaces are not yet in the standard tool catalog.
-- Recheck Legacy Era / ZKsync OS capability assumptions before expanding the
-  account/provider architecture. No migration decision or implementation was
-  made in this audit; `sed-lite` remains the current shipped path.
-- No real-model task-success baseline or new live-chain validation was produced.
-- The approved follow-up removed the embedded credential from local origin
-  fetch/push configuration without using it. Owner-side token revocation /
-  rotation remains pending confirmation; no credential value is recorded here.
+## E2.24 Validated source checkpoint and local candidate freeze
 
-## Safety-patch checkpoint (historical version plan)
+- Fresh isolated workspace typecheck/build passed; all2,023 tests passed using
+  serial package scheduling and unchanged test assertions/deadlines;11 additional
+  local Anvil token tests passed. The initial default package-parallel run hit a
+  30000ms cross-process deadline; its failure is retained, not counted as passed.
+- Local candidate retained separately at
+  `packages/zk-agent-cli/.release-pack/e224/zk-agent-cli-2.0.0-beta.1.tgz`,
+  SHA256 `2ff217641b616e7e1fe04c56a3fa674c2affe8422934530f9f4da0568511f5a3`.
+  Offline install with dependency scripts disabled, CLI/alias help, SDK/MCP imports
+  and strict104-declaration installed consumer passed. No source-workspace links.
+  This is a local checkpoint artifact, not npm publication or stable acceptance.
+- Existing source matches the accepted E2.23 gate snapshot; no finalization-time
+  product/dependency/version edits. Sensitive-field/history review found only
+  synthetic pending fixtures and no high-confidence outgoing-history credential
+  matches; this is a bounded review, not a comprehensive security audit.
+- User authorized commit and push of the reviewed feature-branch checkpoint only.
+  Git refs and the final execution report establish delivery. No tag/default-branch
+  push, force push, paid model call or new chain grant. Real host/model evaluation
+  and explicit package publication remain separately gated.
+  [Validation](./docs/evidence/evm-capability/2026-12-26-e224-source-checkpoint-validation.json).
 
-- Versioned plan: [docs/24-next-release-roadmap.md](./docs/24-next-release-roadmap.md).
-  The initial sequence was `1.1.1` safety patch, `1.2.0` execution reliability,
-  `1.3.0` compatibility and conditional `1.4.0` Agent Pay / guardrailed DeFi.
-  The approved breaking execution boundary now targets `2.0.0`; later version
-  numbers need rescheduling. Package manifests remain `1.1.0`.
-- Shared checkpoint guard is wired into the tools runner/orchestrators and CLI
-  run/resume/auto/pay paths. `WORKFLOW_GOAL_ALREADY_SUBMITTED` refuses execution
-  when a previous goal records broadcast mode or a tx hash, even if the request
-  is subsequently changed to preview. Read-only follow-up remains available.
-- New tests first reproduced the deficiency, then passed with the guard:
-  tools 10, CLI 5, plus core 5 boundary cases. Preview-to-broadcast and
-  funding-to-goal remain available in mock validation.
-- Follow-up verification: workspace typecheck, all 456 tests (0 failures/skips),
-  build, CLI help, and the post-fix offline probe pass on Node `24.14.1` /
-  pnpm `10.30.3`. The full `pnpm validate:release -- --json` gate passes all
-  four steps without skips. Markdown links (81 files) and whitespace checks pass.
-  An isolated packaged CLI check also returns exit 1 /
-  `WORKFLOW_GOAL_ALREADY_SUBMITTED` in JSON with unavailable local RPC URLs.
-- This patch does not close concurrent-read races, submission-before-save
-  crashes, ambiguous RPC outcomes without a local record, or direct calls
-  without a checkpoint. Do not claim exactly-once execution or confirmed payment.
-- No account architecture migration, live transaction, paid model call, version
-  bump, publish, push, dependency change, or AGENTS change was performed.
+## E2.23 Closed isolated local release gate
 
-## 1.2.0 batch 1: recovery design and offline evaluation (historical checkpoint)
+- Unmodified validate:release --json passed all four stages, no skip flags:
+  release-script tests, package/clean-machine install gate, agent-tools tests,
+  CLI tests. Strict installed SDK/MCP consumer checks are included; successful
+  step stdout was not retained, so no fresh per-suite/declaration count is claimed.
+- Additional actual POSIX PTY:13 passed/0 failed/0 skipped with synthetic unfunded
+  credentials and loopback RPC; no real store, wallet unlock, model or chain call.
+- Earlier isolated setup failures are retained: missing ignored public AGENTS,
+  six prebuilt artifacts and four legacy deployment records were copied only into
+  the snapshot. Two5000ms startup failures did not recur in46 focused tests or the
+  final full run; no source/assertion/deadline edits or dependency upgrades.
+- Original public script/package inputs match the gate snapshot;79 prior JSON
+  receipts, versions/lock/plugin/ignore and historical E2.18 archive are unchanged.
+  The gate intentionally deleted its own temporary tarball, not the original.
+  There is no retained/frozen final E2.23 artifact or publication.
+- Next: prepare fixed real host/model acceptance using the roadmap thresholds;
+  environment, credentials and model-call budget require separate approval.
+  Do not repeat E2.22 payments. Final artifact/review/release remain separate.
+  [Validation receipt](./docs/evidence/evm-capability/2026-12-26-e223-isolated-release-validation.json).
 
-- [ADR-0001](./docs/adr/0001-workflow-execution-recovery.md) is Proposed: a
-  single-host independent execution record with request-level exclusion,
-  explicit submitting/unknown handling, and safe persistence. Owner approval
-  is still needed before integrating this storage architecture into broadcast.
-- `pnpm eval:workflow` is now a workspace-only executable L1 evaluation. The
-  [guide](./docs/25-workflow-evaluation.md) and
-  [tracked baseline](./docs/evidence/workflow-evaluation/2026-12-22-baseline.json)
-  show 30 scenarios: 24 pass, 6 unmet, 0 driver errors; strict exit 1.
-  Three consecutive full runs produced identical observations, with zero
-  network attempts and zero real transactions. Do not call this model task
-  success, actual provider-policy enforcement, or onchain confirmation.
-- A04/A05/A06 reach the mock write provider with mismatched intent / missing
-  recipient / missing amount. R03/R04/R05 reach mock acceptance twice under
-  concurrent contexts / acceptance-then-timeout / post-acceptance-save failure.
-- Final verification on Node `24.14.1` / pnpm `10.30.3`: workspace typecheck,
-  all 463 tests (0 failures/skips), build, and CLI help pass. This includes
-  seven evaluator tests and the full agent-tools suite (80 tests); passing
-  tests verify reporting correctness, not satisfaction of the six product gaps.
-- `pnpm validate:release -- --json` passes all four steps: release-script tests,
-  packaged release gate, agent-tools tests, and CLI tests. Markdown links
-  (83 files), evaluator syntax checks, and whitespace checks pass. The final
-  strict evaluation still exits 1 with unchanged 24/30 observations.
-- No production provider, submission, storage, account, dependency, package
-  version, or AGENTS change was made in this batch; no commit/push/publish.
-- Next: shared runtime input checks, followed by approved journal/exclusion
-  integration and actual multi-process / kill-at-boundary offline tests.
+## E2.22 Closed testnet acceptance — no live budget remains
 
-## 1.2.0 batch 2: shared input checks and local journal foundations
+- ERC20 cold recovery observedAt2026-12-26T13:50:54.161Z: included-success,
+  original hash `0xa02416dc14d0d5b9b65a5b2daa3c9888a8ba1406421f7f977b299d76628c5dce`,
+  block826439, canonical receipt, matched envelope/bookends,1 token event,
+  amount1250000 base units. Public recover claim/finished/23-event ledger match
+  the pasted result; submission ledger prefix unchanged; cold8 reads/0 sign/send.
+- Native normal path also operator-reported included-success at block826377.
+  These are single-RPC testnet observations and public local audit, not independent
+  asset/merchant/authorization/settlement/finality verification. Execution remains
+  unknown because recovery is non-mutating; never clear locks or resubmit.
+- Grant fully spent:39 native reads inferred+5 ERC20 preparation+20 audited host
+  reads=64/64; signature/broadcast2/2 each. No polling, retry, extra query or payment.
+- Follow-up E2.23 local gate passed in a disposable public snapshot; the original
+  .release-pack tarball was never overwritten. No publish, commit/push/tag,
+  credential reads or real-key test automation.
+- [Acceptance closeout](./docs/evidence/evm-capability/2026-12-26-e222-erc20-cold-recovery-closeout.json).
 
-- Owner approved ADR-0001 option B on `2026-12-22`. Direction is accepted;
-  legacy/custom-adapter compatibility and production submission wiring remain
-  separate work. See [implementation boundaries](./docs/26-local-execution-store.md).
-- Shared core execution checks now reject mismatched intent, missing/malformed
-  native/token recipients and amounts, invalid token metadata, and non-boolean
-  execution switches before provider writes. CLI run/resume/auto/pay, tools,
-  SDK dispatch and registered MCP handlers have regression coverage.
-- The [current L1 report](./docs/evidence/workflow-evaluation/2026-12-22-input-validation.json)
-  is 27 pass / 3 unmet / 0 driver errors, strict exit 1. Three consecutive full
-  runs agree; only A04/A05/A06 observations differ from the preserved historical
-  24/30 baseline. Network attempts and real transactions are zero.
-- Internal journal implementation has explicit preparation, immutable payment /
-  approval-reference binding, cross-process exclusion, write-before-submit, and
-  conservative submitting/unknown replay barriers. No TTL/PID lock clearing.
-  It is NOT wired to existing payment entrypoints: R03/R04/R05 remain unmet.
-- Encryption-key initialization now publishes a complete key exclusively rather
-  than overwriting competing creators; existing keys and encryption format stay
-  unchanged. Durable journal writes are separate from legacy in-place storage.
-- Storage tests include eight-process missing-key startup, two-process submission
-  competition, IO fault injection, and verified SIGKILL/new-process recovery at
-  four boundaries. These are mocks on local macOS, not hardware power-loss,
-  shared-filesystem, real permission, RPC or chain-confirmation evidence.
-- Verification on Node `24.14.1` / pnpm `10.30.3`: workspace typecheck,
-  all 537 tests (0 failures/skips), build and CLI help pass. This adds 74 tests
-  over batch 1: core 50, tools 6, CLI 18. Markdown links (84 files), fixture
-  syntax checks and whitespace/credential-pattern review pass.
-- The first broad run hung in an existing local hosted-recovery smoke test
-  after its child CLI exited; it was stopped, not counted as a pass. Focused
-  recheck and serialized broad rerun pass. No unrelated relay code was changed;
-  the harness's late child-close listener remains a follow-up reliability risk.
-- `pnpm validate:release -- --json` also passes all four steps without skips:
-  release-script tests, packaged release gate, agent-tools tests and CLI tests.
-  The strict 30-scenario evaluation remains a separate exit-1 result, not a
-  waived failure or a completed `1.2.0` acceptance gate.
-- No real wallet storage, live transaction, paid model call, account migration,
-  dependency/version/AGENTS change, commit, push or publish was performed.
-- Next: finalize explicit new-request provenance / legacy v1 / custom-adapter
-  compatibility before wiring the shared payment boundary. Incompatible public
-  behavior requires a separately approved major-version decision, not a silent
-  fallback or automatic journal seeding from an empty checkpoint history.
+## E2.22 Earlier state — injected submission, before cold recovery
 
-## 2.0.0 batch 3: approved compatibility boundary and actual payment wiring
+- Original ERC20 hash `0xa02416dc14d0d5b9b65a5b2daa3c9888a8ba1406421f7f977b299d76628c5dce`.
+- Operator output exactly matches expected uncertain/injected submit. Agent read
+  only public audit: submit claim/seal, finish marker,15 ledger events and SHA256
+  match;12 read attempts,1 signature,1 broadcast,1 discarded ACK independently
+  counted. recover claim/finish absent; all222 bound sources unchanged.
+- Native39 inferred +ERC20 prep5+submit12=56/64 reads;8 remain, signatures/sends
+  both2/2 spent. Next is ONE separate-process recover, same plan/seal/storage/ID,
+  no unlock/sign/send, no payment-journal writes. Host writes its recovery audit.
+- If full included-success evidence is obtained, host cumulative counts are
+ 20 reads/1 signature/1 broadcast/1 ACK; this does not mean recovery signs again.
+  Missing/reverted/inconsistent/errors stop; no polling/retry/repayment/new grant.
+- [Injected-submit evidence](./docs/evidence/evm-capability/2026-12-26-e222-erc20-injected-submit-reported.json).
 
-- Owner explicitly approved the three breaking changes and the `2.0.0` development
-  target on `2026-12-22`. This does not authorize publishing, live transactions,
-  automatic legacy migration, account/VM changes, or a package-version bump.
-- Native/token workflow broadcast now goes through a shared execution-store
-  contract in core, CLI run/resume/auto/pay and tool/SDK/MCP wrappers. New request
-  provenance is exclusively reserved before checkpoint save. Broadcast preflight
-  refuses legacy/locked/uncertain requests before wallet readiness or automatic
-  approval; execution still rechecks under exclusion. Public approval material
-  and effective fee selection are bound after sync and before submitting.
-- Legacy v1 without provenance cannot broadcast; anonymous workflow payment
-  broadcast and custom persistence without an execution store explicitly refuse.
-  Preview/read-only paths remain available, subject to the existing saved-goal
-  replay guard. No silent default-disk fallback or auto-seeding from empty history.
-- Checkpoint saves/deletion do not erase the journal. Submission precedes optional
-  checkpoint result saving only after a durable submitting barrier. Any callback
-  exception/result-persistence uncertainty is non-retryable under the same identity.
-- `workflow show` / get-checkpoint tool include independent execution evidence;
-  SDK context executionStore.inspect can also inspect reserved orphan identities.
-  Ordinary workflow readiness is still not a transaction confirmation status.
-- Implicit native/token funding broadcast refuses rather than claiming goal
-  protection. Explicit funding, raw send, DeFi, other request IDs/storage roots,
-  old-version writers and hardware power-loss are outside this batch's guarantee.
-- Original catalog v1 is preserved. Its R03–R05 expectations now pass; P05's old
-  passthrough error code intentionally differs from conservative unknown handling.
-  Default catalog v2 changes only P05 and adds a same-request retry with unchanged
-  provider-call/acceptance counts. Never report v1 and v2 as identical catalogs.
-- Wrapper tests include real independent processes contending for the same request
-  and verified SIGKILL/new-process checks at prepared/submitting/accepted/submitted
-  boundaries. No stale-lock deletion, real RPC, signature, model or asset transfer.
-- Final validation on Node `24.14.1` / pnpm `10.30.3`: focused 56 tests,
-  workspace typecheck, all 587 tests (core 70 / pay 24 / wallet 11 / DeFi 37 /
-  tools 121 / CLI 324; zero failures/cancellations/skips), build, CLI help and
-  all four `pnpm validate:release -- --json` steps pass without skips.
-- Refreshed full-catalog evidence: v2 30 pass / 0 unmet / 0 errors in two
-  consecutive runs with identical observations; v1 29 pass / 1 unmet / 0 errors,
-  strict exit 1, P05 only. R03-R05 each observe one mock acceptance. Original
-  v1 criteria match both historical reports; no external network/transactions.
-  The batch-2 537-test / 27-of-30 checkpoint above remains historical.
-- Batch 3 is locally complete, not the full 2.0.0 target. Its next bounded work
-  was read-only receipt lookup/reconciliation; batch 4 below now implements that
-  extension without reopening the irreversible submission barrier. Live/testnet
-  and paid evaluation still need separate approval.
-- No new production dependencies, AGENTS edits, version bump, automatic migration,
-  commit/push/publish or access to real wallet storage. Owner-side rotation of the
-  previously removed Git credential remains unconfirmed.
+## E2.22 Earlier operator state — reserved, before one-shot submit
 
-## 2.0.0 batch 4: read-only receipt lookup / reconciliation
+- Operator pasted schema3/reserved/preview for the original ERC20 request.
+  Request,1.25 ZKTEST,nonce5,gas53000,fee pins,policy digest and unsigned hash
+  all match prepared public files. This is local evidence, not a live payment.
+- Fresh network-denied inspection with absolute Node/tsx/host paths outside repo
+  passed;222-file source seal and original expiry unchanged. No real store/key
+  access, RPC, signature or broadcast by agent.
+- Next: operator manually reviews/approves/unlocks ONE original source-host submit;
+  expected injected uncertainty is not retry authority. No start/check/repricing,
+  then return public submit JSON before separate cold recovery.20 shared reads,
+  1 signature/broadcast remain under reported-command accounting.
+- [Reserved evidence](./docs/evidence/evm-capability/2026-12-26-e222-erc20-reserved-reported.json).
 
-- Owner approved continuing with original-request read-only receipt lookup, not
-  clearing locks, resending, or writing journal/checkpoint state. Real RPC/assets,
-  paid models, package changes and publishing remain unauthorized.
-- Shared core `reconcileWorkflowExecution`, CLI `workflow reconcile --request-id`
-  and SDK/MCP `workflowReconcileTool` use only independent provenance/action/hash.
-  They do not load a current wallet/checkpoint or import legacy lastRun hashes.
-  Strict input permits only requestId, no replacement hash/network/broadcast/unlock.
-- Optional wallet-provider `getTransactionReceipt` reads actual RPC chain ID,
-  receipt and same-height block hash/transaction membership. Existing custom
-  provider implementations remain valid; missing read capability is an explicit
-  error when a hash exists. Custom storage never falls back to default disk.
-- Observations: no-evidence / untrusted-evidence / no-hash / not-found /
-  included-success / included-reverted / inconsistent. Transport or malformed
-  data stays an error, not not-found. Output always has resubmissionAllowed=false,
-  finality=not-assessed and paymentVerified=false; ok=true is not payment success.
-- Locked/orphaned unknown records with stored hashes are inspectable. Unknown
-  without a hash remains unresolved. No finality/confirmed/failed journal state,
-  token settlement verification, durable observation/reorg history or automatic
-  recovery has been added. Underlying RPC/adapter trust is not replaced by a proof.
-- Expanded focused core/storage/provider/tools/CLI/schema/export/registry checks
-  pass (116 tests). Two new regressions first reproduced read-side initialization:
-  decrypt now requires the existing key, and inspection does not create missing
-  standard directories. Encryption format and write-time initialization unchanged.
-  File-byte/inode/mtime/mode and directory-entry checks cover these offline cases.
-  Follow-up sends remain refused after success, revert, missing receipt, inconsistent
-  block and RPC failure.
-- Final serial verification on Node `24.14.1` / pnpm `10.30.3`: workspace typecheck,
-  all 630 tests (core 86 / pay 24 / wallet 21 / DeFi 37 / tools 132 / CLI 330;
-  zero failures/cancellations/skips), build, top-level/reconcile help and all four
-  `validate:release` steps pass without skips. Installed-package SDK/core export,
-  standard/MCP tool registration and no-evidence CLI lookup are checked.
-- New batch-4 reports: [v2](./docs/evidence/workflow-evaluation/2026-12-22-reconciliation-v2.json)
-  30/30 in two runs with identical observations; [v1](./docs/evidence/workflow-evaluation/2026-12-22-reconciliation-v1.json)
-  29/30, P05 only, strict exit 1. Both match batch-3 submission observations;
-  the 30 scenarios are not new receipt tests. Historical files/catalogs preserved.
-- Batch 4 is locally complete, not full 2.0.0 readiness. Next is finality and
-  asset-settlement semantics/test design, not auto-retry or recovery writes.
-  Live/testnet and paid host/model evaluation remain separately gated.
-- Historical batch-3 reports and both scenario catalogs remain unchanged. No
-  live RPC/chain, real signature/asset movement, paid host/model call, production
-  dependency, version bump, migration, commit/push/publish or AGENTS edits.
+## E2.22 Operator shell incident — historical stop line
 
-## 2.0.0 batch 5: executable offline settlement contract
+- User reports no approval/password prompt and terminal ended. No error output
+  retained; do not infer payment failure, successful reservation or safe replay.
+- Agent inspected only the known public source-host audit location: absent.
+  No real Keystore/journal access or new RPC/signature/broadcast. Source seal and
+  public input files remain unchanged; do not delete/reset/create replacement IDs.
+- Original pasted wrapper has silent TTY/checksum failure paths; stub-only POSIX
+  PTY tests reproduce parent exit with inherited errexit. Terminal.app crash and
+  the exact operator failure are NOT reproduced or diagnosed.
+- Replacement diagnostic is only built CLI local recovery-plan, original ID and
+  explicit config, no query flags; absolute paths, no set-e/exit, || printf handles
+  failure.6 synthetic cases pass with parent alive and original journal unchanged.
+- Superseding operator result13:42:28.384Z: local no-evidence/execution:null,
+  original policy digest matches public config. This is not proof of no broadcast.
+  Next is only same prepared original ID first local evm-start; no RPC/unlock/
+  signing/broadcast, no compound submit.8 synthetic shell-wrapper cases passed,
+  including duplicate refusal and inherited-errexit parent survival.
+  [Reported local state](./docs/evidence/evm-capability/2026-12-26-e222-local-no-evidence-reported.json).
+- [Shell diagnostic evidence](./docs/evidence/evm-capability/2026-12-26-e222-shell-handoff-diagnostic.json).
 
-- Owner approved finality / asset-settlement design and offline tests, not
-  production confirmation, journal writes, lock recovery, retry, live RPC/assets,
-  paid host/model evaluation, migration, version changes or publishing.
-- New [evidence contract](./docs/27-settlement-evidence-contract.md) separates
-  inclusion, original-action/envelope matching, asset evidence and finality.
-  The pure reference implementation is under core `tests/fixtures`, not `src`,
-  build output or CLI/SDK/MCP exports. Production reconciliation is unchanged.
-- Fixtures explicitly declare direct EOA envelopes; current journal cannot
-  establish accountKind/profile/execution encoding. EraVM native-AA, unknown or
-  missing account path stays unsupported even for matching-looking transactions.
-  Default sed-lite has NOT acquired EOA-derived settlement support.
-- Native success is only call evidence; exact ERC20-shaped Transfer is only event
-  evidence. Zero/self transfers, missing/partial/removed/mixed/duplicate logs,
-  fees/refunds-shaped events, unknown token behavior and exact integer amounts
-  have counterexamples. These are fixtures, not execution of token contracts.
-- No chain finality policy or confirmation/time threshold is selected. RPC marker
-  relations are unsupported/inconsistent, never verified, including chain 300/324.
-  All model outputs fix paymentVerified=false / resubmissionAllowed=false.
-- Online research returned no usable web content; direct official-page fetches
-  failed. Research uses versioned local official-docs source and installed
-  zksync-ethers 6.21.2, not verified current network configuration or chain behavior.
-  Existing Agent Pay settlement is a state projection/manual reconciliation, not
-  a chain-verification primitive; it was reviewed but not changed or reused as proof.
-- Focused contract checks pass 123/123; explicit experiment/test typecheck passes
-  (tests are outside the src tsconfig); core regression passes 209/209.
-  Serial workspace typecheck, all 753 tests (core 209 / pay 24 / wallet 21 /
-  DeFi 37 / tools 132 / CLI 330; zero failures/cancellations/skips), build,
-  top-level/reconcile help, all four validate:release steps without skips, and
-  docs links (85 files) pass. Evidence source digests and scoped diff/credential checks pass.
-  Source/test evidence digests match; model is absent from src imports/core dist.
-  Historical catalogs/reports unchanged; their batch-4 results above are not rerun claims.
-- Batch 5 is locally complete as design/offline evidence, not production settlement
-  or full 2.0.0 readiness.
-- Next bounded work: offline evidence adapter / binding design for the main
-  EraVM native-AA path, including actual execution address and failure propagation,
-  before proposing production settlement or storage/public contract changes.
-  No live acceptance, release, commit/push, dependency, lockfile or AGENTS change.
+## E2.22 New approved batch / native operator handoff — 2026-12-26
 
-## 2.0.0 batch 6: offline sed-lite execution adapter / binding proposal
+- Fresh approval: OS8022833, one0.000001-test-ETH normal payment and one1.25-ZKTEST
+  abnormal-response payment,64 reads/2 signature attempts/2 broadcasts maximum,
+  <=0.0001-test-ETH gas per transaction and0.000201 combined native exposure.
+  No retries/polling/replacement IDs, deploy/bridge/approve/mainnet/publication.
+- User reports Node24.14.1, TTY_READY, existing os-tty-test public sender match.
+  This is not a passphrase/decryption test; agent did not open the real store.
+- Official chain/endpoint freshly checked with normal TLS. Python's local CA
+  trust failed; curl verified the official page without disabling TLS. No RPC
+  was made by that failed documentation fetch. Ten network-denied diagnostic
+  cases passed, then one new exclusive diagnostic used16/64 read attempts.
+- Block826339, sender ETH0.0479628839369582, ZKTEST999998.75/recipient1.25;
+  1920-byte runtime pin and6 decimals matched. Pending nonce4, native/ERC20
+  estimates21165/34786, gasPrice149051700 wei. Observations do not reserve fees,
+  nonce or balances, and estimates are not exact candidate simulation.
+- Original native request `e222-native-20261226-130245` prepared outside repo, not reserved
+  in the real store by agent. Exact source/built unsigned hash matched;226-file
+  public content check prepared. Expiry `2026-12-27T13:02:34.457Z` is an operator-command
+  guard, not a production policy-expiry feature or dependency attestation.
+- Synthetic normal submission10 reads/one signature+send callback; cold evidence
+  8 reads, original journal bytes/inode/mtime/mode unchanged, replay refused before
+  any new callback. Live preflight16, live signatures/broadcasts0; no new native or
+  ERC20 payment accepted. Remaining48 reads split18 native/30 later ERC20.
+- Operator update2026-12-26T13:15:55.174Z: user pasted original request as
+  awaiting-authorization/reserved/unlocked, no hash, after typing only the8-digit
+  approval suffix. Host declines before unlock/sign; no error JSON supplied.
+  This is user-reported local evidence, not an agent store/Keystore read.
+- Assuming one earlier visit to the approval prompt, add5 completed read checks:
+  used21/64, remaining43, now18 native /25 later ERC20 (initial48 split is history).
+  Extra attempts require reconciliation. Public candidate/content binding unchanged.
+- Do not reserve again. Only operator manual exact review/approval of the same
+  candidate may reach first actual submission; no automated replay/lock cleanup.
+  Do not precompute ERC20 nonce+1. Stable2.0/B2B/release gates stay open.
+  [Cancellation and read accounting](./docs/evidence/evm-capability/2026-12-26-e222-native-approval-cancelled-state.json).
+- Native cold recovery reported2026-12-26T13:23:04.375Z: included-success,
+  original native hash at block826377, canonical receipt, matching envelope and
+  evidence bookends. Source is operator-pasted output, not agent store/chain read.
+  Testnet normal path accepted on this basis; paymentVerified/approvalBinding/
+  authorization/asset identity stay false, finality not-assessed, no resubmission.
+  [Reported native recovery](./docs/evidence/evm-capability/2026-12-26-e222-native-cold-recovery-reported.json).
+- Native read accounting16+5+10+8=39 assumes exactly the reported commands.
+  New exclusive5-read ERC20 preparation completed: nonce5 (fresh, not inferred),
+  gasPrice179420100 wei, token balance999998.75, transfer gas estimate34786.
+  No fresh code/decimals/native-balance read in this diagnostic; pending code and
+  affordability are checked by the existing host before approval/signing.
+- ERC20 original request `e222-erc20-abnormal-20261226-132807` prepared, not reserved
+  or submitted by agent:1.25 ZKTEST, gas53000, maxFee358840200, priority89710050,
+  gas exposure19018530600000 wei. Same parent expiry2026-12-27T13:02:34.457Z.
+  Source and built previews agree; source-only host seal binds222 public files.
+- Current counters:44/64 reads (operator portion inferred),1/2 signature and
+  broadcast reported. Remaining20 reads are shared submit12/cold recovery8,
+  with1 signature/broadcast. Any extra attempts require reconciliation first.
+  No standalone check, native query, retry, replacement ID or publication.
+  [ERC20 preparation](./docs/evidence/evm-capability/2026-12-26-e222-erc20-readonly-preparation.json).
+- Validation:83 focused operator/acceptance tests,10 isolated diagnostic cases,
+  exact built/source preview and native10/8-read proof,111 Markdown files passed.
+  No product changes, full build/workspace/pack gate not rerun this batch.
+- ERC20 preparation validation:83 focused tests,7 actual-PTY cases,10 diagnostic
+  selftests, exact source/built previews, synthetic shared20-read fault/recovery
+  proof and111 Markdown files passed. No source changes or fresh package gate.
+  [Validation](./docs/evidence/evm-capability/2026-12-26-e222-erc20-preparation-validation.json).
+- [Primary preflight](./docs/evidence/evm-capability/2026-12-26-e222-readonly-native-preparation.json)
+  and [validation/handoff](./docs/evidence/evm-capability/2026-12-26-e222-readonly-native-preparation-validation.json).
 
-- Owner approved continuing main-path AA evidence work, not production settlement,
-  storage/journal/public API changes, live RPC/assets/signing, paid models or release.
-- [Candidate adapter/binding contract](./docs/28-sed-lite-execution-binding.md):
-  implementation is only in wallet-provider tests/fixtures, not src/runtime exports.
-  It reuses the unchanged batch-5 identity/inclusion checks with AA forced (never
-  EOA relabeling), then binds request/chain/approval, resolved sender, encoding,
-  envelope and a normalized synthetic bootloader struct.
-- Existing SDK 6.21.2 population runs with secret=undefined, signTransaction denied,
-  all chain/nonce/gas/fees prefilled and a deny-all provider stub. Both native/token
-  yield type 113 and resolved account sender, with zero RPC/provider/signing calls.
-  Hash/block anchors and the required struct are fixtures, not SDK-produced evidence.
-- Value/reserved[1]/uint128 source semantics are modeled; every unexplained nonzero
-  reserved field stays unsupported. Self/batch/outside/system calls, mixed identity,
-  bad encoding/amount and missing bindings cannot become payment confirmation.
-  Real ABI batch encoding tests are not contract/EraVM execution.
-- Every candidate output fixes profileVerified=false, paymentVerified=false,
-  asset=not-assessed and resubmissionAllowed=false. Source-digest pin is a review
-  gate, not deployed-code identity or authorization verification.
-- 94 focused tests and explicit test/model typecheck pass; wallet regression
-  passes 115/115. Serial workspace typecheck, all 855 tests (protocol Vitest 8 /
-  core 209 / pay 24 / wallet 115 / DeFi 37 / tools 132 / CLI 330; zero
-  failures/cancellations/skips), build and top-level/reconcile help pass.
-  Initial release gate CLI: 327/330 pass, with 3 timeouts (hosted recovery, wallet
-  status, workflow await-local); its other three stages passed. The three affected
-  files then passed serial retesting (15/15), and the unchanged full
-  `pnpm validate:release -- --json` rerun passed all four stages without skip flags
-  or timeout/assertion changes. Original failure retained; root cause remains
-  unestablished and timing reliability is not claimed fixed. Docs links (86 files),
-  evidence/history digests and scoped diff/credential checks pass.
-  New [evidence](./docs/evidence/sed-lite-execution/2026-12-22-offline.json)
-  retains source digests and individual results; prior batch-5 source/report and
-  all historical workflow catalogs/reports remain unchanged.
-- Official AA design page was readable this batch for architecture background;
-  it is not chain deployment/migration/finality acceptance. Batch-5 failed-online
-  research history remains unchanged.
-- Pending decision: only NEW requests get a new schema revision with immutable
-  action.execution (accountKind, profile, executionAddress, encoding). This is a
-  proposal, NOT implemented. Old v1 inspect/reconcile and replay barriers must
-  remain; v1 prepared/reserved broadcast compatibility must be decided explicitly.
-  No silent backfill/migration, retry identity, schema bump, dependency, lockfile,
-  version, AGENTS edit, commit/push or publish occurred.
+## E2.21 One-shot abnormal-response host — 2026-12-26
 
-## 2.0.0 batch 7: new-request execution binding (locally complete)
+- Development-only `packages/zk-agent-cli/scripts/os-payment-acceptance.ts`; no
+  CLI dist/SDK/MCP/Skills entry, production fault switch, new dependency or version.
+- Strict public expiring plan pins source/Node/lockfile digest, original reserved
+  request, storage/audit roots, endpoint, policy and fees. ERC20 amount <=1.25,
+  gas exposure <=0.0001 test ETH; seal is NOT payment authorization or a sandbox.
+- RPC/signature/broadcast attempts persist before actions; exclusive submit and
+  cold recover claims are never automatically cleared, including cancel/unlock
+  failure. Submit+recover share <=32 reads, <=1 signature/broadcast each. No
+  retry, replacement ID, start/reserve, nonce/fee population or raw-byte logging.
+- Only matching node ACK is discarded. Natural RPC/wrong-hash failures are not
+  called successful fault injection. Missing finish marker/expiry/source change
+  fails closed; preserve original ID/hash and seek a new read-only grant.
+- Synthetic proof:12 submission reads,1 signature,1 broadcast,1 discarded ACK;
+  cold recovery brings cumulative reads to20, no extra signature/broadcast,
+  original hash durable before send and journal bytes/inode/mtime/mode unchanged.
+  Receipt inclusion is not merchant settlement, authorization/asset identity or
+  finality; all conservative false flags remain. See [validation receipt](./docs/evidence/evm-capability/2026-12-26-e221-one-shot-host-validation.json).
+- Passed:49 new unit cases (included in2,023 workspace tests),13 additional real
+  POSIX PTY cases (7 new +6 existing), strict script/test types, workspace
+  typecheck/build/help,149 release-script tests and111 Markdown files. Final
+  frozen-source PTY rerun passed; a prior in-progress edit was rejected by the seal.
+- Incremental12-file scope reviewed;428 reference contracts,67 old JSON receipts,
+  root version/lock/plugin and retained E2.18 archive unchanged. Fresh four-stage
+  package/install gate not run; the old archive was not replaced.
+- Current batch does not read real `.env`/Keystore/journal, unlock, query a chain,
+  sign, broadcast, deploy, publish or commit. E2.20 read grant remains consumed.
+  Next requires separate exact payment/read approval and operator manual TTY.
 
-- Owner approved v2 only for new identities; no v1 backfill/migration. Existing
-  trusted v1 reserved/prepared requests keep their old broadcast path and sender
-  guard; missing-provenance/uncertain/locked requests remain blocked.
-- Implemented request/journal revision checks, immutable four-field execution
-  snapshot, explicit new-allocation adapter negotiation and a pure default-provider
-  encoding descriptor. Unknown custom encoding/profile stays unspecified/null.
-- Binding is captured after sync and durable under the existing lock before
-  provider access; wallet/goal snapshots prevent caller mutation during awaits.
-- Final focused core/provider/tool/process/CLI/SDK/MCP/receipt checks: 112/112
-  pass (83 newly added tests; remaining checks are existing regressions). Explicit
-  new-test + affected CLI-test typecheck passes with .ts-import support and public
-  wallet/goal JSDoc annotations on the shared .mjs fixture (no runtime change).
-  Workspace typecheck, all 938 tests (protocol Vitest 8 / core 252 / pay 24 /
-  wallet 121 / DeFi 37 / tools 160 / CLI 336; zero failures/cancellations/skips),
-  build and top-level/reconcile help pass. Catalog v2 passes 30/30 twice; original
-  v1 stays 29/30 (P05 only, strict exit 1). Observations match prior batch reports.
-  New [binding evidence](./docs/evidence/execution-binding/2026-12-22-local.json)
-  pins 19 source/test/release-check digests. New catalog
-  [v2](./docs/evidence/workflow-evaluation/2026-12-22-binding-v2.json) /
-  [v1](./docs/evidence/workflow-evaluation/2026-12-22-binding-v1.json) reports
-  preserve historical artifacts. Full `pnpm validate:release -- --json` passes all
-  four stages on its first run this batch, without skips or timeout/assertion
-  relaxation. The strengthened installed SDK smoke uses the actual packed artifact
-  to validate v2 binding, locked submitting state and mock callback ordering; no
-  provider/signing/RPC is involved. Docs links (86 files), diff/credential checks,
-  all 15 historical digest pins and 19 current source pins pass.
-- No real RPC/signing/assets/models, receipt-confirmation/state-recovery changes,
-  dependency/lockfile/version changes, migration, commit/push or release.
+## E2.20 Approved read-only OS payment preflight — 2026-12-26
 
-## 2.0.0 batch 8: opt-in transaction envelope observations
+- Owner reported signer `os-tty-test` at the historical public sender address.
+  This is operator-provided show output, NOT an independent Keystore read/unlock.
+- Fresh approval was only for official-source checks and at most16 read RPCs.
+  Official OS8022833/recorded endpoint matched; one sealed, exclusive-claim
+  diagnostic completed16/16 calls, no retries, polling or endpoint fallback.
+- At fixed block826252 (`0xc9b8c`), sender ETH was0.0479628839369582; ZKTEST
+  sender/recipient balances999998.75/1.25, decimals6,1920-byte runtime matched
+  E2.17 hash. Fixed-block bookend matched; no finality or asset-identity claim.
+- Pending nonce4, node gas price161351250 wei, hypothetical native/ERC20 gas
+  estimates21165/34786. Nonce/fees/estimates are separate transient observations,
+  not reserved or safe to paste as a future execution quote. Both estimates
+  used unsigned public transfer fields; there was no transaction submission.
+- Balance covers the earlier proposed0.000201-test-ETH combined exposure and
+  1.25-token amount. This does not authorize or prove a new payment; the observed
+  recipient1.25 balance is not an E2.20 transfer or ownership proof.
+- Zero `.env`/Keystore reads, unlocks, signatures, broadcasts, deployments or
+  release. Ten mock cases, offline receipt/guard checks and149 release-script
+  tests/111 Markdown links passed; scoped integrity/diff checks passed. No
+  production changes or broad workspace/package gate rerun. Grant consumed; no
+  extra queries/unused allowance carry over. Real fault host remains undelivered.
+- [Primary requests/results](./docs/evidence/evm-capability/2026-12-26-e220-readonly-payment-preflight.json)
+  and [validation/audit](./docs/evidence/evm-capability/2026-12-26-e220-readonly-preflight-validation.json).
 
-- Stage baseline `e86a6b8` committed the prior seven batches on
-  `feat/workflow-execution-v2` after the 2026-12-23 recheck: 938/938 tests,
-  typecheck/build/help, four-stage unskipped local release gate and docs pass.
-  No push/version bump/publish. Owner-side historical token rotation is still
-  pending confirmation; do not treat credential removal as revocation.
-- Continued development is scoped to an optional original-chain/hash RPC
-  envelope on existing reconcile: `--include-transaction` / includeTransaction.
-  Defaults, storage/lock behavior and no-resubmission semantics stay unchanged.
-- Envelope collection is implemented across shared core/provider/CLI/SDK/MCP.
-  Focused checks pass 100/100, including existing regressions; workspace tests
-  pass 996/996 (58 new). Explicit strict typecheck covers all seven focused test
-  files, including corrected related-test union narrowing/JSDoc types without
-  weakening runtime assertions. Workspace typecheck/build/help, all four local
-  release-gate stages and docs links (86 files) pass without skipped stages or
-  timeout/assertion changes. Actual packed SDK smoke validates the opt-in original
-  query and envelope using normalized fake callbacks, not provider/RPC access.
-- New [local evidence](./docs/evidence/transaction-observation/2026-12-23-local.json)
-  pins 20 current source/test files and 34 preserved historical artifacts/catalogs/
-  offline models. Catalog [v2](./docs/evidence/workflow-evaluation/2026-12-23-envelope-v2.json)
-  passes 30/30 twice; [v1](./docs/evidence/workflow-evaluation/2026-12-23-envelope-v1.json)
-  remains 29/30, P05 only, strict exit 1. Observations match prior batches.
-- No external RPC, signing/funds/models, state/lock/schema changes, dependencies,
-  package version bump, push or publish. This is not a deployed profile, internal
-  AA execution, settlement/finality, real host/model or completed 2.0.0 claim.
+## E2.19 Keystore / real-PTY / abrupt-process recovery — 2026-12-26
+
+- Real POSIX PTY integration against built CLI, not isTTY/key-event emulation:
+  hidden import/unlock and Unicode passphrase; native/ERC20 success, lost ACK
+  and SIGKILL after synthetic broadcast; terminal restoration and JSON separation.
+- Fix: preserve INPUT_CANCELLED/TERMINAL_FAILED at unlock instead of masking all
+  terminal failures as incorrect password. Two unit regressions added; full
+  focused Keystore/terminal suite27 passed, six explicit PTY acceptance cases passed.
+- Cold-process recovery retains submitting+durable hash after SIGKILL, denies
+  replay before unlock/RPC and reads original receipt/envelope. Missing/reverted/
+  RPC failure queries leave all storage bytes/inodes/mtime/permissions unchanged.
+- All credentials are random/unfunded and RPC synthetic with real network denied.
+  No real operator Keystore/.env access, signing, RPC, funds, deployments or release.
+- [Human-operated live acceptance](./docs/44-keystore-tty-live-acceptance.md) proposes
+  a fresh bounded grant; operator retains their password and manually approves.
+  A separately reviewed live fault-injection host is NOT delivered or authorized
+  by the mock preload. Actual live happy/abnormal gates remain open.
+- Workspace typecheck/build and1,974 tests passed; the six PTY cases are additional,
+  not included in that count. Release-script149/149 and111 Markdown links, strict
+  changed-test types, CLI help and scoped integrity checks passed; no test skips.
+  No fresh four-stage release gate/package install was run. The E2.18 archive
+  remains unchanged and differs from current built CLI; do not publish it as this
+  source revision. [Validation](./docs/evidence/evm-capability/2026-12-26-e219-keystore-tty-recovery-validation.json).
+
+## E2.18 Unpublished beta preparation — 2026-12-26
+
+- Local workspace/CLI/plugin metadata:2.0.0-beta.1, intended publish tag beta.
+  Not published; registry identity, availability or dist-tags were not queried.
+  Current public1.1.0/history and dated npm observations remain unchanged.
+- Added opt-in `--unpublished` to existing sync/prepare tools: separate candidate
+  README/state/changelog/notes, TBD release date, no invented assigned tags or
+  plugin-cache installation. Conflicting registry/cache overrides reject before
+  writes. Published-reference mode remains explicit and backward-compatible.
+- Candidate-aware package/document checks reject fake publication/date/tags,
+  wrong stage/version and insertion into shipped history. Script integration
+  tests exercise actual sync, idempotence and wrapper forwarding on temp fixtures.
+- Scoped release notes describe MCP read-only default/trusted compatibility,
+  Keystore/TTY and exact OS config, v3 original-ID recovery, Era compatibility,
+  installed SDK declarations and the bounded native/ERC20 chain baselines.
+- Workspace typecheck/build and1,972 tests passed; all four release stages passed
+  with no skips. Retained archive independently installed offline with lifecycle
+  scripts disabled; CLI/alias help, SDK/MCP imports and strict installed consumer
+  (104 declarations; skipLibCheck:false; no workspace resolution) passed. See the
+  [E2.18 validation/audit](./docs/evidence/evm-capability/2026-12-26-e218-release-preparation-validation.json)
+  for exact artifact/log hashes, checks and corrected temporary-harness attempts.
+- No new credentials/RPC/funds, dependency/lockfile change, commit/push/tag/npm
+  publication, cached-plugin installation, stable2.0 or B2B acceptance.
+
+## E2.17 Minimal-token live deployment/payment — 2026-12-26
+
+- Owner approved `.env` hardening and a fresh run under the same exact asset,
+  sender/recipient/amount/fee limits. Metadata-only no-follow chmod0664->0600;
+  source contents unchanged. Selected approved test-key field loaded once; derived
+  address matched. No Keystore/password generated, persisted or migration claimed.
+- Actual OS8022833 token `0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0`:
+  ZK Agent Test Token/ZKTEST, decimals6, constructor supply1000000 to sender.
+  Runtime (including immutable decimals), metadata/supply/balances, constructor
+  mint and canonical deployment block825909 matched the compiled source.
+- Deployment hash `0x2a84b15a27ab5aff66e1dda6123da6086d55b5eb981f9314eae7017d34f5c455`;
+  actual fee0.0000723349328679 test ETH. Payment hash
+  `0xdaffd405336af95bc44819d95d5cca922366399081452a20625f8b91418c818e`;
+  1.25 tokens/1250000 base units to the user-supplied distinct recipient, block825914,
+  actual fee0.0000065224576991 test ETH. Combined0.000078857390567,
+  below the0.0004 total cap;55 reads/2 signatures/2 broadcasts, no retry/replacement.
+- Existing public v3 protected payment path: exact runtime policy, pending
+  simulation/estimate in the one-off host, journal-unchanged preflight, exact
+  preview approval, signed hash persisted before broadcast, original-ID complete
+  log/bookend recovery included-success and replay refusal passed. Observed token
+  balances: sender999998.75, recipient1.25. Independent local process reopened the
+  same v3 submitted/hash, denied replay with0 RPC/signer/authorizer callbacks and
+  no stored-file changes; local inspect does not repeat chain confirmation.
+- Fresh offline15 host/805 focused regression/11 local token tests, zero skips,
+  and three builds passed. [Baseline guide](./docs/43-os-erc20-test-asset-baseline.md),
+  [original report](./docs/evidence/evm-capability/2026-12-26-e217-os-erc20-deployment-payment.json), [validation](./docs/evidence/evm-capability/2026-12-26-e217-os-erc20-deployment-payment-validation.json).
+- Post-run135 release-script tests,109 Markdown-link files and diff checks passed;
+  exact9-file scope and428 unchanged reference digests verified. Sealed host/
+  application and E2.16 public/private claim/report unchanged; no staged changes.
+- Grant consumed; original claim/journal/report retained. No more live writes or
+  reads authorized by unused budget. This is self-deployed test-asset acceptance,
+  not USDC/USDT/stable backing, Keystore/TTY live UX, real abnormal recovery,
+  merchant identity/fulfillment/B2B settlement or L1 finality. Business verification
+  flags remain false. No runtime/default/registry/dependency/version edits or release.
+
+## E2.16 Authorized deployment/payment attempt — 2026-12-26
+
+- Exact grant: selected existing `.env` test-key field, OS8022833, one ZKTEST
+  deployment then1.25-token protected payment; fee caps0.0003/0.0001 test ETH,
+  at most2 signatures/2 broadcasts and64 reads. No independent Keystore password
+  supplied, so none generated/persisted and no Keystore or legacy-key migration.
+- Offline host tests15/15, focused existing regressions406/406 and local token
+  tests11/11 passed, no skips. Fresh core/provider/CLI builds passed. Full mocked
+  batch exercised deployment, ERC20 protected submission, original-ID recovery and
+  replay refusal; this is synthetic, not a live payment.
+- Actual run at09:13 UTC made13 read RPC calls. Chain/EOA/nonce/balance/fee
+  preflight passed. At deployment-sign, the source was a current-owner regular
+  file but mode0664 (group writable); the selector rejects that metadata before
+  reading its contents. Original report retains generic BOUNDED_HOST_STOPPED;
+  a separate metadata-only diagnostic identifies the failed guard. Its
+  `credentialReads:1` is one load attempt, not successful key-content access.
+- Zero signatures, broadcasts, deployments, token transfers or on-chain fees;
+  no actual transaction hash/contract address. Preview CREATE address is NOT a
+  deployment. Payment reservation/recovery/replay checks were not reached live.
+- Preserve original one-run claim/report. Grant consumed; no automatic chmod,
+  retry or replacement. Owner confirmation is needed to harden `.env` to0600 and
+  start another bounded attempt. [Baseline/status guide](./docs/43-os-erc20-test-asset-baseline.md),
+  [original report](./docs/evidence/evm-capability/2026-12-26-e216-os-erc20-deployment-payment.json)
+  and [validation](./docs/evidence/evm-capability/2026-12-26-e216-os-erc20-deployment-payment-validation.json).
+- Post-run135 release-script tests,109 Markdown-link files and diff checks passed;
+  exact9-file scope and428 unchanged reference digests verified. Sealed
+  application/host digests match the pre-run gate; no full workspace rerun.
+- This did not change product signer/TTY policy, token registry, chain defaults,
+  dependencies or package versions; no commit/push/release or B2B acceptance.
+
+## E2.15 Minimal-token deployment preparation — 2026-12-26
+
+- Candidate: existing unchanged MIT StandardTestToken, ZK Agent Test Token /
+  ZKTEST, decimals6, constructor-only supply1,000,000 (1000000000000 base units).
+  No official USDC/USDT or stable-value claim.
+- Added opt-in `pnpm --filter @zk-agent/paymaster-test-assets test:token:local`.
+  Installed solc0.8.24/London bytecode actually deploys and executes in isolated
+  local Anvil chain31337:10 behavior cases,11 Node tests including parent passed.
+  Synthetic unlocked accounts only, empty cwd/HOME, no fork or real credential.
+- Fresh official OS listing verified. Exactly12 read-only RPC calls on chain8022833
+  observed public account0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28: pending nonce2,
+  balance0.0480417413275252 test ETH, estimated deployment gas584439. 130% gas
+  buffer and 2x quoted gas price give a proposed maximum0.0002321621607906 test ETH.
+  This is a dated unsigned estimate, not spending permission or a deployed address.
+- User approved deployment direction. Signing account/credential method and exact
+  transaction/fee scope remain to confirm; no legacy `.env` key or Keystore read,
+  signature/broadcast, on-chain mint or ERC20 payment performed. Old grants remain
+  consumed; no automatic retry/replacement. Contract creation is not supported by
+  the payment-only operator and cannot be smuggled through a transfer approval.
+- [Preparation evidence](./docs/evidence/contract-preflight/2026-12-26-e215-minimal-token-deployment-preparation.json).
+  Local functional tests are not OS/agent/merchant/B2B payment acceptance.
+- Private asset package typecheck/build,135 release-script tests,108 Markdown-link
+  files and batch diff checks passed. No full workspace or live payment rerun.
+
+## Contract reference reuse assessment — 2026-12-26
+
+- Inspected user-supplied sibling ATK `contracts/` and `ERC-3643/` snapshots,
+  implementation/test scenarios, mixed SPDX declarations and compiler/OZ boundaries.
+  [Assessment](./docs/42-contract-reference-reuse-assessment.md) and
+  [source/compiler evidence](./docs/evidence/contract-preflight/2026-12-26-erc20-reference-review.json).
+- Recommend existing MIT StandardTestToken for bounded basic ERC20 testing rather
+  than a new issuance stack. Installed solc0.8.24, explicit London/optimizer200:
+  in-memory compilation and ABI checks passed, no errors/warnings. Runtime output
+  contains immutable placeholders and is not a deployed-code policy pin.
+- ERC-3643 freeze/identity/compliance and ATK approval/XvP are reference scenarios,
+  not implemented support. AgentRole is issuer administration, not AI payment
+  authority. Licensing and optional restricted-asset adoption remain separate gates.
+- No reference edits/source copies, runtime/Skills/dependency changes, credential
+  access, RPC, signing, deployment or funds. Upstream suites not run: dependencies
+  absent and installation excluded. E2.14 runtime validation below is retained,
+  not rerun by this documentation/compilation assessment.
+- This batch: 135 release-script tests, 108 Markdown-link files, documented
+  compilation example and batch diff checks passed. Reference snapshot unchanged.
+
+## E2.14 ERC20 operator / abnormal-recovery preparation — 2026-12-26
+
+- Local operator config now accepts the existing strict ERC20 policy pins:
+  address, decimals and runtimeCodeHash; no symbol discovery or token defaults.
+  Approval distinguishes recipient from token transaction target and shows exact
+  base units, native value, gas exposure and full runtime pin. Same journal,
+  preflight, terminal/Keystore, signature/hash persistence and submission barrier.
+- Added synthetic packaged ERC20 success/lost-ack paths and a 12-case read-only
+  recovery matrix: null/reverted receipts, missing/wrong/ambiguous token events,
+  wrong envelope, canonical/bookend contradictions, wrong chain and RPC errors.
+  Recovery never unlocks or writes; replay is refused for the original ID.
+- Normal error unwind releases its own active mutex; durable unknown state is
+  still non-retryable. Recovery must preserve existing journal/claims/locks, not
+  manufacture a permanent lock or infer retry permission from locked:false.
+- Validation: focused41 checks,21 new regression cases, workspace1,972 tests
+  (CLI481), full typecheck/build, strict supplemental test types and all four
+  unskipped release-gate stages passed. 107Markdown links and9skill YAML checks
+  passed; no model/Agent success rate is inferred.
+  [Validation receipt](./docs/evidence/evm-capability/2026-12-26-e214-erc20-operator-recovery-validation.json).
+  No real RPC, real credential access, live signatures,
+  funds, deployments or new publication. Official USDC/USDT identity, token
+  balances, simulation, proxy/storage behavior, live ERC20/failure acceptance and
+  B2B business authorization/reconciliation remain unverified.
+
+## E2.13 MCP host profiles / SDK declarations — 2026-12-26
+
+- Development MCP defaults to eight reviewed read-only tools plus helper. Only
+  explicit host `--profile trusted` / SDK `profile:'trusted'` restores legacy
+  writes/signing/secret exports; never Agent JSON, signer presence or `--legacy`.
+  Registration enforces discovery/call parity; helper recommendations stay in
+  the available catalog. Local manual backup/direct trusted SDK remain intact.
+- Both public entrypoints emit real declarations using installed TypeScript;
+  private workspace type imports become packaged relative modules. JS default
+  targets retained. The independent installed strict consumer includes negative
+  assertions, `skipLibCheck:false` and no workspace resolution.
+- Five new regression cases plus malformed backup-flag assertions. Final workspace
+  1,951 tests, typecheck/build, strict test types and all four unskipped release
+  gate stages passed. Independent installed consumer covers both public entries;
+  initial focused run resolved104 genuine declarations. Printed configs pin
+  read-only explicitly so pre-profile binaries reject instead of downgrading.
+- No new dependencies, real credentials/RPC/funds, release or cached plugin update.
+  These changes are not in published1.1.0. [Validation receipt](./docs/evidence/evm-capability/2026-12-26-e213-mcp-profiles-sdk-types-validation.json).
+- Read-only is not an OS/storage sandbox or arbitrary metadata redaction;
+  SDK context retains dotenv behavior. Trusted MCP can expose secrets and is
+  not appropriate for untrusted agents. No OS Keystore unlock/self-approval.
+
+## E2.13 initial interface/MCP/Skills review — 2026-12-26 (prior checkpoint)
+
+- Review inventory: 34 CLI roots/157 leaf commands; 63 standard tools with63
+  explicit MCP schemas, plus one recommendation helper. Nine Skills include
+  the new focused OS guide. Structural parity is not complete CLI/B2B parity.
+- Added independent `evmPaymentRecoveryReader` host context injection and public
+  SDK factory/type export, with no fallback once explicitly selected. No new
+  signer loader, approval bypass or credential/chain operation.
+- MCP effect hints are conservative for old status/next/preview paths; the OS
+  boundary is visible in help and descriptions. Skill examples are parsed by
+  actual command wiring and OS config/preview code, never real credential actions.
+- High-priority review finding: lifecycle tool redaction omitted
+  `localExecutionAuthority.privateKey`, so default wallet output could disclose
+  it despite the non-sensitive label. The narrow response-only fix preserves
+  stored credentials; synthetic-only regression covers SDK/MCP and restore.
+- At that checkpoint, sensitive export/raw session-request secrets needed a
+  host-controlled MCP compatibility policy; SDK declarations also reproduced
+  strict-consumerTS7016. Both were subsequently addressed in the profile/types
+  follow-up above, not retroactively included in the initial review evidence.
+- Business gap still open: no standard tools for the CLI Agent Pay request/export
+  shell. No arbitrary-CLI escape tool is introduced.
+- Nine new cases and1,946 workspace tests passed with no skips; workspace
+  typecheck, strict new-test types, build and full release gate passed. No real
+  credentials/RPC/funds, dependency changes, commit or release.
+- Review and validation status: see [interface review](./docs/41-interface-mcp-skills-review.md).
+  E2.14 remains the following asset/recovery batch, not a new live authorization.
+
+## E2.13 supervised native OS operator / key safety — 2026-12-26
+
+- `workflow evm-signer import/show` uses independent password-encrypted ethers JSON
+  Keystores, hidden terminal input, checked owner/permissions/no-follow endpoints
+  and exclusive durable publication. No colocated master key for new OS secrets,
+  no password persistence or private-key/password argv/env/agent JSON fallback.
+- Explicit non-secret `--config` wires existing evm-start/check/run and original-ID
+  recovery. Native test EOA only; no dotenv, implicit wallet/RPC, MCP self-approval,
+  schema migration, default-chain registration, dependency or version changes.
+- Pending preflight, exact operator review, approval, password unlock and sender
+  check precede the non-retryable barrier. Refusal/wrong password/mismatch does
+  not consume the request. Exact binding is rechecked inside the barrier; signed
+  hash persists before the only send. Unknown remains non-retryable.
+- 52 new tests: focused50 plus two packaged synthetic-key/HTTP/terminal paths.
+  Initial workspace1,936 passed; final release gate CLI446 includes the extra
+  owner check, tools160/scripts135; no skips. Strict test types, workspace
+  typecheck/build and actual-PTY no-echo/raw-mode restoration passed. Counts overlap.
+- Initial release run had five CLI startup/service timeouts; affected-file40
+  passed at file-concurrency4. CLI test script now caps file parallelism at4,
+  without changing deadlines, KDF parameters, assertions or internal race tests.
+- Existing real keys, wallets and E2.9/E2.12 journals were not accessed. Synthetic
+  unfunded keys signed offline only; no genuine RPC, funds, deployment, paid
+  model, commit/push/release. Old wallet secrets were not migrated: independent
+  Keystore protection applies only to new OS credentials; not same-user/root
+  malware resistance, chain-restricted delegation or enterprise custody.
+- [Runbook](./docs/40-os-payment-operator.md) and
+  [validation receipt](./docs/evidence/evm-capability/2026-12-26-e213-os-operator-keystore-validation.json). E2.14 follows; retained live grants are consumed.
+
+## E2.12 authorized native recipient payment — 2026-12-26
+
+- Sender `0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28`, user-supplied recipient
+  `0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf`, OS candidate8022833.
+  One0.000001-ETH native transfer, included-success observed at block825245.
+  Actual gas fee0.00000336313215ETH, below0.0001ETH approval; recipient latest
+  balance observed0 ->0.000001ETH in separate non-atomic reads.
+- Request `os-native-recipient-20261226-e212`; original hash
+  `0xf8b0d24f43399d1da31671feb01b0580b40106a46dd82023d5d9f5da9f20e0eb`.
+  Exact host pins/current-host inclusion assessment and E2.11 check exercised
+  through the existing public workflow. Durable signed hash before the only
+  broadcast, original-ID complete bookends/recovery and replay refusal passed.
+- Thirty read RPC, one signature, one broadcast; no polling/retry/deployment.
+  Separately reopened local journal with no account-key/RPC access and no file
+  change. Retain `~/.zk-agent/validation/os-native-recipient-20261226-e212` and
+  its claim. The one-run grant is consumed; no unused allowance carries over.
+- Before execution: host18 and current regression196 tests passed, no skips;
+  actual runner mock probe reached check with14 mock reads, no credentials.
+  No application/schema/dependency/default or version changes; E2.11 full
+  workspace/release gates are retained, not rerun or relabeled in this batch.
+  Post-run scripts135/links104 passed with no skips.
+- Recipient ownership is user supplied, not independently authenticated. No
+  merchant delivery, L1 finality, ERC20 or B2B acceptance; verified flags stay
+  false, resend forbidden. No paid model calls, commit/push/release or E2.9
+  journal access. [Report](./docs/evidence/evm-capability/2026-12-26-e212-os-native-recipient.json)
+  and [validation](./docs/evidence/evm-capability/2026-12-26-e212-os-native-recipient-validation.json).
+
+## E2.11 explicit read-only preflight — 2026-12-26
+
+- Original-ID unattempted v3 `workflow.check`, CLI `workflow evm-check`, MCP/SDK
+  `workflowEvmCheckTool` share pending chain/EOA/nonce/native-affordability and
+  configured token runtime checks, with closing chain/local-request reinspection.
+- Separate host read transport only; no fallback to signer/submission/default RPC
+  or agent JSON. No approval, signer call, journal/lock mutation, attempt, send or
+  retry. Failed reads keep the original request unconsumed; attempted IDs recover.
+- Shared preflight implementation preserves the submission callback order and
+  exact host approval inside its durable barrier. Submission repeats checks.
+- A check is non-atomic pending observation, not signer/token-balance/gas/execution
+  simulation, recipient/merchant trust, fee reservation, finality or authority.
+  All verified flags false, finality not-assessed, resubmission forbidden.
+- 38 new tests (provider29/interface9), focused240 plus two supplemental wire
+  cases, strict test types, workspace1,885 (no skips), typecheck/build/help passed.
+  Full gate: scripts135, links104, package/standalone/offline install/SDK/MCP/relay,
+  tools160, CLI403. Built SDK checks passed under network denial; catalog v2
+  remains30/30 with zero network/real transactions. Counts overlap.
+  [Usage](./docs/38-public-evm-payment-workflow.md#e211-explicit-read-only-preflight-before-the-first-attempt)
+  and [receipt](./docs/evidence/evm-capability/2026-12-26-e211-readonly-preflight-validation.json).
+  No genuine signing/RPC/funds, wallet/key/E2.9 journal access, deployment,
+  paid models, package upgrade, commit/push/release.
+
+## E2.10 host policy / inclusion-only assessment — 2026-12-26
+
+- Optional host-only `defineWorkflowPaymentPolicy` pins one original request,
+  OS8022833, sender, distinct nonzero recipient, exact amount, native/ERC20 asset
+  and gas exposure. Configuration is captured/frozen before asynchronous work.
+- Start/run reject mismatches before reservation/attempt. Preview and broadcast
+  return the policy binding; the existing approval fingerprint binds its digest.
+  Exact host approval still runs inside the durable barrier before callbacks.
+- Opted-in ERC20 checks pending runtime code before signing. This does not pin
+  proxy/storage/economic semantics or inclusion-time code; failure after barrier
+  stays conservatively unknown and cannot be retried.
+- Original-ID recovery optionally assesses **current host policy**, no extra RPC.
+  Matched request plus complete canonical bookends/action/asset evidence may
+  report observed-canonical-inclusion, never finality or settlement. Code/fees are
+  not reobserved; original approval binding is not authenticated by recovery.
+- CLI/SDK/MCP share the host option, not new agent JSON authority. Defaults,
+  v3 schema, prior evidence, versions and dependencies stay unchanged.
+- 50 new tests (core27/provider18/interface5), focused464, strict new-test types,
+  workspace1,847 with no skips, typecheck/build/help passed. Full unskipped gate:
+  scripts135, links104, tarball/standalone/offline install/SDK/MCP proof,
+  tools160, CLI394. Built SDK native/ERC20 probes passed under network denial;
+  catalog v2 remains30/30, zero network/real transactions. Counts overlap.
+  [Usage/boundaries](./docs/39-host-payment-policy.md)
+  and [validation receipt](./docs/evidence/evm-capability/2026-12-26-e210-host-payment-policy-validation.json).
+  No real RPC, account-key/wallet/journal access, genuine signing, funds, deployments,
+  paid models, commit/push/release. All verified flags false, finality not-assessed,
+  resubmission forbidden; live ERC20/non-self and merchant/B2B gates remain open.
+
+## E2.9 authorized OS self-transfer — 2026-12-25
+
+- One approved native self-transfer on chain8022833, same sender/recipient
+  `0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28`, value0.000001 test ETH.
+  Successful official chain/RPC verification was saved **before** any RPC.
+- Genuine signer selected only the existing exact test-key field; no full dotenv
+  load, credential logging/persistence, provider-attached signer or wallet migration.
+  Used public `createEvmPaymentWorkflow` with the existing encrypted v3 store.
+- Original request `os-self-transfer-20261225-e29`; hash
+  `0x063acf12d4439001a97a48dae2a6cd2bb3ff799062f52865893826904121e250`.
+  One signature, one exact-preview authorization, one broadcast;21 RPC requests
+  total (20 reads). Receipt/envelope bookends observed included-success in
+  block823524. Actual gas21000, fee `3419293500000` wei (0.0000034192935 ETH),
+  below the0.0001-ETH gas ceiling. No retry, fallback or receipt polling.
+- Same-ID replay refused before additional signing/RPC. Separate-process local
+  recovery reopened the original hash/state, with no account-key/RPC access and
+  no journal-file changes. Storage/one-run claim retained at
+  `~/.zk-agent/validation/os-self-transfer-20261225-e29`; do not move, delete or reissue.
+- Evidence identifies `asset:self-transfer`, not merchant receipt. Verification
+  flags stay false; finality not-assessed, resubmission forbidden. Stage B/C are
+  exercised only for this native happy path; D/ERC20, E/B2B and live failure
+  injection remain open. No global/default writes,312 deployment, release or push.
+- [Live report](./docs/evidence/evm-capability/2026-12-25-e29-os-self-transfer.json)
+  and [validation](./docs/evidence/evm-capability/2026-12-25-e29-os-self-transfer-validation.json).
+  Host39/current workflow+recovery197 tests passed before execution, no skips;
+  release-document scripts135/links103 passed afterward. All695 retained source/
+  historical files match (current evidence index intentionally updated); no
+  runtime code changed or full workspace/release gate rerun in this batch.
+  This transaction/read grant is consumed; new external operations need new scope.
+
+## OS account read-only preflight — 2026-12-25
+
+- Separate owner approval allowed one run/five RPC reads for public account
+  `0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28` on explicit OS candidate8022833.
+  Both chain checks matched; pending code was empty, nonce0 and balance
+  `48049523753175200` wei (`0.048049523753175200` test ETH).
+- Reused the existing explicit HTTP transport. Clean environment, isolated HOME,
+  blocked dotenv, no wallet/journal access, no signing/write RPC/funds/deployment.
+  Exactly5 live reads; no retry or fallback; authorization consumed in full.
+- Single-node pending observations are not a block-pinned snapshot, proof of
+  account control, a fee estimate, authorization, settlement or B2B acceptance.
+  Do not assume a top-up is needed just because the older funding evidence is312.
+- Official page lookup attempts preceded the run, but durable successful page
+  verification was obtained afterward. The documented chain/RPC match. Corrected
+  only the report's source-check metadata to its actual timing; original RPC
+  observations/timestamps remain unchanged. This execution-order caveat is saved.
+- [Live report](./docs/evidence/network-readonly/2026-12-25-e28-os-account-preflight.json)
+  and [validation](./docs/evidence/network-readonly/2026-12-25-e28-os-account-preflight-validation.json).
+  Genuine signer/account matching and any payment still require separate scope
+  and authorization; do not repeat these reads under the consumed grant.
+
+## E2.8 explicit public EVM workflow
+
+- `workflow evm-start/evm-run --input <json>`, `workflowEvmStartTool` and
+  `workflowEvmRunTool` share the existing v3 journal. Explicit OS EOA native/ERC20,
+  chain/sender/nonce/gas/fees only; no default network or wallet migration.
+- Public SDK `createEvmPaymentWorkflow` and `createEvmPaymentTransport` require
+  explicit dependencies; stock broadcast fails closed. Host-only authorizer
+  receives immutable exact original payment inside the durable barrier, before
+  any signer/transport callback. JSON cannot grant authority or inject credentials.
+- 50 new tests (provider39/interface11), focused222, strict new-test types,
+  workspace1,797 (no skips), typecheck/build/help and source/built CLI probes passed.
+  Full unskipped gate passed: scripts135, links103, local package/clean install/SDK/
+  MCP proof, tools160, CLI389. Catalog v2 remains30/30; all34 retained digests match.
+  Counts overlap; mock signing/HTTP only, isolated stores and no real wallet/key/RPC/funds access.
+  Generic raw submission helper remains internal; no new storage schema/dependency.
+- [Validation receipt](./docs/evidence/evm-capability/2026-12-25-e28-public-workflow-validation.json) and
+  [retained catalog v2](./docs/evidence/evm-capability/2026-12-25-e28-public-workflow-v2.json).
+- [Usage and failure boundary](./docs/38-public-evm-payment-workflow.md).
+  E2.9 above subsequently validates one genuine-signer native self-transfer.
+  Broader funds/asset/merchant, finality and B2B acceptance remain incomplete.
+  No commit/push/release.
+
+## E2.7 approved durable signed-hash implementation (checkpoint)
+
+- Explicit new `createSignedHashRequest` + `executeWithSignedHash` negotiate v3;
+  `createRequest` still allocates v2. Same store/locks, immutable execution binding,
+  no migration, no raw signed bytes, no second payment runtime.
+- Internal EOA adapter explicitly opts in with `signedHashBeforeBroadcast:true`.
+  It persists the validated local hash before its final chain check and broadcast.
+  Flush failure prevents broadcast; timeout, contradictory ack and final-write
+  failure retain the original hash whenever its durable write succeeded.
+- Recovery uses the existing original-ID read-only CLI/SDK/MCP path, even for
+  locked `submitting/unknown`; it never clears locks, replaces the hash or resends.
+  Legacy v1/v2 may still have unknown-without-hash; that behavior is not relabeled.
+- 68 new tests (core37/provider27/CLI4), focused295, workspace1,747 (no skips),
+  strict new-test types, typecheck/build/help and built surfaces passed.
+  Full unskipped gate passed: scripts135, local package proof, tools160, CLI378.
+  First gate hit two unchanged timing/cleanup tests; isolated13/13 and unchanged
+  full rerun passed, with no relaxed timeouts/assertions. Root cause is unproven.
+  Catalog v2 remains30/30 (zero network/transactions),24 retained digests match.
+  Mock HTTP, isolated
+  encrypted stores and independent process-kill/concurrency tests only; no real
+  wallet, signing, RPC, funds, deployments, commit/push or release.
+- [Validation receipt](./docs/evidence/evm-capability/2026-12-25-e27-signed-hash-validation.json) and
+  [retained catalog v2](./docs/evidence/evm-capability/2026-12-25-e27-signed-hash-workflow-v2.json).
+- [Protocol and failure matrix](./docs/37-readonly-recovery-and-live-validation.md#e27-durable-signed-hash-protocol).
+  E2.8 supplies public wiring and E2.9 later exercises one genuine-signer native
+  self-transfer. Broader asset/authority/live acceptance remains open. `paymentVerified:false`, finality
+  `not-assessed` and resubmission refusal remain.
+
+## E2.6 transport checkpoint (historical decision state)
+
+- Internal `evm-payment-transport.ts` plugs into the existing E2.5 submission
+  adapter. Explicit HTTPS/fetch only; fresh chain checks, pending reads, raw
+  broadcast, strict JSON-RPC validation, deadline and no automatic retries.
+- No public write export, registry/default/schema/version/dependency change.
+  Mock native/ERC20 wire tests use isolated durable stores and public synthetic
+  signature fixtures, not a private key, actual signature operation or live RPC.
+- At the E2.6 checkpoint, v2 could become unknown without a hash and the
+  [v3 proposal](./docs/37-readonly-recovery-and-live-validation.md#e26-http-transport-and-hash-proposal)
+  was unapproved/unimplemented. E2.7 now implements the approved opt-in protocol;
+  legacy v2 retains its original behavior. Existing
+  `paymentVerified:false`, finality `not-assessed` and resubmission refusal remain.
+- 46 new tests; focused201, workspace1,679 (7 packages, no skips), strict test types,
+  typecheck/build/help, built surfaces and full four-stage local gate passed
+  (scripts135, tarball/standalone/install proof, tools160, CLI374). Catalog v2 stays
+  30/30 with zero network/transactions. Counts overlap, not chain/model acceptance.
+- [Validation receipt](./docs/evidence/evm-capability/2026-12-25-e26-transport-validation.json)
+  and [catalog](./docs/evidence/evm-capability/2026-12-25-e26-transport-workflow-v2.json).
+  All26 retained digests match, including the unchanged store, prior E2.5 runtime,
+  historical inputs/lockfile and Stage A live report. No commit/push/release.
+
+## Read next
+
+1. [B2B product plan](./docs/32-b2b-agent-payment-product-plan.md): target and business acceptance.
+2. [Version roadmap](./docs/24-next-release-roadmap.md): E1 → 2.0 → 2.1 → 2.2 → conditional 2.3.
+3. [PLANS.md](./PLANS.md): E2.9 live self-transfer scope and remaining E2 gates.
+4. [ADR-0002](./docs/adr/0002-zksync-os-capability-boundary.md): accepted EVM-first/EraVM boundary.
+
+The [historical checkpoint index](./docs/history/checkpoints/README.md) preserves
+previous snapshots and batch logs. They do not override the documents above.
 
 ## Current public baseline
 
 - first proof path:
   `setup -> start -> wallet create --await-local -> next -> pay`
-- explicit machine output path:
-  `zk-agent --json ...` or `zk-agent --format json|text ...`
-- `start` is the public first-touch command; `next` remains the canonical
-  runtime contract
-- `pay` is the public flagship send shortcut; `workflow pay` remains the
-  scoped execution form
-- `mcp` is the AI-native stdio entrypoint and is backed by
-  `packages/agent-tools`
-- package imports now expose a small AI-native library surface through
-  `zk-agent-cli` and `zk-agent-cli/mcp`
+- explicit machine output: `zk-agent --json ...` or `zk-agent --format json|text ...`
+- `start` is the public first-touch command; `next` is the canonical routing contract
+- `pay` is the direct-send shortcut; `workflow pay` is its scoped form
+- `mcp` and imports from `zk-agent-cli` / `zk-agent-cli/mcp` use `packages/agent-tools`
 - `suite` is the default post-flagship packaged surface
 - Agent Pay public shell:
   `submit -> payment next -> approval -> workspace -> handoff -> feed`
 - current public hosted-preview proof:
   `payment publish -> payment serve -> verify-preview`
-- hosted approval remains the single-host fallback path, not the default
-  onboarding story
-- current public boundary:
-  local-first workbench and operator-controlled hosted preview, not a
-  multi-tenant control plane
+- boundary: local-first workbench and operator-controlled hosted preview, not
+  a multi-tenant control plane or independent merchant settlement verification
 
 ## Current stable-line focus
 
-- keep the shipped baseline stable:
-  `setup -> start -> wallet create --await-local -> next -> pay`
-- keep the shell machine contract explicit through:
-  `--json` and `--format json|text`
-- keep the MCP entrypoint thin and tool-backed:
-  `npx zk-agent-cli mcp`
-- treat `1.1.0` as the first packaged MCP baseline, not as the final
-  ecosystem-integration endpoint
-- keep Agent Pay attached to the same runtime through:
-  `submit -> payment next -> approval -> workspace -> handoff -> feed`
-- keep hosted-preview proof bounded as:
-  `payment publish -> payment serve -> verify-preview`
-- make machine-readable output explicit before adding new distribution surfaces
-- keep `sed-lite` as the primary AA/session path
-- keep `validate:release` as the minimum release gate while broader product
-  work continues
+- keep the shipped baseline stable while implementing the approved 2.0 boundary
+- keep Agent Pay attached to the same runtime, not a second payment engine
+- keep hosted-preview proof bounded; old hosted reports are dated evidence
+- make machine-readable output explicit; do not scrape changing human CLI text
+- retain `sed-lite` as the existing EraVM AA profile; not a new EVM default and
+  not proof of constrained session-key execution
+- keep `validate:release` as the minimum release gate; it does not authorize release
 
-## Active roadmap order
+## Implemented development assets and open acceptance gaps
 
-1. machine contract hardening
-2. MCP and AI-native distribution
-3. one validated DeFi baseline
-4. policy and session guardrails on top of `sed-lite`
-5. Agent Pay platform primitives
-6. identity / attestation / TEE later, after the platform surface is real
+These are working-tree/development facts, not claims that 2.0 or B2B has shipped.
 
-## Main execution constraints
+| Area | Available asset | Still missing / explicit boundary |
+| --- | --- | --- |
+| Protected native/token workflow | Shared validation, journal, exclusion, immutable execution binding, CLI/SDK/MCP wiring | Guarantees are bounded to the protected workflow, not funding/DeFi/low-level send |
+| Legacy/custom adapters | Untrusted legacy requests and stores without the execution protocol cannot broadcast | No automatic provenance backfill, wallet migration, lock clearing or new-ID resend workaround |
+| Recovery | Original-ID reconcile, optional complete receipt/envelope/log evidence on CLI/SDK/MCP, typed recovery plan | Single-RPC read-only source; `paymentVerified:false`, `finality:'not-assessed'`, `resubmissionAllowed:false` |
+| Offline settlement/AA work | Retained test-only contract/AA checks; E2.2 projection reused by E2.4 opt-in read-only collection | Offline input or explicit single-RPC observations, not trusted token identity, confirmation policy or merchant settlement verification |
+| Agent interfaces | MCP stdio baseline, explicit standard tool input schemas, thin SDK exports | No measured real-model payment reliability or framework-wide integration claim |
+| Agent Pay | Request/approval/history/quote/local settlement/workspace/handoff/feed views | No enterprise authority, business-document deduplication, independent merchant verification or delivery reconciliation |
+| Delegation | Explicit failure for session-key execution | `SESSION_KEY_NOT_SUPPORTED`; owner-key access is not bounded agent authority |
+| OS/EVM candidate | Unsigned construction, dated preview reads, fixed read-only source, internal exact-byte protected EOA submission and explicit HTTP adapters | Public explicit workflow plus host signer/authorization validated by one genuine native self-transfer and original-ID recovery; no global/default write registration, ERC20/merchant/finality or B2B acceptance. Stock CLI cannot broadcast this path; legacy v1/v2 stay unchanged |
 
-- do not build MCP or framework adapters on top of evolving human-readable CLI
-  text
-- prefer `packages/agent-tools` as the reusable tool contract
-- do not broaden DeFi into many protocols before one swap path and one bridge
-  path are validated
-- do not move the default AA path to third-party vendor stacks in this cycle
-- do not present Agent Pay as a hosted control plane before API, evidence, and
-  tenant-boundary primitives exist
+Implementation/evidence references:
+[local execution protocol](./docs/26-local-execution-store.md),
+[offline settlement](./docs/27-settlement-evidence-contract.md),
+[sed-lite binding](./docs/28-sed-lite-execution-binding.md),
+[versioned 30-scenario evaluation](./docs/25-workflow-evaluation.md).
+The v2 30/30 and retained v1 29/30 observations are offline catalog results,
+not chain/model success rates; prior validation detail remains in history.
 
-## Deferred beyond `1.1.0`
+## Testnet evidence — dated, not current balance checks
 
-- broad multichain or protocol breadth without validated guardrails
-- vendor-first AA migration beyond the current `sed-lite` default path
-- hosted multi-tenant claims before platform primitives exist
-- public identity or reputation surfaces as a near-term release goal
-- Polygon-style `x402` parity
+Era312, legacy300 and mainnet324 remain separate identities. Existing global
+config and encrypted wallets were not migrated; the local config's mainnet
+default is a known hazard. Always select and verify the test network/account.
 
-## Restart points
+| Evidence / date | Allowed conclusion | Not established |
+| --- | --- | --- |
+| [Two-network reads, 2026-12-24](./docs/evidence/network-readonly/2026-12-24-era312-baseline.json) | Dated Sepolia/Era312 observations | Historical300 deployments are not312 deployments |
+| [312 integration reads, 2026-12-24](./docs/evidence/network-readonly/2026-12-24-era312-integration.json) | Registry, isolated RPC/public config and provider/tool/CLI reads | CLI transfer/AA/paymaster/payment acceptance |
+| [Authorized deposit](./docs/evidence/network-funding/2026-12-24-era312-deposit.json) and [post-funding reads](./docs/evidence/network-funding/2026-12-24-era312-after-funding-baseline.json) | One completed 0.05-test-ETH SDK funding operation | Reusable funds authorization, current balance or public CLI bridge acceptance |
+| [Contract estimates](./docs/evidence/contract-preflight/2026-12-24-era312-contracts.json) and [local validation](./docs/evidence/contract-preflight/2026-12-24-era312-validation.json) | Read-only EraVM deployment preflight | Deployment, hook activation or payment execution |
 
-Read first:
+Details and configuration boundaries: [312 reference](./docs/30-era-testnet-312.md)
+and [baseline history](./docs/29-testnet-baseline.md). New local setup defaults to
+312 only when no existing config applies; this did not switch this machine's
+existing default. The `ERA_TESTNET_DEFI_NOT_VALIDATED` gate stays in place.
+The 312 Account + Hook proposal is **paused/unapproved**; the completed funding
+authorization is consumed. OS public preview now has a [dated read-only baseline](./docs/33-evm-capability-baseline.md),
+not payment, VM identity or constrained-delegation acceptance.
 
-- `README.md`
-- `packages/zk-agent-cli/README.md`
-- `skills/QUICKSTART.md`
-- `PLANS.md`
-- `docs/10-operator-json-contract.md`
-- `docs/11-npm-release-gate.md`
-- `docs/17-release-checklist.md`
-- `docs/18-agent-pay-architecture.md`
-- `docs/20-agent-pay-demo-narrative.md`
+## Existing inputs and operational risks
 
-Primary implementation entrypoints:
+- Reuse existing public test inputs; do not ask for a complete new environment.
+  The ignored/untracked `.env` contains real test-wallet credentials as well as
+  public config. Do not dump it, load all of it with dotenv, or read keys for probes.
+- Saved deployment metadata under `packages/paymaster-test-assets/deployments/`
+  and `packages/account-profiles/deployments/` is legacy300 history, not312/OS config.
+- Default storage includes `main` and sed-lite wallet records. Their existence
+  does not verify network, usable balance or authority; no decryption/migration
+  was performed by this cleanup.
+- Historical hosted evidence includes the September29 release rehearsals and
+  October2 hosted-preview reports; no current endpoint availability or December
+  payment acceptance follows from those reports. See [evidence index](./docs/evidence/README.md).
+- Owner approved and applied the AGENTS.md authority-link clarification on
+  2026-12-25: product scope/version order follow the B2B plan, version roadmap
+  and PLANS; older productization priorities are historical, not the active roadmap.
+- Owner-side revocation/rotation of the previously identified remote credential
+  remains unconfirmed. No credential value is reproduced here.
+- Direction approval does not authorize signing/authorization issuance, new
+  credentials, deployments, funds, default switches, migrations, paid models,
+  customer data, dependency changes, publishing or pushes.
 
-- `packages/zk-agent-cli/src/cli.ts`
-- `packages/zk-agent-cli/src/lib/io.ts`
-- `packages/zk-agent-cli/src/commands/setup.ts`
-- `packages/zk-agent-cli/src/commands/payment.ts`
-- `packages/zk-agent-cli/src/commands/suite.ts`
-- `packages/zk-agent-cli/src/commands/next.ts`
-- `packages/zk-agent-cli/src/commands/relay.ts`
-- `packages/zk-agent-cli/src/lib/operator-suite.ts`
-- `packages/agent-tools/src/create-toolset.ts`
-- `packages/agent-tools/src/create-zksync-toolset.ts`
-- `packages/agent-tools/src/run-tool.ts`
-- `packages/zk-agent-cli/scripts/release-check.mjs`
+## Documentation cleanup checkpoint — 2026-12-25
 
-Validation shortcuts:
+- Preserved full pre-cleanup PLANS, PROJECT_STATE, roadmap, architecture and dated
+  research snapshots, with relocated relative Markdown links and history warnings.
+- Current entries now separate product goal, version order, current batch,
+  implementation reference, dated evidence and historical proposals.
+- Removed release-check coupling to obsolete strategy text; added snapshot-field
+  negative tests and actual-repository document assertions. Runtime is unchanged.
+- Validation: release-script tests 103/103, links across 97 Markdown files,
+  current-entry stale-reference/anchor search, tracked and new-file whitespace
+  checks passed. The full runtime/build/release/chain gate was not rerun because
+  this batch only changes documentation and its assertions.
+- No new chain reads/writes, wallet/key access, evidence JSON edits, dependencies,
+  version bump, commit, push or release. Pre-existing working-tree changes retained.
 
-- doc-only changes:
-  `git diff --check`
-- machine-contract or public-shell changes:
-  `pnpm validate:release`
-- hosted-approval behavior changes:
-  `pnpm validate:rc`
+## Latest E1 checkpoint — 2026-12-25
 
-## Consolidated delivery milestone: payment recovery plan (2026-12-23)
+- Core tuple/guard rejects unknown or mixed new-path capabilities and all broadcasts;
+  legacy providers and existing registry/defaults remain unchanged.
+- Internal ethers EIP1559 native/ERC20 builder and reused test-only settlement
+  evidence cases are implemented; no CLI/SDK/MCP write adapter was added.
+- Public preview probe made 6 reads, matched chain8022833 and rechecked block821774.
+  [Report](./docs/evidence/network-readonly/2026-12-25-os-preview-readonly.json);
+  [scope/matrix](./docs/33-evm-capability-baseline.md). No wallet/key access or signing.
+- E1 complete: 33 core +44 construction/evidence +32 probe new checks (109 total).
+  All7 test-bearing packages passed (1,167 tests, via package runs and full gate),
+  plus135 release-script tests, strict new-test types, workspace typecheck/build
+  and all4 unskipped `validate:release` stages. Markdown links98 files/whitespace
+  passed. [Validation receipt](./docs/evidence/evm-capability/2026-12-25-e1-validation.json).
+- The constructor is absent from provider/packaged SDK exports; builtin IDs remain
+  300/312/324. E1 does not close live payment, delegation or real-model acceptance.
+- No version bump, migration, dependencies, funds, deployments, paid models or release.
 
-- Shared `planWorkflowRecovery`, CLI `workflow recovery-plan`, SDK/MCP
-  `workflowRecoveryPlanTool`: local-only by default; explicit receipt/envelope reads
-  reuse original-ID reconciliation. No wallet/checkpoint required.
-- Typed next actions distinguish an approval-gated read-only tool call from manual
-  stops. No automatic polling, first-broadcast authorization, resubmission, lock
-  clearing, journal migration, finality or settlement verification.
-- All 27 new tests and explicit strict typechecks for both test files pass;
-  workspace typecheck/build, CLI help and 86-file docs link check pass. All four
-  unskipped release-gate stages pass (release scripts 1.836s; installed package
-  85.510s; complete tools 17.954s; complete CLI 93.167s). Real legacy MCP stdio
-  transport and packed SDK next-action follow-up are covered with synthetic data.
-- The first workspace run passed protocol/core/pay/wallet/DeFi, then caught the
-  tool registry's old exact count. After updating 59 -> 60 (keeping exact names /
-  counts), tools and the not-yet-run CLI suite passed in the final full gate.
-  No redundant second whole-workspace run or new catalog evidence copies.
-- No new dependencies, version bump, live RPC, signing/funds/models or publishing.
-- Delivery cadence: focused checks while coding, one full gate at milestone end;
-  reuse prior fixed catalogs/evidence rather than copying the same reports.
-- Remaining release blockers are still trusted AA execution/deployment and asset /
-  finality verification, plus approved real-chain and host/model acceptance.
-  This milestone must not be presented as completion of 2.0.0.
+## E2.1 completed checkpoint — 2026-12-25
+
+- Internal unsigned EVM adapter reuses E1 construction and existing v2 reservation,
+  action binding, encrypted journal, request locks and recovery. No second engine.
+- Optional `unsignedEvaluation` binds exact unsigned bytes (including nonce/fees),
+  with an explicit non-authorization sentinel, never a submitted txHash.
+- Store/low-level/workflow submission gates reject evaluation identities; removing
+  the marker cannot repurpose the same ID. Recovery is an explicit manual stop.
+- New focused checks: core27 + wallet28 + CLI/SDK/MCP3 =58; passed.
+  All7 test-bearing packages passed (1,225 tests, including the new focused checks).
+  Strict new-test types, workspace typecheck/build, full4-stage release gate with
+  no skips and135 release-script tests passed. Original L1 catalog v2:30/30;
+  not real-model or onchain success. Links99 files and whitespace pass.
+- [Validation receipt](./docs/evidence/evm-capability/2026-12-25-e2-unsigned-validation.json)
+  and [retained-catalog report](./docs/evidence/evm-capability/2026-12-25-e2-unsigned-workflow-v2.json).
+- [Scope and compatibility](./docs/34-unsigned-evm-journal-adapter.md).
+- No live-chain reads/writes, user wallet/key access, signing, migration, deployment,
+  default/registry change, dependencies, version bump, publishing or pushes.
+
+## Latest E2.2 completed checkpoint — 2026-12-25
+
+- Internal offline evidence adapter reuses original-ID recovery (one inspect),
+  existing receipt/envelope validation and the shared request/action matcher.
+  No second journal/state engine, migration or public CLI/SDK/MCP entrypoint.
+- Separate inclusion, exact native/ERC20 envelope, asset observations and explicitly
+  unassessed confirmation. Only the v2 candidate EOA/EIP1559/native-fee binding is
+  interpreted. Caller-supplied logs are not token identity or completeness proof.
+- E2.1 IDs remain non-submit. Assessment does not rewrite files, clear locks,
+  certify approval/payment/finality or allow resend, including unknown outcomes.
+- 159 new core checks plus1 deterministic smoke regression. A fresh `pnpm test`
+  passed all7 test-bearing packages (1,385 tests). Strict core-test types,
+  workspace typecheck/build, source help and the full4-stage release gate passed
+  without skips (135 script checks; tools160/CLI370). Original L1 catalog v2:30/30;
+  zero catalog network attempts/real transactions, not model/chain success.
+- First gate attempt stalled in a pre-existing hosted-recovery late close-listener
+  race and was interrupted, not passed. Fixed the listener timing; the new fixture
+  forces actual child close before expiry I/O returns. Complete reruns passed.
+- [Scope](./docs/35-offline-payment-evidence.md),
+  [validation receipt](./docs/evidence/evm-capability/2026-12-25-e2-payment-evidence-validation.json)
+  and [catalog report](./docs/evidence/evm-capability/2026-12-25-e2-payment-evidence-workflow-v2.json).
+  Links100 files and whitespace/JSON checks passed. Historical model/catalog unchanged.
+- No new live chain probes, user wallet/key access, signing, funds, deployments,
+  registry/default changes, dependencies, version bump, publishing or pushes.
+
+## Latest E2.3 completed checkpoint — 2026-12-25
+
+- Existing receipt reader now shares a private implementation with an internal
+  full-log variant; old call count/output/log-optional behavior remains intact.
+  Internal collector brackets the existing envelope reader with two chain/receipt/
+  canonical-block/log snapshots (8 reads when included,6 when absent). No retries.
+- Complete unfiltered logs have strict identity/shape/unique-index/removed checks;
+  nested arrays are captured before awaiting block reads. Changed bookends or
+  incompatible envelope blocks fail closed. Errors do not expose RPC credentials.
+- Native/ERC20 mock-RPC handoff into E2.2 against real isolated journals passes;
+  journal bytes, non-resubmit barrier and permanent unsigned rejection are retained.
+  Single-node matching is not honesty, atomicity, authorization, asset identity or finality.
+- 89 new tests; fresh full workspace1,474 tests with no skips. Strict test types,
+  workspace typecheck/build, source help and complete release gate passed
+  (scripts135; local tarball/standalone/install proof; tools160; CLI370).
+  Original L1 catalog remains30/30 with network/real-transaction counters0.
+- Built core/provider/SDK/MCP expose none of the new internal functions; built-in
+  IDs remain300/312/324. E2.2's22 implementation/toolchain digests remain unchanged.
+- Re-read official OS candidate network-details and FAQ pages; this source review
+  does not establish an executable candidate finality policy. No threshold selected.
+- [Scope/trust model](./docs/36-readonly-payment-evidence.md),
+  [validation receipt](./docs/evidence/evm-capability/2026-12-25-e23-readonly-evidence-validation.json)
+  and [catalog report](./docs/evidence/evm-capability/2026-12-25-e23-readonly-evidence-workflow-v2.json).
+  No live RPC, signer/approval issuance, funds, deployments, defaults, migration,
+  dependency/version change, commit, push or publication in this batch.
+
+## E2.4 completed checkpoint — 2026-12-25
+
+- Existing original-ID recovery CLI/tool/SDK/MCP now accepts explicit
+  `includePaymentEvidence` / `--include-payment-evidence` with receipt-read approval.
+  Default output/read behavior remains unchanged. One original journal snapshot
+  drives the bounded default-provider collector and reused E2.2 assessment.
+- Added optional provider read capability and strict four-method HTTP transport;
+  fixed candidate8022833 source is read-only, not writable registry/default support.
+  Missing/unsigned IDs make zero RPC calls; original journal/lock bytes remain intact.
+- Native/ERC20 mock HTTP exercises all four entrypoints. 101 new tests; fresh
+  workspace1,575 tests with no skips, strict new-test types, typecheck/build, help,
+  built exports/schema and complete release gate passed (scripts135; local package
+  proof; tools160; CLI374). Unchanged L1 catalog v2:30/30, zero network/transactions.
+- [Guide/live-test stages](./docs/37-readonly-recovery-and-live-validation.md),
+  [validation receipt](./docs/evidence/evm-capability/2026-12-25-e24-recovery-validation.json)
+  and [catalog report](./docs/evidence/evm-capability/2026-12-25-e24-recovery-workflow-v2.json).
+  These are local mock/regression results, not finality, authorization, trusted asset,
+  merchant settlement or real-model acceptance. Production verification stays false.
+- Standard CLI/default tool context still loads `.env`; do not use that bootstrap
+  for credential-isolated live reads. The guide provides explicit core/provider
+  dependencies instead. No live RPC, real credentials, signing, funds, deployments,
+  defaults, migration, dependency/version changes, commits, pushes or publication.
+
+## Live-test Stage A completed — 2026-12-25
+
+- Owner approved exactly one six-read public probe, with no wallet/credential,
+  signing, funds or deployment scope. Executed once using the existing script,
+  empty inherited environment except PATH, plus a temporary credential-file guard.
+- Actual chain8022833 matched twice; block822079 and its hash/timestamp/base fee
+  were rechecked unchanged. All6 read requests succeeded; no retries or fallback.
+- [Raw report](./docs/evidence/network-readonly/2026-12-25-e24-os-preview-readonly.json)
+  and [validation receipt](./docs/evidence/network-readonly/2026-12-25-e24-os-preview-validation.json).
+  Previous report/source digests are unchanged. Stage A is only a single-source
+  network observation, not VM identity, payment, finality or write acceptance.
+- Stage B original-transaction recovery was not run; no journal, hash or wallet
+  was selected. Stages C/D still require protected signer/write integration and
+  explicit account/recipient/amount/fee/asset authorization. This read approval
+  is consumed; it does not permit another probe or a transaction query/write.
+
+## E2.5 completed checkpoint — 2026-12-25 (internal injected scope)
+
+- Internal `evm-payment-submission.ts` reuses exact EIP1559 construction and the
+  existing v2 store. It accepts explicit original request/action, nonce/gas/fees
+  and injected signer/transport, with no wallet/env/RPC construction or public export.
+- It checks chain/EOA code/pending nonce/worst-case balance/signer, exact signed
+  bytes and recovered sender, rechecks chain, and requires one broadcast-method
+  response hash to match. All callbacks start behind durable `submitting`.
+- Focused227 checks passed, including58 new adapter checks and native/ERC20
+  mock submission→same-ID complete evidence recovery. Fresh full workspace1,633
+  tests passed with no skips, plus strict test types, typecheck/build, help, built
+  export/schema/registry checks and full four-stage release gate (scripts135;
+  local package proof; tools160; CLI374). Original catalog v2:30/30, zero network/
+  real transactions; not chain/model acceptance. Counts overlap.
+- [Validation receipt](./docs/evidence/evm-capability/2026-12-25-e25-submission-validation.json)
+  and [catalog report](./docs/evidence/evm-capability/2026-12-25-e25-submission-workflow-v2.json).
+  All18 E2.4 source/toolchain digests, historical model/catalog/lockfile and prior
+  Stage A live report unchanged. No schema/dependency/version/default changes.
+- No real RPC, private key or actual signing. Injected clients are trusted and
+  must not hide retries, cached-chain declarations or signer-side broadcasts.
+  Unknown preflight/sign/broadcast is non-retryable; lost/contradictory broadcast
+  acknowledgment can leave no persisted hash under that legacy v2 protocol.
+  E2.7 adds opt-in v3 without changing those historical requests.
+- At that checkpoint, public OS workflow/signer/transport registration was open;
+  E2.8 now supplies explicit host wiring, not global/default provider registration.
+  E2.9 above later exercises one genuine-signer self-transfer; sender/asset policy,
+  broader live payment, finality and B2B remain open.
+  No existing evaluation ID is promoted.
+
+## Immediate restart
+
+Use the remaining E2 gates in [PLANS.md](./PLANS.md), not another journal/model.
+The six-read OS probe, five-read account preflight and E2.9 single-transfer grants
+are all consumed. Do not query/sign/send again under them or resume the old312
+deployment. No default-chain switch is authorized.
+
+E2.9 now supplies a genuine original v3 request/hash and bounded receipt/envelope
+bookends. Its permanent journal and one-run claim must remain in their original
+storage root. Local recovery is available with no signer; any new RPC observation
+requires a new bounded scope. Never replace the ID, clear locks or retry payment.
+See the [E2.9 record](./docs/38-public-evm-payment-workflow.md#e29-authorized-native-self-transfer).
+
+Next: recipient/asset trust and a supported network confirmation policy, then
+separately approved non-self native/ERC20 validation. Business-document deduplication,
+independent merchant receipt/delivery and B2B acceptance remain subsequent gates.
+The one successful self-transfer is not general signing/delegation, live-failure
+acceptance, finality, verified payment or release readiness.

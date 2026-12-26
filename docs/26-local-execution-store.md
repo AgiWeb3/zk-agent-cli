@@ -38,6 +38,40 @@ workflow-executions/<id>.goal.lock         # 排他锁，不按 TTL/PID 自动�
 reserved 只是保留身份；submitted 只是返回 hash，**不是 confirmed 或支付完成**。
 锁未释放时，即使状态是 prepared，也不自动清锁继续。
 
+## E2.1 未签名评估的额外边界（2026-12-25）
+
+[内部EVM候选接线](./34-unsigned-evm-journal-adapter.md)复用上述v2记录与锁，
+不注册新链/账户写支持。action可选`unsignedEvaluation`仅绑定unsigned交易摘要，
+`approvalReference`固定为`unsigned-evaluation:not-authorization`；不是签名或审批证明。
+`txHash`仍为空；已有v1/v2记录不回填或迁移，不了解新标记的旧reader拒绝该记录。
+
+这类身份只允许保留来源后进入`prepared`，不能进入提交路径。广播前置检查、
+store.execute和low-level submission都返回`WORKFLOW_UNSIGNED_EVALUATION_ONLY`；
+移除标记后同一身份也因action不匹配而拒绝。recovery为`manual-review`、
+reason `unsigned-evaluation-only`，不建议批准后继续该身份。显式receipt查询也不
+把unsigned摘要当交易hash；记录损坏/未知/锁状态仍保持原保守边界。
+
+## E2.7 显式v3 signed-hash协议（2026-12-25）
+
+所有者已明确批准并实现，仅用于真正的新direct EVM EOA native/ERC20付款。
+默认`createRequest`仍v2；独立`signedHashSubmissionVersion:1`协商
+`createSignedHashRequest`和`executeWithSignedHash`，不改旧adapter默认能力。
+同一store、命名空间、锁、来源及绑定；v1/v2不迁移、不回填、不换ID恢复未知付款。
+
+状态仍是reserved → prepared → submitting → submitted/unknown。
+只有v3允许`submitting + txHash`：受信内部adapter先校验签名交易与exact unsigned bytes、sender，
+再await `context.persistSignedTransactionHash(localHash)`完成原子写入/flush，最后核链及单次广播。
+写入失败绝不广播；已flush后超时/ack矛盾/终态保存失败保留原hash，不接纳RPC替换hash。
+raw signed bytes不落盘。callback只在当前锁内有效，同hash幂等、异hash拒绝且不能晚写覆盖终态。
+
+generic workflow/low-level execute不得提交v3；缺独立完整能力的adapter拒绝，不降级。
+unsigned evaluation不能升级；旧v1/v2仍可能unknown无hash，不把本次改动当作历史记录修复。
+现有CLI/SDK/MCP原ID只读恢复可识别v3，但不写记录、不解锁、不重签重发，not-found也不例外。
+E2.8新增[显式公开workflow与宿主授权](./38-public-evm-payment-workflow.md)，普通CLI仅保留/预览；
+宿主需注入signer、transport和逐笔授权。真实signer/钱包、签名、资金或部署仍未验收或授权。
+具体API、故障矩阵及验证边界见
+[E2.7 durable signed-hash protocol](./37-readonly-recovery-and-live-validation.md#e27-durable-signed-hash-protocol)。
+
 ## 有意改变的调用行为
 
 | 路径 | 2.0.0 开发线行为 |
@@ -267,14 +301,20 @@ zk-agent workflow recovery-plan --request-id <original-id> --query-receipt --inc
 ```
 
 共享 core/SDK 函数：`planWorkflowRecovery(input, dependencies)`；SDK/MCP 工具：
-`workflowRecoveryPlanTool`。输入只有 `requestId`、可选 boolean `queryReceipt` 和
-`includeTransaction`；最后一项为 true 必须同时明确 `queryReceipt: true`。
+`workflowRecoveryPlanTool`。输入为 `requestId`、可选 boolean `queryReceipt`、
+`includeTransaction`、`includePaymentEvidence`。后两项为 true 均须明确
+`queryReceipt:true`；完整证据包含 envelope，不接受与 `includeTransaction:false` 混用。
+完整证据入口为 `--query-receipt --include-payment-evidence`，通过同一原ID恢复函数与
+可选 provider `getTransactionEvidence` 采集。新增 `paymentEvidence` 仍不证明授权、
+资产、付款最终性或重发许可；未显式请求不增加结果字段。
+[真实链准备指引](./37-readonly-recovery-and-live-validation.md)说明显式只读源、凭证边界与启动门槛。
 未知字段、替换 hash/chain、broadcast/unlock 与非法 ID 在读取存储前拒绝。
 既有 reconcile 输出与默认行为不变。
 
 | 本地记录或查询结果 | `status` | `nextActions` |
 | --- | --- | --- |
 | 无原记录 / 无可信来源 | `no-evidence` / `untrusted-evidence` | 人工恢复原证据，不创建替代 ID |
+| E2.1 unsignedEvaluation记录 | `manual-review` | `unsigned-evaluation-only`，不可原地升级/签名/提交 |
 | 未锁定 reserved/prepared，无 hash | `awaiting-authorization` | 人工检查原请求；不是首发授权 |
 | 残留锁或 submitting/submitted/unknown，无 hash | `manual-review` | 人工调查，不清锁或重发 |
 | 有可信原 hash，尚未查询 | `receipt-check-available` | 原 ID 的 `workflowRecoveryPlanTool` + `queryReceipt: true` |

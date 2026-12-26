@@ -31,7 +31,7 @@ for (const scenario of cases) {
     const sdk = await runZkAgentTool('workflowRunTool', input, context);
     assert.equal(sdk.ok, false);
     if (!sdk.ok) assert.equal(sdk.error.code, scenario.code);
-    const server = createZkAgentMcpServer({ context });
+    const server = createZkAgentMcpServer({ context, profile: 'trusted' });
     try {
       // Call the registered handler directly to prove it is safe even without
       // relying on the transport/schema rejection. This is not a host E2E test.

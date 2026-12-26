@@ -40,7 +40,7 @@ test('sdk runZkAgentTool normalizes unknown-tool errors', async () => {
 
 test('sdk re-exports can build an MCP server on top of an injected tool context', () => {
   const context = createZkAgentToolContext();
-  const server = createZkAgentMcpServer({ context }) as unknown as {
+  const server = createZkAgentMcpServer({ context, profile: 'trusted' }) as unknown as {
     _registeredTools: Record<string, { enabled: boolean }>;
   };
 

@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.23 isolated local release validation",
+  "date": "2026-12-26",
+  "status": "passed local gate; not publication or stable/B2B acceptance",
+  "candidate": {
+    "version": "2.0.0-beta.1",
+    "published": false,
+    "registryAvailabilityQueried": false,
+    "finalArtifactRetainedOrFrozen": false
+  },
+  "scope": {
+    "execution": "disposable public workspace snapshot; unmodified validation scripts and original test deadlines; no skip flags",
+    "runtime": {
+      "node": "24.14.1",
+      "pnpm": "10.30.3"
+    },
+    "existingDependenciesCopied": true,
+    "sourceWorkspaceDependencyInstallOrUpgrade": false,
+    "copiedNonignoredPublicFiles": 669,
+    "requiredIgnoredPublicInputs": [
+      {
+        "path": "AGENTS.md",
+        "sha256": "9527fa31997bf124ade5b7d15a0a29f8f0784d01e12ddd7babc754c094153bb2"
+      },
+      {
+        "path": "packages/account-profiles/artifacts/daily-spend-limit/Account.json",
+        "sha256": "8ad4a41f4e27506aa53486873e56e2f54333cb8b2daa5e7cfa165643739691c5"
+      },
+      {
+        "path": "packages/account-profiles/artifacts/sed-lite/Account.json",
+        "sha256": "6a33fbe84b49fe9e1f9831357eeeaf772ad50d67fb97901a5537e3205de801a2"
+      },
+      {
+        "path": "packages/account-profiles/artifacts/sed-lite/EOAValidator.json",
+        "sha256": "d56e927532c8f252dcbfc4a52d54803fa6bbc110bd8aae50793b9dfdfea04603"
+      },
+      {
+        "path": "packages/account-profiles/artifacts/sed-lite/NativePerTxLimitHook.json",
+        "sha256": "49d6f4bc17e62ea0a94f348901e89c94b5d9a7ea3c0bacd99cc851942ee9cbb9"
+      },
+      {
+        "path": "packages/account-profiles/artifacts/sed-lite/TargetAllowlistHook.json",
+        "sha256": "692b79ad3246e47f9e2749db89d591ce234de1761ea6cf816ab27c01f234179c"
+      },
+      {
+        "path": "packages/account-profiles/artifacts/sed-lite/TargetSelectorAllowlistHook.json",
+        "sha256": "ca59fb9a58f84d94264df5c60e90b4e0abc58be71c760cbeb7ce4cebe6279bfc"
+      },
+      {
+        "path": "packages/paymaster-test-assets/deployments/zksync-sepolia.eravm-token.latest.json",
+        "sha256": "8bd3a36b3539db1c5c428cd5cf59205fed811a5393e6ab34b02922bae47dea52"
+      },
+      {
+        "path": "packages/paymaster-test-assets/deployments/zksync-sepolia.latest.json",
+        "sha256": "ec38ab6ad9589eb4ac605ba02ed9283bdbf848acbbc1646a605e8d9ee7c75786"
+      },
+      {
+        "path": "packages/paymaster-test-assets/deployments/zksync-sepolia.paymaster.latest.json",
+        "sha256": "80334180d594307217db897f9dcf7eb901e2399dcd95998e7e8a191d15b9e1d4"
+      },
+      {
+        "path": "packages/paymaster-test-assets/deployments/zksync-sepolia.syncswap-classic.latest.json",
+        "sha256": "1c366f42ba68485a8e1b356e09c997967656d7ce083f94092a480c31f7c2fa3c"
+      }
+    ],
+    "privateDotenvOrRealWalletStorageCopied": false,
+    "gitHistoryOrHistoricalTarballCopied": false,
+    "offlinePackageManager": true,
+    "nodeGuard": {
+      "credentialGuardPassed": true,
+      "externalSocketDeniedBeforeConnection": true,
+      "loopbackFixturePassed": true
+    },
+    "guardSha256": "9950ef617ba0cfcca22c8629d7f07d7e197ddc9aacae95c5cb1fa09c74204c4b"
+  },
+  "additionalPosixPtyRegression": {
+    "tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 47984.299671,
+    "files": [
+      "packages/zk-agent-cli/tests/os-payment-pty.integration.ts",
+      "packages/zk-agent-cli/tests/os-payment-acceptance-pty.integration.ts"
+    ],
+    "rpcAndCredentials": "synthetic unfunded fixtures and loopback only; actual POSIX PTY",
+    "rawTapSha256": "368e018dc931b17e82d8b69e296d7b1be5a4875f5a0281e9df17df7e73b90a3a"
+  },
+  "snapshotInputRecheck": {
+    "tests": 46,
+    "passed": 46,
+    "failed": 0,
+    "skipped": 0,
+    "durationMs": 9512.152079,
+    "rawTapSha256": "8fcec210161db45ceb5deef8d92c384ebe41df8f2b3df1013a45b09b3f84a854"
+  },
+  "earlierAttempts": [
+    {
+      "attempt": "first",
+      "ok": false,
+      "failedStep": "release-script-tests",
+      "passedStages": [],
+      "summary": "Public snapshot omitted ignored AGENTS.md linked by README; copied verbatim into snapshot only.",
+      "rawReportSha256": "0447cab205a4c07d9f348751049e50a164d2ca84b6a44b08068eeabec557bee3",
+      "rawReportStorage": "session temporary evidence, not a retained release artifact"
+    },
+    {
+      "attempt": "second",
+      "ok": false,
+      "failedStep": "release-check",
+      "passedStages": [
+        "release-script-tests"
+      ],
+      "summary": "Public snapshot omitted six ignored prebuilt account-profile artifacts; copied into snapshot only, no compilation/deployment.",
+      "rawReportSha256": "9129cbd0d12433c27670530d26097041f2e674a30601d4dcc152d8c5a795ddac",
+      "rawReportStorage": "session temporary evidence, not a retained release artifact"
+    },
+    {
+      "attempt": "third",
+      "ok": false,
+      "failedStep": "agent-tools-tests",
+      "passedStages": [
+        "release-script-tests",
+        "release-check"
+      ],
+      "summary": "Snapshot omitted four ignored public legacy deployment records used by validated-defaults tests; copied into snapshot only. Two 5000ms child-start deadline failures also occurred; exact timing cause not established, no deadline or assertion edits. All 46 tests in the four affected files then passed.",
+      "rawReportSha256": "6047cabde5079d8ec3b700ee0bbef99a00c3abab3a6562c256428c342e46e55c",
+      "rawReportStorage": "session temporary evidence, not a retained release artifact"
+    }
+  ],
+  "integrity": {
+    "previousJsonReceiptsUnchanged": 79,
+    "rootVersionLockPluginIgnoreUnchanged": true,
+    "publicScriptsAndPackagesMatchGateSnapshot": 471,
+    "requiredIgnoredPublicInputsMatchSnapshot": 11,
+    "originalE218ArchiveSha256": "f746062eadff9996607285e51ba49019b4f2dd4e58f0a1fa37698d2834b58c36",
+    "sourceSealRechecked": true,
+    "originalProductSourcesChanged": false,
+    "realStoreReadsOrNewRpcByThisCloseout": 0
+  },
+  "boundaries": {
+    "newRealRpcAttempts": 0,
+    "realCredentialOrPaymentJournalReads": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "deployments": 0,
+    "paidModelCalls": 0,
+    "commitsTagsPushesOrPublication": 0,
+    "testnetEvidence": "E2.22 operator-provided single-RPC inclusion and public host audit; no independent chain probe",
+    "paymentSettlementOrFinalityVerified": false,
+    "stable2OrB2bAcceptanceComplete": false
+  },
+  "remaining": [
+    "fixed real host/model evaluation under separately approved model/environment/budget scope",
+    "final candidate artifact build/freeze/review and explicit release approval; historical E2.18 archive is not the final E2.23 artifact",
+    "merchant identity, asset backing, business authorization, delivery/reconciliation and finality remain separate acceptance boundaries"
+  ],
+  "releaseGate": {
+    "ok": true,
+    "steps": [
+      {
+        "id": "release-script-tests",
+        "title": "Release-script unit tests",
+        "command": "pnpm run test:release-scripts",
+        "ok": true,
+        "durationMs": 3626
+      },
+      {
+        "id": "release-check",
+        "title": "Published package release gate",
+        "command": "pnpm run release:check",
+        "ok": true,
+        "durationMs": 90005
+      },
+      {
+        "id": "agent-tools-tests",
+        "title": "Agent-tools package tests",
+        "command": "pnpm --filter @zk-agent/agent-tools test",
+        "ok": true,
+        "durationMs": 17486
+      },
+      {
+        "id": "cli-tests",
+        "title": "CLI package tests",
+        "command": "pnpm --filter zk-agent-cli test",
+        "ok": true,
+        "durationMs": 156927
+      }
+    ],
+    "totalDurationMs": 268044,
+    "unmodified": true,
+    "skipFlags": [],
+    "successfulStepStdoutRetained": false,
+    "freshIndividualSuiteCountsOrDeclarationCountNotClaimed": true,
+    "rawReportSha256": "11f31a5ef598ff6524727ed1e2aba28f15024292b483969ded2e7468779ced5e",
+    "stderrEmpty": true
+  },
+  "packageValidation": {
+    "packAndCleanMachineOfflineInstallPassed": true,
+    "strictInstalledSdkMcpConsumerPassed": true,
+    "workspaceResolutionNotUsedByInstalledConsumer": true,
+    "gateRemovedItsTemporaryPackDirectory": true,
+    "temporaryGateTarballRetained": false
+  },
+  "sourceSnapshotNote": "471 public script/package inputs and 11 required ignored public inputs matched original source; final documentation closeout follows gate and receives separate link/whitespace checks.",
+  "documentationChecks": {
+    "markdownLinkFiles": 111,
+    "markdownLinksPassed": true,
+    "gitDiffCheckPassed": true
+  },
+  "finalScopeReview": {
+    "changedExistingFiles": [
+      "PLANS.md",
+      "PROJECT_STATE.md",
+      "README.md",
+      "docs/24-next-release-roadmap.md",
+      "docs/44-keystore-tty-live-acceptance.md",
+      "docs/history/releases/2.0.0-beta.1.md"
+    ],
+    "newEvidenceFiles": [
+      "docs/evidence/evm-capability/2026-12-26-e222-erc20-cold-recovery-closeout.json",
+      "docs/evidence/evm-capability/2026-12-26-e223-isolated-release-validation.json"
+    ],
+    "originalProductSourcesChanged": false,
+    "publicScriptsAndPackagesMatchGateSnapshot": 471,
+    "previousJsonReceiptsUnchanged": 79,
+    "originalE218ArchiveSha256": "f746062eadff9996607285e51ba49019b4f2dd4e58f0a1fa37698d2834b58c36",
+    "versionLockPluginIgnoreUnchanged": true,
+    "newReceiptsJsonAndSecretPathChecksPassed": true
+  }
+}

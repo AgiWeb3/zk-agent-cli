@@ -1,6 +1,6 @@
 import { checkedTransactionObservation, type TransactionObservation } from './transaction-observation.js';
 import { AgentError } from './errors.js';
-import { requireWorkflowExecutionStore, type WorkflowExecutionInspection, type WorkflowExecutionStore } from './workflow-execution.js';
+import { requireWorkflowExecutionStore, workflowExecutionSchemaVersion, type WorkflowExecutionInspection, type WorkflowExecutionStore } from './workflow-execution.js';
 
 export interface TransactionReceiptQuery {
   chainId: number;
@@ -69,7 +69,13 @@ export async function reconcileWorkflowExecution(
   }
   const requestId = input.requestId;
   const includeTransaction = input.includeTransaction === true;
-  const execution = structuredClone(await requireWorkflowExecutionStore(deps.executionStore).inspect(requestId));
+  const store = requireWorkflowExecutionStore(deps.executionStore);
+  const execution = structuredClone(await store.inspect(requestId));
+  if (execution?.schemaVersion === 3) workflowExecutionSchemaVersion(store, execution);
+  if (execution?.action?.unsignedEvaluation !== undefined && execution.txHash !== undefined) {
+    throw new AgentError('WORKFLOW_RECEIPT_EVIDENCE_INVALID',
+      'Unsigned evaluation cannot contain a submitted transaction hash. No RPC query or state change is permitted.');
+  }
   let outcome: WorkflowReconciliation['outcome'];
   let observation: TransactionReceiptObservation | undefined;
   let transactionObservation: TransactionObservation | undefined;

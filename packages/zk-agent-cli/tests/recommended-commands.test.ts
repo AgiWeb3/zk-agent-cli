@@ -39,6 +39,11 @@ test('recommended defaults command uses the registry readout', () => {
 
 test('recommended suite command preserves non-default wallet and chain context', () => {
   assert.equal(buildSuiteRecommendedCommand(), 'zk-agent suite');
+  assert.equal(buildSuiteRecommendedCommand('main', 'zksync-era-testnet'), 'zk-agent suite');
+  assert.equal(
+    buildSuiteRecommendedCommand('main', 'zksync-sepolia'),
+    'zk-agent suite --chain zksync-sepolia'
+  );
   assert.equal(
     buildSuiteRecommendedCommand('ops-wallet', 'zksync-era'),
     'zk-agent suite --wallet ops-wallet --chain zksync-era'

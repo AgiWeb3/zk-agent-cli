@@ -344,6 +344,12 @@ async function executeHostedRecovery(
     }
   );
 
+  // Observe before request/expiry I/O: a fast child can close during either await.
+  // Capture errors as values so an early spawn failure cannot reject unhandled.
+  const childExit = new Promise<number | null | Error>((resolve) => {
+    child.once('error', resolve);
+    child.once('close', resolve);
+  });
   const readStdout = collectOutput(child.stdout);
   const readStderr = collectOutput(child.stderr);
 
@@ -351,10 +357,8 @@ async function executeHostedRecovery(
     const requestId = await waitForNewRequestId(existingRequestIds, HOSTED_RECOVERY_TIMEOUT_MS);
     await expireRelayRecord(requestId, HOSTED_RECOVERY_TIMEOUT_MS);
 
-    const exitCode = await new Promise<number>((resolve, reject) => {
-      child.once('error', reject);
-      child.once('close', resolve);
-    });
+    const exitCode = await childExit;
+    if (exitCode instanceof Error) throw exitCode;
 
     const stdout = readStdout().trim();
     const stderr = readStderr().trim();

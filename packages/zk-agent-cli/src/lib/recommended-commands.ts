@@ -1,5 +1,5 @@
 import type { PaymasterMode, SessionPolicies } from '@zk-agent/agent-session-protocol';
-import type { RegistryTokenRole, TokenRegistrySourceDescriptor } from '@zk-agent/agent-core';
+import { DEFAULT_TESTNET_CHAIN, type RegistryTokenRole, type TokenRegistrySourceDescriptor } from '@zk-agent/agent-core';
 
 function appendPaymasterMode(command: string, paymasterMode?: PaymasterMode): string {
   if (!paymasterMode || paymasterMode === 'none') {
@@ -15,7 +15,7 @@ export function buildDefaultsRecommendedCommand(): string {
 
 export function buildSuiteRecommendedCommand(
   walletName = 'main',
-  chain = 'zksync-sepolia',
+  chain: string = DEFAULT_TESTNET_CHAIN,
   options: {
     includeOnboarding?: boolean;
   } = {}
@@ -24,7 +24,7 @@ export function buildSuiteRecommendedCommand(
   if (walletName !== 'main') {
     flags.push(`--wallet ${walletName}`);
   }
-  if (chain !== 'zksync-sepolia') {
+  if (chain !== DEFAULT_TESTNET_CHAIN) {
     flags.push(`--chain ${chain}`);
   }
   if (options.includeOnboarding) {

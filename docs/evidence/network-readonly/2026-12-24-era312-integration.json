@@ -1,0 +1,331 @@
+{
+  "documentType": "era312-integration-checkpoint",
+  "version": 1,
+  "status": "read-only-integration-and-local-release-gate-passed",
+  "recordedAt": "2026-12-24T11:03:06.348485+00:00",
+  "repository": {
+    "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+    "branch": "feat/workflow-execution-v2",
+    "uncommittedChanges": true,
+    "packageVersion": "1.1.0",
+    "published": false
+  },
+  "runtime": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3",
+    "zksync-ethers": "6.21.2"
+  },
+  "scope": {
+    "currentNetwork": {
+      "chain": "zksync-era-testnet",
+      "chainId": 312
+    },
+    "legacyNetworkRetained": {
+      "chain": "zksync-sepolia",
+      "chainId": 300
+    },
+    "freshSetupDefaultChanged": true,
+    "existingConfigRewritten": false,
+    "realWalletMigrated": false,
+    "realCredentialsUsed": false,
+    "mainnetRequests": 0,
+    "liveTransactionsSigned": 0,
+    "liveTransactionsBroadcast": 0,
+    "deployments": 0,
+    "paidModelCalls": 0
+  },
+  "baselineArtifact": "docs/evidence/network-readonly/2026-12-24-era312-baseline.json",
+  "sdkReadOnly": {
+    "observedAt": "2026-12-24T10:40:03.747Z",
+    "sdkVersion": "6.21.2",
+    "expectedChainId": 312,
+    "scope": "read-only-sdk-compatibility",
+    "methodsUsed": [
+      "eth_chainId",
+      "zks_L1ChainId",
+      "eth_call",
+      "zks_getMainContract",
+      "zks_getProtocolVersion",
+      "eth_getCode"
+    ],
+    "results": {
+      "network": {
+        "status": "observed",
+        "value": 312
+      },
+      "l1ChainId": {
+        "status": "observed",
+        "value": 11155111
+      },
+      "bridges": {
+        "status": "observed",
+        "value": {
+          "erc20L1": "0x0000000000000000000000000000000000000000",
+          "erc20L2": "0x0000000000000000000000000000000000010003",
+          "wethL1": "0x0000000000000000000000000000000000000000",
+          "wethL2": "0x0000000000000000000000000000000000000000",
+          "sharedL1": "0x2B64aa3d5AEcA9AC4BbF04a48d671da7d6909C03",
+          "sharedL2": "0x0000000000000000000000000000000000010003"
+        }
+      },
+      "mainContract": {
+        "status": "observed",
+        "value": "0xbb94d8f4080d5cd34d6215399f26771990f38a1d"
+      },
+      "protocolVersion": {
+        "status": "observed",
+        "value": {
+          "version_id": 34,
+          "minorVersion": 34,
+          "timestamp": 1,
+          "verification_keys_hashes": {
+            "recursion_scheduler_level_vk_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+            "fflonk_snark_wrapper_vk_hash": null,
+            "airbender_snark_wrapper_vk_hash": null
+          },
+          "base_system_contracts": {
+            "bootloader": "0x010009873ba868c774ea7ec5261e5e885a6c2d8e2b9acd8dc75c77323958c1f2",
+            "default_aa": "0x010005d9ae0fb8ab4bc73a1b9934c344139a2ea02894394fe79633cdd0463f29",
+            "evm_emulator": "0x01000c21fdf0cd6c3ef0469a9f5f6e1ef9dbebbbeefef82551536da52dc83252"
+          },
+          "bootloaderCodeHash": "0x010009873ba868c774ea7ec5261e5e885a6c2d8e2b9acd8dc75c77323958c1f2",
+          "defaultAccountCodeHash": "0x010005d9ae0fb8ab4bc73a1b9934c344139a2ea02894394fe79633cdd0463f29",
+          "evmSimulatorCodeHash": "0x01000c21fdf0cd6c3ef0469a9f5f6e1ef9dbebbbeefef82551536da52dc83252",
+          "l2_system_upgrade_tx_hash": "0x5ab9492c4a9be5de1cca09c879c727f88124fcab49776b5f648bd9d9f8cd6cab",
+          "l2SystemUpgradeTxHash": "0x5ab9492c4a9be5de1cca09c879c727f88124fcab49776b5f648bd9d9f8cd6cab"
+        }
+      },
+      "accountInfo": {
+        "status": "observed",
+        "value": {
+          "supportedAAVersion": 0,
+          "nonceOrdering": 0
+        }
+      },
+      "contractDeployerCode": {
+        "status": "observed",
+        "value": {
+          "byteLength": 53408
+        }
+      }
+    },
+    "requestsSent": 14,
+    "transactionsSigned": 0,
+    "transactionsBroadcast": 0,
+    "executionCompatibility": "not-established"
+  },
+  "productReadOnly": {
+    "startedAt": "2026-12-24T10:51:30.855Z",
+    "finishedAt": "2026-12-24T10:51:35.581Z",
+    "scope": "live-read-only-product-integration",
+    "rpc": "https://rpc.zksync-era-testnet.zksync.dev",
+    "publicAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "safety": {
+      "methodAllowlist": [
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getBalance",
+        "eth_call"
+      ],
+      "privateKeyLoaded": false,
+      "walletSessionLoaded": false,
+      "globalConfigLoaded": false,
+      "transactionsSigned": 0,
+      "transactionsBroadcast": 0,
+      "blockedRequests": 0,
+      "requestCounts": {
+        "eth_chainId": 7,
+        "eth_getBalance": 1,
+        "eth_call": 2
+      }
+    },
+    "results": [
+      {
+        "surface": "wallet-provider.getBalances",
+        "status": "observed",
+        "chainId": 312,
+        "nativeBalance": "0"
+      },
+      {
+        "surface": "agent-tools.callContractTool",
+        "status": "observed",
+        "chainId": 312,
+        "contract": "0x0000000000000000000000000000000000008006",
+        "method": "getAccountInfo(address)",
+        "supportedAAVersion": 0,
+        "nonceOrdering": 0
+      },
+      {
+        "surface": "packaged-cli.call",
+        "chain": "zksync-era-testnet",
+        "status": "observed",
+        "chainId": 312,
+        "resultMatchesTool": true
+      },
+      {
+        "surface": "packaged-cli.call",
+        "chain": "zksync-sepolia",
+        "status": "rejected-as-required",
+        "code": "RPC_CHAIN_MISMATCH",
+        "expectedChainId": 300,
+        "actualChainId": 312
+      }
+    ],
+    "executionAcceptance": "not-established",
+    "paymentAcceptance": "not-established"
+  },
+  "localChecks": [
+    {
+      "command": "pnpm typecheck",
+      "status": "passed",
+      "scope": "all workspace source typechecks"
+    },
+    {
+      "command": "pnpm build",
+      "status": "passed",
+      "scope": "all workspace package builds"
+    },
+    {
+      "command": "pnpm --filter @zk-agent/agent-core --filter @zk-agent/agent-pay --filter @zk-agent/provider-zksync-wallet --filter @zk-agent/provider-zksync-defi test",
+      "status": "passed",
+      "testsByPackage": {
+        "agent-core": 307,
+        "agent-pay": 26,
+        "provider-zksync-wallet": 185,
+        "provider-zksync-defi": 38
+      },
+      "note": "312 DeFi boundary test was subsequently isolated in era-testnet.test.ts and rerun successfully; original withdraw fixtures remain byte-identical to HEAD."
+    },
+    {
+      "command": "pnpm --filter @zk-agent/agent-session-protocol test",
+      "status": "passed",
+      "tests": 8
+    },
+    {
+      "command": "focused setup/suite/recommended-command/RPC CLI+tool regression run",
+      "status": "passed",
+      "tests": 62
+    },
+    {
+      "command": "pnpm test:testnet-baseline (also included in release-script-tests)",
+      "status": "passed",
+      "tests": 29
+    },
+    {
+      "command": "strict standalone tsc for all 11 changed TS test files",
+      "status": "passed",
+      "compilerOptions": {
+        "target": "ES2023",
+        "module": "NodeNext",
+        "moduleResolution": "NodeNext",
+        "strict": true,
+        "skipLibCheck": true,
+        "esModuleInterop": true,
+        "allowImportingTsExtensions": true
+      }
+    },
+    {
+      "command": "pnpm validate:release -- --json",
+      "status": "passed",
+      "steps": [
+        {
+          "id": "release-script-tests",
+          "title": "Release-script unit tests",
+          "command": "pnpm run test:release-scripts",
+          "ok": true,
+          "durationMs": 4142
+        },
+        {
+          "id": "release-check",
+          "title": "Published package release gate",
+          "command": "pnpm run release:check",
+          "ok": true,
+          "durationMs": 106898
+        },
+        {
+          "id": "agent-tools-tests",
+          "title": "Agent-tools package tests",
+          "command": "pnpm --filter @zk-agent/agent-tools test",
+          "ok": true,
+          "durationMs": 20536
+        },
+        {
+          "id": "cli-tests",
+          "title": "CLI package tests",
+          "command": "pnpm --filter zk-agent-cli test",
+          "ok": true,
+          "durationMs": 104479
+        }
+      ]
+    },
+    {
+      "command": "pnpm docs:check-links",
+      "status": "passed",
+      "files": 88
+    },
+    {
+      "command": "git diff --check",
+      "status": "passed"
+    },
+    {
+      "command": "source digest / JSON / version-lockfile / AGENTS / ignored-secret checks",
+      "status": "passed"
+    }
+  ],
+  "validationNotes": [
+    "First full gate passed release scripts and packed/installed release-check, then exposed stale chain-300 expectations in tool-catalog example fixtures. All five example expectations were updated to the new independent network and the full four-step gate was rerun.",
+    "An additional strict check of the untouched legacy withdraw-preview.test.ts found 31 pre-existing fixture typing errors (mock Network shape and related types). No production types were weakened or legacy fixtures refactored; all changed TS tests pass strict checks. Workspace source typecheck and runtime DeFi tests pass."
+  ],
+  "sourceDigests": {
+    "algorithm": "sha256",
+    "files": {
+      ".env.example": "6bde4b9895ba95ca9aebee98775bd3665d8661211dc0d95ad30545fdd6893e0d",
+      "package.json": "c356e43ba4f9fd0b07a8cc0fd164fc527a9e9f7252005f3960f9638953e960c7",
+      "packages/agent-core/src/chains.ts": "f01edf38d8c50a3dfd63556ff00e51da2e1e2993782c18a1f13e3716087de6a1",
+      "packages/agent-core/tests/chains.test.ts": "95a654a91ff8c7ea6ec02c109e430885a7f6cf3a621566499334732b8648c3f1",
+      "packages/agent-pay/src/report.ts": "cb99fe285ca7840d6d7287e365195c7077120ec2b0a3e03347330effdea72ab2",
+      "packages/agent-pay/tests/payment-request.test.ts": "b1e8ec9e11b8cbb22f254c4de1dc63459801b9b1959899a9d3010672205281d4",
+      "packages/agent-tools/src/list-tokens-tool.ts": "1fc93c6c80d9857f9eccedaedff24f8868a4471d21b9fb018824ceb39feb62e1",
+      "packages/agent-tools/src/run-standard-tool.ts": "5491c07635278f265831d19595d06724870856947b19a9feec2767af3f4832a6",
+      "packages/agent-tools/tests/run-tool.test.ts": "af12dea9f9c7b7481a01ff62a3e4ff4e3ae4a3d63303388d9315feeaa5972fbf",
+      "packages/provider-zksync-defi/src/index.ts": "23858a503375f7232355aca46b1476961b27c85765bd0b8e3eff2bd9384ba83d",
+      "packages/provider-zksync-defi/tests/era-testnet.test.ts": "77bb3a870aaedf1c24d33dafb9474dcacc0708f1c13d16df7c8ead4665e8d0ea",
+      "packages/provider-zksync-wallet/src/provider.ts": "2232dee549e8c0ed0002580bb0d24e59427fbc988e8e57ca911db5de8aaaa71b",
+      "packages/provider-zksync-wallet/tests/paymaster-registry.test.ts": "5bca09fe87c87bae02c47d5896e55b4bd498074315b160b255b3c0fdb8a32719",
+      "packages/provider-zksync-wallet/tests/rpc-chain.test.ts": "a67b8e76e02e72ab39b60b040223af6d9b428626b5727476abae61c37fe6b24a",
+      "packages/provider-zksync-wallet/tests/transaction-observation.test.ts": "c896fd2954307b04da0c1dd476baf0c5f674eed65a74cdf7a0eec77301d90204",
+      "packages/provider-zksync-wallet/tests/transaction-receipt.test.ts": "ae0df4051a2f52ccecebcb97a49783010d884a738cd1a9b6a190cab04e83103f",
+      "packages/zk-agent-cli/scripts/release-check.mjs": "4362bea5ec27cdb32a5331cd009ec0387a3f7760f5bb3810db512de73929ae36",
+      "packages/zk-agent-cli/src/cli.ts": "ce19716a1cafa638aa50f7029f71b43820fb10eb318a07bb7f8961bc40978200",
+      "packages/zk-agent-cli/src/commands/setup.ts": "7431a008d0c14af0d820f6e81666c00426df611c7089761c4dc943df70710be9",
+      "packages/zk-agent-cli/src/commands/suite.ts": "5a88b4135a514c7410101f5feec9fa5e7adea799f9be197b12c4ec97195c07e6",
+      "packages/zk-agent-cli/src/commands/wallet.ts": "711a0663ec706dba409d999a882098f475013e979a88819bd8b0776088122b69",
+      "packages/zk-agent-cli/src/lib/operator-suite.ts": "77381b4e902742a3aa11b8cc48c0a43cdc3025bc108b31057905e66c5fa57176",
+      "packages/zk-agent-cli/src/lib/recommended-commands.ts": "58a18635b072d7c1dbb421b28698ce01bd666d31efbe47001adc106dd4698a39",
+      "packages/zk-agent-cli/src/lib/suite-handoff.ts": "d02078c4c10fbfce38e837c9fb3055ed6c48c423c4e30bbc21433ca4736e99a7",
+      "packages/zk-agent-cli/tests/doctor-cli.test.mjs": "80ded1a3290ca89f68acfa529ce694b7e6f8b4f7602245a242bba49d72eff322",
+      "packages/zk-agent-cli/tests/next-cli.test.mjs": "c8091e18349a1f15b14e98e9239ef7bc9125ff7e449a19653dc7c1bf52604900",
+      "packages/zk-agent-cli/tests/recommended-commands.test.ts": "f6b94bed52409bd89ef53f04233eaadc00dfa3f8b17e8b9821686eb5510824bd",
+      "packages/zk-agent-cli/tests/rpc-chain-cli.test.mjs": "e021069f376ff38fad757f85d53bbac7fba40b99653cbd1ae59c7c96debea059",
+      "packages/zk-agent-cli/tests/rpc-chain-tools.test.ts": "6aa12a455264b40a3178edaff7a1e7e59bceb6bc8d95b23a398fe3bc7c91c1ad",
+      "packages/zk-agent-cli/tests/setup-cli.test.mjs": "a81e26cdffd2a17a6a8a1371869ece9a6929beedc48551b2c2acaa9f1f191dac",
+      "packages/zk-agent-cli/tests/suite-cli.test.mjs": "197697516e2794f991fa768e2ab43842e6d9b0aa03809288e2f3f8d7c750c14d",
+      "packages/zk-agent-cli/tests/wallet-next.test.ts": "dfc74c8e18cef4eeab1b399baab1b5d21f73787738da954f4237ea92ebf541fb",
+      "packages/zk-agent-cli/tests/wallet-status-cli.test.mjs": "5ed18008eb9c9fb2c52780414558f8a3dedce66baa1b868357f2fe9ab03f09e7",
+      "packages/zk-agent-cli/tests/workflow-runtime-token-cli.test.mjs": "a7d2c7c06856fe7e5e220c956a9e8aad2488c6c3807440f3abb2bd12b1b95b8c",
+      "scripts/testnet-baseline.mjs": "273d44dd69eb76610b628a04e80e80b99c65323ce86401bfb97c275b7257438b",
+      "scripts/testnet-baseline.test.mjs": "0e9e4a042ff60364c82e7e941c93af09ac8bc568e09963129145b16416b17567"
+    }
+  },
+  "productAcceptance": "not-established",
+  "executionAcceptance": "not-established",
+  "paymentAcceptance": "not-established",
+  "remainingGates": [
+    "Select the new 312 wallet/session and establish control/compatibility without relabeling legacy records.",
+    "Estimate bounded gas costs and obtain explicit funding/transaction authorization before spending; the observed 312 address has 0 ETH.",
+    "Accept a minimal protected native transfer and recovery on the new network, then separately test ERC20, AA/hooks and paymaster.",
+    "Bind commercial payment requests/idempotency to protected execution and verify merchant settlement onchain; operator state labels are not payment evidence.",
+    "Default DeFi/bridge execution is intentionally rejected on312. Legacy deployment scripts/config remain300-specific; custom provider factories require their own capability controls.",
+    "No global config rewrite, real wallet/session migration, commit, push, version bump or publication is authorized by this increment."
+  ]
+}

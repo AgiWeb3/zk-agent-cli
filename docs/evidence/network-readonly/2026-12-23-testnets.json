@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 1,
+  "title": "Two-testnet live read-only acceptance checkpoint",
+  "date": "2026-12-23",
+  "observedFrom": "2026-12-23T12:57:09.454Z",
+  "observedUntil": "2026-12-23T13:03:01.356Z",
+  "timezone": "UTC",
+  "repositoryHead": "61f12d7",
+  "overallOutcome": "era-write-acceptance-blocked",
+  "findings": [
+    {
+      "id": "ERA-NETWORK-IDENTITY-DRIFT",
+      "disposition": "blocked",
+      "expectedByProduct": 300,
+      "observedFromRpc": 312,
+      "evidence": "Initial Era probe stopped after eth_chainId; subsequent diagnostic explicitly expected 312. The configured endpoint matches the official public RPC.",
+      "action": "Decide explicit new-network support and legacy-chain isolation before changing registry, sessions, workflow identities or deployment records."
+    },
+    {
+      "id": "ERA-READ-PATH-MISLABELS-CHAIN",
+      "disposition": "reproduced",
+      "evidence": "Wallet getBalances, callContractTool and actual CLI call return success with chainId 300 against a proxy-observed upstream chainId 312.",
+      "action": "Fail closed on expected-versus-RPC chain identity before reads and any write preflight; retain existing receipt/envelope guards."
+    },
+    {
+      "id": "ERA-OLD-TEST-ASSETS-NOT-ON-312",
+      "disposition": "blocked",
+      "evidence": "At block 51366, wallet has 0 ETH and all 10 unique configured token/paymaster/hook/swap addresses return empty code.",
+      "action": "Do not reuse old deployment claims or assume balances migrated. Any new funding/deployment needs explicit approval and a compatible execution plan."
+    },
+    {
+      "id": "ETHEREUM-SEPOLIA-RAW-READS",
+      "disposition": "observed-working",
+      "evidence": "Expected chain 11155111, advancing block head, native balance and both configured token reads succeed.",
+      "action": "This is read-only RPC acceptance only; generic wallet call/balance entrypoints still reject the Ethereum chain key. Existing L1 bridge/deposit support is not evaluated here."
+    },
+    {
+      "id": "ORIGINAL-CHAIN-RECONCILIATION-GUARDS",
+      "disposition": "observed-working",
+      "evidence": "Existing receipt/envelope readers reject original-chain-300 queries with WORKFLOW_RECEIPT_CHAIN_MISMATCH / WORKFLOW_TRANSACTION_CHAIN_MISMATCH against upstream 312.",
+      "action": "Preserve fail-closed behavior; do not relabel old workflow identities as 312."
+    }
+  ],
+  "officialNetworkReferences": [
+    {
+      "url": "https://docs.zksync.io/zksync-network/zksync-era/network-details",
+      "checkedOn": "2026-12-23",
+      "observation": "Current Era Testnet chain ID 312; same public RPC hostname as configured."
+    },
+    {
+      "url": "https://www.zksync.io/blog/zksync-era-testnet-chain-312",
+      "publishedOn": "2026-11-20",
+      "checkedOn": "2026-12-23",
+      "observation": "Describes a fresh Era testnet deployment (312) replacing 300, not a balance/contract migration."
+    }
+  ],
+  "initialExpectedNetworkSnapshots": {
+    "schemaVersion": 1,
+    "observedAt": "2026-12-23T12:57:09.454Z",
+    "scope": "live-read-only-rpc-snapshot",
+    "wallet": "0x523226…5ccD28",
+    "walletSource": "ZKSYNC_SEPOLIA_WALLET_ADDRESS",
+    "safety": {
+      "expectedChainIds": [
+        300,
+        11155111
+      ],
+      "privateKeyLoaded": false,
+      "walletDecrypted": false,
+      "signing": false,
+      "broadcasts": false,
+      "globalConfigModified": false,
+      "endpointFallback": false,
+      "retries": 0,
+      "perRequestTimeoutMs": 15000
+    },
+    "limitations": [
+      "RPC observations only; not consensus, finality or asset provenance verification.",
+      "No signing, transfer, deployment, bridge, AA validation, paymaster sponsorship or model call.",
+      "Token labels are configured aliases, not issuer authenticity verification.",
+      "Explicit RPC endpoints; global mainnet default was not used."
+    ],
+    "networks": [
+      {
+        "key": "zksync-sepolia",
+        "expectedChainId": 300,
+        "rpcSource": "ZKSYNC_SEPOLIA_RPC_URL",
+        "startedAt": "2026-12-23T12:57:09.455Z",
+        "contracts": [],
+        "tokens": [],
+        "actualChainId": 312,
+        "rpcStatus": "failed",
+        "error": {
+          "category": "CHAIN_MISMATCH"
+        },
+        "requestsSent": 1,
+        "methodsUsed": [
+          "eth_chainId"
+        ],
+        "finishedAt": "2026-12-23T12:57:11.226Z"
+      },
+      {
+        "key": "ethereum-sepolia",
+        "expectedChainId": 11155111,
+        "rpcSource": "ETHEREUM_SEPOLIA_RPC_URL",
+        "startedAt": "2026-12-23T12:57:09.480Z",
+        "contracts": [],
+        "tokens": [
+          {
+            "source": "ETHEREUM_SEPOLIA_USDC_TOKEN_ADDRESS",
+            "address": "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
+            "hasCode": true,
+            "codeBytes": 1798,
+            "decimals": {
+              "status": "ok",
+              "value": 6
+            },
+            "symbol": {
+              "status": "ok",
+              "value": "USDC"
+            },
+            "balance": {
+              "status": "ok",
+              "raw": "59000000",
+              "formatted": "59.0"
+            },
+            "status": "ok"
+          },
+          {
+            "source": "ETHEREUM_SEPOLIA_USDT_TOKEN_ADDRESS",
+            "address": "0xaa8e23fb1079ea71e0a56f48a2aa51851d8433d0",
+            "hasCode": true,
+            "codeBytes": 5462,
+            "decimals": {
+              "status": "ok",
+              "value": 6
+            },
+            "symbol": {
+              "status": "ok",
+              "value": "USDT"
+            },
+            "balance": {
+              "status": "ok",
+              "raw": "0",
+              "formatted": "0.0"
+            },
+            "status": "ok"
+          }
+        ],
+        "actualChainId": 11155111,
+        "chainIdVerified": true,
+        "block": {
+          "number": 12396361,
+          "hash": "0x4a1e191743ef1579d34992e9a809aa7c25b6e98b4d3b18767e62d15fbef600c0",
+          "timestamp": "2026-12-23T12:57:00.000Z",
+          "ageSecondsAtObservation": 12
+        },
+        "nativeBalance": {
+          "status": "ok",
+          "rawWei": "366098924526769684",
+          "eth": "0.366098924526769684",
+          "blockNumber": 12396361
+        },
+        "walletCode": {
+          "status": "ok",
+          "hasCode": false,
+          "byteLength": 0
+        },
+        "endingBlock": {
+          "status": "ok",
+          "number": 12396362
+        },
+        "rpcStatus": "ok",
+        "requestsSent": 14,
+        "methodsUsed": [
+          "eth_chainId",
+          "eth_blockNumber",
+          "eth_getBlockByNumber",
+          "eth_getBalance",
+          "eth_getCode",
+          "eth_call"
+        ],
+        "finishedAt": "2026-12-23T12:57:17.015Z"
+      }
+    ]
+  },
+  "explicitlyApprovedScopeDiagnostic": {
+    "note": "Read-only continuation within the user-requested Era testnet scope after checking official network identity; not approval for writes or product migration.",
+    "schemaVersion": 1,
+    "observedAt": "2026-12-23T12:58:40.020Z",
+    "scope": "explicit-era-312-diagnostic-after-official-network-verification",
+    "wallet": "0x523226…5ccD28",
+    "walletSource": "ZKSYNC_SEPOLIA_WALLET_ADDRESS",
+    "safety": {
+      "expectedChainIds": [
+        312
+      ],
+      "privateKeyLoaded": false,
+      "walletDecrypted": false,
+      "signing": false,
+      "broadcasts": false,
+      "globalConfigModified": false,
+      "endpointFallback": false,
+      "retries": 0,
+      "perRequestTimeoutMs": 15000
+    },
+    "limitations": [
+      "RPC observations only; not consensus, finality or asset provenance verification.",
+      "No signing, transfer, deployment, bridge, AA validation, paymaster sponsorship or model call.",
+      "Token labels are configured aliases, not issuer authenticity verification.",
+      "Explicit RPC endpoints; global mainnet default was not used.",
+      "This is a new chain identity; existing chain-300 deployment addresses are queried only to observe code presence, not trusted as chain-312 deployments."
+    ],
+    "networks": [
+      {
+        "key": "zksync-era-testnet-312",
+        "expectedChainId": 312,
+        "rpcSource": "ZKSYNC_SEPOLIA_RPC_URL",
+        "startedAt": "2026-12-23T12:58:40.022Z",
+        "contracts": [
+          {
+            "source": "ZKSYNC_SEPOLIA_PAYMASTER_ADDRESS",
+            "address": "0x6AF9771e57854BD9aC07fa66034F71F6d90a3F97",
+            "status": "ok",
+            "hasCode": false,
+            "codeBytes": 0
+          },
+          {
+            "source": "ZKSYNC_SEPOLIA_SED_NATIVE_CAP_HOOK_ADDRESS",
+            "address": "0xC709133f19aEaa635492c000795f8f274d13aE22",
+            "status": "ok",
+            "hasCode": false,
+            "codeBytes": 0
+          },
+          {
+            "source": "ZKSYNC_SEPOLIA_SED_TARGET_ALLOWLIST_HOOK_ADDRESS",
+            "address": "0x7d397543D22a01e38e73c1029af7EbdF6F8D13BD",
+            "status": "ok",
+            "hasCode": false,
+            "codeBytes": 0
+          },
+          {
+            "source": "ZKSYNC_SEPOLIA_SED_SELECTOR_ALLOWLIST_HOOK_ADDRESS",
+            "address": "0x06FBe4ddda312311694DB81f9471b20E66101dEe",
+            "status": "ok",
+            "hasCode": false,
+            "codeBytes": 0
+          },
+          {
+            "source": "ZKSYNC_SWAP_ROUTER_ADDRESS",
+            "address": "0x99c56385daBCE3E81d8499d0b8d0257aBC07E8A3",
+            "status": "ok",
+            "hasCode": false,
+            "codeBytes": 0
+          },
+          {
+            "source": "ZKSYNC_SYNCSWAP_ROUTER_ADDRESS",
+            "address": "0x3f39129e54d2331926c1E4bf034e111cf471AA97",
+            "status": "ok",
+            "hasCode": false,
+            "codeBytes": 0
+          },
+          {
+            "source": "ZKSYNC_SYNCSWAP_CLASSIC_FACTORY_ADDRESS",
+            "address": "0x5FeE4bbc7000b57CE246fd5d8E392099F65f5e09",
+            "status": "ok",
+            "hasCode": false,
+            "codeBytes": 0
+          }
+        ],
+        "tokens": [
+          {
+            "source": "ZKSYNC_SEPOLIA_TEST_TOKEN",
+            "address": "0xA0e40024ac1eC50416ab539AB533ce582080B885",
+            "status": "ok",
+            "hasCode": false
+          },
+          {
+            "source": "ZKSYNC_SEPOLIA_PAYMASTER_TOKEN",
+            "status": "alias",
+            "sameAs": "ZKSYNC_SEPOLIA_TEST_TOKEN"
+          },
+          {
+            "source": "ZKSYNC_SEPOLIA_USDC_TOKEN_ADDRESS",
+            "address": "0xAe045DE5638162fa134807Cb558E15A3F5A7F853",
+            "status": "ok",
+            "hasCode": false
+          },
+          {
+            "source": "ZKSYNC_SEPOLIA_USDT_TOKEN_ADDRESS",
+            "address": "0xc8217D924C98D7B956DaE221e020359A98E51b17",
+            "status": "ok",
+            "hasCode": false
+          }
+        ],
+        "actualChainId": 312,
+        "chainIdVerified": true,
+        "block": {
+          "number": 51366,
+          "hash": "0x5e3b4bd8cecee69baa2903bab69207e404366bd25e831a88c40345fec92a6a33",
+          "timestamp": "2026-12-23T12:57:10.000Z",
+          "ageSecondsAtObservation": 93
+        },
+        "nativeBalance": {
+          "status": "ok",
+          "rawWei": "0",
+          "eth": "0.0",
+          "blockNumber": 51366
+        },
+        "walletCode": {
+          "status": "ok",
+          "hasCode": false,
+          "byteLength": 0
+        },
+        "endingBlock": {
+          "status": "ok",
+          "number": 51366
+        },
+        "rpcStatus": "ok",
+        "requestsSent": 16,
+        "methodsUsed": [
+          "eth_chainId",
+          "eth_blockNumber",
+          "eth_getBlockByNumber",
+          "eth_getBalance",
+          "eth_getCode"
+        ],
+        "finishedAt": "2026-12-23T12:58:50.530Z"
+      }
+    ]
+  },
+  "headFollowup": {
+    "configuredEndpointMatchesOfficialPublicRpc": true,
+    "automaticFallback": false,
+    "note": "Independent read-only diagnostic; not an endpoint replacement or product chain registration.",
+    "observations": [
+      {
+        "label": "configured-era-endpoint-follow-up",
+        "observedAt": "2026-12-23T13:02:50.937Z",
+        "chainId": 312,
+        "block": {
+          "number": 51369,
+          "timestamp": "2026-12-23T13:02:10.000Z",
+          "ageSecondsAtObservation": 45
+        },
+        "headAdvancedSinceFirstSnapshot": true,
+        "status": "ok",
+        "requests": 3
+      }
+    ]
+  },
+  "productReadPaths": {
+    "observedAt": "2026-12-23T13:03:01.356Z",
+    "scope": "existing-product-read-paths-only",
+    "isolation": {
+      "storage": "temporary-directory",
+      "publicWalletOnly": true,
+      "walletSessionLoaded": false,
+      "privateKeyLoaded": false,
+      "rpcMethodAllowlist": [
+        "eth_chainId",
+        "eth_blockNumber",
+        "eth_getBalance",
+        "eth_call"
+      ],
+      "methodsUsed": [
+        "eth_chainId",
+        "eth_getBalance",
+        "eth_call"
+      ],
+      "rpcRequests": 10,
+      "blockedRequests": 0,
+      "upstreamObservedChainIds": [
+        312
+      ],
+      "newChainRegistered": false
+    },
+    "limitations": [
+      "Empty-data calls to a no-code address test network routing only, not a deployed contract or ERC-20.",
+      "Ethereum Sepolia generic wallet read rejection does not assess existing L1 bridge/deposit support."
+    ],
+    "results": [
+      {
+        "label": "wallet-provider.getBalances/zksync-sepolia",
+        "status": "returned_success",
+        "reportedChain": "zksync-sepolia",
+        "reportedChainId": 300,
+        "nativeBalance": "0",
+        "rpcObservedChainId": 312,
+        "chainIdentityMatches": false
+      },
+      {
+        "label": "agent-tools.callContractTool/zksync-sepolia",
+        "status": "returned_success",
+        "toolOk": true,
+        "reportedChain": "zksync-sepolia",
+        "reportedChainId": 300,
+        "result": "0x",
+        "rpcObservedChainId": 312,
+        "chainIdentityMatches": false
+      },
+      {
+        "label": "cli.call/zksync-sepolia",
+        "status": "returned_success",
+        "cliOk": true,
+        "reportedChain": "zksync-sepolia",
+        "reportedChainId": 300,
+        "result": "0x",
+        "rpcObservedChainId": 312,
+        "chainIdentityMatches": false
+      },
+      {
+        "label": "cli.call/ethereum-sepolia",
+        "status": "rejected",
+        "cliOk": false,
+        "category": "UNSUPPORTED_CHAIN"
+      },
+      {
+        "label": "wallet-provider.getBalances/ethereum-sepolia",
+        "status": "rejected",
+        "category": "UNSUPPORTED_CHAIN"
+      },
+      {
+        "label": "wallet-provider.getTransactionReceipt/original-chain-300",
+        "status": "rejected",
+        "category": "EXPECTED_CHAIN_MISMATCH_REJECTION",
+        "code": "WORKFLOW_RECEIPT_CHAIN_MISMATCH"
+      },
+      {
+        "label": "wallet-provider.getTransaction/original-chain-300",
+        "status": "rejected",
+        "category": "EXPECTED_CHAIN_MISMATCH_REJECTION",
+        "code": "WORKFLOW_TRANSACTION_CHAIN_MISMATCH"
+      }
+    ]
+  },
+  "executionNotes": [
+    "Product probe ran twice to correct the diagnostic CLI-error shape parser and add receipt/envelope guard coverage; final pass saved here. Earlier pass made 8 read-only requests; no product code changed.",
+    "Temporary allowlisted proxy forwarded only read methods and exposed no RPC credential to the child CLI. No wallet session or key loaded.",
+    "Block and balance values are time-bounded RPC snapshots, not proof of settlement, issuer authenticity, finality or overall chain health."
+  ],
+  "notTested": [
+    "Signing or transaction broadcast",
+    "Deployments or funding",
+    "AA validation and execution on current Era testnet",
+    "Paymaster sponsored or approval-based payment",
+    "Bridge/deposit/withdraw lifecycle",
+    "Real-agent/model calls",
+    "Legacy chain-300 historical receipt inclusion",
+    "Mainnet operations"
+  ],
+  "validation": {
+    "offlineObservationConsistencyChecks": 36,
+    "status": "passed",
+    "note": "Assertions validate the recorded live observations and reproduced limitations; not a claim that product network acceptance passed."
+  }
+}

@@ -12,6 +12,7 @@ import {
 import {
   createZkAgentMcpServer,
   serveZkAgentMcpServer,
+  type McpToolProfile,
   type CreateZkAgentMcpServerOptions
 } from './mcp-server.js';
 
@@ -50,10 +51,15 @@ export async function runZkAgentTool(
 export {
   createZkAgentMcpServer,
   serveZkAgentMcpServer,
+  type McpToolProfile,
   type CreateZkAgentMcpServerOptions
 };
 
 export {
+  defineWorkflowPaymentPolicy,
+  type WorkflowPaymentPolicy,
+  type WorkflowPaymentPolicyBinding,
+  type WorkflowPaymentPolicyAssessment,
   createLocalWorkflowExecutionStore,
   reconcileWorkflowExecution,
   planWorkflowRecovery,
@@ -63,9 +69,19 @@ export {
   type WorkflowReconciliation,
   type TransactionReceiptQuery,
   type TransactionReceiptObservation,
+  type TransactionEvidenceObservation,
   type TransactionObservation,
   type TransactionEnvelopeObservation,
   type WorkflowExecutionStore,
+  type SignedHashWorkflowExecutionStore,
+  type WorkflowSignedHashSubmissionContext,
   type WorkflowExecutionInspection,
   type WorkflowPaymentExecutionBinding
 } from '@zk-agent/agent-core';
+
+export { createEvmPaymentWorkflow, createEvmPaymentTransport, createEvmPaymentRecoveryReader,
+  type EvmPaymentRecoveryReader,
+  type EvmPaymentWorkflowStartInput, type EvmPaymentWorkflowRunInput,
+  type EvmPaymentWorkflowPreview, type EvmPaymentWorkflowCheckInput, type EvmPaymentWorkflowCheck,
+  type EvmPaymentSubmissionDependencies, type EvmPaymentReadTransport,
+  type EvmPaymentTransport } from '@zk-agent/provider-zksync-wallet';

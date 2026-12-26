@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.22",
+  "status": "ERC20 handoff prepared; live abnormal submission/recovery NOT executed",
+  "scope": {
+    "comparison": "ERC20 preparation start snapshot, not HEAD",
+    "changedPaths": [
+      "PLANS.md",
+      "PROJECT_STATE.md",
+      "README.md",
+      "docs/44-keystore-tty-live-acceptance.md",
+      "docs/evidence/evm-capability/2026-12-26-e222-native-cold-recovery-reported.json",
+      "docs/evidence/evm-capability/2026-12-26-e222-erc20-readonly-preparation.json",
+      "docs/evidence/evm-capability/2026-12-26-e222-erc20-preparation-validation.json"
+    ],
+    "productSourceChanged": false,
+    "AGENTSChanged": false,
+    "realKeystoreOrJournalReadByAgent": false,
+    "realSignatureOrBroadcastByAgent": false,
+    "releaseOrCommitAuthorized": false
+  },
+  "checks": {
+    "diagnosticSelftests": {
+      "passed": 10,
+      "failed": 0,
+      "realNetworkAllowed": false,
+      "tests": [
+        {
+          "fault": "none",
+          "max": 5,
+          "status": "passed",
+          "mockedReads": 5
+        },
+        {
+          "fault": "chain",
+          "max": 5,
+          "status": "passed",
+          "mockedReads": 1
+        },
+        {
+          "fault": "nonce",
+          "max": 5,
+          "status": "passed",
+          "mockedReads": 2
+        },
+        {
+          "fault": "rpc",
+          "max": 5,
+          "status": "passed",
+          "mockedReads": 3
+        },
+        {
+          "fault": "transport",
+          "max": 5,
+          "status": "passed",
+          "mockedReads": 1
+        },
+        {
+          "fault": "id",
+          "max": 5,
+          "status": "passed",
+          "mockedReads": 2
+        },
+        {
+          "fault": "http",
+          "max": 5,
+          "status": "passed",
+          "mockedReads": 1
+        },
+        {
+          "fault": "balance",
+          "max": 5,
+          "status": "passed",
+          "mockedReads": 4
+        },
+        {
+          "fault": "none",
+          "max": 4,
+          "status": "passed",
+          "mockedReads": 4
+        },
+        {
+          "fault": "write/alternate URL/params",
+          "status": "passed",
+          "mockedReads": 0
+        }
+      ]
+    },
+    "liveReadDiagnostic": {
+      "attempts": 5,
+      "ledgerSha256": "c727a49e103007fd89f2093b3d2920b33b6ad12925a7156d56ba79442033aa9a",
+      "scriptSha256": "f9b1adacf6737fceb2cc506b1d6f12a552687cbad8256574f27a3175bf19b83c",
+      "credentialReadGuardSha256": "b160b32fae0c0a774752fbd52706233c10167900c579fb28444335041c7d9702",
+      "exclusiveClaim": true,
+      "attemptsDurablyRecordedBeforeFetch": true,
+      "retries": 0
+    },
+    "exactCandidatePreview": {
+      "syntheticOnly": true,
+      "realNetworkAttempts": 0,
+      "realCredentialReads": 0,
+      "realSignatureAttempts": 0,
+      "realBroadcastAttempts": 0,
+      "liveRequestsReserved": 0,
+      "sourceAndBuiltExactPreviewMatched": true,
+      "existingHostInspectionMatched": true,
+      "sourceFilesBound": 222,
+      "seal": "4cf9fb73cafd91720234c80f4cdc9b1f50b6a0da48111d96cece516baba610bf",
+      "candidate": {
+        "type": 2,
+        "chainId": 8022833,
+        "nonce": 5,
+        "to": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+        "data": "0xa9059cbb000000000000000000000000e2f4a51246efa6e9ede0e8ac55ae036f34b0ddbf00000000000000000000000000000000000000000000000000000000001312d0",
+        "value": "0",
+        "gasLimit": "53000",
+        "maxFeePerGas": "358840200",
+        "maxPriorityFeePerGas": "89710050",
+        "unsignedTransactionHash": "0x4632c8faae9eb1830b5bee101c0ebf4237e5ba2e7d46bcbce6824431ada67eef",
+        "approvalText": "approve ada67eef"
+      }
+    },
+    "syntheticSharedTwentyReadHostProof": {
+      "syntheticOnly": true,
+      "sourceFilesBound": 222,
+      "submit": {
+        "code": "WORKFLOW_EXECUTION_UNCERTAIN",
+        "faultInjected": true,
+        "counts": {
+          "reads": 12,
+          "signatures": 1,
+          "broadcasts": 1,
+          "discardedAcks": 1
+        }
+      },
+      "recovery": {
+        "status": "included-success",
+        "counts": {
+          "reads": 20,
+          "signatures": 1,
+          "broadcasts": 1,
+          "discardedAcks": 1
+        },
+        "paymentVerified": false,
+        "resubmissionAllowed": false,
+        "approvalBindingVerified": false,
+        "assetIdentityVerified": false,
+        "finality": "not-assessed"
+      },
+      "originalHashDurableBeforeNetworkBroadcast": true,
+      "sameOriginalHashRecovered": true,
+      "journalBytesInodeMtimeModeUnchangedByRecovery": true,
+      "ledgerIndependentlyCounted": true,
+      "noRawSignedBytesOrPrivateKeyInAudit": true,
+      "realNetworkAttempts": 0
+    },
+    "focusedTests": {
+      "passed": 83,
+      "failed": 0,
+      "skipped": 0,
+      "tapSha256": "e6cc32212a0659831be30a7f34049034609de7d32ead99774c71fcf8280786c6"
+    },
+    "actualPosixPty": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "credentials": "synthetic unfunded random test keys only",
+      "rpc": "mocked; real network forbidden",
+      "tapSha256": "28c8cf85d068ac872fa549d30d45a53b09f5a78d223806a9edc9bcf46d556ed4"
+    },
+    "markdownFilesChecked": 111,
+    "diffWhitespace": "passed",
+    "nativeAndErc20PublicManifestVerification": "passed"
+  },
+  "integrity": {
+    "nonignoredStartSnapshotFiles": 661,
+    "oldEvidenceUnchanged": true,
+    "referenceContractsUnchanged": 428,
+    "retainedE218ArchiveUnchanged": true,
+    "sourcePublicManifestFiles": 222,
+    "handoffPublicManifestEntries": 231
+  },
+  "budget": {
+    "nativeReadsInferred": 39,
+    "newErc20PreparationReadsCounted": 5,
+    "usedReadAttempts": 44,
+    "maxReadAttempts": 64,
+    "remainingSharedHostReads": 20,
+    "remainingSignatures": 1,
+    "remainingBroadcasts": 1,
+    "operatorAccountingAssumption": "exactly reported attempts only; stop and reconcile any additional attempts",
+    "expiresAt": "2026-12-27T13:02:34.457Z"
+  },
+  "notRun": [
+    "live ERC20 reservation/submission/recovery",
+    "agent read of real credential or journal",
+    "full workspace typecheck/tests/build (no product changes in this subphase)",
+    "fresh package/install release gate",
+    "publication"
+  ],
+  "next": "Human operator alone reserves the prepared new ERC20 original ID, reviews and manually approves/unlocks in actual local terminal for one source-host submission. Expected injected uncertainty must not trigger resubmission. Review public result before one cold recovery."
+}

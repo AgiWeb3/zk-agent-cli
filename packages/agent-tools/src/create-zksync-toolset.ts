@@ -31,6 +31,10 @@ function resolveDotenvPath(): string | undefined {
 
 export function createZkSyncAgentToolContext(options: {
   executionStore?: AgentToolContext['executionStore'];
+  evmPaymentSubmission?: AgentToolContext['evmPaymentSubmission'];
+  evmPaymentReadTransport?: AgentToolContext['evmPaymentReadTransport'];
+  evmPaymentRecoveryReader?: AgentToolContext['evmPaymentRecoveryReader'];
+  evmPaymentPolicy?: AgentToolContext['evmPaymentPolicy'];
   loadProjectConfig?: AgentToolContext['loadProjectConfig'];
   loadWallet?: AgentToolContext['loadWallet'];
   saveWallet?: AgentToolContext['saveWallet'];
@@ -50,6 +54,10 @@ export function createZkSyncAgentToolContext(options: {
   return createAgentToolContext({
     provider,
     executionStore: options.executionStore,
+    evmPaymentSubmission: options.evmPaymentSubmission,
+    evmPaymentReadTransport: options.evmPaymentReadTransport,
+    evmPaymentRecoveryReader: options.evmPaymentRecoveryReader,
+    evmPaymentPolicy: options.evmPaymentPolicy,
     defiProvider: new ZkSyncDefiProvider({
       walletWriter: provider
     }),
@@ -70,6 +78,10 @@ export function createZkSyncAgentToolContext(options: {
 
 export function createZkSyncAgentTools(options: {
   executionStore?: AgentToolContext['executionStore'];
+  evmPaymentSubmission?: AgentToolContext['evmPaymentSubmission'];
+  evmPaymentReadTransport?: AgentToolContext['evmPaymentReadTransport'];
+  evmPaymentRecoveryReader?: AgentToolContext['evmPaymentRecoveryReader'];
+  evmPaymentPolicy?: AgentToolContext['evmPaymentPolicy'];
   loadProjectConfig?: AgentToolContext['loadProjectConfig'];
   loadWallet?: AgentToolContext['loadWallet'];
   saveWallet?: AgentToolContext['saveWallet'];

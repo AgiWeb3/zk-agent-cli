@@ -1,6 +1,6 @@
 import { Command } from 'commander';
 
-import { loadProjectConfig, saveProjectConfig } from '@zk-agent/agent-core';
+import { DEFAULT_TESTNET_CHAIN, loadProjectConfig, saveProjectConfig } from '@zk-agent/agent-core';
 
 import { printResult } from '../lib/io.js';
 import {
@@ -32,8 +32,8 @@ function buildSetupHelpText(): string {
     'Use `setup` once at the beginning:',
     '  It writes the local default chain and connector URL for the default first-run path.',
     '',
-    'Validated first-run baseline:',
-    '  Default chain:   zksync-sepolia',
+    'Local first-run defaults:',
+    `  Default chain:   ${DEFAULT_TESTNET_CHAIN}`,
     '  Connector URL:   http://localhost:4444',
     '  Override --default-chain or --connector-url only when you intentionally deviate from that path.',
     '',
@@ -66,7 +66,7 @@ export function createInitCommand(): Command {
     .alias('setup')
     .description('Write local defaults for the default first-run path')
     .addHelpText('after', buildSetupHelpText())
-    .option('--default-chain <chain>', 'Default chain key', 'zksync-sepolia')
+    .option('--default-chain <chain>', 'Default chain key', DEFAULT_TESTNET_CHAIN)
     .option('--connector-url <url>', 'Connector UI base URL', 'http://localhost:4444')
     .option('--force', 'Overwrite an existing config', false)
     .action(async (options: SetupArgs) => {
@@ -122,7 +122,7 @@ export function createInitCommand(): Command {
       }
 
       const config = {
-        defaultChain: options.defaultChain || 'zksync-sepolia',
+        defaultChain: options.defaultChain || DEFAULT_TESTNET_CHAIN,
         connectorUrl: options.connectorUrl || 'http://localhost:4444',
         provider: 'zksync-sso' as const,
         createdAt: existing?.createdAt || new Date().toISOString(),

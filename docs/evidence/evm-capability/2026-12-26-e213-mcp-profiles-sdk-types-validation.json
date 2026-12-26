@@ -1,0 +1,233 @@
+{
+  "format": "zk-agent-evm-capability-validation",
+  "version": 1,
+  "date": "2026-12-26",
+  "stage": "E2.13 MCP host profiles and SDK declaration delivery",
+  "status": "passed-local-only",
+  "release": {
+    "packageVersion": "1.1.0",
+    "developmentTarget": "2.0.0",
+    "versionChanged": false,
+    "published": false,
+    "committed": false,
+    "pluginCacheUpdated": false
+  },
+  "batch": {
+    "filesChanged": 35,
+    "files": [
+      "PLANS.md",
+      "PROJECT_STATE.md",
+      "README.md",
+      "docs/11-npm-release-gate.md",
+      "docs/22-mcp-client-onboarding.md",
+      "docs/24-next-release-roadmap.md",
+      "docs/41-interface-mcp-skills-review.md",
+      "docs/README.md",
+      "docs/evidence/README.md",
+      "docs/evidence/evm-capability/2026-12-26-e213-mcp-profiles-sdk-types-validation.json",
+      "packages/agent-tools/src/wallet-lifecycle-tools.ts",
+      "packages/zk-agent-cli/README.md",
+      "packages/zk-agent-cli/package.json",
+      "packages/zk-agent-cli/scripts/build-declarations.mjs",
+      "packages/zk-agent-cli/scripts/build.mjs",
+      "packages/zk-agent-cli/scripts/check-installed-types.mjs",
+      "packages/zk-agent-cli/scripts/fixtures/sdk-consumer.mts",
+      "packages/zk-agent-cli/scripts/release-check.mjs",
+      "packages/zk-agent-cli/src/commands/mcp.ts",
+      "packages/zk-agent-cli/src/mcp-server.ts",
+      "packages/zk-agent-cli/src/mcp.ts",
+      "packages/zk-agent-cli/src/sdk.ts",
+      "packages/zk-agent-cli/tests/interface-contracts.test.ts",
+      "packages/zk-agent-cli/tests/mcp-cli.test.ts",
+      "packages/zk-agent-cli/tests/mcp-profile.test.ts",
+      "packages/zk-agent-cli/tests/mcp-stdio.test.mjs",
+      "packages/zk-agent-cli/tests/rpc-chain-tools.test.ts",
+      "packages/zk-agent-cli/tests/sdk-exports.test.ts",
+      "packages/zk-agent-cli/tests/workflow-evm-payment.test.ts",
+      "packages/zk-agent-cli/tests/workflow-execution.test.ts",
+      "packages/zk-agent-cli/tests/workflow-input-validation.test.ts",
+      "packages/zk-agent-cli/tests/workflow-payment-policy.test.ts",
+      "skills/QUICKSTART.md",
+      "skills/SKILL.md",
+      "skills/zk-os-payment/SKILL.md"
+    ],
+    "sha256ExcludingThisReceipt": {
+      "PLANS.md": "ee4b4971aa16042e5bbaaeb2a9d6fdd0e8a1b46ab07a1e3111130064801a018e",
+      "PROJECT_STATE.md": "a3519647602db1af604a15b5c5bda7c491a8bdeb1f5cd8cad9ba4d067d1fa478",
+      "README.md": "20b47d1e6fb095d5bb281c3c9257d997f11b3f33146c1c5f4f559c01d167157b",
+      "docs/11-npm-release-gate.md": "c84bc77e955bf085e7da4f7483707a6a891b6a1b7a1f9a5fd6cfd26cd3023149",
+      "docs/22-mcp-client-onboarding.md": "b95a90b62c6d4ab1d9ac7fb5c4507bea0a6a35b37fb796a36679ace5dd3c8592",
+      "docs/24-next-release-roadmap.md": "d50e32ad2fc1fb0ebacc8e3482bf8a72f635ae7049986a07f8e77bb3fae21303",
+      "docs/41-interface-mcp-skills-review.md": "1104014049dc204370a44530bdf9814c4ce60cba5d0f3e91a5a7486988903b62",
+      "docs/README.md": "bc0a4457cc7315c6b368266e10318b2e00023abb29396a8a3ce08e0395672188",
+      "docs/evidence/README.md": "6e3307606b845445520570d534d589f606e6d4ce7362a6760ea6ed4013322686",
+      "packages/agent-tools/src/wallet-lifecycle-tools.ts": "fc3fab20f14459c12aa7b74604a1c640c4c7c9510e04a2f076a6ab99fd0adad1",
+      "packages/zk-agent-cli/README.md": "297786314ee590238644dd5460192740af9b08fe32be6b89d5d468db1a91b24d",
+      "packages/zk-agent-cli/package.json": "da7c72a5e943d15eccb4b7fcf97c8225c7a9cf592be9449a7a0089ead9b08c89",
+      "packages/zk-agent-cli/scripts/build-declarations.mjs": "2f274b02a3f6a73f6dc873393e6056c9e6da6f2167f3a84743b01fcce8ac9bd3",
+      "packages/zk-agent-cli/scripts/build.mjs": "c99f9a8bb24d668a24b60ccaac011b9b6dac8b6fb3b83f60dffa681d56b67cab",
+      "packages/zk-agent-cli/scripts/check-installed-types.mjs": "9367d4705606461f209c54e8f88d930d4f7871f6f9c2a3ee8c671a128029c3b6",
+      "packages/zk-agent-cli/scripts/fixtures/sdk-consumer.mts": "f895b2beef1ec79e4b3123efa2a98db4264066be6269f2406b037b37b40be7bd",
+      "packages/zk-agent-cli/scripts/release-check.mjs": "33e9b2d4414e176d5b007817d5dd0b35e5a5dbc34901a3b4a71aac0a990c8697",
+      "packages/zk-agent-cli/src/commands/mcp.ts": "890e8299ed378f852b96929e089afbfa8da575142f0ea78aad5af8a9f315bd45",
+      "packages/zk-agent-cli/src/mcp-server.ts": "cb72ba48784751517440367ed44024e2767a186842cf455180a88ad8d0340776",
+      "packages/zk-agent-cli/src/mcp.ts": "d53f4abb040c7652bb3aab672ae9c853585c8dba465b33584463934146a8703f",
+      "packages/zk-agent-cli/src/sdk.ts": "20199e4c7a8f107af428ba39c1242447bc9ea286f8fd2114bb300c5ebf8f74a1",
+      "packages/zk-agent-cli/tests/interface-contracts.test.ts": "927333d059955e223776c9a4a3f5b65582b387da47ec5fcdb0729feb5046315c",
+      "packages/zk-agent-cli/tests/mcp-cli.test.ts": "a71183f54e2ca32731d35470f43a7ad715a30423d8830e4337b6a7c715cf65b5",
+      "packages/zk-agent-cli/tests/mcp-profile.test.ts": "62e49d88cb8a831ba4a7cd9a995f85a21282b5f6c78a4dc63d0170c46a92b63e",
+      "packages/zk-agent-cli/tests/mcp-stdio.test.mjs": "3e113a43bd3f3b1f21cc3c3e67646bf94689cb0ef41081e6b29dab5071791849",
+      "packages/zk-agent-cli/tests/rpc-chain-tools.test.ts": "d283abc28b7cb7d4d9b3ee65eeb43e811d776495c721bbe17131196e34c17a7d",
+      "packages/zk-agent-cli/tests/sdk-exports.test.ts": "3961d38de81fedd225f8241aa312345c5dc70fefa789a510d9cb150a27d91125",
+      "packages/zk-agent-cli/tests/workflow-evm-payment.test.ts": "8e4a75e97c1bc5ccf97288fb92bc2f1df867f03cdb4b11f0b070f42ebac13f40",
+      "packages/zk-agent-cli/tests/workflow-execution.test.ts": "bf24b19b3a5fb3092e803ad22274e67bb4b906636b54c1882e79b8160a57b17b",
+      "packages/zk-agent-cli/tests/workflow-input-validation.test.ts": "1972b8856ccdd87168a08b19b0b45d32ae633d8ff5e4c353a5d4d353eee39078",
+      "packages/zk-agent-cli/tests/workflow-payment-policy.test.ts": "d9a57c49a214d15d5612d1b72a11f94a504a7afb70f1bc81bf0004146d4ab1d4",
+      "skills/QUICKSTART.md": "46f6a963a8eff2b6ea0bff4842aff0d697f46e58689b4959b2b6983ac878eb33",
+      "skills/SKILL.md": "3512bf78f1420fa414037780f2de7b4d05b995c2f2851c08caca7bade5664bc4",
+      "skills/zk-os-payment/SKILL.md": "3a01f853f6732219d03634138d25f43a9449afdbfead1df0cce3adbbd9fb79c7"
+    },
+    "previousWorkPreserved": true,
+    "agentInstructionsChanged": false,
+    "lockfileChanged": false
+  },
+  "implementation": {
+    "mcp": {
+      "defaultProfile": "read-only",
+      "standardToolsInDefault": 8,
+      "helperToolsInDefault": 1,
+      "standardToolsInTrusted": 63,
+      "helperToolsInTrusted": 1,
+      "hostOptIn": "--profile trusted / SDK profile: trusted",
+      "toolJsonCanElevate": false,
+      "legacyFlagIsAuthority": false,
+      "discoveryAndCallRestriction": "Register only allowlisted tools; actual stdio rejects unregistered calls",
+      "recommendations": "Only stages whose primary tool and tool names are available; may be empty",
+      "printedConfig": "Explicit --profile read-only or trusted for every launcher; no silent old-binary default fallback"
+    },
+    "sensitiveBackup": "Only literal boolean true includes secrets; malformed truthy SDK flags stay redacted. MCP schema rejects non-booleans. Explicit trusted/local-manual backup preserved.",
+    "types": {
+      "generator": "Existing TypeScript compiler emits real transitive declarations; AST rewrite of private workspace module specifiers to packaged relative modules",
+      "publicEntries": [
+        "zk-agent-cli",
+        "zk-agent-cli/mcp"
+      ],
+      "conditionalExports": "types then existing JavaScript default targets",
+      "anyShim": false,
+      "newDependencies": false,
+      "consumer": "Strict independent offline tarball install; skipLibCheck:false, positive/negative type assertions, no workspace file resolution",
+      "initialInstalledConsumerDeclarationsResolved": 104,
+      "runtimeSmoke": "ESM and Node24 require/default exports; injected read-only recovery reader and trusted compatibility"
+    }
+  },
+  "checks": [
+    {
+      "command": "pnpm test",
+      "passed": true,
+      "tests": 1951,
+      "failed": 0,
+      "skipped": 0,
+      "packages": {
+        "agent-session-protocol": 8,
+        "agent-core": 660,
+        "agent-pay": 26,
+        "provider-zksync-defi": 38,
+        "provider-zksync-wallet": 599,
+        "agent-tools": 160,
+        "zk-agent-cli": 460
+      }
+    },
+    {
+      "command": "pnpm typecheck",
+      "passed": true
+    },
+    {
+      "command": "pnpm build",
+      "passed": true
+    },
+    {
+      "command": "pnpm validate:release -- --json",
+      "passed": true,
+      "skippedSteps": 0,
+      "result": {
+        "ok": true,
+        "steps": [
+          {
+            "id": "release-script-tests",
+            "title": "Release-script unit tests",
+            "command": "pnpm run test:release-scripts",
+            "ok": true,
+            "durationMs": 5167
+          },
+          {
+            "id": "release-check",
+            "title": "Published package release gate",
+            "command": "pnpm run release:check",
+            "ok": true,
+            "durationMs": 139800
+          },
+          {
+            "id": "agent-tools-tests",
+            "title": "Agent-tools package tests",
+            "command": "pnpm --filter @zk-agent/agent-tools test",
+            "ok": true,
+            "durationMs": 27640
+          },
+          {
+            "id": "cli-tests",
+            "title": "CLI package tests",
+            "command": "pnpm --filter zk-agent-cli test",
+            "ok": true,
+            "durationMs": 177988
+          }
+        ]
+      }
+    },
+    {
+      "command": "tsc --project <temporary strict config for mcp-profile and interface-contract tests>",
+      "passed": true
+    },
+    {
+      "command": "pnpm run test:release-scripts (final docs)",
+      "passed": true,
+      "tests": 135,
+      "markdownFiles": 107,
+      "skipped": 0
+    },
+    {
+      "command": "node --import <isolated storage> --import tsx --test --test-concurrency=4 <final MCP/interface/skills test files>",
+      "passed": true,
+      "tests": 18,
+      "skipped": 0
+    },
+    {
+      "command": "Ruby YAML.safe_load and skill name/field/description/body checks",
+      "passed": true,
+      "skills": 9
+    },
+    {
+      "command": "git diff --check; added-lines credential/path/whitespace scan; ignored env/staged/lockfile checks",
+      "passed": true
+    }
+  ],
+  "iterationNotes": [
+    "First full suite found two legacy workflow-execution MCP tests assuming the old unrestricted default. Opted these hosts into trusted without removing shared-journal or no-fallback assertions, then reran the full workspace and release gates successfully.",
+    "Declaration implementation maps private packages to workspace source for emission and excludes JSON sources with no declaration output. Final declaration generation and independent strict consumer pass without suppressing declaration errors."
+  ],
+  "safety": {
+    "genuineCredentialsAccessed": false,
+    "realRpcUsed": false,
+    "genuineAccountSigning": false,
+    "fundsMoved": false,
+    "deployed": false,
+    "newLiveGrant": false,
+    "testsMayUse": "Synthetic unfunded offline signing fixtures and local/mock HTTP only",
+    "validationEnvironment": "Node24.14.1 / pnpm10.30.3 / TypeScript5.9.3; dotenv guard retained; npm_config_offline=true; isolated storage; CLI concurrency4"
+  },
+  "limitations": [
+    "Read-only is a reviewed tool allowlist, not an OS/storage sandbox or arbitrary stored-metadata redactor. Default SDK context retains legacy dotenv behavior; isolate storage and authorize read endpoints separately.",
+    "Trusted profile/direct SDK catalog and runner can use legacy signing, writes and sensitive exports. No profile unlocks OS operator Keystores or supplies per-payment authorization.",
+    "Not released or installed into the cached plugin; published1.1.0 predates profiles. No real-model success-rate evaluation.",
+    "Native operator acceptance is not ERC20 asset/abnormal-recovery live acceptance, merchant settlement, L1 finality or B2B business acceptance. E2.14 follows with no renewed live authorization."
+  ]
+}

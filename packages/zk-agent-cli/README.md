@@ -19,6 +19,58 @@ For npm users evaluating it quickly, the product claim is simple:
 - use `payment publish -> payment serve -> verify-preview` as the current
   public hosted-preview proof, not as a claim of multi-tenant hosting
 
+## Development: supervised OS native/ERC20 payments
+
+The 2.0.0 development path adds `workflow evm-signer import/show` and explicit
+`--config <path>` on `workflow evm-start`, `evm-check`, `evm-run` and `recovery-plan`.
+Import/unlock use hidden local terminal input and an independent password-encrypted
+JSON Keystore; no private-key/password argv/env, dotenv loading, legacy-wallet
+fallback, MCP self-approval or automatic resend. Configuration pins one native/ERC20
+OS testnet request (token address, decimals and runtime hash are explicit); broadcast requires per-payment review and terminal approval.
+E2.14 adds local ERC20 approval and synthetic abnormal-recovery coverage, not
+a new published version, live ERC20 acceptance or enterprise custody.
+
+See the [OS operator runbook](../../docs/40-os-payment-operator.md) for the exact
+JSON config, commands, backup/recovery steps and same-user/root threat limitations.
+Do not use the legacy private-key argv examples below for the new OS path.
+
+### SDK/MCP integration review (development)
+
+The public SDK now exports `createEvmPaymentRecoveryReader({ rpcUrl, fetch })`;
+pass it as host-only `evmPaymentRecoveryReader` when creating a tool context.
+It is separate from pending-preflight `evmPaymentReadTransport`. Recovery stays
+local unless `queryReceipt` is explicitly authorized; a selected reader never
+falls back to the wallet provider on failure. Plain stdio MCP startup does not
+load an OS config or unlock a Keystore. Effect hints do not grant permission.
+
+Legacy sensitive exports and raw session-request secrets are available only in
+the development MCP `trusted` profile; the published 1.1.0 line predates this
+restriction. No profile is an OS sandbox or a guarantee about arbitrary stored
+metadata. Do not attach an untrusted model to valuable old signing credentials.
+
+The 63 standard tools have matching explicit MCP schemas, but do not cover every
+CLI command: the Agent Pay business request/export CLI still lacks matching
+tools. Candidate SDK TypeScript declarations and the independent installed strict
+consumer gate are implemented; the recorded1.1.0 line predates those fixes.
+Repository typechecking alone does not prove typed package-consumer interoperability.
+See the [review](../../docs/41-interface-mcp-skills-review.md) and
+[OS skill](../../skills/zk-os-payment/SKILL.md) before integrating this development path.
+
+### Prepared beta scope
+
+Local package metadata is `2.0.0-beta.1`, **unpublished**, intended for the `beta`
+dist-tag only. Installation examples below describe the existing published
+product, not proof this candidate is on npm. Do not promote it to `latest`.
+The candidate includes the installed TypeScript declarations and independent
+strict-consumer package gate; the published1.1.0 declaration gap is not a claim
+that the development package still lacks them.
+
+E2.17 established a bounded self-deployed ZKTEST/1.25-token live baseline using
+an authorized existing test key in a one-off local host. It did not validate the
+Keystore/TTY product flow, live abnormal recovery, stablecoin or B2B fulfillment.
+See the [candidate notes](../../docs/history/releases/2.0.0-beta.1.md) and
+[actual asset baseline](../../docs/43-os-erc20-test-asset-baseline.md).
+
 ## Install in 30 Seconds
 
 Use the install path that matches your environment:
@@ -47,11 +99,41 @@ npx zk-agent-cli mcp
 Current boundary:
 
 - the MCP server is built on top of `packages/agent-tools`
-- it exposes the same standard tool catalog plus `zkAgentRecommendedSequence`
+- the published 1.1.0 line exposes the standard catalog plus `zkAgentRecommendedSequence`;
+  the 2.0 development profile change is below
 - keep shell automation on `zk-agent --json ...` or
   `zk-agent --format json ...`; use `mcp` when the client already speaks MCP
 - `1.1.0` completes the packaged MCP baseline; it does not yet claim
   framework-specific adapters or a fully expanded MCP ecosystem layer
+
+**2.0 development compatibility change (not yet published):** default MCP is
+`read-only`: eight reviewed local/recovery/check tools plus the sequence helper.
+No wallet creation/restore/export, checkpoint mutation or broadcast tools are
+registered, even if the host context contains a signer. The helper only lists
+available stages and may return an empty sequence; it remains legacy Era guidance.
+
+Only an operator-controlled trusted host may opt into the complete legacy catalog:
+
+```bash
+pnpm zk-agent mcp --profile trusted
+pnpm zk-agent mcp --profile trusted --print-config workspace
+```
+
+SDK hosts may use `createZkAgentMcpServer({ context, profile: 'trusted' })`.
+This permits signing, local writes and explicit sensitive exports, including raw
+session-request secrets. It is not approval for any individual payment. Never let
+Agent tool JSON or model-generated startup configuration select trusted mode.
+`--legacy serve|reject` controls protocol compatibility only, not tool authority.
+Generated configs explicitly include `--profile read-only` even for the default,
+so a pre-profile binary rejects them instead of silently running privileged tools.
+Read-only restricts tools, not OS file/process permissions or read-data access;
+use isolated storage and separately approved RPC dependencies. SDK context retains
+legacy dotenv behavior; plain MCP still does not load OS config/unlock Keystores.
+
+Both `zk-agent-cli` and `zk-agent-cli/mcp` now ship generated declarations in the
+development build. The release gate strict-checks a separately installed consumer,
+including negative type assertions, with no private workspace type resolution.
+The direct SDK catalog/runner remains a trusted host API, not an MCP sandbox.
 
 Generic stdio config blocks for MCP-capable hosts:
 
@@ -511,6 +593,17 @@ marked `readOnly: true`, `effect: "rpc-read"`, `requiresApproval: true`, and
 `automaticRetry: false`. Only execute them under an existing explicit RPC-read grant.
 `--include-transaction` additionally observes the original envelope and requires
 `--query-receipt`; neither proves internal AA execution or settlement.
+`--query-receipt --include-payment-evidence` instead collects bounded complete logs
+and the envelope through optional `getTransactionEvidence`. SDK/MCP input is
+`{ requestId, queryReceipt: true, includePaymentEvidence: true }`.
+The optional `paymentEvidence` result separates collection, inclusion, action,
+asset and unassessed confirmation; `paymentVerified` and resend remain false.
+An explicit fixed OS preview source is read-only, not writable registry support.
+Missing/unsigned hashes make no RPC calls; unavailable sources never fall back.
+Standard CLI startup still loads cwd `.env`; a default SDK tool context can also
+load `.env`. For credential-isolated validation, use explicitly injected dependencies
+and the direct function rather than those bootstraps. The source-workspace guide is
+`docs/37-readonly-recovery-and-live-validation.md` (not bundled in this package).
 
 This additive workspace capability does not migrate records, load a wallet,
 clear locks, sign, broadcast or authorize another payment. Receipt success is not
@@ -520,7 +613,7 @@ finality or verified payment. All plans keep `resubmissionAllowed: false` and
 ## Defaults
 
 - Node.js `>=24`
-- the default chain is `zksync-sepolia`
+- fresh setup / wallet-request default is `zksync-era-testnet` (312); existing config is preserved
 - the default local approval callback is `http://localhost:4444`
 - the CLI auto-loads `.env` from the current working directory
 
@@ -528,9 +621,15 @@ You do not need a custom `.env` just to run `setup`, `next`, `doctor`, or
 create a wallet request. You usually do need RPC values for live reads or
 broadcasts.
 
+The new 312 target has verified reads, not live transfer/AA/paymaster/payment acceptance.
+Legacy `zksync-sepolia` remains chain 300 and its deployment records are not migrated.
+See [312 migration and execution gates](../../docs/30-era-testnet-312.md).
+
 Most relevant environment variables:
 
 ```bash
+ZKSYNC_ERA_TESTNET_RPC_URL=https://rpc.zksync-era-testnet.zksync.dev
+# Legacy chain 300 only:
 ZKSYNC_SEPOLIA_RPC_URL=
 ETHEREUM_SEPOLIA_RPC_URL=
 ZK_AGENT_TOKEN_DIRECTORY_ROOT=
@@ -866,6 +965,86 @@ See the [local protocol and upgrade guide](../../docs/26-local-execution-store.m
 and [versioned offline evidence](../../docs/25-workflow-evaluation.md). Package
 versions remain unchanged; this is not a published `2.0.0` release.
 
+## Explicit OS EVM payment workflow (unreleased 2.0.0 development target)
+
+- `zk-agent --json workflow evm-start --input <json>` reserves a genuinely new v3
+  payment and returns a local unsigned preview.
+- `zk-agent --json workflow evm-run --input <json>` previews that original request;
+  its only fields are `requestId`, `nonce`, `gasLimit`, `maxFeePerGas`,
+  `maxPriorityFeePerGas` and optional `broadcast`.
+- Start additionally requires `walletName` (logical label, not a loaded wallet),
+  `from`, explicit `chainId:8022833` and native/ERC20 `goal`. Native fees only.
+  Gas/fees are decimal strings, nonce a nonnegative integer. Inputs are inline
+  JSON, not `@file`. Previews are not approval or a fee reservation.
+- SDK/MCP tools: `workflowEvmStartTool`, `workflowEvmRunTool`.
+  SDK exports `createEvmPaymentWorkflow` and `createEvmPaymentTransport`.
+- **Without explicit operator `--config`, stock CLI cannot broadcast this path.**
+  A trusted host must inject
+  `evmPaymentSubmission:{signer,transport,authorize}` into the shared tool context
+  (or configure the explicit SDK workflow). JSON cannot grant approval or inject
+  keys/RPC/signers. The exact-payment authorizer runs inside the existing durable
+  barrier before all signer/transport callbacks; signed hash persists before the
+  single broadcast. Denial/failure is non-retryable, not an auto-reapproval loop.
+- Same v3 journal/recovery; no legacy migration, default-chain registration or
+  raw signed bytes in the journal. Recover using original `workflow recovery-plan`.
+  Matched observations remain unverified; no live signer/payment or B2B claim.
+  E2.13/E2.14 add the native/ERC20 operator config/password-Keystore path above;
+  those explicit commands skip dotenv, while other legacy/default contexts retain it.
+
+### Explicit read-only preflight
+
+Before the first attempt, use `workflow evm-check --input <json>`,
+`workflowEvmCheckTool` or `createEvmPaymentWorkflow(...).check(input)` with exactly
+`requestId`, `nonce`, `gasLimit`, `maxFeePerGas`, `maxPriorityFeePerGas` (no broadcast
+field). It reads the original unattempted v3 request and checks pending chain,
+undelegated EOA, exact nonce, native affordability and any host token runtime pin,
+then rechecks chain and local request state. No journal/lock mutation, approval,
+signer access, reservation or broadcast occurs, including on failure.
+
+Host configuration is deliberately separate: direct workflow `readTransport`,
+SDK/tool/programmatic CLI context `evmPaymentReadTransport`. Required methods are
+`getNetwork`, `getCode`, `getTransactionCount`, `getBalance`. No implicit reuse of
+submission dependencies, default RPC or agent JSON configuration is allowed;
+without operator `--config`, stock shell fails closed with
+`EVM_PAYMENT_READ_TRANSPORT_REQUIRED`. Explicit native/ERC20 `--config` supplies read
+access only for the selected endpoint/policy; check never unlocks the Keystore.
+
+Success returns `mode:'check'`, `readiness:'pending-checks-passed'`, observed
+nonce/native balance, required native balance and token pin status. These are
+non-atomic pending observations: no signer verification, token balance, gas/
+execution simulation, recipient compatibility, asset/merchant identity or finality
+is established. All verified flags remain false; no resend. Attempted/locked
+requests require original-ID recovery. Submission always repeats checks under its
+original durable approval boundary; a check cannot reserve fees or authorize it.
+See [workflow preflight and diagnostics](../../docs/38-public-evm-payment-workflow.md#e211-explicit-read-only-preflight-before-the-first-attempt).
+
+### Optional trusted-host payment policy
+
+`defineWorkflowPaymentPolicy` is exported by the SDK. It requires `id`, original
+`requestId`, `chainId:8022833`, nonzero `sender`, a distinct nonzero `recipient`,
+exact positive `amount` text, `asset:{kind:'native'}` or
+`asset:{kind:'erc20',address,decimals,runtimeCodeHash}`, positive decimal-string
+`maxGasFeeWei` and `confirmation:'testnet-inclusion-only'`. Addresses/hashes are
+normalized and the configuration is copied/frozen before asynchronous work.
+No discovered/default recipient or token is trusted automatically.
+
+Pass `paymentPolicy` to `createEvmPaymentWorkflow` or `planWorkflowRecovery`;
+pass `evmPaymentPolicy` to `createZkAgentToolContext` or the programmatic CLI
+constructor. Neither is accepted in agent/CLI/MCP JSON. Policy matching never
+replaces the exact host authorizer. Start/run enforce request and gas-exposure
+pins before reservation/attempt; opted-in ERC20 also compares pending runtime
+code before signing. Proxy/storage/transfer semantics and inclusion-time code
+are not established by this pin. Post-barrier failure remains non-retryable.
+
+Preview/broadcast add an optional `{id,digest,confirmation}` policy binding;
+the first submission's existing approval fingerprint binds that digest.
+Recovery adds only a **current-host-policy** assessment, not authentication of
+the submission-time policy or approval. Matching full canonical bookend/action/
+asset evidence can yield `observed-canonical-inclusion`; local/partial evidence
+cannot. Recovery itself adds no RPC and does not recheck token code or gas
+exposure. All verified flags stay false, finality not-assessed, resend forbidden.
+No L1-finality/confirmation-count, merchant receipt or B2B acceptance is claimed.
+See [policy usage and limits](../../docs/39-host-payment-policy.md).
 
 ## Read-only workflow reconciliation (unreleased 2.0.0 development target)
 

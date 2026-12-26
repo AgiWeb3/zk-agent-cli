@@ -1,0 +1,198 @@
+{
+  "format": "zk-agent-readonly-recovery-validation",
+  "version": 1,
+  "status": "passed",
+  "recordedAt": "2026-12-25T04:29:27.465841+00:00",
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "scope": "E2.4 original-ID complete evidence recovery on existing CLI/core/SDK/MCP; explicit single-source read-only capability and live-test preparation, not live-chain or write acceptance",
+  "validation": {
+    "integrationFocused": {
+      "status": "passed",
+      "tests": 236,
+      "note": "70 new core +4 new CLI +159 retained offline evidence +3 retained recovery tests."
+    },
+    "providerFocused": {
+      "status": "passed",
+      "tests": 116,
+      "note": "27 new HTTP tests +89 retained collector tests."
+    },
+    "newTests": 101,
+    "strictNewTestTypes": {
+      "status": "passed"
+    },
+    "workspaceTests": {
+      "status": "passed",
+      "command": "pnpm test",
+      "tests": 1575,
+      "packages": {
+        "agent-core": 596,
+        "agent-pay": 26,
+        "provider-zksync-defi": 38,
+        "provider-zksync-wallet": 373,
+        "agent-tools": 160,
+        "zk-agent-cli": 374,
+        "agent-session-protocol": 8
+      },
+      "skipped": 0,
+      "note": "Contains the 101 new tests; focused and gate test totals overlap."
+    },
+    "workspaceTypecheck": {
+      "status": "passed",
+      "command": "pnpm typecheck"
+    },
+    "recoveryHelp": {
+      "status": "passed",
+      "command": "pnpm zk-agent workflow recovery-plan --help"
+    },
+    "logDigests": {
+      "integration-focused.log": "421db62fa844406e7607f1c3db99bd776f22f3c108f0161c9984550bd9a68e83",
+      "provider-focused.log": "a86ffb1b2a1d32cbbbc9404429f175b05ea1a5f3a7ebc368ff32707c316d3f26",
+      "strict-tests.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "test.log": "d35953367d4d2f13335f30f1b6b1d47f52d2d1f8ac86d1d658fa10344de4b8b7",
+      "typecheck.log": "86189026a784daf694f1ed9fbacf9b62277a9e52879585dbf1ed7ae905cda470",
+      "recovery-help.log": "9cb8da79df13725f5bedde3d1ca0581c17638a53d3fb638c4349d21be0e079dc",
+      "build.log": "7c374ee45380f5d08519741024531977c56ede793603a488543f4bad9ad0edb9",
+      "built-surfaces.json": "c0f17feb74e86dd534e6587ac04d9b7d20a16473b1f763dbf5c6bd02b88979db",
+      "release.log": "f5ee6815fcbc7f8e46b74d369df745adc9dc07dbe12bf1402330af46d8798dce",
+      "workflow-v2.json": "d8185733297a1d7e3f6974ae590f08f2e15ec7dd99605cd3e8740234ae094fbe",
+      "final-release-scripts.log": "4df6a7861fbb2efbe10fe09e5fcf15c04d75e23aca5281fd1c2ae3de76fe401e",
+      "hygiene.json": "bd72fda804ba3978421a76be4238b18d01acc5943a2fecadbb9294fbaaf758fb"
+    },
+    "fixtureCorrections": {
+      "note": "Early focused test attempts failed on synthetic fixture setup/comparison only; production guards were not relaxed. Final focused suites and full workspace passed.",
+      "details": [
+        "Untrusted custom-store fixture lacked required v2 schema declaration.",
+        "Unsigned fixture lacked the mandatory non-authorization approval marker.",
+        "Wire parity comparison now serializes optional undefined fields like CLI/MCP JSON."
+      ],
+      "attemptLogDigests": {
+        "attempt-1-core-focused.log": "5d03e1ab6e2875c7ef40c9f17f479a56bcac598856205a81aa0258595a41bbf4",
+        "attempt-1-integration-focused.log": "c3358c26000375c7aecae13f6e03f66d3e493550344f5b79968c365e4380c824",
+        "attempt-2-integration-focused.log": "ae9c2b59d3a8cd6d3e4f87ef45ae383e7f5dfa3a634995f35a7fb2c59a19911a"
+      }
+    },
+    "workspaceBuild": {
+      "status": "passed",
+      "command": "pnpm build"
+    },
+    "builtSurfaces": {
+      "status": "passed",
+      "builtinChainIds": [
+        300,
+        312,
+        324
+      ],
+      "explicitReadonlyCandidate": 8022833,
+      "registryHasCandidate": false,
+      "defaultProviderCompleteReadCapability": true,
+      "sdkRecovery": true,
+      "mcpSchemaIncludesPaymentEvidence": true,
+      "internalHelpersPublic": false
+    },
+    "releaseGate": {
+      "status": "passed",
+      "command": "pnpm validate:release",
+      "stages": 4,
+      "skippedStages": 0,
+      "releaseScriptTests": 135,
+      "localPackageProof": [
+        "tarball",
+        "standalone",
+        "clean-machine-install",
+        "installed-sdk-and-mcp"
+      ],
+      "toolTests": 160,
+      "cliTests": 374,
+      "note": "Local pack/install validation only; no publish, signing, wallet credentials or live-chain payment acceptance."
+    },
+    "unchangedWorkflowCatalog": {
+      "status": "passed",
+      "command": "pnpm --silent eval:workflow --json",
+      "catalogVersion": 2,
+      "total": 30,
+      "passed": 30,
+      "unmet": 0,
+      "errors": 0,
+      "networkAttempts": 0,
+      "realTransactions": 0,
+      "report": "2026-12-25-e24-recovery-workflow-v2.json",
+      "sha256": "d8185733297a1d7e3f6974ae590f08f2e15ec7dd99605cd3e8740234ae094fbe",
+      "note": "Retained L1 offline wrapper catalog, not real-model completion, recovery semantic coverage or onchain success."
+    },
+    "finalDocumentationChecks": {
+      "status": "passed",
+      "command": "pnpm test:release-scripts",
+      "releaseScriptTests": 135,
+      "markdownFiles": 102,
+      "staleNextStepReferences": 0,
+      "note": "Rerun after final roadmap/state/documentation updates; runtime source digests unchanged from the full gate."
+    },
+    "hygiene": {
+      "status": "passed",
+      "gitDiffCheck": "passed",
+      "scopedTextFiles": 31,
+      "utf8": true,
+      "finalNewline": true,
+      "trailingWhitespace": false,
+      "jsonValid": true,
+      "sourceDigestsMatch": 18,
+      "retainedHistoricalModelCatalogLockfile": "unchanged-from-HEAD"
+    },
+    "retainedHistoricalInputs": {
+      "packages/agent-core/tests/fixtures/workflow-settlement-model.ts": "9d4606a7d7d2eaedc9020070ac57763829d490d9388e24593b19504351eb6d25",
+      "packages/agent-tools/evals/workflow-eval.mjs": "6e887559f1f7389af1131c467490ccbbb601a1dda0c2ca1d883af26dcc82dbff",
+      "packages/agent-tools/evals/workflow-scenarios.json": "ba42ac5498a560ca9bfb2161c8a871ffb9c3448b248b96c0b07c40e2b6d08853",
+      "pnpm-lock.yaml": "0bff541443c7af7db7da46a97a0054ce7f922391aa661ff954f6aea1d493e689"
+    },
+    "retainedE23Sources": {
+      "packages/provider-zksync-wallet/src/transaction-evidence.ts": "57148498799c4f850a5f8eec3ba2937541bac329a9b7369c0dcfc6b8cbe6f931",
+      "packages/provider-zksync-wallet/src/transaction-receipt.ts": "73aaec51ef1efed009be02fc55cf18fb7cdac6800108d3e31adbaef783174fbb",
+      "packages/provider-zksync-wallet/tests/transaction-evidence.test.ts": "c283cd255cafe65b6009725ed69ab2919bbab2cd89be44dd018e985191fcd3f2"
+    }
+  },
+  "boundaries": {
+    "liveRpcCalls": 0,
+    "realTransactions": 0,
+    "walletCredentialsRead": false,
+    "writable": false,
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false,
+    "registryChanged": false,
+    "defaultChainChanged": false,
+    "versionChanged": false,
+    "productionDependenciesAdded": false,
+    "published": false,
+    "note": "An explicit fixed OS preview read-only source was added to the optional evidence capability; not to the writable chain registry."
+  },
+  "validationEnvironment": "Temporary import guard excludes real repository .env/.env.local; synthetic fixtures and isolated actual v2 journals remain usable. New HTTP tests mock fetch; no live account selected.",
+  "branch": "feat/workflow-execution-v2",
+  "workingTree": "Includes earlier uncommitted batches. This validation is not a released commit.",
+  "tooling": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "sourceDigests": {
+    "packages/agent-core/src/workflow-recovery-plan.ts": "1644a59b8ff624e8bc8f2b8fcef190486f71d7c187a289d17e9bff6d61ad28b6",
+    "packages/agent-core/src/workflow-payment-evidence.ts": "5768a802de6ef1add4459ae33fbd48447070b9a38c60b19585c7151899719232",
+    "packages/agent-core/src/transaction-evidence.ts": "bc2340df531b48f9394d46d9a47cf629361c684dadd026694c87ee135e3e1f6e",
+    "packages/agent-core/src/providers.ts": "f6c4aa19ce0d3531d0c4134355a98c5b95cf13e21546447602da7d67001e0a57",
+    "packages/agent-core/src/payment-capabilities.ts": "e95a2114e313d00db4fb5d175879de5f3a767300c2913ced4d466727676df279",
+    "packages/agent-core/src/index.ts": "d55bc72a54a42b0b1414d2f5569013e7c15e08bb6f130ef77bfa0f6d6bffb000",
+    "packages/agent-core/tests/workflow-payment-recovery.test.ts": "88b5b49cd2d919882a1518ba64a0c7b5f99d4973435bdca0b0cf68e02b81f69f",
+    "packages/provider-zksync-wallet/src/provider.ts": "57711a7e4bb60dd90d4b70cb7ccd6748cb4f597d63c4ee91476bb949fff67e94",
+    "packages/provider-zksync-wallet/src/transaction-evidence-rpc.ts": "3dd3c804af1d460ab32c170ecbe44282a6b6329f29274b25b9b65d4118d5f9cd",
+    "packages/provider-zksync-wallet/src/transaction-evidence.ts": "57148498799c4f850a5f8eec3ba2937541bac329a9b7369c0dcfc6b8cbe6f931",
+    "packages/provider-zksync-wallet/tests/transaction-evidence-rpc.test.ts": "e71d0a0f635c8b412cbfe9bcb97ce61189211cfe3693fe12da8f9fe636b87e37",
+    "packages/agent-tools/src/workflow-recovery-plan-tool.ts": "4a69c07e408eb9c97d96db5fd970e31d10d49cdbbeed169a80e9016040f7b977",
+    "packages/zk-agent-cli/src/commands/workflow.ts": "dccf6d2cb21d5704ec9bfafe5f6cc5ec0142d2ca0893cf456f7497ef2aebe107",
+    "packages/zk-agent-cli/src/sdk.ts": "1d18ddcea0fdbdf02efa934d314c36e47ca7d7695f6bca2a1217c4eff89f0e50",
+    "packages/zk-agent-cli/src/mcp-server.ts": "0c1932ff52308a8bf7991741f63e1a3c23a0254dda68f6f4ae9bf0f0d1cc1921",
+    "packages/zk-agent-cli/tests/workflow-payment-recovery.test.ts": "4ec7e2388d829569a67e136a721b7fc5cdf95c6150ab872f639f055784526fcc",
+    "package.json": "9d01b84104d4823786eeebf8a3dc06c57cec4818c2b9ed3ca02f76555a26abb2",
+    "pnpm-lock.yaml": "0bff541443c7af7db7da46a97a0054ce7f922391aa661ff954f6aea1d493e689"
+  },
+  "completedAt": "2026-12-25T04:36:30.833901+00:00"
+}

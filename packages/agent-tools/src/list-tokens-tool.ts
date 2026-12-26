@@ -1,5 +1,6 @@
 import {
   AgentError,
+  DEFAULT_TESTNET_CHAIN,
   discoverOwnedDefaultTokenRegistry,
   discoverDefaultTokenRegistry,
   REGISTRY_TOKEN_ROLES,
@@ -132,7 +133,7 @@ export function createListTokensTool(context: AgentToolContext) {
         recommendedCommands: result.chainFilter || chainKey
           ? buildDiscoveryToolRecommendedCommands({
               walletName: input.walletName?.trim() || undefined,
-              chain: result.chainFilter?.chainKey || chainKey || 'zksync-sepolia',
+              chain: result.chainFilter?.chainKey || chainKey || DEFAULT_TESTNET_CHAIN,
               tokenSymbol: result.symbol,
               tokenRole: result.role,
               tokenSource: result.source

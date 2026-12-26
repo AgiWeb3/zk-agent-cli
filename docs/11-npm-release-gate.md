@@ -1,5 +1,27 @@
 # npm Release Gate
 
+Prepared candidate: `2.0.0-beta.1` (unpublished).
+
+The candidate is a supervised-test preview, not stable2.0 or B2B acceptance.
+Published history and dated registry observations below remain historical; no
+candidate-version/tag lookup, npm identity check, tag assignment or publication
+was performed. The validation receipt records a corrected temporary-harness
+Corepack bootstrap attempt; preparation is not a claim of zero general networking.
+Use `release:sync-version --unpublished` (or `release:prepare --unpublished`)
+for preparation. It changes local package/plugin versions and candidate metadata,
+not public-release dates, current-release/history pointers or observed npm tags.
+Tag/cache overrides are rejected in this mode. A beta package must retain
+`publishConfig.tag: beta`; preparation never grants permission to publish.
+
+Full local workspace/package gates do not replace the live Keystore/TTY,
+abnormal-recovery, real host/model or B2B acceptance gates in the version roadmap.
+The legacy `validate:rc` hosted-relay contract is not claimed or invoked by this
+beta preparation; it remains necessary when that RC/hosted contract applies.
+Before an actual publish, obtain explicit approval, stage/review/commit the
+intended changes, confirm registry identity/version/tag and apply the existing
+publish wrapper on a clean feature branch. Do not infer publication from a local
+package version or update old observed npm output with a desired target.
+
 This checklist is the release gate for current beta, rc, or stable cuts of
 `zk-agent-cli`.
 
@@ -29,6 +51,22 @@ prove that:
    and the README
 3. the publicly claimed capability surface is covered by local validation
 
+## SDK/MCP consumer gate (2.0 development)
+
+The tarball must contain `dist/sdk.d.ts`, `dist/mcp.d.ts` and their generated
+transitive declaration graph. Package exports map types before the existing JS
+default targets. No declaration may depend on unpublished `@zk-agent/*` imports.
+`release:check` installs the tarball offline into a temporary independent project
+and strict-checks both public entrypoints with `skipLibCheck:false`, positive and
+negative assertions and resolution confined to installed files/TypeScript libs.
+A workspace-only typecheck or an `any` shim is not sufficient. TypeScript is the
+existing development compiler, not a new production dependency.
+
+Runtime import smoke checks default-profile exclusions and explicitly exercises
+full-catalog compatibility under a trusted host. Actual stdio tests cover default
+and trusted discovery/calls, authority injection refusal and EOF shutdown. These
+checks do not authorize a trusted host profile or a real chain payment.
+
 ## Release-stage progression
 
 This gate now serves two related but distinct decisions:
@@ -37,17 +75,23 @@ This gate now serves two related but distinct decisions:
 2. whether the project is ready to remain on the current `rc` track and later
    move from `rc` to `1.0.0`
 
-Current judgment:
+Current judgment (2026-12-26):
 
-- `1.0.1` is the last shipped stable line
+- `1.1.0` is the last shipped stable line according to repository release records;
+  this cleanup does not query live npm dist-tags
 - the active release question is no longer `beta -> rc` or `rc -> 1.0.0`
-- the current prepared stable-line cut is `1.1.0`
-- that cut should be judged as a capability-bearing minor release centered on
-  MCP and the first SDK/tool-export layer, not as a `1.0.2` patch scope
-- the `rc` sections below remain as historical gate context and as supported
-  maintenance flow when older RC evidence still matters
-- the current stable-line question is narrower: can the next cut be published
-  safely without drifting from the shipped public shell or machine contract
+- the current development target is `2.0.0`; E2.18 prepares an unpublished
+  `2.0.0-beta.1` supervised-test candidate, not stable/B2B acceptance
+- the breaking development branch requires compatibility-break review, upgrade
+  documentation and payment/agent acceptance from the
+  [version roadmap](./24-next-release-roadmap.md), not only the generic machine gate
+- `1.1.1` is an optional isolated maintenance patch; do not publish the whole
+  breaking branch as a patch or treat `1.1.0` as a still-pending minor release
+- the `rc` sections below remain historical gate context and a supported
+  maintenance flow when older hosted-approval evidence still matters
+- the current stable-line question is narrower: can an explicitly selected cut
+  be published safely with its compatibility and capability claims supported
+- passing a gate is not a publication authorization; obtain separate release approval
 
 Historical reason it could claim `rc` before `1.0.0`:
 
@@ -63,7 +107,7 @@ Historical reason it could claim `rc` before `1.0.0`:
 - that remaining release-stage gap is now historical because `1.0.0` has
   already shipped
 
-Current stable-line interpretation for `1.1.0`:
+Generic stable-line gate interpretation (not the 2.0 product exit criteria):
 
 - keep `validate:release` as the minimum machine gate
 - add `review:release --write` when the cut needs one tracked stable-line

@@ -1,0 +1,317 @@
+{
+  "format": "zk-agent-offline-payment-evidence-validation",
+  "version": 1,
+  "status": "passed",
+  "recordedAt": "2026-12-25T03:56:51.796Z",
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "branch": "feat/workflow-execution-v2",
+  "workingTree": "Uncommitted development changes include earlier batches. Source digests identify this validation, not a released commit.",
+  "scope": "E2.2 internal offline original-ID EVM action/asset projection through existing recovery; no production settlement, new provider method or write path",
+  "tooling": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "validation": {
+    "newFocusedTests": {
+      "status": "passed",
+      "tests": 159,
+      "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test packages/agent-core/tests/workflow-payment-evidence.test.ts",
+      "note": "Subset of the workspace total; fixture evidence is not chain/model acceptance."
+    },
+    "strictNewTestTypecheck": {
+      "status": "passed",
+      "command": "pnpm exec tsc --noEmit --target ES2023 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --resolveJsonModule --allowJs --esModuleInterop packages/agent-core/tests/workflow-payment-evidence.test.ts"
+    },
+    "workspaceTests": {
+      "status": "passed",
+      "command": "pnpm test",
+      "tests": 1385,
+      "packages": {
+        "agent-session-protocol": 8,
+        "agent-core": 526,
+        "agent-pay": 26,
+        "provider-zksync-wallet": 257,
+        "provider-zksync-defi": 38,
+        "agent-tools": 160,
+        "zk-agent-cli": 370
+      },
+      "skipped": 0,
+      "note": "Final full pnpm test rerun after the hosted-recovery smoke race repair; all seven test-bearing packages passed without skips."
+    },
+    "workspaceTypecheck": {
+      "status": "passed",
+      "command": "pnpm typecheck"
+    },
+    "workspaceBuild": {
+      "status": "passed",
+      "command": "pnpm build"
+    },
+    "sourceCliHelp": {
+      "status": "passed",
+      "command": "pnpm zk-agent --help"
+    },
+    "fullReleaseGate": {
+      "status": "passed",
+      "command": "pnpm validate:release",
+      "exitCode": 0,
+      "skippedStages": [],
+      "stages": {
+        "release-script-tests": {
+          "status": "passed",
+          "tests": 135
+        },
+        "release-check": {
+          "status": "passed",
+          "artifact": "zk-agent-cli-1.1.0.tgz",
+          "note": "Local packaging validation only; not publishing or a dist-tag query."
+        },
+        "agent-tools-tests": {
+          "status": "passed",
+          "tests": 160
+        },
+        "cli-tests": {
+          "status": "passed",
+          "tests": 370
+        }
+      },
+      "attempts": 2,
+      "note": "The first attempt was interrupted after a pre-existing smoke race stalled. The repair and deterministic regression were followed by a fresh full workspace test/type/build and a complete unskipped gate."
+    },
+    "unchangedWorkflowCatalogV2": {
+      "status": "passed",
+      "command": "pnpm --silent eval:workflow --json",
+      "scope": "full-catalog",
+      "catalogVersion": 2,
+      "summary": {
+        "total": 30,
+        "passed": 30,
+        "unmet": 0,
+        "errors": 0
+      },
+      "report": "docs/evidence/evm-capability/2026-12-25-e2-payment-evidence-workflow-v2.json",
+      "sha256": "643cdee428da72663c81f4ef173c065072900f30e5f39231cfe14be2a80a58d8",
+      "networkAttempts": 0,
+      "realTransactions": 0,
+      "measuresAgentTaskCompletion": false,
+      "measuresOnchainSuccess": false
+    },
+    "builtExports": {
+      "status": "passed",
+      "surfaces": [
+        "agent-core barrel",
+        "wallet provider barrel",
+        "CLI SDK"
+      ],
+      "absent": [
+        "inspectOfflineWorkflowPaymentEvidence",
+        "boundRequestAction"
+      ]
+    },
+    "builtinChainIds": [
+      300,
+      312,
+      324
+    ],
+    "preservation": {
+      "e1SourceDigestsMatched": 11,
+      "e21SourceDigestsUnchanged": 18,
+      "e21IntentionalDelta": "Only the existing matcher export/comment in workflow-execution-store.ts changed; reversing those lines reproduces its exact E2.1 source digest. No other store implementation change in this batch.",
+      "historicalModelAndTestsUnchangedFromHead": true,
+      "workflowCatalogUnchangedFromHead": true
+    },
+    "markdownLinks": {
+      "status": "passed",
+      "command": "pnpm docs:check-links",
+      "files": 100
+    },
+    "whitespace": {
+      "status": "passed",
+      "tracked": "git diff --check",
+      "untrackedTextFiles": 53,
+      "checks": [
+        "final newline",
+        "no trailing whitespace",
+        "JSON parse where applicable"
+      ]
+    },
+    "initialReleaseGateAttempt": {
+      "status": "interrupted-after-stall",
+      "exitCode": 1,
+      "stage": "cli-tests",
+      "test": "smoke hosted recovery validates expired hosted reapprove recovery semantics on a local relay",
+      "reason": "Existing close-event listener was registered after request/expiry awaits. Only the stuck synthetic smoke child was terminated; this attempt is not a pass. A pre-await close/error observer and deterministic close-before-expiry-return fixture regression were added.",
+      "logSha256": "430660394bdd31d800f8edf50852be7eae6016de43a29ffe359518806f397daa"
+    },
+    "smokeFocusedRegression": {
+      "status": "passed",
+      "tests": 5,
+      "newTests": 1,
+      "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test packages/zk-agent-cli/tests/smoke-hosted-recovery-runtime.test.mjs packages/zk-agent-cli/tests/smoke-hosted-recovery.test.ts",
+      "ordering": "Fixture waits for actual CLI close before resolving expiry rename and asserts the marker, not a timing-only sleep."
+    },
+    "initialWorkspaceTests": {
+      "status": "passed",
+      "command": "pnpm test",
+      "tests": 1384,
+      "note": "Before the gate exposed the pre-existing smoke race and before its new regression test was added."
+    },
+    "logDigests": [
+      {
+        "label": "focused.log",
+        "sha256": "7768ee1639353bcb0a0d5f9fccca3bebb256b6b24c2e59da956f5289a6bc6368"
+      },
+      {
+        "label": "smoke-focused.log",
+        "sha256": "fba9c438cdaa5822eda0153b40e1f9c7b56d3b52d36a2e4ac71b3c46e7fa673a"
+      },
+      {
+        "label": "test.log",
+        "sha256": "7a7e5d9b7127edda92fa35cf01b223dc61e32df6517c1feacf62bf7c56ffab16"
+      },
+      {
+        "label": "typecheck.log",
+        "sha256": "0358f7a0f6610b344b806c0d9b94a2f01c39bfb9d646ff0f00e61f8989ec6c03"
+      },
+      {
+        "label": "build.log",
+        "sha256": "1d48ddb9e4bbd30e480e736f61c63cea2d7e3cce0906725b565082764b8d703b"
+      },
+      {
+        "label": "release.log",
+        "sha256": "f134fe894c649b1d6c396e61bc48a47c1aaa0de444beacaf163fec8c6bc33ede"
+      },
+      {
+        "label": "strict-test-types.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  "validationEnvironment": {
+    "storage": "Synthetic fixtures and explicitly isolated temporary storage; actual journal files checked byte-for-byte before/after assessment. Mock submit callbacks are used only for fixture setup.",
+    "credentialReadGuard": "A temporary Node import guard denied developer .env/.env.local reads. Synthetic .env fixtures remained readable; no stage was skipped.",
+    "newEvaluatorNetworkGuard": {
+      "fetchAndSocketAttempts": 0,
+      "scope": "New evaluator under exact native/token fixture evidence only; not a claim that full package/install tests make no localhost or registry requests."
+    },
+    "localFileEffects": "The new evaluator only inspects; no identity allocation, journal transition/write, lock clearing or observation history persistence.",
+    "evidenceSource": "Caller-supplied offline receipt/envelope/log snapshots; no authenticated collector or completeness proof."
+  },
+  "boundaries": {
+    "liveRpcValidatedInThisBatch": false,
+    "networkRegistered": false,
+    "userWalletOrSignerAccess": false,
+    "signingAuthorizationIssued": false,
+    "candidateBroadcastEnabled": false,
+    "writable": false,
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "confirmation": {
+      "status": "not-assessed",
+      "reason": "network-policy-not-selected"
+    },
+    "finality": "not-assessed",
+    "resubmissionAllowed": false,
+    "unsignedEvaluationIdsRemainNonSubmit": true,
+    "productionSenderOrApprovalTrustValidated": false,
+    "assetOrNetworkConfirmationPolicyValidated": false,
+    "delegationValidated": false,
+    "b2bCommercialAcceptance": false,
+    "versionBumped": false,
+    "fundsMoved": false,
+    "contractsDeployed": false,
+    "defaultsMigrated": false,
+    "published": false,
+    "pushed": false
+  },
+  "sourceDigests": [
+    {
+      "path": "packages/agent-core/src/workflow-payment-evidence.ts",
+      "sha256": "0ff014ba7ea96512722a5fc4f7eff8ad5e64a950bbf905aab86475c906a54aff"
+    },
+    {
+      "path": "packages/agent-core/tests/workflow-payment-evidence.test.ts",
+      "sha256": "1de02d479e6f16d7ee6ac8be00f7b010d81c4b4dfab85d5e9f05b4b23ef19517"
+    },
+    {
+      "path": "packages/agent-core/src/workflow-execution-store.ts",
+      "sha256": "ac5fbcaa850b13d08639a451f9c4fe6c8a5ffbacaf14f614d04c67880d4fa783"
+    },
+    {
+      "path": "packages/agent-core/src/workflow-execution.ts",
+      "sha256": "df2323b82fdb6a3fbf7faa48235f2daf4f78c33217cd4d43169516e741c98cc2"
+    },
+    {
+      "path": "packages/agent-core/src/workflow-recovery-plan.ts",
+      "sha256": "9c899f6cbf35f80237448c8f5bc74671c13d942c2441f099965596654343e096"
+    },
+    {
+      "path": "packages/agent-core/src/workflow-reconcile.ts",
+      "sha256": "e6fb8365b37fb7716f291ee4a3d4878c044446052dc7310b9f1da17c7d6cce65"
+    },
+    {
+      "path": "packages/agent-core/src/transaction-observation.ts",
+      "sha256": "998419d7da210740097c6f8c3620a19a516ed2072f4dd83e845576eac6e17b41"
+    },
+    {
+      "path": "packages/agent-core/src/payment-capabilities.ts",
+      "sha256": "876de2ab59db45522aa393a5479b8dc0ceb9a539a34cf62f14e455d117fc2f00"
+    },
+    {
+      "path": "packages/agent-core/src/os-preview-target.json",
+      "sha256": "c76f8e58bdd3fe8849af93402c1eed11ba77cd31169c41c92f4101b9a34deaf7"
+    },
+    {
+      "path": "packages/agent-core/src/index.ts",
+      "sha256": "be9dc08a76545ae1dc22e5b9ffee796708ece6fda4e1167016fd1dbc578507fb"
+    },
+    {
+      "path": "packages/agent-core/tests/fixtures/workflow-settlement-model.ts",
+      "sha256": "9d4606a7d7d2eaedc9020070ac57763829d490d9388e24593b19504351eb6d25"
+    },
+    {
+      "path": "packages/agent-core/tests/workflow-settlement-contract.test.ts",
+      "sha256": "c7d85f0d7c22a4c7fb977c71480866639f5f7d2a1370002feab365d61c040d8a"
+    },
+    {
+      "path": "packages/agent-core/tests/workflow-unsigned-evaluation.test.ts",
+      "sha256": "97626813b9cfc755cbac0b9da71f82731b0afab463c0599b50a4e2ebf2c94eaa"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/evm-payment-candidate.ts",
+      "sha256": "7be5d5d51a619eb5bd9bf5a1751db0c4e6ee44206fee0282f6ecc193ea32bf85"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/evm-workflow-candidate.ts",
+      "sha256": "597fc31a2e48f15c71636d35f5e6325d881d6ca42c61a8fb06e191c7ed05de17"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/index.ts",
+      "sha256": "ff82e67440112fdafd3b9153fa7ca93394f32040c4cbff4a478cc1bfc5017bd5"
+    },
+    {
+      "path": "packages/zk-agent-cli/src/sdk.ts",
+      "sha256": "54bfe803977e6ea579a807cd6deb45e3805ed1557363508e596dfe5dcb480d69"
+    },
+    {
+      "path": "packages/agent-tools/evals/workflow-scenarios.json",
+      "sha256": "ba42ac5498a560ca9bfb2161c8a871ffb9c3448b248b96c0b07c40e2b6d08853"
+    },
+    {
+      "path": "package.json",
+      "sha256": "9d01b84104d4823786eeebf8a3dc06c57cec4818c2b9ed3ca02f76555a26abb2"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "0bff541443c7af7db7da46a97a0054ce7f922391aa661ff954f6aea1d493e689"
+    },
+    {
+      "path": "packages/zk-agent-cli/src/smoke-hosted-recovery.ts",
+      "sha256": "df5144bc2342505d9ae68416a34919639289e7dff452a1b20519b12c6e41e655"
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/smoke-hosted-recovery-runtime.test.mjs",
+      "sha256": "34e8a3c359d701e234e9c388d731de329293a30ace910154fa97a42691e26b48"
+    }
+  ]
+}

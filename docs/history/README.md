@@ -11,6 +11,10 @@ Use it when the question is about:
 
 Current historical sets:
 
+- [./checkpoints/README.md](./checkpoints/README.md)
+  pre-E1 phase plans, implementation logs, architecture and dated research;
+  historical proposals are not current tasks or authorization
+
 - [./releases/](./releases/)
   versioned beta, rc, and stable release notes
 - [../archive/README.md](../archive/README.md)

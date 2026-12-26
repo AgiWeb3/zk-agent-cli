@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.22",
+  "scope": "owner-approved-read-only-payment-preflight",
+  "startedAt": "2026-12-26T13:02:45.538Z",
+  "status": "read-only-preflight-complete",
+  "target": {
+    "chainId": 8022833,
+    "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+    "sender": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "recipient": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+    "token": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+    "expectedDecimals": 6,
+    "runtimeCodeHashPin": "0x720933c7aba8f6c7ccb2b6e1e485b480daafc3c765225127993f8ca1bf231220"
+  },
+  "authorization": {
+    "maxReadRpcAttempts": 16,
+    "retries": 0,
+    "polling": false,
+    "fallbackEndpoints": false,
+    "credentialReads": 0,
+    "unlocks": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "deployments": 0,
+    "publication": false
+  },
+  "requests": [
+    {
+      "sequence": 1,
+      "id": 1,
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T13:02:45.539Z",
+      "status": "response",
+      "result": "0x7a6b31",
+      "completedAt": "2026-12-26T13:02:46.706Z"
+    },
+    {
+      "sequence": 2,
+      "id": 2,
+      "method": "eth_blockNumber",
+      "params": [],
+      "startedAt": "2026-12-26T13:02:46.708Z",
+      "status": "response",
+      "result": "0xc9be3",
+      "completedAt": "2026-12-26T13:02:47.733Z"
+    },
+    {
+      "sequence": 3,
+      "id": 3,
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "0xc9be3",
+        false
+      ],
+      "startedAt": "2026-12-26T13:02:47.735Z",
+      "status": "response",
+      "result": {
+        "hash": "0x287ffbb1b7f34dec28d4c2aa01d89217569fc5a08f08865e4a3b0e912b5aa5d8",
+        "parentHash": "0xe47ae0f4ec753bcfa4c039093e193c307279619d2bd14efc21cfcbadbbca1bf2",
+        "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+        "miner": "0xfee00b1fcce186a482d5da50a01183131237f15d",
+        "stateRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "transactionsRoot": "0xa1d946128e1c2483c68a4e271cc05b09af5ddcd8846bf26d55aa5758291fc715",
+        "receiptsRoot": "0x83b77e0489cd1d5ee1ed4277a02b291064aa9b02869886b43b8f3299b6f4191a",
+        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "difficulty": "0x0",
+        "number": "0xc9be3",
+        "gasLimit": "0x5f5e100",
+        "gasUsed": "0x5208",
+        "timestamp": "0x6b2fbaea",
+        "extraData": "0x",
+        "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "nonce": "0x0000000000000000",
+        "baseFeePerGas": "0x5ec3b78",
+        "totalDifficulty": "0x0",
+        "size": "0x228",
+        "uncles": [],
+        "transactions": [
+          "0x26dbb8c19179f89e7ddcdb90eaddcac7b94672a889e5bd4e018dcfddd82e486e"
+        ]
+      },
+      "completedAt": "2026-12-26T13:02:48.051Z"
+    },
+    {
+      "sequence": 4,
+      "id": 4,
+      "method": "eth_gasPrice",
+      "params": [],
+      "startedAt": "2026-12-26T13:02:48.088Z",
+      "status": "response",
+      "result": "0x8e25934",
+      "completedAt": "2026-12-26T13:02:48.403Z"
+    },
+    {
+      "sequence": 5,
+      "id": 5,
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T13:02:48.404Z",
+      "status": "response",
+      "result": "0x7a6b31",
+      "completedAt": "2026-12-26T13:02:48.720Z"
+    },
+    {
+      "sequence": 6,
+      "id": 6,
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "0xc9be3",
+        false
+      ],
+      "startedAt": "2026-12-26T13:02:48.723Z",
+      "status": "response",
+      "result": {
+        "hash": "0x287ffbb1b7f34dec28d4c2aa01d89217569fc5a08f08865e4a3b0e912b5aa5d8",
+        "parentHash": "0xe47ae0f4ec753bcfa4c039093e193c307279619d2bd14efc21cfcbadbbca1bf2",
+        "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+        "miner": "0xfee00b1fcce186a482d5da50a01183131237f15d",
+        "stateRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "transactionsRoot": "0xa1d946128e1c2483c68a4e271cc05b09af5ddcd8846bf26d55aa5758291fc715",
+        "receiptsRoot": "0x83b77e0489cd1d5ee1ed4277a02b291064aa9b02869886b43b8f3299b6f4191a",
+        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "difficulty": "0x0",
+        "number": "0xc9be3",
+        "gasLimit": "0x5f5e100",
+        "gasUsed": "0x5208",
+        "timestamp": "0x6b2fbaea",
+        "extraData": "0x",
+        "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "nonce": "0x0000000000000000",
+        "baseFeePerGas": "0x5ec3b78",
+        "totalDifficulty": "0x0",
+        "size": "0x228",
+        "uncles": [],
+        "transactions": [
+          "0x26dbb8c19179f89e7ddcdb90eaddcac7b94672a889e5bd4e018dcfddd82e486e"
+        ]
+      },
+      "completedAt": "2026-12-26T13:02:49.037Z"
+    },
+    {
+      "sequence": 7,
+      "id": 7,
+      "method": "eth_getBalance",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "0xc9be3"
+      ],
+      "startedAt": "2026-12-26T13:02:49.039Z",
+      "status": "response",
+      "result": "0xaa65fd237736f8",
+      "completedAt": "2026-12-26T13:02:49.327Z"
+    },
+    {
+      "sequence": 8,
+      "id": 8,
+      "method": "eth_getTransactionCount",
+      "params": [
+        "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "pending"
+      ],
+      "startedAt": "2026-12-26T13:02:49.330Z",
+      "status": "response",
+      "result": "0x4",
+      "completedAt": "2026-12-26T13:02:49.642Z"
+    },
+    {
+      "sequence": 9,
+      "id": 9,
+      "method": "eth_getCode",
+      "params": [
+        "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+        "0xc9be3"
+      ],
+      "startedAt": "2026-12-26T13:02:49.677Z",
+      "status": "response",
+      "result": "0x608060405234801561001057600080fd5b50600436106100935760003560e01c8063313ce56711610066578063313ce5671461010357806370a082311461013c57806395d89b411461015c578063a9059cbb14610164578063dd62ed3e1461017757600080fd5b806306fdde0314610098578063095ea7b3146100b657806318160ddd146100d957806323b872dd146100f0575b600080fd5b6100a06101a2565b6040516100ad91906105c9565b60405180910390f35b6100c96100c4366004610634565b610230565b60405190151581526020016100ad565b6100e260025481565b6040519081526020016100ad565b6100c96100fe36600461065e565b610247565b61012a7f000000000000000000000000000000000000000000000000000000000000000681565b60405160ff90911681526020016100ad565b6100e261014a36600461069a565b60036020526000908152604090205481565b6100a06102e3565b6100c9610172366004610634565b6102f0565b6100e26101853660046106bc565b600460209081526000928352604080842090915290825290205481565b600080546101af906106ef565b80601f01602080910402602001604051908101604052809291908181526020018280546101db906106ef565b80156102285780601f106101fd57610100808354040283529160200191610228565b820191906000526020600020905b81548152906001019060200180831161020b57829003601f168201915b505050505081565b600061023d3384846102fd565b5060015b92915050565b6001600160a01b0383166000908152600460209081526040808320338452909152812054828110156102c05760405162461bcd60e51b815260206004820152601d60248201527f45524332303a20696e73756666696369656e7420616c6c6f77616e636500000060448201526064015b60405180910390fd5b6102cd85338584036102fd565b6102d885858561040a565b506001949350505050565b600180546101af906106ef565b600061023d33848461040a565b6001600160a01b0383166103535760405162461bcd60e51b815260206004820181905260248201527f45524332303a20617070726f76652066726f6d207a65726f206164647265737360448201526064016102b7565b6001600160a01b0382166103a95760405162461bcd60e51b815260206004820152601e60248201527f45524332303a20617070726f766520746f207a65726f2061646472657373000060448201526064016102b7565b6001600160a01b0383811660008181526004602090815260408083209487168084529482529182902085905590518481527f8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925910160405180910390a3505050565b6001600160a01b03831661046a5760405162461bcd60e51b815260206004820152602160248201527f45524332303a207472616e736665722066726f6d207a65726f206164647265736044820152607360f81b60648201526084016102b7565b6001600160a01b0382166104c05760405162461bcd60e51b815260206004820152601f60248201527f45524332303a207472616e7366657220746f207a65726f20616464726573730060448201526064016102b7565b6001600160a01b038316600090815260036020526040902054818110156105385760405162461bcd60e51b815260206004820152602660248201527f45524332303a207472616e7366657220616d6f756e7420657863656564732062604482015265616c616e636560d01b60648201526084016102b7565b6001600160a01b0380851660009081526003602052604080822085850390559185168152908120805484929061056f908490610729565b92505081905550826001600160a01b0316846001600160a01b03167fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef846040516105bb91815260200190565b60405180910390a350505050565b60006020808352835180602085015260005b818110156105f7578581018301518582016040015282016105db565b506000604082860101526040601f19601f8301168501019250505092915050565b80356001600160a01b038116811461062f57600080fd5b919050565b6000806040838503121561064757600080fd5b61065083610618565b946020939093013593505050565b60008060006060848603121561067357600080fd5b61067c84610618565b925061068a60208501610618565b9150604084013590509250925092565b6000602082840312156106ac57600080fd5b6106b582610618565b9392505050565b600080604083850312156106cf57600080fd5b6106d883610618565b91506106e660208401610618565b90509250929050565b600181811c9082168061070357607f821691505b60208210810361072357634e487b7160e01b600052602260045260246000fd5b50919050565b8082018082111561024157634e487b7160e01b600052601160045260246000fdfea2646970667358221220b83b32bd93cacc989482cb94df47f3b4d6e9910a0cc28c7eed0f84ded2bc1c7a64736f6c63430008180033",
+      "completedAt": "2026-12-26T13:02:49.966Z"
+    },
+    {
+      "sequence": 10,
+      "id": 10,
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+          "data": "0x70a08231000000000000000000000000523226698d86a8696d90c1fbfd3dfffeba5ccd28"
+        },
+        "0xc9be3"
+      ],
+      "startedAt": "2026-12-26T13:02:49.974Z",
+      "status": "response",
+      "result": "0x000000000000000000000000000000000000000000000000000000e8d491fd30",
+      "completedAt": "2026-12-26T13:02:50.289Z"
+    },
+    {
+      "sequence": 11,
+      "id": 11,
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+          "data": "0x70a08231000000000000000000000000e2f4a51246efa6e9ede0e8ac55ae036f34b0ddbf"
+        },
+        "0xc9be3"
+      ],
+      "startedAt": "2026-12-26T13:02:50.293Z",
+      "status": "response",
+      "result": "0x00000000000000000000000000000000000000000000000000000000001312d0",
+      "completedAt": "2026-12-26T13:02:50.609Z"
+    },
+    {
+      "sequence": 12,
+      "id": 12,
+      "method": "eth_call",
+      "params": [
+        {
+          "to": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+          "data": "0x313ce567"
+        },
+        "0xc9be3"
+      ],
+      "startedAt": "2026-12-26T13:02:50.611Z",
+      "status": "response",
+      "result": "0x0000000000000000000000000000000000000000000000000000000000000006",
+      "completedAt": "2026-12-26T13:02:50.925Z"
+    },
+    {
+      "sequence": 13,
+      "id": 13,
+      "method": "eth_estimateGas",
+      "params": [
+        {
+          "type": "0x2",
+          "from": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+          "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+          "value": "0xe8d4a51000",
+          "data": "0x"
+        },
+        "pending"
+      ],
+      "startedAt": "2026-12-26T13:02:50.929Z",
+      "status": "response",
+      "result": "0x52ad",
+      "completedAt": "2026-12-26T13:02:51.219Z"
+    },
+    {
+      "sequence": 14,
+      "id": 14,
+      "method": "eth_estimateGas",
+      "params": [
+        {
+          "type": "0x2",
+          "from": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+          "to": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+          "value": "0x0",
+          "data": "0xa9059cbb000000000000000000000000e2f4a51246efa6e9ede0e8ac55ae036f34b0ddbf00000000000000000000000000000000000000000000000000000000001312d0"
+        },
+        "pending"
+      ],
+      "startedAt": "2026-12-26T13:02:51.253Z",
+      "status": "response",
+      "result": "0x87e2",
+      "completedAt": "2026-12-26T13:02:51.566Z"
+    },
+    {
+      "sequence": 15,
+      "id": 15,
+      "method": "eth_getBlockByNumber",
+      "params": [
+        "0xc9be3",
+        false
+      ],
+      "startedAt": "2026-12-26T13:02:51.567Z",
+      "status": "response",
+      "result": {
+        "hash": "0x287ffbb1b7f34dec28d4c2aa01d89217569fc5a08f08865e4a3b0e912b5aa5d8",
+        "parentHash": "0xe47ae0f4ec753bcfa4c039093e193c307279619d2bd14efc21cfcbadbbca1bf2",
+        "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+        "miner": "0xfee00b1fcce186a482d5da50a01183131237f15d",
+        "stateRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "transactionsRoot": "0xa1d946128e1c2483c68a4e271cc05b09af5ddcd8846bf26d55aa5758291fc715",
+        "receiptsRoot": "0x83b77e0489cd1d5ee1ed4277a02b291064aa9b02869886b43b8f3299b6f4191a",
+        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "difficulty": "0x0",
+        "number": "0xc9be3",
+        "gasLimit": "0x5f5e100",
+        "gasUsed": "0x5208",
+        "timestamp": "0x6b2fbaea",
+        "extraData": "0x",
+        "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000001",
+        "nonce": "0x0000000000000000",
+        "baseFeePerGas": "0x5ec3b78",
+        "totalDifficulty": "0x0",
+        "size": "0x228",
+        "uncles": [],
+        "transactions": [
+          "0x26dbb8c19179f89e7ddcdb90eaddcac7b94672a889e5bd4e018dcfddd82e486e"
+        ]
+      },
+      "completedAt": "2026-12-26T13:02:51.881Z"
+    },
+    {
+      "sequence": 16,
+      "id": 16,
+      "method": "eth_chainId",
+      "params": [],
+      "startedAt": "2026-12-26T13:02:51.883Z",
+      "status": "response",
+      "result": "0x7a6b31",
+      "completedAt": "2026-12-26T13:02:52.199Z"
+    }
+  ],
+  "acceptance": {
+    "keystoreUnlockTested": false,
+    "ttyLivePaymentAccepted": false,
+    "abnormalLiveRecoveryAccepted": false,
+    "paymentVerified": false,
+    "assetIdentityVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false
+  },
+  "baseline": {
+    "format": "zk-agent-os-readonly",
+    "version": 1,
+    "startedAt": "2026-12-26T13:02:45.538Z",
+    "target": {
+      "key": "zksync-os-developer-preview",
+      "expectedChainId": 8022833,
+      "documentedVm": "evm",
+      "source": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+      "sourceCheckedOn": "2026-12-25"
+    },
+    "collectionOk": true,
+    "requestsSent": 6,
+    "methodsUsed": [
+      "eth_chainId",
+      "eth_blockNumber",
+      "eth_getBlockByNumber",
+      "eth_gasPrice"
+    ],
+    "acceptance": {
+      "networkRegistered": false,
+      "vmVerified": false,
+      "paymentVerified": false,
+      "writable": false,
+      "delegationValidated": false,
+      "finality": "not-assessed",
+      "resubmissionAllowed": false
+    },
+    "actualChainId": "8022833",
+    "block": {
+      "number": "826339",
+      "hash": "0x287ffbb1b7f34dec28d4c2aa01d89217569fc5a08f08865e4a3b0e912b5aa5d8",
+      "timestampSeconds": "1798290154",
+      "baseFeePerGasWei": "99367800"
+    },
+    "gasPriceWei": "149051700",
+    "snapshotConsistency": "rechecked",
+    "completedAt": "2026-12-26T13:02:49.039Z"
+  },
+  "balanceBlock": {
+    "number": "826339",
+    "hash": "0x287ffbb1b7f34dec28d4c2aa01d89217569fc5a08f08865e4a3b0e912b5aa5d8",
+    "timestampSeconds": "1798290154",
+    "baseFeePerGasWei": "99367800"
+  },
+  "senderNativeBalance": {
+    "wei": "47962883936958200",
+    "testEth": "0.0479628839369582",
+    "blockTag": "0xc9be3"
+  },
+  "pendingNonce": "4",
+  "runtime": {
+    "codeBytes": 1920,
+    "keccak256": "0x720933c7aba8f6c7ccb2b6e1e485b480daafc3c765225127993f8ca1bf231220",
+    "blockTag": "0xc9be3"
+  },
+  "tokenBalances": {
+    "blockTag": "0xc9be3",
+    "senderBaseUnits": "999998750000",
+    "recipientBaseUnits": "1250000",
+    "senderTokens": "999998.75",
+    "recipientTokens": "1.25"
+  },
+  "decimals": 6,
+  "gasEstimates": {
+    "state": "pending",
+    "nativeValueWei": "1000000000000",
+    "tokenAmountBaseUnits": "1250000",
+    "nativeGasUnits": "21165",
+    "erc20GasUnits": "34786",
+    "exactSignedTransactionSimulated": false,
+    "freshExecutionRecheckRequired": true
+  },
+  "fixedBlockBookend": "matched",
+  "hypotheticalBudgetCoverage": {
+    "notAnExecutionGrant": true,
+    "nativeValueWei": "1000000000000",
+    "combinedGasCapWei": "200000000000000",
+    "totalNativeExposureWei": "201000000000000",
+    "nativeBalanceCoversProposal": true,
+    "senderTokenBalanceCovers1250000": true
+  },
+  "readRpcAttempts": 16,
+  "completedAt": "2026-12-26T13:02:52.201Z",
+  "grantConsumed": true,
+  "unusedAllowanceCarriesOver": false,
+  "seal": {
+    "checkpoint": "E2.22",
+    "maxReadRpcAttempts": 16,
+    "sourceSha256": "044e35ead73ae00893df43c9f248d1aa2f50734397612d898a8b83218818137f",
+    "probeSourceSha256": "dff09b9155bda6161ee77883424ee59489b1f480f6fa7c19b95efd4b33c3de31",
+    "startedAt": "2026-12-26T13:02:45.534Z"
+  },
+  "allocationContext": {
+    "authorizationId": "e222-os-tty-live-20261226",
+    "batchMaxReadRpcAttempts": 64,
+    "preflightAllocation": 16,
+    "preflightAllocationConsumed": true,
+    "batchReadRpcAttemptsSoFar": 16,
+    "batchReadAllowanceRemaining": 48,
+    "nativeSubmitAndRecoveryAllocation": 18,
+    "laterErc20Allocation": 30,
+    "signatureAndBroadcastAttemptsSoFar": 0,
+    "grantConsumedFieldAppliesTo": "This one-shot diagnostic allocation only, not the remaining approved operator phases."
+  }
+}

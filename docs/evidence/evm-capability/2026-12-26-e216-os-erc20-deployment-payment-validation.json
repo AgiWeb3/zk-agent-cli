@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.16",
+  "status": "offline-passed-live-stopped-before-signing",
+  "completedAt": "2026-12-26T09:17:07.200354+00:00",
+  "scope": "Authorized OS minimal-token deployment/payment attempt; stopped before credential contents or signing on source metadata guard. Not live ERC20 acceptance.",
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "originalReport": {
+    "path": "evidence/evm-capability/2026-12-26-e216-os-erc20-deployment-payment.json",
+    "sha256": "f46672635a9fa323b5faab4c53969f6c0f331de196ba38d817c8c37335036e03",
+    "modified": false
+  },
+  "authorization": {
+    "chainId": 8022833,
+    "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+    "account": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "recipient": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+    "name": "ZK Agent Test Token",
+    "symbol": "ZKTEST",
+    "decimals": 6,
+    "supply": "1000000000000",
+    "paymentAmount": "1.25",
+    "paymentUnits": "1250000",
+    "deploymentFeeCeiling": "300000000000000",
+    "paymentFeeCeiling": "100000000000000",
+    "totalFeeCeiling": "400000000000000",
+    "readLimit": 64,
+    "batchId": "os-zktest-deploy-payment-20261226-e216",
+    "requestId": "os-zktest-payment-20261226-e216",
+    "credentialField": "ZKSYNC_SEPOLIA_WALLET_PRIVATE_KEY",
+    "grantConsumed": true,
+    "unusedAllowanceCarriesOver": false,
+    "automaticRetryAllowed": false,
+    "permissionsChanged": false
+  },
+  "officialNetworkCheck": {
+    "status": "verified-before-rpc",
+    "httpStatus": 200,
+    "source": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+    "completedAt": "2026-12-26T09:07:45.463015+00:00",
+    "chainId": 8022833,
+    "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+    "htmlSha256": "26b202d0bf74a29be9ca9bf6dae70d7b32a4629d8a17bdb98939b25c70a672bd",
+    "scope": "Official target listing only; not a chain/VM/asset identity or fee observation"
+  },
+  "offlineValidation": {
+    "status": "passed",
+    "completedAt": "2026-12-26T09:09:53.233086+00:00",
+    "hostTests": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    "regressions": {
+      "passed": 406,
+      "failed": 0,
+      "skipped": 0
+    },
+    "localTokenTests": {
+      "passed": 11,
+      "behaviorCases": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "builds": [
+      "agent-core",
+      "provider-zksync-wallet",
+      "zk-agent-cli"
+    ],
+    "actualBatchMockProbe": {
+      "status": "passed",
+      "mockReads": 55,
+      "signatures": 2,
+      "broadcasts": 2,
+      "actualCredentialsRead": false,
+      "actualRpcUsed": false,
+      "recovery": "included-success",
+      "replayRefused": true
+    },
+    "logDigests": {
+      "host-tests-final.log": "339a5e3b1fac4a49f6ed8d6e574d4db994727d2908530f6102d25ee3f0decb33",
+      "regressions.log": "9821ee07e9997ebf5b490c6c33a0d08c3b99761260c0960256539a4e4d08f658"
+    }
+  },
+  "hostSourceDigests": {
+    "host.mjs": "3b16d62996d4e11fe736c7f6d7af29279924008db19991c24a2401acdff7c8b5",
+    "batch.mjs": "22284e5d454fb140e169c523c5105073cac13c37c22f2ecb939705888d07f786",
+    "run-live.mjs": "ac5df871b4916b5316aa5f39a87201c6b9e9299219ca62d92a43a357e4ab1f4d",
+    "host.test.mjs": "235f6f50b8f06427fe04b253d6dec1b14dd8ff5c62fea2fc2d922c368e340921"
+  },
+  "liveResult": {
+    "status": "stopped-before-signing",
+    "stage": "deployment-sign",
+    "failureCode": "BOUNDED_HOST_STOPPED",
+    "readRpcCalls": 13,
+    "credentialLoadAttempts": 1,
+    "credentialContentsRead": false,
+    "credentialAddressMatched": false,
+    "signatureAttempts": 0,
+    "broadcastAttempts": 0,
+    "deployments": 0,
+    "tokenPayments": 0,
+    "actualFeeWei": "0",
+    "deploymentTransactionHash": null,
+    "paymentTransactionHash": null,
+    "deployedContractAddress": null,
+    "predictedAddressIsNotDeployment": true,
+    "paymentWorkflowReached": false,
+    "keystoreCreated": false,
+    "originalOneRunClaimRetained": true,
+    "runnerRetried": false
+  },
+  "metadataDiagnostic": {
+    "kind": "metadata-only-no-credential-read",
+    "regularFile": true,
+    "symlink": false,
+    "ownerMatchesProcess": true,
+    "modeOctal": "0664",
+    "groupWritable": true,
+    "otherWritable": false,
+    "modifiedAt": "2026-07-29T10:05:33.688946+00:00",
+    "metadataChangedAt": "2026-07-29T10:05:33.688946+00:00",
+    "observedAt": "2026-12-26T09:14:38.690928+00:00",
+    "diagnosis": "Observed source permissions fail the selector metadata guard before its content-read loop; original host intentionally retained only a generic failure code",
+    "privateKeyContentsReadByDiagnostic": false,
+    "permissionsChanged": false,
+    "liveRunnerRetried": false
+  },
+  "implementation": {
+    "applicationFilesChanged": [],
+    "contractFilesChanged": [],
+    "dependencySchemaOrVersionChanges": false,
+    "chainOrTokenRegistryChanges": false,
+    "productSecretInputBoundaryChanged": false,
+    "oneOffHostPackaged": false
+  },
+  "notVerified": [
+    "live contract deployment/runtime/metadata/supply",
+    "live ERC20 protected payment/original-ID recovery/replay",
+    "Keystore/TTY live operator path",
+    "live abnormal transaction recovery",
+    "USDC/USDT or stable asset backing",
+    "merchant identity/fulfillment, business reconciliation and B2B acceptance",
+    "L1 finality",
+    "full workspace/release gate not rerun by this documentation checkpoint"
+  ],
+  "nextGate": "Owner confirmation to harden .env to0600, then authorize another exact bounded run; do not retry consumed original claim.",
+  "postRunValidation": {
+    "status": "passed",
+    "batchChangedPaths": [
+      "PLANS.md",
+      "PROJECT_STATE.md",
+      "README.md",
+      "docs/24-next-release-roadmap.md",
+      "docs/40-os-payment-operator.md",
+      "docs/43-os-erc20-test-asset-baseline.md",
+      "docs/README.md",
+      "docs/evidence/evm-capability/2026-12-26-e216-os-erc20-deployment-payment-validation.json",
+      "docs/evidence/evm-capability/2026-12-26-e216-os-erc20-deployment-payment.json"
+    ],
+    "exactNineFileScope": true,
+    "stagedChanges": false,
+    "newArtifactSecretAssignmentAndAbsolutePathChecks": "passed",
+    "publicJsonParse": "passed",
+    "sealedApplicationAndHostDigests": "unchanged",
+    "referenceFileDigestsUnchanged": 428,
+    "secretFilePermissionsChanged": false,
+    "liveRetries": 0,
+    "releaseScriptTests": {
+      "passed": 135,
+      "failed": 0,
+      "skipped": 0
+    },
+    "markdownLinkFiles": 109,
+    "gitDiffCheck": "passed",
+    "fullWorkspaceRerun": false,
+    "logs": {
+      "host-tests-final.log": {
+        "sha256": "339a5e3b1fac4a49f6ed8d6e574d4db994727d2908530f6102d25ee3f0decb33"
+      },
+      "regressions.log": {
+        "sha256": "9821ee07e9997ebf5b490c6c33a0d08c3b99761260c0960256539a4e4d08f658"
+      },
+      "post-run-release-scripts.log": {
+        "sha256": "26751d97e110bfe6631bf43e5537c5c9d7713b24d2bdb3311a7744ed8e727176"
+      }
+    }
+  }
+}

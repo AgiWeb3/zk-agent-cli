@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.22",
+  "observedAt": "2026-12-26T13:41:54.887267+00:00",
+  "status": "operator reports shell termination before any approval/password prompt; payment handoff paused",
+  "rootCause": "not established on operator terminal; reproduced silent exit in original shell wrapper, not Terminal application crash",
+  "observedPublicHostAudit": {
+    "directoryPresent": false,
+    "originalRealRequestReservation": "not inspected",
+    "realWalletOrJournalRead": false,
+    "limitation": "absence is not independent proof of chain state; original request must not be re-reserved or repaid"
+  },
+  "shellReproduction": {
+    "syntaxPassed": true,
+    "testsPassed": 7,
+    "realNodePaymentCommandsExecuted": 0,
+    "realCredentialOrJournalReads": 0,
+    "realRpcAttempts": 0,
+    "observations": [
+      {
+        "actualPty": true,
+        "inheritedParentErrexit": false,
+        "stubbedFailure": "none",
+        "exitCode": 0,
+        "parentSurvived": true,
+        "output": "STUB_ONLY: expiry check\r\nSTUB_ONLY: local reserve\r\nSTUB_ONLY: no real submit or signature\r\nPARENT_SURVIVED"
+      },
+      {
+        "actualPty": true,
+        "inheritedParentErrexit": false,
+        "stubbedFailure": "manifest",
+        "exitCode": 0,
+        "parentSurvived": true,
+        "output": "PARENT_SURVIVED"
+      },
+      {
+        "actualPty": true,
+        "inheritedParentErrexit": true,
+        "stubbedFailure": "manifest",
+        "exitCode": 1,
+        "parentSurvived": false,
+        "output": ""
+      },
+      {
+        "actualPty": true,
+        "inheritedParentErrexit": false,
+        "stubbedFailure": "expiry",
+        "exitCode": 0,
+        "parentSurvived": true,
+        "output": "STUB_ONLY: expiry check\r\nPARENT_SURVIVED"
+      },
+      {
+        "actualPty": true,
+        "inheritedParentErrexit": false,
+        "stubbedFailure": "reserve",
+        "exitCode": 0,
+        "parentSurvived": true,
+        "output": "STUB_ONLY: expiry check\r\nSTUB_ONLY: local reserve\r\nPARENT_SURVIVED"
+      },
+      {
+        "actualPty": false,
+        "inheritedParentErrexit": false,
+        "stubbedFailure": "none",
+        "exitCode": 0,
+        "parentSurvived": true,
+        "output": "PARENT_SURVIVED"
+      },
+      {
+        "actualPty": false,
+        "inheritedParentErrexit": true,
+        "stubbedFailure": "none",
+        "exitCode": 1,
+        "parentSurvived": false,
+        "output": ""
+      }
+    ]
+  },
+  "replacementLocalDiagnostic": {
+    "testsPassed": 6,
+    "tests": [
+      {
+        "inheritedParentErrexit": false,
+        "case": "absent",
+        "status": "no-evidence",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": false,
+        "case": "reserved",
+        "status": "awaiting-authorization",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": false,
+        "case": "missing-config",
+        "status": "OS_PAYMENT_FILE_UNAVAILABLE",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": true,
+        "case": "absent",
+        "status": "no-evidence",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": true,
+        "case": "reserved",
+        "status": "awaiting-authorization",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": true,
+        "case": "missing-config",
+        "status": "OS_PAYMENT_FILE_UNAVAILABLE",
+        "parentSurvived": true
+      }
+    ],
+    "onlySyntheticStoresAccessed": true,
+    "reservedJournalUnchanged": true,
+    "absentStoreNotCreated": true,
+    "realRpcAttempts": 0,
+    "realSignatures": 0,
+    "realBroadcasts": 0
+  },
+  "sideEffects": {
+    "realCredentialOrJournalReads": 0,
+    "realRpcAttempts": 0,
+    "realSignatures": 0,
+    "realBroadcasts": 0,
+    "sourceRuntimeChanges": 0,
+    "originalOperatorPlanOrClaimsModified": false
+  },
+  "next": "Operator runs only local recovery-plan for original request with explicit config and no query flags. Absolute executables; failed command handled with || printf so inherited errexit does not terminate parent. No start, submit, recover-host, polling or new ID until state is reviewed.",
+  "harnessDigests": {
+    "originalShellBlockSha256": "b6437a7fbc061d607f7334941d67e041aa87ee379693bef95418e96a90fe1e87",
+    "stubOnlyPtyHarnessSha256": "e861400770319de966683fadab9fe06e2895d3bc873503b2ca3e75289026a5ad",
+    "syntheticLocalDiagnosticHarnessSha256": "c347bfd4a46bb090dbebfde2e9d054ac304ff4d945d0c4cae5f5f4c23567bb15"
+  }
+}

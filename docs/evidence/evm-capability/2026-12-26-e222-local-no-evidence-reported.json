@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.22",
+  "source": "operator-pasted local recovery JSON, selected fields only; not independent real-store or chain inspection",
+  "observedAt": "2026-12-26T13:42:28.384Z",
+  "requestId": "e222-erc20-abnormal-20261226-132807",
+  "reported": {
+    "ok": true,
+    "status": "no-evidence",
+    "execution": null,
+    "nextAction": "original-evidence-required",
+    "resubmissionAllowed": false,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "paymentPolicy": {
+      "id": "e222-erc20-abnormal-20261226-132807-policy",
+      "digest": "524a55c436dd831eed48d7629e4b3539ec0034199d6247f1fc6e59894eba99da",
+      "requestMatch": "not-assessed"
+    }
+  },
+  "assessment": {
+    "meaning": "no original request evidence in the storage selected by the operator command",
+    "doesNotProveNoBroadcast": true,
+    "consistentWith": "reported absence of approval/password prompt and known public host audit absent",
+    "next": "only original prepared request first local reserve, same ID and config, no RPC/signing/unlock/broadcast; review output before any host submit",
+    "priorPaymentGrantUnchanged": true,
+    "oldCombinedShellCommandMustNotBeRepeated": true
+  },
+  "validation": {
+    "passed": 8,
+    "tests": [
+      {
+        "inheritedParentErrexit": false,
+        "case": "first-reserve",
+        "status": "reserved",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": false,
+        "case": "duplicate",
+        "status": "WORKFLOW_EXECUTION_REQUEST_EXISTS",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": false,
+        "case": "malformed",
+        "status": "EVM_PAYMENT_WORKFLOW_INPUT_INVALID",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": false,
+        "case": "missing-config",
+        "status": "OS_PAYMENT_FILE_UNAVAILABLE",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": true,
+        "case": "first-reserve",
+        "status": "reserved",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": true,
+        "case": "duplicate",
+        "status": "WORKFLOW_EXECUTION_REQUEST_EXISTS",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": true,
+        "case": "malformed",
+        "status": "EVM_PAYMENT_WORKFLOW_INPUT_INVALID",
+        "parentSurvived": true
+      },
+      {
+        "inheritedParentErrexit": true,
+        "case": "missing-config",
+        "status": "OS_PAYMENT_FILE_UNAVAILABLE",
+        "parentSurvived": true
+      }
+    ],
+    "publicPolicyDigestMatched": "524a55c436dd831eed48d7629e4b3539ec0034199d6247f1fc6e59894eba99da",
+    "realCredentialOrJournalReads": 0,
+    "realRpcAttempts": 0,
+    "realSignatures": 0,
+    "realBroadcasts": 0
+  },
+  "budget": {
+    "newDiagnosticReadRpcAttempts": 0,
+    "lastKnownReadAttemptsUsed": 44,
+    "readAttemptsCap": 64,
+    "remainingHostSharedReadAttempts": 20,
+    "remainingSignatures": 1,
+    "remainingBroadcasts": 1,
+    "assumption": "reported command attempts only; reconcile extras before external actions"
+  }
+}

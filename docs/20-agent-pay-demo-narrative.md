@@ -13,7 +13,11 @@ boundaries, service layering, and long-term platform design, use
 This is the current public Agent Pay story on the stable line and the current
 `1.1.0` packaged release scope.
 
-It is not a claim that Agent Pay is already a hosted control plane.
+It is not a claim that Agent Pay is already a hosted control plane. This demo
+is not the future B2B acceptance flow: buyer/supplier authority, business-document
+deduplication, independent merchant settlement and delivery reconciliation remain
+requirements in the [B2B plan](./32-b2b-agent-payment-product-plan.md).
+The [version roadmap](./24-next-release-roadmap.md) owns sequencing.
 
 ## One-line product story
 

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.22",
+  "event": "operator-approval-input-mismatch-original-request-still-reserved",
+  "source": "User-reported approval input and pasted local recovery-plan JSON; agent did not open the real store",
+  "observedAtFromUser": "2026-12-26T13:15:55.174Z",
+  "requestId": "e222-native-20261226-130245",
+  "reportedLocalRecovery": {
+    "ok": true,
+    "status": "awaiting-authorization",
+    "executionSchemaVersion": 3,
+    "provenance": "new-request",
+    "state": "reserved",
+    "locked": false,
+    "transactionHashPresent": false,
+    "paymentPolicyRequestMatch": "matched-request-pins",
+    "paymentPolicyDigest": "269ae22bdb8223133cea762fe9f1c236f4bf385c7fca550c59368bcf7e9d2e2e",
+    "resubmissionAllowed": false,
+    "paymentVerified": false
+  },
+  "approval": {
+    "reportedInput": "44bd5879",
+    "requiredExactInput": "approve 44bd5879",
+    "expectedProductError": "OS_PAYMENT_APPROVAL_DECLINED",
+    "errorJsonProvided": false,
+    "codeReview": "Terminal compares the complete string; host declines before unlock/submission barrier. Reserved/unlocked state is consistent with the reported cancellation. This is not a recorded successful payment."
+  },
+  "readAccounting": {
+    "assumption": "Exactly one earlier payment command reached the approval prompt; no other operator RPC commands. If not true, stop and reconcile before continuing.",
+    "verifiedDiagnosticAttempts": 16,
+    "inferredCompletedReadsBeforeManualApproval": 5,
+    "inferredTotalUsed": 21,
+    "remainingUnderThisAssumption": 43,
+    "proposedManualFirstSubmissionMaximum": 10,
+    "subsequentOriginalHashEvidenceMaximum": 8,
+    "laterErc20PhaseMaximum": 25,
+    "grandTotalMaximum": 64,
+    "networkRetriesOrPollingAllowed": false,
+    "nativeApprovalGuardIsNotReplayAuthorization": true
+  },
+  "thisAgentTurn": {
+    "realCredentialOrJournalReads": 0,
+    "rpcRequests": 0,
+    "keystoreUnlocks": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "publicationOperations": 0
+  },
+  "next": "Human may manually review the same original candidate for a first actual submission. Do not start/reserve again, change ID/config/fees or clear locks. Any mismatch/error stops. Exact terminal approval and password remain operator-only; no automatic continuation. ERC20 remains unprepared and must fit the reduced remaining budget or stop."
+}

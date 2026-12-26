@@ -1,15 +1,169 @@
 # zk-agent-cli
 
-`zk-agent-cli` is a local-first, payment-first zkSync-native toolkit for
-wallet approval, flagship pay execution, hosted relay recovery, and Agent Pay
-request routing.
+`zk-agent-cli` is a local-first, agent-oriented ZKsync toolkit for wallet approval,
+payment execution, recovery and Agent Pay requests.
 
-**Prove one zkSync-native pay path in minutes, keep wallet control local, and
-grow into Agent Pay on the same runtime.**
+**Product target: Polygon-class basic agent capability, with ZKsync-native B2B
+Agent Payment as the business mainline — authorized, verifiable and recoverable.**
 
-Current public stage: `1.1.0`.
-
+Current public stage: `1.1.0`. This is the repository release label, not a live
+npm dist-tag lookup. The B2B target below is not a claim that enterprise
+payment, constrained delegation or production settlement is already implemented.
 This README is only the project front door.
+
+Prepared candidate: `2.0.0-beta.1` (unpublished).
+The E2.18 preview checkpoint passed its local gates; E2.19/E2.21 added tested
+Keystore/TTY and one-shot abnormal-response handling. E2.22 now completes the
+bounded **testnet operator acceptance**: normal native approval/signing/broadcast
+and cold recovery at block826377, plus1.25-ZKTEST matching-ACK-loss injection and
+original-hash cold recovery at block826439. ERC20 public audit matches20 reads/
+1 signature/1 broadcast; recovery added8 reads and zero signing/broadcast.
+This is operator-provided single-RPC inclusion evidence, not independent merchant
+settlement, B2B delivery or finality. The local unknown journal state is preserved
+by read-only recovery, not reset to allow repayment.
+([E2.22 closeout](./docs/evidence/evm-capability/2026-12-26-e222-erc20-cold-recovery-closeout.json)).
+All64 reads/2 signatures/2 broadcasts in that grant are spent. No further live
+calls are authorized. E2.23 passed all four unskipped local release stages in a
+disposable public snapshot, including strict installed SDK/MCP consumption;
+13 additional real-PTY regressions passed with synthetic credentials/RPC
+([local validation](./docs/evidence/evm-capability/2026-12-26-e223-isolated-release-validation.json)).
+E2.24 additionally passed fresh workspace typecheck/build,2,023 tests with
+serial package scheduling and11 local token tests; a local checkpoint candidate
+was frozen and independently installed/checked
+([source checkpoint](./docs/evidence/evm-capability/2026-12-26-e224-source-checkpoint-validation.json)).
+The initial default-parallel timeout is recorded; no assertions/deadlines were
+changed. Source commit/push is approved, not npm publication. Real host/model
+evaluation and chosen release-artifact approval remain open.
+The old tarball is not automatically the final release artifact. npm availability
+has not been checked, and no completed stable2.0/B2B release is claimed. See the
+[candidate scope and migration notes](./docs/history/releases/2.0.0-beta.1.md).
+
+The current [interface/MCP/Skills review](./docs/41-interface-mcp-skills-review.md)
+separates the supervised OS operator path from legacy Era routing. Tool catalog
+parity does not mean full CLI/B2B coverage. Candidate SDK declarations and the
+independent installed consumer gate are implemented locally; business-request
+tool bindings remain a follow-up gap, not completed B2B support.
+
+Keystore/TTY and abnormal-recovery acceptance: [operator runbook](./docs/44-keystore-tty-live-acceptance.md).
+
+## Product direction and current boundary
+
+The owner approved [ADR-0002 option B](./docs/adr/0002-zksync-os-capability-boundary.md)
+on 2026-12-25: EVM-first new investment, explicit EraVM compatibility, shared
+payment/recovery runtime and separate account/fee/confirmation adapters.
+Existing sed-lite/defaults/records remain unchanged; this does not approve any
+wallet migration, chain switch, deployment or funds movement.
+
+The [B2B product plan](./docs/32-b2b-agent-payment-product-plan.md) defines the
+first target task: one buyer business pays one supplier for a service, with bound
+authority, business-level deduplication, merchant settlement evidence, fulfillment
+and reconciliation. x402 is a candidate adapter, not the whole B2B product.
+
+The [version plan](./docs/24-next-release-roadmap.md) records the completed E1
+capability/read-only/offline baseline, the E2.1 local unsigned-journal adapter
+([scope](./docs/34-unsigned-evm-journal-adapter.md)) and E2.2 internal offline
+action/asset evidence ([scope](./docs/35-offline-payment-evidence.md)), plus the E2.3
+internal read-only complete-log collector ([scope](./docs/36-readonly-payment-evidence.md)).
+E2.4 exposes original-ID read-only recovery through the existing CLI/SDK/MCP
+([usage and live-test gates](./docs/37-readonly-recovery-and-live-validation.md))
+within 2.0 payment-ready core. E2.5 adds an internal, injected protected EOA submission
+adapter on the same journal; it is not publicly registered or live-write validated
+([scope and remaining gates](./docs/37-readonly-recovery-and-live-validation.md#e25受保护eoa首次提交适配内部未注册)).
+E2.6 adds an explicit single-attempt HTTP transport, tested with mock HTTP only.
+E2.7 implements the approved opt-in v3 protocol: persist the locally validated
+signed hash before broadcast and recover read-only using that original hash.
+Default allocations remain v2; no v1/v2 migration or automatic resend.
+E2.8 now adds explicit public CLI/SDK/MCP reservation/preview and host-configured
+submission on that v3 store. Without an explicit operator config, the stock CLI cannot broadcast without an injected
+signer, single-attempt transport and exact-payment authorizer; no wallet/key/RPC
+fallback ([public workflow](./docs/38-public-evm-payment-workflow.md)).
+Scoped local acceptance passed: 50 new tests, 1,797 workspace tests and the full
+unskipped release gate ([receipt](./docs/evidence/evm-capability/2026-12-25-e28-public-workflow-validation.json)).
+E2.9 then exercised that public workflow with a separately approved genuine signer
+on OS candidate8022833: one0.000001-ETH **self-transfer**, one broadcast,
+block823524 included-success, original-ID recovery and replay refusal
+([live report](./docs/evidence/evm-capability/2026-12-25-e29-os-self-transfer.json),
+[validation](./docs/evidence/evm-capability/2026-12-25-e29-os-self-transfer-validation.json)).
+This is a bounded testnet execution baseline, not merchant receipt, finality,
+ERC20 or B2B acceptance; all verification flags remain false. No global/default
+write registration or general wallet integration is enabled.
+E2.10 adds optional [host payment pins and testnet inclusion assessment](./docs/39-host-payment-policy.md):
+exact request/recipient/asset/fee matching, ERC20 pending runtime-code pin before
+signing, and current-host-policy assessment on original-ID recovery. It does not
+authenticate the merchant/asset or submission-time policy, assess L1 finality or
+enable stock CLI broadcast. Local acceptance passed: 50 new tests, 464 focused
+regressions, 1,847 workspace tests and full unskipped release gate
+([receipt](./docs/evidence/evm-capability/2026-12-26-e210-host-payment-policy-validation.json)).
+No new real RPC, signature or transfer is part of E2.10.
+E2.11 adds [explicit read-only payment preflight](./docs/38-public-evm-payment-workflow.md#e211-explicit-read-only-preflight-before-the-first-attempt)
+through CLI/SDK/MCP: detect pending chain/EOA/nonce/native-affordability/code-pin
+problems **before** a non-retryable submission attempt, without changing its
+journal or accessing a signer. Separate host read access is required; stock CLI
+has no RPC fallback. Local acceptance passed: 38 new tests, 1,885 workspace tests
+and full unskipped release gate ([receipt](./docs/evidence/evm-capability/2026-12-26-e211-readonly-preflight-validation.json)).
+This is not gas simulation,
+asset/merchant/finality verification or new live-test acceptance.
+E2.12 separately exercised those host pins/checks on one authorized native
+transfer to the user-supplied **distinct recipient** on candidate8022833:
+0.000001ETH, included-success at block825245, original-ID recovery and replay
+refusal, with observed recipient balance increase ([live report](./docs/evidence/evm-capability/2026-12-26-e212-os-native-recipient.json),
+[validation](./docs/evidence/evm-capability/2026-12-26-e212-os-native-recipient-validation.json)).
+This closes that bounded native test, not recipient ownership, merchant
+fulfillment, ERC20, L1 finality or B2B acceptance; the one-run grant is consumed.
+E2.13 adds the [supervised native OS operator path](./docs/40-os-payment-operator.md):
+independent password-encrypted Keystore, hidden terminal import/unlock, explicit
+non-secret `--config`, exact approval and original-ID recovery. It skips dotenv,
+never migrates old keys and adds no MCP self-approval or unattended custody.
+[Local acceptance](docs/evidence/evm-capability/2026-12-26-e213-os-operator-keystore-validation.json) passed; no new live payment or release is claimed.
+E2.14 extends that same operator to exact ERC20 address/decimals/runtime pins,
+separates token contract from recipient in approval, and adds packaged synthetic
+abnormal-recovery coverage. This is not a verified USDC/USDT deployment, live
+ERC20 acceptance or new authority to read/sign/pay on a real network.
+[Contract reference assessment](./docs/42-contract-reference-reuse-assessment.md)
+prioritizes the existing MIT test token; ATK / ERC-3643 remain optional references
+for restricted assets and multi-party exchange, not new runtime dependencies.
+E2.15 added opt-in local EVM token tests and a bounded unsigned OS deployment
+estimate ([historical preparation](./docs/evidence/contract-preflight/2026-12-26-e215-minimal-token-deployment-preparation.json)).
+E2.16 then received exact test-key/deployment/payment authority and passed its offline
+checks, but the live run stopped before signing: `.env` mode0664 failed the
+credential-source guard.13 read RPC calls, zero signatures/broadcasts/fees; no live
+token was deployed in that batch. The separately approved E2.17 corrected permissions
+and **completed a bounded live ERC20 baseline**: token `0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0`,
+one1.25-ZKTEST payment to the distinct recipient, original-ID included-success recovery
+and replay refusal.55 reads/2 signatures/2 broadcasts; actual combined gas
+0.000078857390567 test ETH ([asset, hashes and limits](./docs/43-os-erc20-test-asset-baseline.md)).
+This used the authorized existing test key in a one-off local host and the public
+protected payment API, not the Keystore/TTY product flow. No stablecoin, live abnormal
+recovery, merchant/B2B/finality or release acceptance is implied; the grant is consumed.
+The later targets are 2.1 B2B pilot, 2.2 bounded automation and conditional
+2.3 enterprise integration. These are development targets, not published support
+or a multi-tenant platform.
+
+The retained EraVM testnet compatibility baseline remains independent `zksync-era-testnet`
+/ **312**, isolated from legacy300. The [December24 baseline](./docs/29-testnet-baseline.md)
+and [312 capability boundary](./docs/30-era-testnet-312.md) record live reads,
+one authorized0.05-test-ETH SDK funding operation and read-only EraVM deployment
+estimates. They do not prove CLI bridge, AA or B2B payment acceptance.
+The proposed Account + Hook deployment remains **on hold and unapproved**;
+OS preview RPC reads have a [dated E1 baseline](./docs/33-evm-capability-baseline.md)
+and a [fresh six-read observation](./docs/evidence/network-readonly/2026-12-25-e24-os-preview-readonly.json)
+(chain8022833, block822079 rechecked). A separately authorized
+[five-read account preflight](./docs/evidence/network-readonly/2026-12-25-e28-os-account-preflight.json)
+observed empty pending code, nonce0 and `0.048049523753175200` test ETH for the
+recorded public test account; no signer/fee/payment acceptance is implied. That
+one-run grant is consumed; [validation and source-check timing](./docs/evidence/network-readonly/2026-12-25-e28-os-account-preflight-validation.json).
+The later E2.9 self-transfer baseline above is separate from those read-only grants;
+its one-transfer authorization is also consumed. General payment acceptance remains
+open. `pnpm baseline:testnet -- --era-chain-id 312`
+reproduces read-only collection, not payment acceptance.
+
+## Development document map
+
+- Product goal and acceptance: [B2B product plan](./docs/32-b2b-agent-payment-product-plan.md).
+- Version order: [version roadmap](./docs/24-next-release-roadmap.md).
+- Current batch and checks: [PLANS.md](./PLANS.md).
+- Implemented state, evidence and risks: [PROJECT_STATE.md](./PROJECT_STATE.md).
+- Superseded phase plans and batch logs: [historical checkpoints](./docs/history/checkpoints/README.md).
 
 ## Product Shell
 
@@ -51,12 +205,41 @@ npx zk-agent-cli mcp
 Current boundary:
 
 - this MCP server is backed by `packages/agent-tools`, not by scraping CLI text
-- it exposes the current standard zk-agent tool catalog plus
-  `zkAgentRecommendedSequence`
+- the published 1.1.0 line exposes the standard catalog plus
+  `zkAgentRecommendedSequence`; the 2.0 development profile change is below
 - keep shell integrations on `zk-agent --json ...` or
   `zk-agent --format json ...`; use `mcp` when the client already speaks MCP
 - `1.1.0` completes the packaged MCP baseline; it does not yet claim
   framework-specific adapters or a fully expanded MCP ecosystem layer
+
+**2.0 development compatibility change (not yet published):** default MCP is
+`read-only`: eight reviewed local/recovery/check tools plus the sequence helper.
+No wallet creation/restore/export, checkpoint mutation or broadcast tools are
+registered, even if the host context contains a signer. The helper only lists
+available stages and may return an empty sequence; it remains legacy Era guidance.
+
+Only an operator-controlled trusted host may opt into the complete legacy catalog:
+
+```bash
+pnpm zk-agent mcp --profile trusted
+pnpm zk-agent mcp --profile trusted --print-config workspace
+```
+
+SDK hosts may use `createZkAgentMcpServer({ context, profile: 'trusted' })`.
+This permits signing, local writes and explicit sensitive exports, including raw
+session-request secrets. It is not approval for any individual payment. Never let
+Agent tool JSON or model-generated startup configuration select trusted mode.
+`--legacy serve|reject` controls protocol compatibility only, not tool authority.
+Generated configs explicitly include `--profile read-only` even for the default,
+so a pre-profile binary rejects them instead of silently running privileged tools.
+Read-only restricts tools, not OS file/process permissions or read-data access;
+use isolated storage and separately approved RPC dependencies. SDK context retains
+legacy dotenv behavior; plain MCP still does not load OS config/unlock Keystores.
+
+Both `zk-agent-cli` and `zk-agent-cli/mcp` now ship generated declarations in the
+development build. The release gate strict-checks a separately installed consumer,
+including negative type assertions, with no private workspace type resolution.
+The direct SDK catalog/runner remains a trusted host API, not an MCP sandbox.
 
 Generic stdio config blocks for MCP-capable hosts:
 
@@ -109,6 +292,11 @@ explicit `--query-receipt`. No recovery plan authorizes unlocking or resubmissio
 Opt in with `--include-transaction` (SDK/MCP: `includeTransaction: true`) to also
 observe the original RPC envelope. Defaults stay receipt-only; envelope fields are
 not internal AA execution, deployed-profile verification or payment settlement.
+For a bounded complete-log snapshot, add `--query-receipt --include-payment-evidence`
+(SDK/MCP: `queryReceipt: true, includePaymentEvidence: true`). This returns unverified
+action/asset observations, never payment finality or retry permission. See the
+[read-only recovery and live-test guide](./docs/37-readonly-recovery-and-live-validation.md),
+including the credential-isolated direct call and remaining write-readiness gates.
 The next [settlement evidence contract](./docs/27-settlement-evidence-contract.md) is
 an executable offline design only, not a new verification API or enabled finality policy.
 The [sed-lite execution evidence and binding contract](./docs/28-sed-lite-execution-binding.md)
@@ -117,6 +305,19 @@ and bind account kind, declared profile, resolved sender and encoding before sub
 Existing trusted v1 reserved/prepared requests keep their old path without backfill;
 new allocations require a v2-capable adapter. This is not deployed-profile or payment verification.
 Package versions are unchanged; these are workspace changes, not a published release.
+
+**Testnet boundary (2026-12-24):** `zksync-era-testnet` / **312** is registered
+independently; fresh setup and wallet requests without existing config use it.
+Existing defaults, chain-300 wallets, workflows and deployment evidence are not
+rewritten. Provider/tool/packaged-CLI live reads on 312 pass, while explicit legacy
+300 requests to that RPC fail with `RPC_CHAIN_MISMATCH`. Identity probes are
+single-attempt and bounded to 15 seconds. A separately authorized SDK deposit
+has funded the312 test EOA; product transfer, AA/paymaster, commercial payment
+and DeFi execution remain unaccepted.
+The default DeFi provider explicitly rejects 312 before signer access; no legacy
+bridge command or deployment address is silently reused. Generic Ethereum Sepolia
+wallet `call`/balances remain unsupported; the baseline script has a separate L1
+read-only path. See [312 migration](./docs/30-era-testnet-312.md).
 
 ## First Minute
 
@@ -317,9 +518,10 @@ or backend can consume the stable exports today from the same runtime or one
 operator-controlled host. `zk-agent payment publish` is the static half of
 that proof, `zk-agent payment serve` is the hosted half, and
 `zk-agent payment verify-preview` is the operator validation follow-up against
-the public URL. That preview is already proven on one stable public URL; the
-next step is to grow from that proof toward clearer hosted platform semantics
-without claiming a multi-tenant control plane too early.
+the public URL. The saved hosted-preview reports are historical evidence, not
+current endpoint availability or B2B settlement acceptance. Preserve that bounded
+export contract while following the current B2B roadmap; it is not an instruction
+to build a multi-tenant control plane.
 
 The fastest hosted Agent Pay preview proof path is:
 
@@ -415,8 +617,9 @@ machine or cannot return directly to the waiting terminal.
   single-host native/token workflow journal, legacy/custom-adapter breakages and
   upgrade instructions on the approved `2.0.0` development line.
 - [Versioned execution roadmap](./docs/24-next-release-roadmap.md): planned
-  `2.0.0` execution reliability after the replay patch; no new release is implied.
-- current product assessment and proposed quality gates:
+  E1 capability validation, then 2.0 payment-ready core and the B2B pilot;
+  no new release is implied.
+- dated product assessment and audit quality gates:
   [docs/23-agent-product-audit.md](./docs/23-agent-product-audit.md)
 - full CLI manual:
   [packages/zk-agent-cli/README.md](./packages/zk-agent-cli/README.md)
@@ -445,8 +648,8 @@ If you are working on the codebase itself, start with:
   [PROJECT_STATE.md](./PROJECT_STATE.md)
 - release cut runbook:
   [docs/17-release-checklist.md](./docs/17-release-checklist.md)
-- contributor instructions:
-  [AGENTS.md](./AGENTS.md)
+- local contributor instructions: `AGENTS.md`
+  (intentionally Git-ignored and supplied by the local operator, not a checkout link)
 
 Hosted remote approval is documented in:
 

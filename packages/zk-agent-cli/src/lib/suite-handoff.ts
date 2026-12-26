@@ -1,3 +1,4 @@
+import { DEFAULT_TESTNET_CHAIN } from '@zk-agent/agent-core';
 import type { OperatorSuiteJourneyId, OperatorSuiteQuestionId } from './operator-suite.js';
 import { formatRecommendedPath } from './onboarding-paths.js';
 import {
@@ -300,7 +301,7 @@ export function buildSuiteHandoffSummary(input: {
   recommendedJourneyId?: OperatorSuiteJourneyId | null;
 }): SuiteHandoffSummary {
   const walletName = input.walletName?.trim() || 'main';
-  const chain = input.chain?.trim() || 'zksync-sepolia';
+  const chain = input.chain?.trim() || DEFAULT_TESTNET_CHAIN;
   const command = buildSuiteRecommendedCommand(input.walletName, input.chain);
   const paymentCommand = buildPaymentSubmitRecommendedCommand(walletName);
   const publicPaymentCommand = buildSubmitRecommendedCommand(walletName);

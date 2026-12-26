@@ -6,6 +6,18 @@ details.
 Use the plugin onboarding note only when you intentionally want the native
 Codex plugin path instead of the CLI path.
 
+## OS payment development path is separate
+
+For `workflow evm-start/check/run`, independent Keystore and same-ID recovery,
+use [the OS payment skill](./zk-os-payment/SKILL.md), not the legacy Era quickstart
+below. These are unreleased 2.0.0 target commands; inspect local help and use
+`pnpm zk-agent` from source. `evm-signer` and explicit `--config` skip dotenv;
+Development MCP defaults to read-only; only an operator may enable host startup
+`--profile trusted`, which exposes legacy writes and secrets. Never self-promote
+or use `--legacy` as authority. Published 1.1.0 predates profiles. MCP does not
+unlock a local Keystore or approve payments. Native/ERC20 local
+operator tests use synthetic assets; they are not live ERC20 or B2B settlement acceptance.
+
 ## Product shell
 
 - pay first: prove one zkSync-native send path before learning the broader
@@ -60,8 +72,10 @@ First command map:
 ## Defaults
 
 - Node.js `>=24`
-- default chain: `zksync-sepolia`
+- fresh-workspace default chain: `zksync-era-testnet` (312); existing config is preserved
 - default local approval callback: `http://localhost:4444`
+- chain 312 reads are verified; transfer/AA/paymaster/payment/DeFi execution is not yet accepted.
+  Do not reuse chain-300 deployment addresses; see [312 migration](../docs/30-era-testnet-312.md).
 - `.env` is usually not required for `setup`, `next`, `doctor`, or wallet
   request creation
 - live reads and broadcasts usually do require RPC values in `.env`

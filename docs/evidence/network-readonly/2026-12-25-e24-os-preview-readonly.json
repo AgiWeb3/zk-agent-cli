@@ -1,0 +1,39 @@
+{
+  "format": "zk-agent-os-readonly",
+  "version": 1,
+  "startedAt": "2026-12-25T04:38:03.312Z",
+  "target": {
+    "key": "zksync-os-developer-preview",
+    "expectedChainId": 8022833,
+    "documentedVm": "evm",
+    "source": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+    "sourceCheckedOn": "2026-12-25"
+  },
+  "collectionOk": true,
+  "requestsSent": 6,
+  "methodsUsed": [
+    "eth_chainId",
+    "eth_blockNumber",
+    "eth_getBlockByNumber",
+    "eth_gasPrice"
+  ],
+  "acceptance": {
+    "networkRegistered": false,
+    "vmVerified": false,
+    "paymentVerified": false,
+    "writable": false,
+    "delegationValidated": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false
+  },
+  "actualChainId": "8022833",
+  "block": {
+    "number": "822079",
+    "hash": "0xa19e8106d9e43b647dcd933f6fe599a933aeb453c5367fc00d05e7f8d17c6b99",
+    "timestampSeconds": "1798173478",
+    "baseFeePerGasWei": "122585900"
+  },
+  "gasPriceWei": "183878850",
+  "snapshotConsistency": "rechecked",
+  "completedAt": "2026-12-25T04:38:06.598Z"
+}

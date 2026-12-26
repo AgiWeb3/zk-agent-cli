@@ -53,5 +53,8 @@ export {
   type TransactionReceiptQuery,
   type TransactionReceiptObservation,
   type WorkflowExecutionStore,
+  type SignedHashWorkflowExecutionStore,
+  type WorkflowSignedHashSubmissionContext,
   type WorkflowExecutionInspection
 } from '@zk-agent/agent-core';
+export * from './workflow-evm-payment-tools.js';

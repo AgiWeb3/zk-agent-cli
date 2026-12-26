@@ -824,6 +824,43 @@ test('payment report aggregates cross-request status counts and recent activity'
   );
 });
 
+test('payment report orders equal-timestamp events by newest append without mutating history', () => {
+  const record = reconcilePaymentRequest(
+    refreshPaymentRequestQuote(createSamplePaymentRequest()),
+    { status: 'failed' }
+  );
+  record.history = record.history.map((event) => ({
+    ...event,
+    at: '2026-12-24T00:00:00.000Z'
+  }));
+  const before = structuredClone(record);
+
+  const report = buildPaymentRequestsReport([record], { recentActivityLimit: 2 });
+  assert.deepEqual(report.recentActivity.map((event) => event.type), [
+    'reconciled',
+    'quote-refreshed'
+  ]);
+  assert.deepEqual(record, before);
+});
+
+test('payment report orders distinct timestamps before applying append-order tie breaks', () => {
+  const record = reconcilePaymentRequest(
+    refreshPaymentRequestQuote(createSamplePaymentRequest()),
+    { status: 'failed' }
+  );
+  record.history = record.history.map((event, index) => ({
+    ...event,
+    at: index === 1 ? '2026-12-24T00:00:01.000Z' : '2026-12-24T00:00:00.000Z'
+  }));
+
+  const report = buildPaymentRequestsReport([record], { recentActivityLimit: 3 });
+  assert.deepEqual(report.recentActivity.map((event) => event.type), [
+    'quote-refreshed',
+    'reconciled',
+    'created'
+  ]);
+});
+
 test('payment dashboard compresses report data into a cross-request dashboard view', () => {
   const readyRecord = refreshPaymentRequestQuote(createSamplePaymentRequest(), {
     quotedAt: '2026-09-10T00:00:00.000Z'

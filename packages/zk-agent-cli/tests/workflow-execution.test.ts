@@ -64,7 +64,7 @@ test('SDK and registered MCP handler share the same journal, not independent saf
   await withoutEvaluationNetwork(async () => withEvaluationStorage(async () => {
     const f = await createWorkflowEvaluationFixture();
     const context = f.createContext();
-    const server = createZkAgentMcpServer({ context });
+    const server = createZkAgentMcpServer({ context, profile: 'trusted' });
     try {
       const input = { requestId: CHECKPOINT_ID };
       const registered = (server as any)._registeredTools.workflowRunByCheckpointTool;
@@ -119,7 +119,7 @@ test('MCP refuses an unsupported custom adapter without silently falling back to
     const f = await createWorkflowEvaluationFixture();
     const context = f.createContext();
     delete context.executionStore;
-    const server = createZkAgentMcpServer({ context });
+    const server = createZkAgentMcpServer({ context, profile: 'trusted' });
     try {
       const response = await (server as any)._registeredTools.workflowRunByCheckpointTool.handler({ requestId: CHECKPOINT_ID });
       assert.equal(response.isError, true);

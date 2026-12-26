@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.21",
+  "status": "offline-host-reviewed-live-acceptance-pending",
+  "validationDate": "2026-12-26",
+  "candidateVersion": "2.0.0-beta.1",
+  "publicationOnHold": true,
+  "realChainAccepted": false,
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "branch": "feat/workflow-execution-v2",
+  "authorization": {
+    "scope": "Latest owner agreement continues offline one-shot host implementation/review only. Separate payment/read grant and operator manual TTY remain required.",
+    "previousE220ReadGrantConsumed": true,
+    "unusedAllowanceCarriesOver": false,
+    "realCredentialOrJournalReads": 0,
+    "realKeystoreUnlocks": 0,
+    "realRpcAttempts": 0,
+    "realSignatureAttempts": 0,
+    "realBroadcastAttempts": 0,
+    "deployments": 0,
+    "registryLookups": 0,
+    "publicationOperations": 0,
+    "gitCommitsOrPushes": 0
+  },
+  "implementation": {
+    "entrypoint": "packages/zk-agent-cli/scripts/os-payment-acceptance.ts",
+    "distribution": "Source checkout only; npm files/dist/SDK/MCP/Skills do not export this host.",
+    "modes": [
+      "inspect",
+      "submit",
+      "recover"
+    ],
+    "fault": "Discard only a successful node ACK matching the locally signed transaction hash. No real SIGKILL injection host.",
+    "plan": "Strict non-secret JSON binds exact config/policy/run, expiry <=24h, explicit storage and non-overlapping private audit root. Content seal binds Node version, public workspace source and manifests/lockfile; it is not authorization or a sandbox.",
+    "limits": {
+      "asset": "OS8022833 ERC20 exact policy only",
+      "maxTokenAmount": "1.25",
+      "maxGasExposureWei": "100000000000000",
+      "maxSharedReadRpcAttempts": 32,
+      "maxSignatureAttempts": 1,
+      "maxBroadcastAttempts": 1
+    },
+    "journal": "Only an existing original reserved request; durable signed hash before broadcast; no start/reserve, nonce/fee population, replacement ID or retry.",
+    "audit": "Owned0700 directory,0600 exclusive claims/finish markers and fsynced attempt ledger. Attempts persist before action. No raw signed bytes, password, key or RPC/signer error bodies.",
+    "failure": "Cancel/unlock/read/sign/send failures retain one-shot claims. Missing submit finish marker/expiry/source drift/corruption stops host recovery; new scoped read grant required, never a new payment.",
+    "syntheticDependencies": "Trusted in-process test seams only; CLI plan/argv/environment have no approval/password/fault bypass switches."
+  },
+  "checks": {
+    "focusedUnit": {
+      "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test packages/zk-agent-cli/tests/os-payment-acceptance.test.ts",
+      "ok": true,
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "includedInWorkspaceCount": true,
+      "logSha256": "5085ca928bbc304eb9a693c28c20d879b6a01a6af33a4672e79862f519e239af"
+    },
+    "strictScriptAndTestTypes": {
+      "command": "pnpm exec tsc --noEmit --target ES2023 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --esModuleInterop --allowJs packages/zk-agent-cli/scripts/os-payment-acceptance.ts packages/zk-agent-cli/tests/os-payment-acceptance.test.ts packages/zk-agent-cli/tests/os-payment-acceptance-pty.integration.ts",
+      "ok": true,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workspaceTypecheck": {
+      "command": "pnpm typecheck",
+      "ok": true,
+      "logSha256": "dd6401dc128665ab82e111f119c67a3c49898a5f215338497d18d0ff7f697cc9"
+    },
+    "workspaceTests": {
+      "command": "pnpm test",
+      "ok": true,
+      "passed": 2023,
+      "failed": 0,
+      "skipped": 0,
+      "byPackage": {
+        "packages/agent-core": 660,
+        "packages/agent-pay": 26,
+        "packages/provider-zksync-defi": 38,
+        "packages/provider-zksync-wallet": 599,
+        "packages/agent-tools": 160,
+        "packages/zk-agent-cli": 532,
+        "packages/agent-session-protocol": 8
+      },
+      "realPtyCasesIncluded": false,
+      "logSha256": "6a84f9efc678e16b7aba9eca45f88d6b0aaf9e99011894e74f2084cd2a74a85c"
+    },
+    "workspaceBuild": {
+      "command": "pnpm build",
+      "ok": true,
+      "logSha256": "73a56fb4bdcd74d2e22fb07eeef9d3616a7513ddec96dc6a726c65c8ecba71aa"
+    },
+    "cliHelp": {
+      "command": "pnpm zk-agent --help",
+      "ok": true,
+      "logSha256": "253861dbb7f97efa8f298cc439f374401da0608e6fbb6e6a109314cfd57e3f7b"
+    },
+    "realPosixPty": {
+      "command": "pnpm --filter zk-agent-cli test:os-payment-pty",
+      "ok": true,
+      "passed": 13,
+      "newHostCases": 7,
+      "existingNativeErc20Cases": 6,
+      "failed": 0,
+      "skipped": 0,
+      "syntheticOnly": true,
+      "cases": [
+        "matching ACK loss + cold same-ID/hash recovery + replay refusal",
+        "operator decline",
+        "incorrect passphrase",
+        "Ctrl+C during unlock",
+        "SIGTERM during unlock",
+        "non-TTY refusal",
+        "shared RPC budget exhaustion",
+        "existing native/ERC20 success/lost-ACK/SIGKILL-after-synthetic-broadcast"
+      ],
+      "terminalChecks": [
+        "actual stdin/stderr PTY with stdout separate",
+        "ECHO/ICANON disabled for hidden input",
+        "complete termios restoration",
+        "no synthetic secret in captured output"
+      ],
+      "iterationNote": "An initial PTY run caught an in-progress source edit via seal mismatch. This accepted log is the final frozen-source13/13 rerun.",
+      "logSha256": "5fc1db9b1d827e4071fe8971466196a82a30b5943c5bd112c8ebdb6c381c99e0"
+    },
+    "releaseScripts": {
+      "command": "pnpm test:release-scripts",
+      "ok": true,
+      "passed": 149,
+      "failed": 0,
+      "skipped": 0,
+      "markdownFilesChecked": 111,
+      "logSha256": "06d49be0c7af320de6f32577cb80e99035d038d3788b9712401f99d6f54222b6"
+    },
+    "finalMarkdownLinks": {
+      "command": "pnpm docs:check-links",
+      "ok": true,
+      "markdownFilesChecked": 111,
+      "logSha256": "1515eed63593c0cf90b3104772cd379b45ecdac6175d39cec6e154ad61b8330f"
+    },
+    "diffWhitespace": {
+      "command": "git diff --check; git diff --no-index --check /dev/null <each new TS file>",
+      "ok": true,
+      "untrackedNewFilesChecked": 4,
+      "note": "No-index returns1 for differing files; accepted only with no whitespace diagnostic output."
+    }
+  },
+  "independentSyntheticProof": {
+    "syntheticOnly": true,
+    "sourceFilesBound": 222,
+    "submit": {
+      "code": "WORKFLOW_EXECUTION_UNCERTAIN",
+      "faultInjected": true,
+      "counts": {
+        "reads": 12,
+        "signatures": 1,
+        "broadcasts": 1,
+        "discardedAcks": 1
+      }
+    },
+    "recovery": {
+      "status": "included-success",
+      "counts": {
+        "reads": 20,
+        "signatures": 1,
+        "broadcasts": 1,
+        "discardedAcks": 1
+      },
+      "paymentVerified": false,
+      "resubmissionAllowed": false,
+      "approvalBindingVerified": false,
+      "assetIdentityVerified": false,
+      "finality": "not-assessed"
+    },
+    "originalHashDurableBeforeNetworkBroadcast": true,
+    "sameOriginalHashRecovered": true,
+    "journalBytesInodeMtimeModeUnchangedByRecovery": true,
+    "ledgerIndependentlyCounted": true,
+    "noRawSignedBytesOrPrivateKeyInAudit": true,
+    "realNetworkAttempts": 0
+  },
+  "sourceDigests": [
+    {
+      "path": "packages/zk-agent-cli/scripts/os-payment-acceptance.ts",
+      "sha256": "41dab4d0045d6548090cde645b92b720cdd07900c054554d2a394dc7c75f43d4"
+    },
+    {
+      "path": "packages/zk-agent-cli/package.json",
+      "sha256": "355a4bfdf460edccd69cc0d58f447b2b6ff7e0623197a8c23812554439d338f2"
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/os-payment-acceptance.test.ts",
+      "sha256": "1337b6372e94cbfe6e3275787bd2c8038f2e231d4dbde849a2659895c50e6647"
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/os-payment-acceptance-pty.integration.ts",
+      "sha256": "e8af1aa0d1ef7516f404149b8922c25210b76423b290f857e49f583bd60d609e"
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/fixtures/os-payment-acceptance.ts",
+      "sha256": "120725631666bbca65d3c58ba78913dfd3ede9a451caa8b14f1fb1706ca1df6d"
+    }
+  ],
+  "scope": {
+    "comparison": "E2.21 start snapshot, not all existing changes versus HEAD.",
+    "changedPaths": [
+      "PLANS.md",
+      "PROJECT_STATE.md",
+      "README.md",
+      "docs/44-keystore-tty-live-acceptance.md",
+      "docs/README.md",
+      "docs/evidence/README.md",
+      "docs/evidence/evm-capability/2026-12-26-e221-one-shot-host-validation.json",
+      "packages/zk-agent-cli/package.json",
+      "packages/zk-agent-cli/scripts/os-payment-acceptance.ts",
+      "packages/zk-agent-cli/tests/fixtures/os-payment-acceptance.ts",
+      "packages/zk-agent-cli/tests/os-payment-acceptance-pty.integration.ts",
+      "packages/zk-agent-cli/tests/os-payment-acceptance.test.ts"
+    ],
+    "previousJsonReceiptsUnchanged": 67,
+    "referenceContractsUnchanged": 428,
+    "retainedE218ArchiveSha256": "f746062eadff9996607285e51ba49019b4f2dd4e58f0a1fa37698d2834b58c36",
+    "rootVersionLockPluginAndGitignoreUnchanged": true,
+    "AGENTS": "Not edited; local instruction file is outside the Git non-ignored snapshot inventory.",
+    "productionSourcesAndDependenciesChanged": false
+  },
+  "notRun": [
+    "Real Keystore/TTY payment or abnormal-live acceptance",
+    "New four-stage package/install release gate; historical E2.18 archive preserved",
+    "npm availability lookup, publish, tag, commit or push",
+    "B2B business authority/settlement/fulfillment acceptance or real model-host evaluation"
+  ],
+  "limitations": [
+    "An expiring content digest is neither approval nor a code/dependency sandbox. Installed dependency/Node binary/loader bytes and writable workspace or same-user/root integrity are outside this seal.",
+    "Public plan/audit must remain outside source control; Keystore password belongs only in the operator local hidden terminal. JavaScript cannot promise deterministic memory erasure.",
+    "Runtime pin does not establish proxy/storage/token identity, real decimals, balances or transfer semantics; existing product pending checks perform no ERC20 token-balance check or execution simulation.",
+    "Receipt evidence remains testnet inclusion only: paymentVerified, approvalBindingVerified and assetIdentityVerified false; resubmissionAllowed false; finality not-assessed.",
+    "No automatic recovery after a naturally interrupted submit lacking its last finish marker; preserve original ID/hash and obtain a new bounded read-only grant."
+  ]
+}

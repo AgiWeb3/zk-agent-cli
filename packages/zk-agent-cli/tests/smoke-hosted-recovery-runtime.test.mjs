@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -34,7 +34,8 @@ async function runSmokeJson(args, env) {
   const child = spawn(process.execPath, ['--import', 'tsx', smokeEntry, ...args], {
     cwd: packageRoot,
     env,
-    stdio: ['ignore', 'pipe', 'pipe']
+    stdio: ['ignore', 'pipe', 'pipe'],
+    timeout: 60_000
   });
 
   const readStdout = collectOutput(child.stdout);
@@ -135,52 +136,88 @@ function sampleWalletRecord(overrides = {}) {
   };
 }
 
-test('smoke hosted recovery validates expired hosted reapprove recovery semantics on a local relay', async () => {
-  const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-smoke-hosted-recovery-'));
+for (const delayExpiryReturn of [false, true]) {
+  test(`smoke hosted recovery validates expired hosted reapprove recovery semantics on a local relay${delayExpiryReturn ? ' after child closes during expiry I/O' : ''}`, async () => {
+    const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-smoke-hosted-recovery-'));
 
-  try {
-    const env = createCliEnv(homeDir);
-    const { saveWalletSession } = await loadAgentCoreStorage(homeDir);
-    await saveWalletSession(sampleWalletRecord({ walletName: 'recovery-wallet' }));
+    try {
+      const env = createCliEnv(homeDir);
+      const closeMarker = path.join(homeDir, 'child-closed-before-expiry-return');
+      if (delayExpiryReturn) {
+        // Publish expiry immediately, but hold rename's resolution until the CLI
+        // has closed. The observer must already be attached before this await.
+        const preload = path.join(homeDir, 'delay-expiry-return.mjs');
+        await writeFile(preload, `
+  import fs from 'node:fs';
+  import childProcess from 'node:child_process';
+  import { syncBuiltinESMExports } from 'node:module';
+  const spawn = childProcess.spawn;
+  let childClosed;
+  childProcess.spawn = function(...args) {
+    const child = Reflect.apply(spawn, this, args);
+    if (args[1]?.some((arg) => String(arg).endsWith('/src/index.ts'))) {
+      childClosed = new Promise((resolve) => child.once('close', resolve));
+    }
+    return child;
+  };
+  const rename = fs.promises.rename;
+  fs.promises.rename = async function(source, target) {
+    const result = await rename(source, target);
+    if (String(source) === String(target) + '.tmp' && String(target).includes('/relay/')) {
+      if (!childClosed) throw new Error('Expected the recovery CLI child before expiry publication');
+      await childClosed;
+      fs.writeFileSync(${JSON.stringify(closeMarker)}, 'child-close-observed');
+    }
+    return result;
+  };
+  syncBuiltinESMExports();
+  `);
+        env.NODE_OPTIONS = `${env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(preload).href}`;
+      }
+      const { saveWalletSession } = await loadAgentCoreStorage(homeDir);
+      await saveWalletSession(sampleWalletRecord({ walletName: 'recovery-wallet' }));
 
-    const result = await runSmokeJson(['--wallet', 'recovery-wallet'], env);
+      const result = await runSmokeJson(['--wallet', 'recovery-wallet'], env);
+      if (delayExpiryReturn) assert.equal(await readFile(closeMarker, 'utf8'), 'child-close-observed');
 
-    assert.equal(result.ok, true);
-    assert.equal(result.phase, 'hosted-recovery-validated');
-    assert.equal(result.walletName, 'recovery-wallet');
-    assert.match(result.relayOrigin, /^http:\/\/127\.0\.0\.1:\d+$/);
-    assert.match(result.requestId, /^[0-9a-f-]+$/);
-    assert.equal(result.errorCode, 'RELAY_APPROVAL_EXPIRED');
-    assert.equal(
-      result.relayInspectCommand,
-      `zk-agent relay inspect --relay-url ${result.relayOrigin}`
-    );
-    assert.equal(
-      result.reissueRemoteApprovalCommand,
-      `zk-agent wallet reapprove --name recovery-wallet --relay-url ${result.relayOrigin} --wait-relay --prompt-code`
-    );
-    assert.deepEqual(result.relayRecoverySummary, {
-      requestId: result.requestId,
-      walletName: 'recovery-wallet',
-      relayUrl: result.relayOrigin,
-      relayStatus: 'expired',
-      approvalReady: false,
-      nextAction:
-        `zk-agent wallet reapprove --name recovery-wallet --relay-url ${result.relayOrigin} --wait-relay --prompt-code`,
-      shareLinkBaseUrl: null,
-      statusApiBaseUrl: null,
-      recoveryMode: 'reissue-remote-approval',
-      includesStatusPoll: false,
-      includesApprove: false,
-      includesRelayInspect: true,
-      includesRemoteReissue: true
-    });
-    assert.deepEqual(result.details, {
-      note: 'Relay approval expired. Reissue the remote request. The recovery command preserves any CLI-expressible session-policy flags from the expired request.',
-      suggestedAction: 'Inspect the hosted relay, then reissue the remote approval request.',
-      retryable: true
-    });
-  } finally {
-    await rm(homeDir, { recursive: true, force: true });
-  }
-});
+      assert.equal(result.ok, true);
+      assert.equal(result.phase, 'hosted-recovery-validated');
+      assert.equal(result.walletName, 'recovery-wallet');
+      assert.match(result.relayOrigin, /^http:\/\/127\.0\.0\.1:\d+$/);
+      assert.match(result.requestId, /^[0-9a-f-]+$/);
+      assert.equal(result.errorCode, 'RELAY_APPROVAL_EXPIRED');
+      assert.equal(
+        result.relayInspectCommand,
+        `zk-agent relay inspect --relay-url ${result.relayOrigin}`
+      );
+      assert.equal(
+        result.reissueRemoteApprovalCommand,
+        `zk-agent wallet reapprove --name recovery-wallet --relay-url ${result.relayOrigin} --wait-relay --prompt-code`
+      );
+      assert.deepEqual(result.relayRecoverySummary, {
+        requestId: result.requestId,
+        walletName: 'recovery-wallet',
+        relayUrl: result.relayOrigin,
+        relayStatus: 'expired',
+        approvalReady: false,
+        nextAction:
+          `zk-agent wallet reapprove --name recovery-wallet --relay-url ${result.relayOrigin} --wait-relay --prompt-code`,
+        shareLinkBaseUrl: null,
+        statusApiBaseUrl: null,
+        recoveryMode: 'reissue-remote-approval',
+        includesStatusPoll: false,
+        includesApprove: false,
+        includesRelayInspect: true,
+        includesRemoteReissue: true
+      });
+      assert.deepEqual(result.details, {
+        note: 'Relay approval expired. Reissue the remote request. The recovery command preserves any CLI-expressible session-policy flags from the expired request.',
+        suggestedAction: 'Inspect the hosted relay, then reissue the remote approval request.',
+        retryable: true
+      });
+    } finally {
+      await rm(homeDir, { recursive: true, force: true });
+    }
+  });
+
+}

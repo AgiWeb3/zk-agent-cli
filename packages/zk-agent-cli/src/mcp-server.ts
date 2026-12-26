@@ -1,3 +1,4 @@
+import { OS_EVM_PAYMENT_CANDIDATE } from '@zk-agent/agent-core';
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio, type ServeStdioOptions } from '@modelcontextprotocol/server/stdio';
 import {
@@ -13,8 +14,25 @@ import { z } from 'zod';
 
 import packageJson from '../package.json' with { type: 'json' };
 
+export type McpToolProfile = 'read-only' | 'trusted';
+
+// Host policy, never a tool argument. Add tools only after reviewing their full
+// call graph: preview/status names do not guarantee freedom from local writes.
+const readOnlyToolNames: ReadonlySet<StandardAgentToolName> = new Set([
+  'getDefaultsTool', 'getWorkflowCheckpointTool', 'listWorkflowCheckpointsTool',
+  'getAgentProfileTool', 'exportAgentProfileTool', 'workflowEvmCheckTool',
+  'workflowRecoveryPlanTool', 'workflowReconcileTool'
+]);
+
 export interface CreateZkAgentMcpServerOptions {
   context?: AgentToolContext;
+  /** Defaults to read-only. trusted permits legacy signing, writes and secret exports. */
+  profile?: McpToolProfile;
+}
+
+export function parseMcpToolProfile(value: string): McpToolProfile {
+  if (value === 'read-only' || value === 'trusted') return value;
+  throw new Error('MCP profile must be either read-only or trusted.');
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -61,6 +79,20 @@ const tokenRegistryRoleSchema = z.enum([
 ]);
 const tokenRegistrySourceSchema = z.enum(['local-deployments', 'token-directory']);
 const smartAccountDeploymentTypeSchema = z.enum(['createAccount', 'create2Account']);
+
+const evmPaymentFeesShape = {
+  nonce: z.number().int().nonnegative(),
+  gasLimit: z.string().regex(/^(0|[1-9][0-9]*)$/),
+  maxFeePerGas: z.string().regex(/^(0|[1-9][0-9]*)$/),
+  maxPriorityFeePerGas: z.string().regex(/^(0|[1-9][0-9]*)$/)
+};
+const evmPaymentGoalShape = { to: addressSchema, amount: nonEmptyStringSchema,
+  paymaster: z.object({ mode: z.literal('none') }).strict().optional() };
+const evmPaymentGoalSchema = z.discriminatedUnion('intent', [
+  z.object({ ...evmPaymentGoalShape, intent: z.literal('send-native') }).strict(),
+  z.object({ ...evmPaymentGoalShape, intent: z.literal('send-token'), tokenAddress: addressSchema,
+    decimals: z.number().int().min(0).max(255), symbol: z.string().optional() }).strict()
+]);
 
 const sessionPoliciesSchema = z
   .object({
@@ -680,8 +712,15 @@ const explicitMcpInputSchemas: Partial<Record<StandardAgentToolName, z.ZodTypeAn
       requestId: nonEmptyStringSchema
     })
     .passthrough(),
+  workflowEvmStartTool: z.object({ ...evmPaymentFeesShape,
+    requestId: nonEmptyStringSchema, walletName: nonEmptyStringSchema,
+    from: addressSchema, chainId: z.literal(OS_EVM_PAYMENT_CANDIDATE.chainId), goal: evmPaymentGoalSchema }).strict(),
+  workflowEvmCheckTool: z.object({ ...evmPaymentFeesShape, requestId: nonEmptyStringSchema }).strict(),
+  workflowEvmRunTool: z.object({ ...evmPaymentFeesShape,
+    requestId: nonEmptyStringSchema, broadcast: z.boolean().optional() }).strict(),
   workflowRecoveryPlanTool: z
-    .object({ requestId: nonEmptyStringSchema, queryReceipt: z.boolean().optional(), includeTransaction: z.boolean().optional() })
+    .object({ requestId: nonEmptyStringSchema, queryReceipt: z.boolean().optional(), includeTransaction: z.boolean().optional(),
+      includePaymentEvidence: z.boolean().optional() })
     .strict(),
   workflowReconcileTool: z
     .object({ requestId: nonEmptyStringSchema, includeTransaction: z.boolean().optional() })
@@ -1010,6 +1049,10 @@ export function buildMcpToolDescription(entry: StandardAgentToolListEntry): stri
     parts.push(`CLI equivalent: ${entry.cliCommand}.`);
   }
 
+  if (['workflowEvmStartTool', 'workflowEvmCheckTool', 'workflowEvmRunTool', 'workflowRecoveryPlanTool'].includes(entry.name)) {
+    parts.push('Local CLI --config is not an MCP argument. Host policy/readers/signing dependencies stay outside Agent JSON; MCP does not unlock operator Keystores.');
+  }
+
   if (entry.operatorPathStage) {
     parts.push(`Operator path stage: ${entry.operatorPathStage}.`);
   }
@@ -1019,6 +1062,21 @@ export function buildMcpToolDescription(entry: StandardAgentToolListEntry): stri
   }
 
   return parts.join(' ');
+}
+
+// Hints describe effects, not authorization. Unknown/legacy paths stay conservative:
+// checkpoint-backed status/next and preview-named tools may persist state.
+export function buildMcpToolAnnotations(toolName: StandardAgentToolName) {
+  const localRead = ['getDefaultsTool', 'getWorkflowCheckpointTool',
+    'listWorkflowCheckpointsTool', 'getAgentProfileTool', 'exportAgentProfileTool'].includes(toolName);
+  const readOnly = localRead || ['workflowEvmCheckTool', 'workflowRecoveryPlanTool',
+    'workflowReconcileTool'].includes(toolName);
+  return {
+    readOnlyHint: readOnly,
+    destructiveHint: !readOnly,
+    idempotentHint: readOnly,
+    openWorldHint: !localRead && toolName !== 'workflowEvmStartTool'
+  };
 }
 
 function buildMcpToolContent(payload: unknown): Array<{ type: 'text'; text: string }> {
@@ -1033,9 +1091,16 @@ function buildMcpToolContent(payload: unknown): Array<{ type: 'text'; text: stri
 export function createZkAgentMcpServer(
   options: CreateZkAgentMcpServerOptions = {}
 ): McpServer {
+  const profile = parseMcpToolProfile(options.profile === undefined ? 'read-only' : options.profile);
   const context = options.context ?? createZkSyncAgentToolContext();
-  const toolEntries = listStandardAgentTools(context);
-  const recommendedSequence = buildRecommendedOperatorSequence(toolEntries);
+  // Register only authorized tools. The SDK rejects tools/call for unregistered
+  // names too; hiding entries from tools/list alone would not enforce policy.
+  const toolEntries = listStandardAgentTools(context).filter(
+    entry => profile === 'trusted' || readOnlyToolNames.has(entry.name)
+  );
+  const availableNames = new Set(toolEntries.map(entry => entry.name));
+  const recommendedSequence = buildRecommendedOperatorSequence(toolEntries)
+    .filter(stage => availableNames.has(stage.primaryToolName));
 
   const server = new McpServer(
     {
@@ -1055,7 +1120,8 @@ export function createZkAgentMcpServer(
       {
         title: entry.name,
         description: buildMcpToolDescription(entry),
-        inputSchema: buildMcpInputSchema(entry.exampleInput, entry.name)
+        inputSchema: buildMcpInputSchema(entry.exampleInput, entry.name),
+        annotations: buildMcpToolAnnotations(entry.name)
       },
       async (input) => {
         const result = await runStandardAgentTool(context, entry.name, input);
@@ -1079,8 +1145,9 @@ export function createZkAgentMcpServer(
     {
       title: 'zkAgentRecommendedSequence',
       description:
-        'Return the recommended operator-stage sequence for the current zk-agent-cli product path.',
-      inputSchema: z.object({}).passthrough()
+        'Return available legacy Era operator stages for this host profile; may be empty in read-only mode. Not OS/B2B guidance.',
+      inputSchema: z.object({}).strict(),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }
     },
     async () => {
       const responsePayload: Record<string, unknown> = {
@@ -1102,7 +1169,7 @@ export function createZkAgentMcpServer(
 export function serveZkAgentMcpServer(
   options: Pick<ServeStdioOptions, 'legacy' | 'onerror'> & CreateZkAgentMcpServerOptions = {}
 ): void {
-  serveStdio(() => createZkAgentMcpServer({ context: options.context }), {
+  serveStdio(() => createZkAgentMcpServer({ context: options.context, profile: options.profile }), {
     legacy: options.legacy,
     onerror: options.onerror
   });

@@ -1,10 +1,26 @@
 import assert from 'node:assert/strict';
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
 
 import { loadValidatedDefaults, type WalletSessionRecord } from '@zk-agent/agent-core';
 import { Provider } from 'zksync-ethers';
 
 import { ZkSyncWalletProvider } from '../src/index.js';
+
+// Preview fixtures must cover the network preflight without contacting a live RPC.
+function mockChain(t: TestContext) {
+  t.mock.method(Provider.prototype, '_getConnection', () => {
+    const request = {
+      body: '', setHeader() {}, setThrottleParams() {},
+      async send() {
+        const payload = JSON.parse(request.body);
+        assert.equal(payload.method, 'eth_chainId');
+        assert.deepEqual(payload.params, []);
+        return { assertOk() {}, bodyJson: { jsonrpc: '2.0', id: payload.id, result: '0x12c' } };
+      }
+    };
+    return request;
+  });
+}
 
 function writableEoaWallet(overrides: Partial<WalletSessionRecord> = {}): WalletSessionRecord {
   return {
@@ -66,7 +82,8 @@ function writableSmartAccountWallet(overrides: Partial<WalletSessionRecord> = {}
   };
 }
 
-test('writeContract preview surfaces validated paymaster registry metadata', async () => {
+test('writeContract preview surfaces validated paymaster registry metadata', async (t) => {
+  mockChain(t);
   const defaults = loadValidatedDefaults();
   const validatedPath = defaults.registry.paymasterPaths.find(
     (entry) => entry.mode === 'approval-based' && entry.status === 'validated'
@@ -158,7 +175,8 @@ test('writeContract preview surfaces validated paymaster registry metadata', asy
   }
 });
 
-test('writeContract preview surfaces tracked sponsored paymaster registry metadata', async () => {
+test('writeContract preview surfaces tracked sponsored paymaster registry metadata', async (t) => {
+  mockChain(t);
   const defaults = loadValidatedDefaults();
   const sponsoredPath = defaults.registry.paymasterPaths.find(
     (entry) => entry.mode === 'sponsored' && entry.status === 'validated'
@@ -239,7 +257,8 @@ test('writeContract preview surfaces tracked sponsored paymaster registry metada
   }
 });
 
-test('writeContract preview drops a legacy session fee token when the request switches to sponsored mode', async () => {
+test('writeContract preview drops a legacy session fee token when the request switches to sponsored mode', async (t) => {
+  mockChain(t);
   const defaults = loadValidatedDefaults();
   const sponsoredPath = defaults.registry.paymasterPaths.find(
     (entry) => entry.mode === 'sponsored' && entry.status === 'validated'
@@ -313,7 +332,8 @@ test('writeContract preview drops a legacy session fee token when the request sw
   }
 });
 
-test('writeContract preview surfaces explicit no-paymaster registry metadata', async () => {
+test('writeContract preview surfaces explicit no-paymaster registry metadata', async (t) => {
+  mockChain(t);
   const defaults = loadValidatedDefaults();
   const noPaymasterPath = defaults.registry.paymasterPaths.find(
     (entry) => entry.mode === 'none' && entry.status === 'validated'
@@ -391,7 +411,8 @@ test('writeContract preview surfaces explicit no-paymaster registry metadata', a
   }
 });
 
-test('writeContract preview marks no-paymaster smart-account coverage as validated', async () => {
+test('writeContract preview marks no-paymaster smart-account coverage as validated', async (t) => {
+  mockChain(t);
   const defaults = loadValidatedDefaults();
   const noPaymasterPath = defaults.registry.paymasterPaths.find(
     (entry) => entry.mode === 'none' && entry.status === 'validated'

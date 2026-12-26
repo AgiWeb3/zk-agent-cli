@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.22",
+  "source": "operator-pasted product cold-recovery JSON; selected fields transcribed, not full raw output",
+  "observedAt": "2026-12-26T13:23:04.375Z",
+  "agentIndependentChainOrStoreVerification": false,
+  "requestId": "e222-native-20261226-130245",
+  "reported": {
+    "ok": true,
+    "status": "included-success",
+    "receiptOutcome": "included-success",
+    "execution": {
+      "schemaVersion": 3,
+      "provenance": "new-request",
+      "state": "submitted",
+      "locked": false,
+      "txHash": "0xf9bdb462edbd70988778c783d2e2507be5cf8d5825d358003b854bc4e649417b",
+      "approvalReference": "approval-v1:f9cad664c51c6a659307d6c17a0f9034f2e9774081d3a08df032e74201beb984"
+    },
+    "observation": {
+      "chainId": 8022833,
+      "receipt": {
+        "txHash": "0xf9bdb462edbd70988778c783d2e2507be5cf8d5825d358003b854bc4e649417b",
+        "blockNumber": "826377",
+        "blockHash": "0x347a6d9f0f5925c6ccaef2de483bb65804a000031fee14145df3a4315a220ac9",
+        "status": "success",
+        "canonical": true
+      }
+    },
+    "transaction": {
+      "txHash": "0xf9bdb462edbd70988778c783d2e2507be5cf8d5825d358003b854bc4e649417b",
+      "from": "0x523226698d86a8696d90c1fbfd3dfffeba5ccd28",
+      "to": "0xe2f4a51246efa6e9ede0e8ac55ae036f34b0ddbf",
+      "value": "1000000000000",
+      "input": "0x",
+      "type": "2",
+      "blockNumber": "826377",
+      "blockHash": "0x347a6d9f0f5925c6ccaef2de483bb65804a000031fee14145df3a4315a220ac9"
+    },
+    "paymentEvidence": {
+      "source": "single-rpc-readonly",
+      "consistency": "matched-bookends",
+      "logCount": 0,
+      "inclusion": "included-success",
+      "action": "matched-envelope",
+      "asset": "native-call-observed",
+      "amountBaseUnits": "1000000000000",
+      "confirmation": {
+        "status": "not-assessed",
+        "reason": "network-policy-not-selected"
+      }
+    },
+    "paymentPolicy": {
+      "id": "e222-native-20261226-130245-policy",
+      "digest": "269ae22bdb8223133cea762fe9f1c236f4bf385c7fca550c59368bcf7e9d2e2e",
+      "confirmation": "testnet-inclusion-only",
+      "requestMatch": "matched-request-pins",
+      "confirmationStatus": "observed-canonical-inclusion",
+      "runtimeCodePin": "not-observed-by-recovery",
+      "feeExposure": "not-observed-by-recovery",
+      "approvalBindingVerified": false,
+      "authorizationVerified": false,
+      "assetIdentityVerified": false,
+      "paymentVerified": false,
+      "finality": "not-assessed",
+      "resubmissionAllowed": false
+    },
+    "nextAction": "settlement-evidence-required",
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false
+  },
+  "assessment": {
+    "nativeManualApprovalKeystoreBroadcastAndColdRecovery": "operator-reported testnet path passed",
+    "merchantSettlementVerified": false,
+    "b2bAuthorizationVerified": false,
+    "releaseAuthorized": false,
+    "doNotResubmit": true
+  },
+  "accounting": {
+    "basis": "assuming exactly one reported cancellation, one successful submit and one cold recovery; operator reads inferred, not independently audited",
+    "freshDiagnosticReads": 16,
+    "cancelledPreApprovalReads": 5,
+    "successfulNativeSubmitReads": 10,
+    "coldNativeRecoveryReads": 8,
+    "nativeTotalReads": 39,
+    "batchMaxReadAttempts": 64,
+    "remainingBeforeErc20Preparation": 25,
+    "reportedSignatureAttempts": 1,
+    "reportedBroadcastAttempts": 1,
+    "extraOperatorAttempts": "stop and reconcile before further work"
+  }
+}

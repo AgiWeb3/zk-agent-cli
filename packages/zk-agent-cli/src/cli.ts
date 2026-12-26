@@ -183,8 +183,8 @@ function buildDefaultOperatorPathHelpText(): string {
     '  zk-agent relay baseline --relay-url <url>',
     '  zk-agent wallet create|reapprove --relay-url <url> --wait-relay --prompt-code',
     '',
-    'Validated first-run baseline:',
-    '  setup defaults to zksync-sepolia and the local connector at http://localhost:4444',
+    'Local first-run defaults:',
+    '  setup defaults to zksync-era-testnet and the local connector at http://localhost:4444',
     '  Override those only when you intentionally target a different chain or connector deployment.',
     '',
     'No custom .env is required for setup, next, or wallet create/reapprove request generation.',
@@ -366,13 +366,21 @@ function createProgram(): Command {
 }
 
 export async function runCli(argv: string[]): Promise<void> {
-  loadEnv({ quiet: true });
   const requestedOutputMode = getRequestedOutputModeFromArgv(argv);
   if (requestedOutputMode) {
     setCliOutputMode(requestedOutputMode);
   }
 
   const program = createProgram();
+  // Decide from the parsed command, not substring matching argv. The explicit OS
+  // operator path must never load dotenv, including for errors/help or recovery.
+  program.hook('preAction', (_root, action) => {
+    const workflowAction = action.parent?.name() === 'workflow';
+    const explicitOsPayment = workflowAction && ['evm-start', 'evm-check', 'evm-run', 'recovery-plan'].includes(action.name()) &&
+      action.opts().config !== undefined;
+    const osSigner = action.parent?.name() === 'evm-signer' && action.parent.parent?.name() === 'workflow';
+    if (!explicitOsPayment && !osSigner) loadEnv({ quiet: true });
+  });
   program.exitOverride();
 
   try {

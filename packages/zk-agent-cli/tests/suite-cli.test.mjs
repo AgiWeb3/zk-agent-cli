@@ -82,7 +82,7 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
     assert.equal(result.summary.suiteId, 'zk-agent-operator-suite');
     assert.equal(result.summary.catalogView, 'operator-catalog');
     assert.equal(result.summary.walletName, 'main');
-    assert.equal(result.summary.chain, 'zksync-sepolia');
+    assert.equal(result.summary.chain, 'zksync-era-testnet');
     assert.equal(result.summary.stage, 'wallet-ready-post-flagship');
     assert.match(result.summary.useWhen, /Use suite after wallet readiness/);
     assert.deepEqual(result.platformLayer, {
@@ -491,8 +491,8 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
     assert.match(result.slices[1].useWhen, /before tokenized actions/);
     assert.deepEqual(result.slices[1].supportingCommands, [
       'zk-agent defaults',
-      'zk-agent tokens --chain zksync-sepolia',
-      'zk-agent resolve-token --chain zksync-sepolia --symbol USDC'
+      'zk-agent tokens --chain zksync-era-testnet',
+      'zk-agent resolve-token --chain zksync-era-testnet --symbol USDC'
     ]);
     assert.equal(
       result.slices[2].primaryCommand,
@@ -504,8 +504,8 @@ test('suite command exposes the flagship and post-flagship packaged suite', asyn
     assert.match(result.slices[2].useWhen, /fee-token\/default recovery/);
     assert.deepEqual(result.slices[2].supportingCommands, [
       'zk-agent defaults',
-      'zk-agent tokens --chain zksync-sepolia --role paymaster-fee-token',
-      'zk-agent resolve-token --chain zksync-sepolia --symbol <symbol> --role paymaster-fee-token'
+      'zk-agent tokens --chain zksync-era-testnet --role paymaster-fee-token',
+      'zk-agent resolve-token --chain zksync-era-testnet --symbol <symbol> --role paymaster-fee-token'
     ]);
     assert.equal(result.slices[3].primaryCommand, 'zk-agent workflow fund --wallet main');
     assert.equal(result.slices[3].category, 'fund');

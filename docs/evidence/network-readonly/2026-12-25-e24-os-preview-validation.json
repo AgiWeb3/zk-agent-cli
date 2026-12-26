@@ -1,0 +1,137 @@
+{
+  "format": "zk-agent-os-readonly-validation",
+  "version": 1,
+  "status": "passed",
+  "recordedAt": "2026-12-25T04:39:25.479383+00:00",
+  "scope": "Live-test Stage A: one approved six-read OS public probe only; not transaction recovery or payment acceptance",
+  "authorization": {
+    "approved": true,
+    "maxRuns": 1,
+    "maxRpcRequests": 6,
+    "runsPerformed": 1,
+    "rpcRequestsSent": 6,
+    "consumed": true,
+    "furtherReadsAuthorized": false,
+    "transactionQueriesAuthorized": false,
+    "signingOrWritesAuthorized": false
+  },
+  "command": {
+    "entrypoint": "node scripts/os-readonly.mjs --chain-id 8022833 --output docs/evidence/network-readonly/2026-12-25-e24-os-preview-readonly.json",
+    "node": "24.14.1",
+    "inheritedEnvironmentCleared": true,
+    "environmentAllowlist": [
+      "PATH"
+    ],
+    "temporaryCredentialFileGuard": true,
+    "note": "Used absolute Node binary and an uncommitted temporary import guard; no CLI/default-tool bootstrap or package-manager environment loading."
+  },
+  "observation": {
+    "report": "2026-12-25-e24-os-preview-readonly.json",
+    "sha256": "7d862a3db122243841c3435762f05e64bdc303e9ce48cb5f8ecaac47d3671e98",
+    "startedAt": "2026-12-25T04:38:03.312Z",
+    "completedAt": "2026-12-25T04:38:06.598Z",
+    "actualChainId": "8022833",
+    "blockNumber": "822079",
+    "blockHash": "0xa19e8106d9e43b647dcd933f6fe599a933aeb453c5367fc00d05e7f8d17c6b99",
+    "snapshotConsistency": "rechecked",
+    "collectionOk": true,
+    "requestsSent": 6,
+    "rpcMethodSequence": [
+      "eth_chainId",
+      "eth_blockNumber",
+      "eth_getBlockByNumber",
+      "eth_gasPrice",
+      "eth_chainId",
+      "eth_getBlockByNumber"
+    ],
+    "applicationRetries": 0,
+    "fallbackSources": 0
+  },
+  "validation": {
+    "mockProbeTests": {
+      "status": "passed",
+      "command": "node --test scripts/os-readonly.test.mjs",
+      "tests": 32,
+      "skipped": 0,
+      "liveNetworkUsed": false
+    },
+    "probeExitCode": 0,
+    "reportMatchesStdout": true,
+    "reportMode": "0600",
+    "reportCreatedExclusively": true,
+    "chainIdentityAndSixReadBudget": "passed",
+    "unacceptedFlagsPreserved": "passed",
+    "priorReportsAndSourcesUnchanged": true,
+    "logDigests": {
+      "probe-tests.log": "2aff7f1796451e26cff47dd2d3f20573e4afa845c35b7556cbac801d7f204059",
+      "probe-output.json": "7d862a3db122243841c3435762f05e64bdc303e9ce48cb5f8ecaac47d3671e98",
+      "probe-stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "docs-and-release-scripts.log": "fe470731b11c449c401a4da5e4431c17b2eacdc1d9c1a6903c3aea29a11246ca"
+    },
+    "documentationAndReleaseAssertions": {
+      "status": "passed",
+      "command": "pnpm test:release-scripts",
+      "releaseScriptTests": 135,
+      "skipped": 0,
+      "markdownFiles": 102,
+      "note": "Includes the 32 probe tests again; counts overlap, not additional live RPC requests."
+    },
+    "gitDiffCheck": "passed",
+    "scopedTextAndJsonChecks": {
+      "status": "passed",
+      "files": 7
+    },
+    "unchangedE24SourceAndToolchainDigests": 18,
+    "workspaceRuntimeSuites": {
+      "rerun": false,
+      "reason": "No runtime code, dependency or version changes; 18 implementation/toolchain digests still match the preceding passed E2.4 receipt. Ran focused probe and documentation/release assertions instead."
+    }
+  },
+  "boundaries": {
+    "envFilesLoaded": false,
+    "walletCredentialsRead": false,
+    "walletStorageAccessed": false,
+    "workflowJournalAccessed": false,
+    "signatures": 0,
+    "realTransactions": 0,
+    "fundsMoved": false,
+    "contractsDeployed": false,
+    "registryChanged": false,
+    "defaultChainChanged": false,
+    "productionCodeChanged": false,
+    "versionChanged": false,
+    "dependenciesChanged": false,
+    "commitOrPush": false,
+    "published": false,
+    "networkRegistered": false,
+    "vmVerified": false,
+    "paymentVerified": false,
+    "writable": false,
+    "delegationValidated": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false
+  },
+  "sourceTrust": {
+    "model": "single-public-rpc",
+    "configuration": "packages/agent-core/src/os-preview-target.json",
+    "sourceCheckedOnInherited": "2026-12-25",
+    "independentOfficialSourceReview": "not-established-in-this-run",
+    "note": "Official source lookup did not return usable content in this run. Reused the existing explicit public configuration and observed the RPC chain identity. This is not independent proof of RPC honesty, VM identity, source freshness, finality or payment."
+  },
+  "preservedDigests": {
+    "docs/evidence/network-readonly/2026-12-24-product-validation.json": "40edef07d7d9e47503ed68594ee35ad428f9a66e5e919c3e840d8fc337f5394f",
+    "docs/evidence/network-readonly/2026-12-25-os-preview-readonly.json": "c1e2f8326823a5c20bd5218d4ba675b7c3e740bc99b7dd811840da7479e0ac9e",
+    "docs/evidence/network-readonly/2026-12-24-era312-integration.json": "6fdd2e755206beaca8b13ece1cca53baf1e1c1b4011caef70a8c72701f133f28",
+    "docs/evidence/network-readonly/2026-12-24-product-baseline.json": "72c19d9da25666c05623b020dc9cb0ab8e0abb2befc0a0e96b634ecdefe18aa5",
+    "docs/evidence/network-readonly/2026-12-24-era312-baseline.json": "13f602c4f353533d2f3aab17c8cfcea37abd22905c687b7e98c5050d41741e8a",
+    "docs/evidence/network-readonly/2026-12-24-chain-guard.json": "ed6405c9d4aa843e3cbc3d93af4022e274b8900d8edf34803847f34424ab549e",
+    "docs/evidence/network-readonly/2026-12-23-testnets.json": "f2d9258b31b283e4b8fe36487cdf5dca9c5dd01ad156e149543e5066b44d1bc9",
+    "scripts/os-readonly.mjs": "dff09b9155bda6161ee77883424ee59489b1f480f6fa7c19b95efd4b33c3de31",
+    "scripts/os-readonly.test.mjs": "c29688a41db4c77b33c3c5f0174b59cf62188aca89667576eb31c39bb65a7d3b",
+    "packages/agent-core/src/os-preview-target.json": "c76f8e58bdd3fe8849af93402c1eed11ba77cd31169c41c92f4101b9a34deaf7"
+  },
+  "branch": "feat/workflow-execution-v2",
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "workingTree": "Contains previous uncommitted development batches; this observation does not authorize committing or releasing them.",
+  "completedAt": "2026-12-25T04:40:00.398184+00:00"
+}

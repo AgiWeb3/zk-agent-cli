@@ -12,6 +12,16 @@ Unreleased drafts may also exist under `docs/history/releases/`, but they do
 not change the current-release pointer here until the real cut is prepared and
 published.
 
+## Prepared Candidate
+
+<!-- release-prepared:start -->
+- version: `2.0.0-beta.1`
+- publication status: `unpublished`
+- prepared date: `2026-12-26`
+- intended dist-tag: `beta` (not assigned)
+- notes: [2.0.0-beta.1](./docs/history/releases/2.0.0-beta.1.md)
+<!-- release-prepared:end -->
+
 ## Current Release
 
 <!-- release-current:start -->

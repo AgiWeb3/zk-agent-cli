@@ -18,7 +18,8 @@ function parseArgs(argv) {
     latestTag: null,
     betaTag: null,
     rcTag: null,
-    pluginCacheVersion: null
+    pluginCacheVersion: null,
+    unpublished: false
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -61,6 +62,11 @@ function parseArgs(argv) {
       continue;
     }
 
+    if (arg === '--unpublished') {
+      args.unpublished = true;
+      continue;
+    }
+
     if (arg === '--help' || arg === '-h') {
       printHelp();
       process.exit(0);
@@ -76,7 +82,7 @@ function printHelp() {
   process.stdout.write(
     [
       'Usage:',
-      '  pnpm release:sync-version --version <version> [--date <YYYY-MM-DD>] [--latest-tag <version>] [--beta-tag <version>] [--rc-tag <version>] [--plugin-cache-version <version>]',
+      '  pnpm release:sync-version --version <version> [--date <YYYY-MM-DD>] [--latest-tag <version>] [--beta-tag <version>] [--rc-tag <version>] [--plugin-cache-version <version>] [--unpublished]',
       '',
       'Behavior:',
       '  Syncs workspace/package/plugin manifest versions plus current public-version references,',
@@ -85,7 +91,9 @@ function printHelp() {
       `  docs/11-npm-release-gate.md, CHANGELOG.md, and ${releaseNotesRelativeDir}/<version>.md.`,
       '',
       'Notes:',
-      '  --date only updates the current published-release date references.',
+      '  --unpublished prepares local versions/notes without changing published history or observed npm tags.',
+      '  With --unpublished, --date is the preparation date and tag/cache overrides are rejected.',
+      '  --date otherwise updates the current published-release date references.',
       '  --latest-tag and --beta-tag default to --version when omitted.',
       '  --rc-tag defaults to --version for rc releases and is otherwise omitted.',
       '  --plugin-cache-version defaults to --version when omitted.'
@@ -146,6 +154,11 @@ function replaceBlock(text, startMarker, endMarker, replacement, description) {
   const before = text.slice(0, start + startMarker.length);
   const after = text.slice(end);
   return `${before}\n${replacement}\n${after}`;
+}
+
+function upsertCandidateLine(text, pattern, line, anchor, description) {
+  if (pattern.test(text)) return replaceOne(text, pattern, line, description);
+  return replaceOne(text, anchor, (match) => `${match}\n\n${line}`, description);
 }
 
 function assertDate(date) {
@@ -254,7 +267,12 @@ function syncJsonVersions(options) {
 }
 
 export function syncReadmeVersionText(readme, options) {
-  let nextReadme = readme;
+  if (options.unpublished) {
+    return upsertCandidateLine(readme, /^Prepared candidate: `[^`]+` \(unpublished\)\.$/m,
+      `Prepared candidate: \`${options.version}\` (unpublished).`, /^Current public stage: `[^`]+`\.[^\r\n]*(?:\r?\n[^\r\n]+)*/m,
+      'README unpublished candidate line');
+  }
+  let nextReadme = readme.replace(/^Prepared candidate: `[^`]+` \(unpublished\)\.\r?\n\r?\n?/m, '');
   const releaseNotesPathPattern = 'docs\\/(?:history\\/)?releases\\/[^)]+';
 
   nextReadme = replaceOptionalOne(
@@ -318,12 +336,17 @@ function syncPlansVersionReferences(version) {
 }
 
 export function syncProjectStateVersionText(projectState, options) {
-  let nextProjectState = replaceOne(
-    projectState,
-    /- (?:package stage|current stable release): `[^`]+`/,
-    `- current stable release: \`${options.version}\``,
-    'PROJECT_STATE current stable release line'
-  );
+  const stablePattern = /- current stable release: `[^`]+`/;
+  let nextProjectState = options.unpublished
+    ? upsertCandidateLine(projectState, /^- package stage: `[^`]+`$/m,
+      `- package stage: \`${options.version}\``, /^- current stable release: `[^`]+`$/m,
+      'PROJECT_STATE unpublished package stage')
+    : replaceOne(projectState, stablePattern.test(projectState) ? stablePattern : /- package stage: `[^`]+`/,
+      `- current stable release: \`${options.version}\``, 'PROJECT_STATE current stable release line');
+  if (!options.unpublished && stablePattern.test(projectState)) {
+    nextProjectState = replaceOptionalOne(nextProjectState, /^- package stage: `[^`]+`\r?\n/m, '',
+      'PROJECT_STATE candidate stage removal');
+  }
   if (options.date) {
     nextProjectState = replaceOne(
       nextProjectState,
@@ -332,6 +355,7 @@ export function syncProjectStateVersionText(projectState, options) {
       'PROJECT_STATE updated date line'
     );
   }
+  if (options.unpublished) return nextProjectState;
   nextProjectState = replaceOptionalOne(
     nextProjectState,
     /\/Users\/mac\/\.codex\/plugins\/cache\/personal\/zk-agent-cli\/[^`]+`,/,
@@ -351,6 +375,14 @@ function syncProjectStateVersionReferences(options) {
 function syncReleaseGateReferences(options) {
   const releaseGatePath = join(workspaceRoot, 'docs', '11-npm-release-gate.md');
   let releaseGate = readText(releaseGatePath);
+  if (options.unpublished) {
+    releaseGate = upsertCandidateLine(releaseGate, /^Prepared candidate: `[^`]+` \(unpublished\)\.$/m,
+      `Prepared candidate: \`${options.version}\` (unpublished).`, /^# npm Release Gate$/m,
+      'Release gate unpublished candidate line');
+    writeText(releaseGatePath, releaseGate);
+    return;
+  }
+  releaseGate = releaseGate.replace(/^Prepared candidate: `[^`]+` \(unpublished\)\.\r?\n\r?\n?/m, '');
 
   releaseGate = replaceOptionalOne(
     releaseGate,
@@ -398,10 +430,34 @@ function syncReleaseGateReferences(options) {
   writeText(releaseGatePath, releaseGate);
 }
 
+export function syncUnpublishedChangelogText(changelog, options) {
+  const block = [
+    `- version: \`${options.version}\``,
+    '- publication status: `unpublished`',
+    `- prepared date: \`${options.date || 'TBD'}\``,
+    `- intended dist-tag: \`${inferPublishTag(options.version)}\` (not assigned)`,
+    `- notes: [${options.version}](${releaseNotesRelativePath(options.version)})`
+  ].join('\n');
+  if (changelog.includes('<!-- release-prepared:')) {
+    return replaceBlock(changelog, '<!-- release-prepared:start -->', '<!-- release-prepared:end -->',
+      block, 'CHANGELOG unpublished candidate block');
+  }
+  return replaceOne(changelog, /^## Current Release$/m,
+    `## Prepared Candidate\n\n<!-- release-prepared:start -->\n${block}\n<!-- release-prepared:end -->\n\n## Current Release`,
+    'CHANGELOG current release heading');
+}
+
 function syncChangelog(options) {
   const changelogPath = join(workspaceRoot, 'CHANGELOG.md');
   const notePath = releaseNotesRelativePath(options.version);
-  const existing = existsSync(changelogPath) ? readText(changelogPath) : null;
+  const original = existsSync(changelogPath) ? readText(changelogPath) : null;
+  const existing = options.unpublished ? original : original?.replace(
+    /^## Prepared Candidate\r?\n[\s\S]*?<!-- release-prepared:end -->\r?\n*/m, '');
+  if (options.unpublished) {
+    if (!existing) throw new Error('Unpublished preparation requires existing published-history markers.');
+    writeText(changelogPath, syncUnpublishedChangelogText(existing, options));
+    return;
+  }
   const releaseDate =
     options.date ||
     (existing ? extractFirstMatch(existing, /- date: `([^`]+)`/) : null) ||
@@ -485,7 +541,14 @@ function syncReleaseNotes(options) {
   const existing = existsSync(path) ? readText(path) : null;
   const releaseDate = resolveReleaseDate(options, existing);
   const releaseStage = inferReleaseStage(options.version);
-  const metadataBlock = [
+  const metadataBlock = options.unpublished ? [
+    'Release date: `TBD`',
+    `Prepared date: \`${options.date || 'TBD'}\``,
+    'Publication status: `unpublished`',
+    'Dist-tags:',
+    `- Intended publish tag: \`${inferPublishTag(options.version)}\` (not assigned; registry not queried)`,
+    `Release stage: \`${releaseStage}\``
+  ].join('\n') : [
     `Release date: \`${releaseDate}\``,
     'Dist-tags:',
     formatReleaseNotesTagLines(options),
@@ -566,8 +629,12 @@ function main() {
     assertDate(args.date);
   }
 
+  if (args.unpublished && (args.latestTag || args.betaTag || args.rcTag || args.pluginCacheVersion)) {
+    throw new Error('--unpublished cannot assign registry tags or claim a plugin-cache update.');
+  }
   const options = {
     version,
+    unpublished: args.unpublished,
     date: args.date,
     latestTag: args.latestTag || version,
     betaTag: args.betaTag || version,
@@ -586,9 +653,14 @@ function main() {
     [
       'Synced release version references:',
       `  version: ${options.version}`,
-      `  latest tag: ${options.latestTag}`,
-      `  beta tag: ${options.betaTag}`,
-      `  plugin cache version: ${options.pluginCacheVersion}`,
+      ...(options.unpublished ? [
+        '  publication status: unpublished (published history and registry observations unchanged)',
+        `  intended publish tag: ${inferPublishTag(options.version)} (not assigned)`
+      ] : [
+        `  latest tag: ${options.latestTag}`,
+        `  beta tag: ${options.betaTag}`,
+        `  plugin cache version: ${options.pluginCacheVersion}`
+      ]),
       `  date: ${options.date || '(unchanged)'}`,
       `  changelog: CHANGELOG.md`,
       `  release notes: ${buildReleaseNotesRelativePath(options.version)}`

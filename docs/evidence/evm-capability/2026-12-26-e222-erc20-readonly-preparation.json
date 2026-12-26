@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.22",
+  "status": "five-read-preparation-complete; live ERC20 not reserved or submitted by agent",
+  "diagnostic": {
+    "schemaVersion": 1,
+    "checkpoint": "E2.22",
+    "scope": "five-read-erc20-handoff-preparation",
+    "startedAt": "2026-12-26T13:28:07.517Z",
+    "target": {
+      "chainId": 8022833,
+      "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+      "sender": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "recipient": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+      "token": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+      "amountBaseUnits": "1250000",
+      "decimals": 6
+    },
+    "authorization": {
+      "maxReadRpcAttempts": 5,
+      "priorBatchReadsInferred": 39,
+      "batchMaxReadRpcAttempts": 64,
+      "remainingForHostAfterSuccess": 20,
+      "retries": false,
+      "polling": false,
+      "realCredentialReads": 0,
+      "signatures": 0,
+      "broadcasts": 0
+    },
+    "limitations": {
+      "runtimeCodeReadThisDiagnostic": false,
+      "decimalsReadThisDiagnostic": false,
+      "nativeBalanceReadThisDiagnostic": false,
+      "tokenRuntimeCheck": "existing acceptance host checks pinned pending code before approval and signing",
+      "decimalsBasis": "historically verified runtime contains immutable6 decimals, not fresh metadata read",
+      "exactNonceAndFeeTransactionSimulated": false
+    },
+    "requests": [
+      {
+        "sequence": 1,
+        "method": "eth_chainId",
+        "params": [],
+        "startedAt": "2026-12-26T13:28:07.518Z",
+        "status": "response",
+        "result": "0x7a6b31"
+      },
+      {
+        "sequence": 2,
+        "method": "eth_getTransactionCount",
+        "params": [
+          "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+          "pending"
+        ],
+        "startedAt": "2026-12-26T13:28:08.755Z",
+        "status": "response",
+        "result": "0x5"
+      },
+      {
+        "sequence": 3,
+        "method": "eth_gasPrice",
+        "params": [],
+        "startedAt": "2026-12-26T13:28:09.723Z",
+        "status": "response",
+        "result": "0xab1bbc4"
+      },
+      {
+        "sequence": 4,
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+            "data": "0x70a08231000000000000000000000000523226698d86a8696d90c1fbfd3dfffeba5ccd28"
+          },
+          "pending"
+        ],
+        "startedAt": "2026-12-26T13:28:10.059Z",
+        "status": "response",
+        "result": "0x000000000000000000000000000000000000000000000000000000e8d491fd30"
+      },
+      {
+        "sequence": 5,
+        "method": "eth_estimateGas",
+        "params": [
+          {
+            "type": "0x2",
+            "from": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+            "to": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+            "value": "0x0",
+            "data": "0xa9059cbb000000000000000000000000e2f4a51246efa6e9ede0e8ac55ae036f34b0ddbf00000000000000000000000000000000000000000000000000000000001312d0"
+          },
+          "pending"
+        ],
+        "startedAt": "2026-12-26T13:28:10.357Z",
+        "status": "response",
+        "result": "0x87e2"
+      }
+    ],
+    "status": "preflight-complete",
+    "pendingNonce": 5,
+    "gasPriceWei": "179420100",
+    "senderTokenBaseUnits": "999998750000",
+    "unsignedPendingGasEstimate": "34786",
+    "readRpcAttempts": 5,
+    "completedAt": "2026-12-26T13:28:10.734Z",
+    "sourceSha256": "f9b1adacf6737fceb2cc506b1d6f12a552687cbad8256574f27a3175bf19b83c"
+  },
+  "preparation": {
+    "schemaVersion": 1,
+    "checkpoint": "E2.22",
+    "requestId": "e222-erc20-abnormal-20261226-132807",
+    "status": "prepared-not-reserved-not-submitted",
+    "readRpcAttempts": {
+      "priorNativeInferred": 39,
+      "newPreparationCounted": 5,
+      "used": 44,
+      "batchCap": 64,
+      "remainingHostShared": 20,
+      "hostSubmitExpected": 12,
+      "hostColdRecoveryExpected": 8
+    },
+    "remainingSignatureAttempts": 1,
+    "remainingBroadcastAttempts": 1,
+    "candidateFields": {
+      "nonce": 5,
+      "gasLimit": "53000",
+      "maxFeePerGas": "358840200",
+      "maxPriorityFeePerGas": "89710050"
+    },
+    "maxGasExposureWei": "19018530600000",
+    "combinedNativeExposureUpperBoundWei": "29557839400000",
+    "amountBaseUnits": "1250000",
+    "derivation": {
+      "gasLimit": "ceil(1.5 * unsigned pending gas estimate / 1000) * 1000",
+      "maxFeePerGas": "2 * observed gasPrice",
+      "maxPriorityFeePerGas": "ceil(observed gasPrice / 2)"
+    },
+    "limitations": {
+      "runtimeCodeReadThisDiagnostic": false,
+      "decimalsReadThisDiagnostic": false,
+      "nativeBalanceReadThisDiagnostic": false,
+      "tokenRuntimeCheck": "existing acceptance host checks pinned pending code before approval and signing",
+      "decimalsBasis": "historically verified runtime contains immutable6 decimals, not fresh metadata read",
+      "exactNonceAndFeeTransactionSimulated": false
+    },
+    "operatorOnly": true,
+    "retries": false,
+    "publicationAuthorized": false,
+    "seal": "4cf9fb73cafd91720234c80f4cdc9b1f50b6a0da48111d96cece516baba610bf",
+    "sourceFilesBound": 222,
+    "unsignedTransactionHash": "0x4632c8faae9eb1830b5bee101c0ebf4237e5ba2e7d46bcbce6824431ada67eef",
+    "approvalText": "approve ada67eef"
+  },
+  "publicPlanPins": {
+    "authorizationId": "e222-os-tty-live-20261226",
+    "expiresAt": "2026-12-27T13:02:34.457Z",
+    "maxReadRpcAttempts": 20,
+    "paymentPolicy": {
+      "id": "e222-erc20-abnormal-20261226-132807-policy",
+      "requestId": "e222-erc20-abnormal-20261226-132807",
+      "chainId": 8022833,
+      "sender": "0x523226698d86a8696d90c1fbfd3dfffeba5ccd28",
+      "recipient": "0xe2f4a51246efa6e9ede0e8ac55ae036f34b0ddbf",
+      "amount": "1.25",
+      "asset": {
+        "kind": "erc20",
+        "address": "0x8f4a2ee60691f78443a0efd56253a5bcc1d117d0",
+        "decimals": 6,
+        "runtimeCodeHash": "0x720933c7aba8f6c7ccb2b6e1e485b480daafc3c765225127993f8ca1bf231220"
+      },
+      "maxGasFeeWei": "19018530600000",
+      "confirmation": "testnet-inclusion-only"
+    },
+    "run": {
+      "nonce": 5,
+      "gasLimit": "53000",
+      "maxFeePerGas": "358840200",
+      "maxPriorityFeePerGas": "89710050",
+      "requestId": "e222-erc20-abnormal-20261226-132807",
+      "broadcast": true
+    }
+  },
+  "realSignaturesByAgent": 0,
+  "realBroadcastsByAgent": 0,
+  "realCredentialOrJournalReadsByAgent": 0
+}

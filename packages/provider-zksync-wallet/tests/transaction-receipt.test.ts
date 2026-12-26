@@ -87,3 +87,17 @@ test('wallet provider exposes the optional receipt reader without a wallet, sign
     assert.equal(stub.calls.length, 3);
   } finally { Provider.prototype.send = original; }
 });
+
+
+test('312 receipts use the new registry identity while legacy queries still reject a 312 RPC', async (t) => {
+  const stub = rpc({ eth_chainId: '0x138' });
+  t.mock.method(Provider.prototype, 'send', stub.send.bind(stub));
+  const provider = new ZkSyncWalletProvider();
+  const current = await provider.getTransactionReceipt({ ...query, chainId: 312 });
+  assert.equal(current.chainId, 312);
+  assert.equal(current.receipt!.canonical, true);
+  assert.equal(stub.calls.length, 3);
+  await assert.rejects(() => provider.getTransactionReceipt(query), { code: 'WORKFLOW_RECEIPT_CHAIN_MISMATCH' });
+  assert.equal(stub.calls.length, 4);
+  assert.equal(stub.calls[3].method, 'eth_chainId');
+});

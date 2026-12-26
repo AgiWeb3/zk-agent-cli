@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.15",
+  "date": "2026-12-26",
+  "updatedAt": "2026-12-26T08:53:56.532609+00:00",
+  "status": "prepared-not-deployed-awaiting-signer-and-spending-scope",
+  "scope": "Existing MIT minimal test-token local EVM execution and unsigned OS deployment estimate. No live asset or ERC20 payment acceptance.",
+  "authorization": {
+    "userDeploymentDirection": "approved",
+    "exactSignerSelected": false,
+    "credentialSourceSelected": false,
+    "exactLiveFeeLimitConfirmed": false,
+    "liveSigningStarted": false,
+    "priorConsumedGrantsReused": false,
+    "publicAccountUse": "Existing public test account used for read-only deployment estimate; not authorization to read its key"
+  },
+  "proposedAsset": {
+    "name": "ZK Agent Test Token",
+    "symbol": "ZKTEST",
+    "decimals": 6,
+    "initialSupply": "1000000",
+    "initialSupplyBaseUnits": "1000000000000",
+    "initialRecipient": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "externalMint": false,
+    "officialStablecoin": false
+  },
+  "officialNetworkCheck": {
+    "source": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+    "checkedAt": "2026-12-26T08:50:49.023080+00:00",
+    "status": "verified",
+    "httpStatus": 200,
+    "transport": "curl with normal certificate verification; initial urllib transport failed",
+    "initialAttempt": {
+      "source": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+      "checkedAt": "2026-12-26T08:48:19.568612+00:00",
+      "status": "unverified",
+      "errorType": "URLError"
+    },
+    "chainId": 8022833,
+    "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+    "htmlSha256": "26b202d0bf74a29be9ca9bf6dae70d7b32a4629d8a17bdb98939b25c70a672bd",
+    "scope": "Official target listing only; not a chain/VM/asset identity or fee observation",
+    "observedFields": {
+      "network": "ZKsync OS Developer Preview",
+      "chainId": 8022833,
+      "currency": "ETH",
+      "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/"
+    }
+  },
+  "localEvmValidation": {
+    "command": "pnpm --filter @zk-agent/paymaster-test-assets test:token:local",
+    "testFile": "packages/paymaster-test-assets/scripts/standard-token-local.test.mjs",
+    "testFileSha256": "f37921f02d176d25cb43a3e16915dae828369e541903bfd3952f3fd0ac38a5e7",
+    "network": "isolated local Anvil, loopback only, chain31337; no fork or external endpoint",
+    "configurationBoundary": "Empty temporary cwd/HOME, minimal PATH/HOME/TMPDIR environment; stdout/stderr discarded; synthetic unlocked accounts only",
+    "testCases": 10,
+    "nodeTestCountIncludingParent": 11,
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      "Constructor metadata/6-decimal immutable/supply/mint event/runtime/no external mint",
+      "Exact 1.25-token transfer, 1250000 base units and one Transfer event",
+      "Approve/transferFrom and exact allowance decrement",
+      "Mined insufficient-balance revert, zero success logs and no token-state change",
+      "Mined insufficient-allowance revert without allowance/balance change",
+      "Mined zero-address transfer revert",
+      "Mined zero-address approve revert",
+      "Zero-value transfer event, unchanged balances",
+      "Self-transfer preserves balance and fixed total supply",
+      "Constructor rejects zero mint recipient before broadcast"
+    ],
+    "limitation": "Local contract functional checks only, not a production audit, ZKsync OS execution or agent payment-path acceptance"
+  },
+  "unsignedOsDeploymentPreflight": {
+    "schemaVersion": 1,
+    "scope": "unsigned-minimal-token-deployment-preflight",
+    "startedAt": "2026-12-26T08:51:37.734Z",
+    "status": "estimate-passed-not-deployed",
+    "proposedAsset": {
+      "name": "ZK Agent Test Token",
+      "symbol": "ZKTEST",
+      "decimals": 6,
+      "initialSupply": "1000000",
+      "initialSupplyBaseUnits": "1000000000000",
+      "initialRecipient": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "externalMint": false,
+      "officialStablecoin": false
+    },
+    "chainId": 8022833,
+    "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+    "sender": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "compiler": "0.8.24+commit.e11b9ed9.Emscripten.clang",
+    "source": "packages/paymaster-test-assets/contracts/StandardTestToken.sol",
+    "sourceSha256": "4401fb16568be4fc2f0bcfc8a01a530b5e746ef6db9c617584f40e061ae66b74",
+    "settings": {
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "viaIR": false,
+      "evmVersion": "london",
+      "outputSelection": {
+        "*": {
+          "*": [
+            "abi",
+            "evm.bytecode.object"
+          ]
+        }
+      }
+    },
+    "deploymentDataKeccak256": "0x97988e50aca4e4a2ef34241a1da8abf1b55c4c653bbf84e7fef895488f5b58b2",
+    "unsignedDataIncludesConstructor": true,
+    "credentialReads": 0,
+    "signatureCalls": 0,
+    "broadcastAttempts": 0,
+    "rpcLimit": 12,
+    "retryOrPolling": false,
+    "limitations": [
+      "Sender/initial recipient is a proposed existing public test account, not selected signing credentials",
+      "Independent pending reads and fee quote are not an atomic simulation, spending permission or deployment",
+      "Predicted CREATE address is nonce-dependent and has no deployment/asset identity until verified",
+      "The user approved deployment direction, not a particular secret source or unrestricted fee allowance",
+      "No real token payment or merchant/B2B acceptance performed"
+    ],
+    "observation": {
+      "senderCode": "0x",
+      "latestNonce": "2",
+      "pendingNonce": "2",
+      "pendingBalanceWei": "48041741327525200",
+      "pendingBalanceEth": "0.0480417413275252",
+      "blockNumber": "825781",
+      "blockHash": "0xc7158815ee67cd8cdf887e41715248fbadeb19ca75ffa915699f7451da38537b",
+      "gasPriceWei": "152784300",
+      "baseFeePerGasWei": "101856200",
+      "estimatedGas": "584439",
+      "bufferedGasLimit": "759771",
+      "maxFeePerGasWei": "305568600",
+      "maxPriorityFeePerGasWei": "50928100",
+      "proposedMaximumFeeWei": "232162160790600",
+      "proposedMaximumFeeEth": "0.0002321621607906",
+      "predictedCreateAddress": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+      "predictedAddressPendingCode": "0x",
+      "chainAndPendingNonceRechecked": true,
+      "blockHashRechecked": true
+    },
+    "rpcRequests": 12,
+    "rpcCalls": [
+      {
+        "id": 1,
+        "method": "eth_chainId"
+      },
+      {
+        "id": 2,
+        "method": "eth_getCode"
+      },
+      {
+        "id": 3,
+        "method": "eth_getTransactionCount"
+      },
+      {
+        "id": 4,
+        "method": "eth_getTransactionCount"
+      },
+      {
+        "id": 5,
+        "method": "eth_getBalance"
+      },
+      {
+        "id": 6,
+        "method": "eth_getBlockByNumber"
+      },
+      {
+        "id": 7,
+        "method": "eth_gasPrice"
+      },
+      {
+        "id": 8,
+        "method": "eth_estimateGas"
+      },
+      {
+        "id": 9,
+        "method": "eth_getCode"
+      },
+      {
+        "id": 10,
+        "method": "eth_chainId"
+      },
+      {
+        "id": 11,
+        "method": "eth_getTransactionCount"
+      },
+      {
+        "id": 12,
+        "method": "eth_getBlockByNumber"
+      }
+    ],
+    "completedAt": "2026-12-26T08:52:00.408Z"
+  },
+  "validation": {
+    "packageTypecheck": "passed",
+    "packageBuild": "passed",
+    "releaseScripts": {
+      "passed": 135,
+      "failed": 0,
+      "skipped": 0
+    },
+    "markdownLinks": {
+      "passed": true,
+      "files": 108
+    },
+    "gitDiffCheck": "passed",
+    "localProcessCleanup": "No owned local Anvil process remains",
+    "fullWorkspaceTests": "not_rerun; token-test harness/private package and documentation changes only"
+  },
+  "liveAsset": {
+    "deployed": false,
+    "contractAddress": null,
+    "deploymentTransactionHash": null,
+    "runtimeCodeHash": null,
+    "predictedAddressIsNotDeployment": true,
+    "erc20PaymentTested": false
+  },
+  "proposalForNextConfirmation": {
+    "networkChainId": 8022833,
+    "deploymentTransactions": 1,
+    "deploymentFeeCeilingWei": "300000000000000",
+    "paymentTransactions": 1,
+    "paymentAmount": "1.25",
+    "paymentRecipient": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+    "paymentFeeCeilingWei": "100000000000000",
+    "combinedFeeCeilingWei": "400000000000000",
+    "atMostSignatures": 2,
+    "atMostBroadcasts": 2,
+    "newReadRpcLimit": 64,
+    "status": "Proposal only; requires exact signer/credential method and scope confirmation",
+    "safety": "Recheck nonce/chain/fees and persist hashes before each broadcast; stop on uncertainty, never automatic retry, replacement or second deployment"
+  },
+  "preservation": {
+    "tokenSourceUnchanged": true,
+    "referenceSourcesUnchanged": true,
+    "dependenciesUnchanged": true,
+    "walletConfigAndJournalUntouched": true,
+    "credentialReads": 0,
+    "liveSignatures": 0,
+    "liveBroadcasts": 0,
+    "legacyEnvKeySourceUsed": false,
+    "realPaymentTransactions": 0,
+    "gitCommits": 0,
+    "pushes": 0,
+    "publications": 0
+  },
+  "temporaryHostSourceSha256": {
+    "unsigned-preflight.mjs": "6ceed641eba4c8ac89ab77294b19712dd2bf36a06463de76ccd6e1d42c17e5c0"
+  },
+  "limitations": [
+    "Live asset identity, deployed immutable runtime hash and target-chain constructor execution remain unverified",
+    "Pending deployment quote can expire; nonce/gas/balance and predicted address are not future guarantees",
+    "Official docs verified using curl after urllib transport failure, without disabling TLS verification",
+    "Keystore import/unlock and secret input must be explicit and local; no legacy key discovery or migration",
+    "Previous E2.14 workspace tests are historical, not rerun or counted in this batch",
+    "No merchant identity, delivery, stablecoin backing, finality or B2B business acceptance"
+  ],
+  "validationLogSha256": {
+    "typecheck.log": "bcf469ae81686265c15196aba452de53cd53c2fffe59f1e3d741c5a043403359",
+    "build.log": "9ac099ad87cddf5dbd2791fcd1e15e4b6c4af326b6710cd27af9574b31798f71",
+    "release-scripts.log": "e5f4c06dddee53f9aa245eaed508230595469c6061e9437b809c2fe0d9054774",
+    "local-token-tests-final.log": "45530ac79c39d96da959cda2157c6d2e7f4798dfebf21a6f01ecdd75c95d5912",
+    "release-scripts-final.log": "754e9d0920e62a7c2cb001bc9fcd508b3b6ab05756de353907324f8cb6c0be5e"
+  }
+}

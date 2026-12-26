@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.22",
+  "recordedOn": "2026-12-26",
+  "source": "operator-pasted evm-start result; selected fields, not independent real-store or chain inspection",
+  "reported": {
+    "ok": true,
+    "schemaVersion": 3,
+    "state": "reserved",
+    "mode": "preview",
+    "request": {
+      "requestId": "e222-erc20-abnormal-20261226-132807",
+      "walletName": "os-tty-test",
+      "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "chainId": 8022833,
+      "goal": {
+        "intent": "send-token",
+        "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+        "amount": "1.25",
+        "tokenAddress": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+        "decimals": 6,
+        "paymaster": {
+          "mode": "none"
+        }
+      }
+    },
+    "paymentPolicy": {
+      "id": "e222-erc20-abnormal-20261226-132807-policy",
+      "digest": "524a55c436dd831eed48d7629e4b3539ec0034199d6247f1fc6e59894eba99da",
+      "confirmation": "testnet-inclusion-only"
+    },
+    "unsignedTransactionHash": "0x4632c8faae9eb1830b5bee101c0ebf4237e5ba2e7d46bcbce6824431ada67eef",
+    "transaction": {
+      "type": 2,
+      "chainId": 8022833,
+      "nonce": 5,
+      "to": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+      "data": "0xa9059cbb000000000000000000000000e2f4a51246efa6e9ede0e8ac55ae036f34b0ddbf00000000000000000000000000000000000000000000000000000000001312d0",
+      "value": "0",
+      "gasLimit": "53000",
+      "maxFeePerGas": "358840200",
+      "maxPriorityFeePerGas": "89710050"
+    },
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "resubmissionAllowed": false,
+    "finality": "not-assessed"
+  },
+  "comparison": "request, asset, calldata, fees, nonce, policy digest and unsigned hash match prepared source/built preview",
+  "handoff": {
+    "next": "only original one-shot source-host submit; no new start/check or agent signing",
+    "seal": "4cf9fb73cafd91720234c80f4cdc9b1f50b6a0da48111d96cece516baba610bf",
+    "sourceFilesBound": 222,
+    "expiresAt": "2026-12-27T13:02:34.457Z",
+    "operatorApprovalText": "approve ada67eef",
+    "expectedSubmit": {
+      "ok": false,
+      "code": "WORKFLOW_EXECUTION_UNCERTAIN",
+      "faultInjected": true,
+      "counts": {
+        "reads": 12,
+        "signatures": 1,
+        "broadcasts": 1,
+        "discardedAcks": 1
+      }
+    },
+    "onAnyError": "preserve output/request/claims; no retry or replacement; return public JSON before cold recovery"
+  },
+  "validation": {
+    "absoluteNodeAndTsxInspectFromOutsideRepo": "passed",
+    "realNetworkDenied": true,
+    "realCredentialOrJournalReads": 0,
+    "realRpcAttempts": 0,
+    "realSignatures": 0,
+    "realBroadcasts": 0,
+    "sealedPublicFilesMatched": true
+  },
+  "budget": {
+    "lastKnownUsedReadAttempts": 44,
+    "readAttemptCap": 64,
+    "remainingHostSharedReadAttempts": 20,
+    "remainingSignatures": 1,
+    "remainingBroadcasts": 1,
+    "operatorAccounting": "reported attempts only; reconcile extras before external actions"
+  }
+}

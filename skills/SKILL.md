@@ -1,9 +1,27 @@
 ---
 name: zk-agent-cli
-description: Default-path routing guide for zk-agent-cli on zkSync Era and zkSync Sepolia. Use this skill whenever the current task needs the canonical path across setup/start, wallet create --await-local or wallet reapprove, public `pay` with scoped `workflow pay`, Agent Pay `submit` / `workspace` / `handoff` / `feed`, hosted-preview `payment publish -> payment serve -> verify-preview`, relay-backed approval, funding follow-up, or direct zkSync command escape hatches. The preferred public product path is setup -> start -> wallet create --await-local -> next -> pay -> suite, with `workflow pay` kept as the scoped flagship form and `payment` kept as the narrower Agent Pay request layer.
+description: Route zk-agent-cli tasks between legacy Era wallet/workflow operations, local Agent Pay requests, discovery/funding/relay skills, and unreleased supervised OS native payments. Use for CLI, MCP or SDK operating guidance and recovery. Select the network and installed release surface before choosing a signing path; this is not autonomous B2B settlement.
 ---
 
 # zk-agent-cli Skill
+
+## Select the network and release surface first
+
+For the unreleased OS native-payment operator path or its MCP/SDK integration,
+read [zk-os-payment/SKILL.md](./zk-os-payment/SKILL.md) before any onboarding or
+signer command below. OS candidate 8022833 is separate from Era312; no default
+migration, ERC20 live acceptance or autonomous B2B settlement is implied.
+Use `pnpm zk-agent` in a source checkout; do not assume installed 1.1.0 or a cached
+plugin contains these development commands. Check the actual binary help.
+
+Development MCP defaults to a reviewed read-only allowlist; unavailable tools
+cannot be enabled by tool JSON. Only the operator may select `--profile trusted`
+in host startup config; it permits legacy writes/signing and secret exports.
+Never enable it as an Agent repair step or request sensitive backups through a
+model. Published 1.1.0 predates profiles; no profile is an OS/storage sandbox.
+
+The remaining default flow is the legacy Era/sed-lite product surface. Never
+route an OS payment through it or collect secrets in chat/argv/env/tool JSON.
 
 ## Scope
 
@@ -40,6 +58,7 @@ Role boundary:
 
 Use focused skills when the task is narrower than the full default flow:
 
+- [zk-os-payment/SKILL.md](./zk-os-payment/SKILL.md)
 - [zk-aa/SKILL.md](./zk-aa/SKILL.md)
 - [zk-agent-pay/SKILL.md](./zk-agent-pay/SKILL.md)
 - [zk-discovery/SKILL.md](./zk-discovery/SKILL.md)
@@ -89,35 +108,25 @@ zk-agent start
 as `zk-agent next`. Keep `next` as the canonical operator/runtime contract in
 scripts and JSON examples.
 
-Start here by question:
+Start here by question (legacy Era path):
 
-- `start`
-  first-touch onboarding when the shortest obvious command matters most
-- `pay`
-  wallet readiness is already clear and the goal is the flagship send path now
-- `submit`
-  execution is no longer the whole story and you want one compact Agent Pay
-  ingress request now
-- `workspace`
-  the question is already the current cross-request Agent Pay workbench
-- `handoff`
-  the question is already one stable single-request Agent Pay export bundle
-- `feed`
-  the question is already the stable cross-request Agent Pay export
-- `suite`
-  wallet readiness is clear and the question is broader than one immediate
-  flagship step
-- `payment`
-  execution is no longer the whole story and the workflow needs the Agent Pay
-  request layer or workbench around the same write path
-- `relay baseline`
-  the browser is remote and approval must move to the hosted fallback path
+- `start` / `next`: first touch / canonical bootstrap, recovery or continuation routing.
+- `pay`: the wallet is ready and the task is one flagship send.
+- `submit` / `payment`: a durable local request and business follow-up are needed.
+- `workspace` / `handoff` / `feed`: cross-request workbench / single-request export / batch export.
+- `suite`: readiness is clear and the question is broader than one immediate send.
+- `relay baseline`: approval is remote or cannot return to this terminal.
+
+For step-by-step examples, use [QUICKSTART.md](./QUICKSTART.md). OS tasks must use
+[the separate OS skill](./zk-os-payment/SKILL.md), not these legacy routes.
 
 ## Defaults
 
 - Node.js `>=24`
-- default chain: `zksync-sepolia`
+- fresh-workspace default chain: `zksync-era-testnet` (312); existing config is preserved
 - default local approval callback: `http://localhost:4444`
+- chain 312 reads are verified; transfer/AA/paymaster/payment/DeFi execution is not yet accepted.
+  Do not reuse chain-300 deployment addresses; see [312 migration](../docs/30-era-testnet-312.md).
 - `.env` is usually not required for `setup`, `next`, `doctor`, or wallet
   request creation
 - live reads and broadcasts usually do require RPC values
@@ -153,12 +162,6 @@ zk-agent suite
 
 If you are already inside the runtime contract or scripting the JSON follow-up
 surface, `zk-agent next` can replace `zk-agent start` on the same path.
-
-If you want the most obvious first-touch command, start with:
-
-```bash
-zk-agent start
-```
 
 `zk-agent pay` is the public shortcut for the flagship send path. The scoped
 form remains `zk-agent workflow pay`.
@@ -295,7 +298,7 @@ Use wallet-specific commands only when the blocker is clearly wallet-local:
 zk-agent wallet status --name main
 zk-agent wallet next --name main
 zk-agent wallet reapprove --name main --await-local
-zk-agent wallet signer attach --name main --private-key <hex>
+zk-agent wallet signer show --name main
 ```
 
 Use session-policy flags only when the goal is to replace the stored session
@@ -452,16 +455,8 @@ zk-agent bridge --wallet main --amount <amount>
 
 ## Command help
 
-Use:
-
-```bash
-zk-agent --help
-zk-agent doctor --help
-zk-agent wallet --help
-zk-agent workflow --help
-zk-agent relay --help
-zk-agent suite --help
-```
+Use `zk-agent --help` or the relevant group's `--help`; prefer the actual installed
+help over assuming development commands exist in an older binary.
 
 ## Use the right deeper guide
 

@@ -1,0 +1,207 @@
+{
+  "format": "zk-agent-unsigned-evm-journal-validation",
+  "version": 1,
+  "recordedAt": "2026-12-25T03:29:23.477Z",
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "branch": "feat/workflow-execution-v2",
+  "workingTree": "Uncommitted development changes; earlier batches remain in the working tree. Source digests identify this validation, not a released commit.",
+  "scope": "E2.1 local-only unsigned EVM preparation through the existing v2 request/journal/lock/recovery path; not completion of E2 payment settlement or a release",
+  "tooling": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3",
+    "ethers": "6.16.0"
+  },
+  "validation": {
+    "newFocusedTests": {
+      "status": "passed",
+      "tests": 58,
+      "core": 27,
+      "wallet": 28,
+      "cliSdkMcp": 3,
+      "note": "These checks are subsets of the package totals, not additional model/chain tasks."
+    },
+    "strictNewTestTypecheck": {
+      "status": "passed",
+      "command": "pnpm exec tsc --noEmit --target ES2023 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --resolveJsonModule --allowJs --esModuleInterop packages/agent-core/tests/workflow-unsigned-evaluation.test.ts packages/provider-zksync-wallet/tests/evm-workflow-candidate.test.ts packages/zk-agent-cli/tests/workflow-unsigned-evaluation.test.ts"
+    },
+    "workspaceTypecheck": {
+      "status": "passed",
+      "command": "pnpm typecheck"
+    },
+    "workspaceBuild": {
+      "status": "passed",
+      "command": "pnpm build"
+    },
+    "workspaceTests": {
+      "status": "passed",
+      "tests": 1225,
+      "packages": {
+        "agent-session-protocol": 8,
+        "agent-core": 367,
+        "agent-pay": 26,
+        "provider-zksync-wallet": 257,
+        "provider-zksync-defi": 38,
+        "agent-tools": 160,
+        "zk-agent-cli": 369
+      },
+      "command": "pnpm --filter @zk-agent/agent-core --filter @zk-agent/provider-zksync-wallet --filter @zk-agent/agent-session-protocol --filter @zk-agent/agent-pay --filter @zk-agent/provider-zksync-defi test",
+      "execution": "Five full package test scripts; tools/CLI full tests inside validate:release. No redundant literal pnpm test run."
+    },
+    "fullReleaseGate": {
+      "status": "passed",
+      "command": "pnpm validate:release",
+      "exitCode": 0,
+      "skippedStages": [],
+      "stages": {
+        "release-script-tests": {
+          "status": "passed",
+          "tests": 135
+        },
+        "release-check": {
+          "status": "passed",
+          "artifact": "zk-agent-cli-1.1.0.tgz"
+        },
+        "agent-tools-tests": {
+          "status": "passed",
+          "tests": 160
+        },
+        "cli-tests": {
+          "status": "passed",
+          "tests": 369
+        }
+      }
+    },
+    "unchangedWorkflowCatalogV2": {
+      "status": "passed",
+      "command": "pnpm --silent eval:workflow --json",
+      "scope": "full-catalog",
+      "catalogVersion": 2,
+      "summary": {
+        "total": 30,
+        "passed": 30,
+        "unmet": 0,
+        "errors": 0
+      },
+      "report": "docs/evidence/evm-capability/2026-12-25-e2-unsigned-workflow-v2.json",
+      "sha256": "a473301a77e9762aca67d068b96d6a73a0503024d7d2831fb766ddc88a4f192a",
+      "networkAttempts": 0,
+      "realTransactions": 0,
+      "note": "Retained L1 offline wrapper catalog, not real-model or chain-payment acceptance."
+    },
+    "builtSdkAndProviderCandidateExportsAbsent": "passed",
+    "builtInChainIdsUnchanged": [
+      300,
+      312,
+      324
+    ],
+    "markdownLinks": {
+      "status": "passed",
+      "files": 99
+    },
+    "whitespace": "passed"
+  },
+  "validationEnvironment": {
+    "storage": "Synthetic fixtures and temporary local storage; no user wallet loaded or decrypted.",
+    "credentialReadGuard": "A temporary validation-only Node import denied reads of the developer credential .env/.env.local files. Synthetic .env fixture reads were retained; no test stage was skipped.",
+    "candidateNetwork": "New candidate tests prohibit fetch/socket network access where exercised; real child-process preparation uses the same local-only adapter. No new live-chain probe was run.",
+    "localFileEffects": "Preparation takes/releases a request lock and writes a new prepared record once. Identical repeat does not rewrite existing request/action records; recovery snapshots are read-only."
+  },
+  "boundaries": {
+    "candidateScope": "unsigned-only",
+    "liveRpcValidatedInThisBatch": false,
+    "networkRegistered": false,
+    "userSignerAccess": false,
+    "signingAuthorizationIssued": false,
+    "candidateBroadcastEnabled": false,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false,
+    "productionSenderOrApprovalTrustValidated": false,
+    "assetOrNetworkConfirmationPolicyValidated": false,
+    "delegationValidated": false,
+    "b2bCommercialAcceptance": false,
+    "versionBumped": false,
+    "fundsMoved": false,
+    "contractsDeployed": false,
+    "defaultsMigrated": false,
+    "published": false
+  },
+  "sourceDigests": [
+    {
+      "path": "packages/agent-core/src/workflow-execution-store.ts",
+      "sha256": "5ad46ce6ddd5c317c28c4a37fe9b20c245b0ed70eaee02113c8686c3cf5dec72"
+    },
+    {
+      "path": "packages/agent-core/src/workflow-execution.ts",
+      "sha256": "df2323b82fdb6a3fbf7faa48235f2daf4f78c33217cd4d43169516e741c98cc2"
+    },
+    {
+      "path": "packages/agent-core/src/workflow-reconcile.ts",
+      "sha256": "e6fb8365b37fb7716f291ee4a3d4878c044446052dc7310b9f1da17c7d6cce65"
+    },
+    {
+      "path": "packages/agent-core/src/workflow-recovery-plan.ts",
+      "sha256": "9c899f6cbf35f80237448c8f5bc74671c13d942c2441f099965596654343e096"
+    },
+    {
+      "path": "packages/agent-core/tests/workflow-unsigned-evaluation.test.ts",
+      "sha256": "97626813b9cfc755cbac0b9da71f82731b0afab463c0599b50a4e2ebf2c94eaa"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/evm-workflow-candidate.ts",
+      "sha256": "597fc31a2e48f15c71636d35f5e6325d881d6ca42c61a8fb06e191c7ed05de17"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/tests/evm-workflow-candidate.test.ts",
+      "sha256": "56267f620e466d021d2fa9cf00c8d2018e6a00a137d42f8a08ef4f8839bbe7d6"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/tests/fixtures/evm-workflow-input.ts",
+      "sha256": "49fee91f35cdb3fc2329d60735e522d5b5916f616307fec1645e30b690738780"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/tests/fixtures/evm-workflow-worker.mjs",
+      "sha256": "c8a709a4933aec0c54cd9026acec7f2d36221843a5e929c54913b812460fc3a7"
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/workflow-unsigned-evaluation.test.ts",
+      "sha256": "041f8c78fdbd970220f19a60fa201feec968c2de38836614a89875e08b403ee1"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/evm-payment-candidate.ts",
+      "sha256": "7be5d5d51a619eb5bd9bf5a1751db0c4e6ee44206fee0282f6ecc193ea32bf85"
+    },
+    {
+      "path": "packages/agent-core/src/payment-capabilities.ts",
+      "sha256": "876de2ab59db45522aa393a5479b8dc0ceb9a539a34cf62f14e455d117fc2f00"
+    },
+    {
+      "path": "packages/agent-core/src/chains.ts",
+      "sha256": "f01edf38d8c50a3dfd63556ff00e51da2e1e2993782c18a1f13e3716087de6a1"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/index.ts",
+      "sha256": "ff82e67440112fdafd3b9153fa7ca93394f32040c4cbff4a478cc1bfc5017bd5"
+    },
+    {
+      "path": "packages/zk-agent-cli/src/sdk.ts",
+      "sha256": "54bfe803977e6ea579a807cd6deb45e3805ed1557363508e596dfe5dcb480d69"
+    },
+    {
+      "path": "packages/agent-tools/evals/workflow-scenarios.json",
+      "sha256": "ba42ac5498a560ca9bfb2161c8a871ffb9c3448b248b96c0b07c40e2b6d08853"
+    },
+    {
+      "path": "packages/agent-tools/evals/workflow-scenarios-v2.json",
+      "sha256": "94d53b052848294827a3847086d8bb3faa2cc64b9e34e5dc8bd852c0d4d58113"
+    },
+    {
+      "path": "package.json",
+      "sha256": "9d01b84104d4823786eeebf8a3dc06c57cec4818c2b9ed3ca02f76555a26abb2"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "0bff541443c7af7db7da46a97a0054ce7f922391aa661ff954f6aea1d493e689"
+    }
+  ]
+}

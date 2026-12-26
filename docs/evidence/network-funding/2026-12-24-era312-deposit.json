@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "kind": "authorized-testnet-funding-operation",
+  "recordedAt": "2026-12-24T11:21:38.747Z",
+  "status": "l1-and-l2-execution-confirmed",
+  "scope": {
+    "oneOffSdkOperation": true,
+    "productCliBridgeUsed": false,
+    "defaultDefiGuardChanged": false,
+    "mainnetUsed": false,
+    "deployments": 0,
+    "productAcceptance": "not-established",
+    "paymentAcceptance": "not-established",
+    "protocolFinalityEstablished": false
+  },
+  "authorization": {
+    "sourceChainId": 11155111,
+    "destinationChainId": 312,
+    "source": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "recipient": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "amountWei": "50000000000000000",
+    "feeCapWei": "5000000000000000",
+    "maximumApprovedSourceDebitWei": "55000000000000000",
+    "signer": "existing-local-test-wallet",
+    "approvedBy": "owner-in-conversation",
+    "additionalTransactionsAuthorized": false
+  },
+  "route": {
+    "sdk": "zksync-ethers",
+    "sdkVersion": "6.21.2",
+    "sourceChainId": 11155111,
+    "destinationChainId": 312,
+    "l2Rpc": "https://rpc.zksync-era-testnet.zksync.dev",
+    "bridgehub": "0xF49C690785b9fE5261d786237348A66896e2F477",
+    "mainContract": "0xbB94d8F4080d5CD34d6215399f26771990f38A1d",
+    "sharedBridge": "0x2B64aa3d5AEcA9AC4BbF04a48d671da7d6909C03",
+    "method": "requestL2TransactionDirect",
+    "legacyErc20BridgeUsed": false
+  },
+  "preparation": {
+    "createdAt": "2026-12-24T11:15:58.943Z",
+    "simulation": "passed",
+    "transaction": {
+      "chainId": "11155111",
+      "type": 0,
+      "from": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+      "to": "0xF49C690785b9fE5261d786237348A66896e2F477",
+      "value": "50183190578228852",
+      "data": "0xd52471c10000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000013800000000000000000000000000000000000000000000000000b24958901c6e74000000000000000000000000523226698d86a8696d90c1fbfd3dfffeba5ccd2800000000000000000000000000000000000000000000000000b1a2bc2ec50000000000000000000000000000000000000000000000000000000000000000012000000000000000000000000000000000000000000000000000000000000b2df200000000000000000000000000000000000000000000000000000000000003200000000000000000000000000000000000000000000000000000000000000140000000000000000000000000523226698d86a8696d90c1fbfd3dfffeba5ccd2800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "gasPrice": "2847598",
+      "gasLimit": "751889",
+      "nonce": 8
+    },
+    "validation": {
+      "prepaidL2FeeWei": "183190578228852",
+      "maxL1FeeWei": "2141077612622",
+      "maxTotalFeeWei": "185331655841474",
+      "maxSourceDebitWei": "50185331655841474",
+      "decoded": {
+        "chainId": "312",
+        "l2Contract": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "l2Value": "50000000000000000",
+        "l2GasLimit": "732658",
+        "l2GasPerPubdataByteLimit": "800",
+        "refundRecipient": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+        "factoryDeps": [],
+        "l2Calldata": "0x"
+      }
+    },
+    "checks": {
+      "chainIdentities": "passed",
+      "bridgehubChainMapping": "passed",
+      "ethBaseToken": "passed",
+      "contractCode": "passed",
+      "eoaSourceAndRecipient": "passed",
+      "noPendingNonce": "passed",
+      "balanceAndFeeCap": "passed",
+      "calldataAndRefundRecipient": "passed",
+      "signerMatchesApprovedAddress": "passed",
+      "signedTransactionMatchesPreview": "passed",
+      "freshPreSignSimulation": "passed"
+    },
+    "l1BalanceBeforeWei": "366098924526769684",
+    "l2BalanceBeforeWei": "0",
+    "methods": {
+      "l1": [
+        "eth_chainId",
+        "eth_call",
+        "eth_getCode",
+        "eth_gasPrice",
+        "eth_getBalance",
+        "eth_getTransactionCount",
+        "eth_estimateGas"
+      ],
+      "l2": [
+        "eth_chainId",
+        "zks_L1ChainId",
+        "zks_getBridgehubContract",
+        "zks_getMainContract",
+        "eth_call",
+        "eth_getCode",
+        "eth_getBalance",
+        "zks_estimateGasL1ToL2"
+      ]
+    }
+  },
+  "broadcast": {
+    "at": "2026-12-24T11:17:36.602Z",
+    "hash": "0x558970b38d9fd115a3e22a1c0a27f3cb1ac5d8fe9676dcb7ab450dcec205f752",
+    "nonce": 8,
+    "maximumFeeWei": "185331655841474",
+    "maximumSourceDebitWei": "50185331655841474",
+    "transactionsSigned": 1,
+    "broadcastAttempts": 1,
+    "hashPersistedBeforeBroadcast": true,
+    "exclusiveIntentJournal": true,
+    "automaticRetry": false
+  },
+  "confirmation": {
+    "at": "2026-12-24T11:20:11.516Z",
+    "status": "l1-and-l2-execution-confirmed",
+    "sourceChainId": 11155111,
+    "destinationChainId": 312,
+    "source": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "recipient": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "amountWei": "50000000000000000",
+    "l1TransactionHash": "0x558970b38d9fd115a3e22a1c0a27f3cb1ac5d8fe9676dcb7ab450dcec205f752",
+    "l2TransactionHash": "0x23331e9804e49fbb08de16b4cf03c4aaa0a655ace443d55b3800707394715675",
+    "l1BlockNumber": 12402608,
+    "l1BlockHash": "0xbbf5ba5a7db340cbbc8005e933265cbc6257b0614039616d9ee2fa6d8fc8d452",
+    "l1Confirmations": 11,
+    "l2BlockNumber": 52598,
+    "l2BlockHash": "0xbe05faa4684298f80ca7c5865d4865fb2a47dd95a86a6ef03ec5419913f9ad10",
+    "l1GasUsed": "530657",
+    "l1GasPriceWei": "2847598",
+    "l1FeeWei": "1511097811886",
+    "l2GasUsed": "276664",
+    "l2GasPriceWei": "250035594",
+    "l2ExecutionFeeWei": "69175847578416",
+    "prepaidL2FeeWei": "183190578228852",
+    "grossFeeUpperBoundWei": "184701676040738",
+    "l1BalanceBeforeWei": "366098924526769684",
+    "l1BalanceAtReceiptWei": "315914222850728946",
+    "l2BalanceBeforeWei": "0",
+    "l2BalanceAtReceiptWei": "50114014730650436",
+    "l2BalanceIncreaseWei": "50114014730650436",
+    "feeCapWei": "5000000000000000",
+    "sourceDebitCapWei": "55000000000000000",
+    "protocolFinalityEstablished": false,
+    "productAcceptance": "not-established",
+    "paymentAcceptance": "not-established",
+    "broadcastAttempts": 1,
+    "totalExecutionFeeWei": "70686945390302",
+    "l2RefundWei": "114014730650436",
+    "sourceDebitWei": "50184701676040738"
+  },
+  "validation": {
+    "probeSyntax": "passed",
+    "offlineGuardChecks": 14,
+    "offlineGuardChecksStatus": "passed",
+    "liveEstimate": "passed",
+    "liveSimulation": "passed",
+    "operationSourceSha256": "fa567365d6b1712ed8be9d3776be6bb4d33cc5169e483ec5aca7d6678401d9cf",
+    "postFundingBaseline": {
+      "artifact": "docs/evidence/network-funding/2026-12-24-era312-after-funding-baseline.json",
+      "collectionOk": true,
+      "sourceRequests": 16,
+      "destinationRequests": 8,
+      "bothChainAndBlockSnapshotsRechecked": true,
+      "balancesMatchReceiptBlocks": true
+    },
+    "crossLayerFeeAndRefundAccounting": "passed",
+    "exclusiveJournalReentryLock": "passed",
+    "singleSignatureAndBroadcastJournalCheck": "passed",
+    "publicArtifactPathCheck": "passed"
+  },
+  "secrets": {
+    "privateKeyPrinted": false,
+    "privateKeyPersistedInArtifacts": false,
+    "rawSignedTransactionPrinted": false,
+    "rawSignedTransactionPersisted": false,
+    "credentialBearingRpcUrlIncluded": false,
+    "globalConfigChanged": false,
+    "envFileChanged": false
+  },
+  "limitations": [
+    "One explicitly authorized SDK funding transaction; does not validate the public CLI bridge path.",
+    "L1 receipt inclusion and L2 execution are distinct from protocol finality.",
+    "No sed-lite, paymaster, session-policy or Agent Payment merchant-settlement acceptance."
+  ]
+}

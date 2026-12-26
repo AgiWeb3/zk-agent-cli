@@ -262,7 +262,7 @@ Current semantics:
 
 ## `zk-agent setup`
 
-`zk-agent setup` writes the validated first-run local defaults and returns the
+`zk-agent setup` writes the first-run local defaults and returns the
 same onboarding contract used by the rest of the canonical path.
 
 Current stable top-level fields:
@@ -283,9 +283,9 @@ Current stable `config` fields:
 - `createdAt`
 - `updatedAt`
 
-Current stable baseline defaults on the validated first-run path:
+Current workspace defaults for a fresh local setup:
 
-- `defaultChain = "zksync-sepolia"`
+- `defaultChain = "zksync-era-testnet"`
 - `connectorUrl = "http://localhost:4444"`
 
 Key fields:
@@ -294,7 +294,7 @@ Key fields:
 {
   "ok": true,
   "config": {
-    "defaultChain": "zksync-sepolia",
+    "defaultChain": "zksync-era-testnet",
     "connectorUrl": "http://localhost:4444",
     "provider": "zksync-sso"
   },
@@ -306,7 +306,7 @@ Key fields:
     "walletExists": null,
     "approvalReady": null,
     "localExecutionKeyStored": null,
-    "defaultChain": "zksync-sepolia",
+    "defaultChain": "zksync-era-testnet",
     "connectorUrl": "http://localhost:4444",
     "relayUrl": null,
     "nextAction": "zk-agent next"
@@ -338,6 +338,13 @@ Key fields:
 ```
 
 ## `zk-agent doctor`
+
+Network note (2026-12-24 workspace): fresh setup defaults to 312. The following
+stored-config/wallet examples deliberately retain legacy `zksync-sepolia` / 300
+and its token fixtures. Existing config is not rewritten. Their suite handoff now
+carries `--chain zksync-sepolia` explicitly; new default-312 handoffs may omit it.
+These are local JSON shapes, not current-chain execution acceptance.
+See [312 migration](./30-era-testnet-312.md).
 
 `zk-agent doctor` is the local-only onboarding and wallet-recovery diagnostic.
 It inspects saved config, wallet approval metadata, local signer readiness,
@@ -631,7 +638,7 @@ Key fields:
   "suiteHandoffSummary": {
     "currentSurface": "doctor",
     "recommendedNow": true,
-    "command": "zk-agent suite",
+    "command": "zk-agent suite --chain zksync-sepolia",
     "paymentCommand": "zk-agent payment submit --wallet main --to <address> --amount <amount>",
     "paymentUseWhen": "Use payment when the write path is not the whole question and you need a durable local request plus follow-up, sharing, reporting, export, or approval repair around the same wallet.",
     "recommendedQuestion": {
@@ -655,7 +662,7 @@ Key fields:
   "nextAction": "zk-agent next",
   "recommendedCommands": {
     "next": "zk-agent next",
-    "suite": "zk-agent suite",
+    "suite": "zk-agent suite --chain zksync-sepolia",
     "walletStatus": "zk-agent wallet status --name main",
     "walletNext": "zk-agent wallet next --name main",
     "workflowPay": "zk-agent workflow pay --wallet main --to <address> --amount <amount>",
@@ -852,7 +859,7 @@ Key fields:
   "suiteHandoffSummary": {
     "currentSurface": "next",
     "recommendedNow": true,
-    "command": "zk-agent suite",
+    "command": "zk-agent suite --chain zksync-sepolia",
     "paymentCommand": "zk-agent payment submit --wallet main --to <address> --amount <amount>",
     "paymentUseWhen": "Use payment when the write path is not the whole question and you need a durable local request plus follow-up, sharing, reporting, export, or approval repair around the same wallet.",
     "recommendedQuestion": {
@@ -890,7 +897,7 @@ Key fields:
   "recommendedCommands": {
     "walletNext": "zk-agent wallet next --name main",
     "walletStatus": "zk-agent wallet status --name main",
-    "suite": "zk-agent suite",
+    "suite": "zk-agent suite --chain zksync-sepolia",
     "discoverAssets": "zk-agent assets --wallet main",
     "discoverOwnedTokens": "zk-agent tokens --wallet main --owned",
     "discoverTokens": "zk-agent tokens --chain zksync-sepolia",
@@ -1011,7 +1018,7 @@ Key fields:
   "suiteHandoffSummary": {
     "currentSurface": "workflow",
     "recommendedNow": false,
-    "command": "zk-agent suite",
+    "command": "zk-agent suite --chain zksync-sepolia",
     "paymentCommand": "zk-agent payment submit --wallet main --to <address> --amount <amount>",
     "paymentUseWhen": "Use payment when the write path is not the whole question and you need a durable local request plus follow-up, sharing, reporting, export, or approval repair around the same wallet.",
     "recommendedQuestion": null,
@@ -1028,7 +1035,7 @@ Key fields:
     "resume": "zk-agent workflow resume --request-id wf123456",
     "delete": "zk-agent workflow delete --request-id wf123456",
     "walletStatus": "zk-agent wallet status --name main",
-    "suite": "zk-agent suite",
+    "suite": "zk-agent suite --chain zksync-sepolia",
     "nextAction": "zk-agent workflow resume --request-id wf123456"
   }
 }
@@ -1398,6 +1405,26 @@ These checkpoint-management surfaces now also include:
 
 That keeps the agent-identity context available even when the harness moves
 into checkpoint-management commands.
+
+### Development line: unsigned-evaluation recovery (E2.1)
+
+This additive behavior belongs to the unreleased 2.0 development line, not a
+claim about the published 1.1.0 package. See the [local adapter boundary](./34-unsigned-evm-journal-adapter.md).
+
+For an explicitly marked unsigned evaluation, `workflow recovery-plan`,
+`workflowRecoveryPlanTool` (SDK/MCP), and the shared recovery function return:
+
+- `status: "manual-review"`
+- `nextActions: [{ kind: "manual", reason: "unsigned-evaluation-only", requiresApproval: true, automaticRetry: false }]`
+- `execution.action.unsignedEvaluation: { kind: "evm-eip1559-unsigned-v1", unsignedTransactionHash: "0x…" }`
+- no submitted `execution.txHash`; the unsigned digest is never used as one
+- `paymentVerified: false`, `finality: "not-assessed"`, `resubmissionAllowed: false`
+
+Even explicit receipt/transaction read flags do not query RPC without an original
+submitted hash. A custom inspection supplying a hash for this marker is rejected.
+Submission attempts return `WORKFLOW_UNSIGNED_EVALUATION_ONLY`; removing the marker
+cannot repurpose the same immutable identity. No new shell or MCP write entrypoint
+is introduced. Existing records without the marker retain their prior behavior.
 
 ## `zk-agent relay serve`
 
@@ -4187,3 +4214,24 @@ order is:
    actually needed
 
 That minimizes coupling to internal provider detail.
+
+## Opt-in complete payment evidence in recovery (unreleased E2.4)
+
+`workflow recovery-plan --request-id <original-id> --query-receipt --include-payment-evidence`
+and `workflowRecoveryPlanTool` input
+`{ requestId, queryReceipt: true, includePaymentEvidence: true }` share one runtime.
+Without the new flag, output remains unchanged. With it, optional `paymentEvidence`
+contains collection/source/consistency, inclusion/action/asset and unassessed
+confirmation; `logCount` is present only for an included receipt. All verification,
+write and resend flags remain false. Missing/unsigned hashes yield
+`collection:not-applicable` with zero RPC calls, not a guessed transaction identity.
+Unknown keys/overrides, implicit read flags and contradictory envelope flags fail
+before journal/RPC reads. Unsupported complete sources report
+`WORKFLOW_EVIDENCE_CHAIN_UNSUPPORTED`; missing custom-provider support reports
+`WORKFLOW_EVIDENCE_PROVIDER_REQUIRED`, with no partial-source fallback.
+Malformed complete evidence reports `WORKFLOW_EVIDENCE_INVALID` or the retained
+receipt/envelope validation code; changing RPC snapshots report
+`WORKFLOW_EVIDENCE_INCONSISTENT`. Arbitrary transport error text is sanitized.
+
+See [the recovery/live-test guide](./37-readonly-recovery-and-live-validation.md).
+This addition is not production settlement, new signing permission or a release.

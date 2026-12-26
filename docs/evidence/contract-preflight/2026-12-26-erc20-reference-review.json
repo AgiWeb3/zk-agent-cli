@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "kind": "local-contract-reference-assessment",
+  "date": "2026-12-26",
+  "scope": "Read-only local reference evaluation and installed-solc compilation; no adoption or deployment",
+  "pathConvention": "Reference paths are relative to the parent workspace; project source paths are relative to the main Git root",
+  "references": {
+    "atk": {
+      "workspacePath": "contracts",
+      "packageName": "contracts",
+      "packageVersion": "2.0.0",
+      "packageLicense": "FSL-1.1-MIT",
+      "gitCommit": null,
+      "gitCommitReason": "Snapshot has no .git directory",
+      "licenseTextSearch": {
+        "depth": 3,
+        "patterns": [
+          "LICENSE*",
+          "NOTICE*",
+          "COPYING*"
+        ],
+        "filesFound": [],
+        "limitation": "Bounded local filename search, not a legal permission determination"
+      },
+      "configuredToolchain": {
+        "solc": "0.8.30",
+        "evmVersion": "cancun",
+        "viaIR": true,
+        "optimizerRuns": 200,
+        "openzeppelin": "5.4.0",
+        "openzeppelinUpgradeable": "5.4.0",
+        "forgeStd": "1.10.0",
+        "onchainId": "2.2.1"
+      }
+    },
+    "erc3643": {
+      "workspacePath": "ERC-3643",
+      "packageName": "@erc3643org/erc-3643",
+      "packageVersion": "4.1.3",
+      "gitCommit": "7c869e76caba5a5fe3a60ad16410b4869ba6fe06",
+      "gitCommitDate": "2026-12-14",
+      "workingTreeClean": true,
+      "licenseFile": "ERC-3643/LICENSE.md",
+      "licenseText": "GNU General Public License version 3",
+      "configuredToolchain": {
+        "solc": "0.8.17",
+        "evmVersion": "london",
+        "viaIR": false,
+        "optimizerRuns": 200,
+        "openzeppelin": "4.9.6",
+        "openzeppelinUpgradeable": "4.9.6",
+        "forgeStd": "1.16.2",
+        "onchainId": "2.2.1"
+      }
+    }
+  },
+  "licenseInventory": [
+    {
+      "rootRelativeToWorkspace": "contracts/contracts",
+      "solidityFiles": 213,
+      "spdxCounts": {
+        "FSL-1.1-MIT": 192,
+        "GPL-3.0": 15,
+        "CC0-1.0": 6
+      },
+      "headerScanLines": 12,
+      "missingHeaderPaths": []
+    },
+    {
+      "rootRelativeToWorkspace": "contracts/test",
+      "solidityFiles": 88,
+      "spdxCounts": {
+        "MIT": 45,
+        "FSL-1.1-MIT": 37,
+        "GPL-3.0": 6
+      },
+      "headerScanLines": 12,
+      "missingHeaderPaths": []
+    },
+    {
+      "rootRelativeToWorkspace": "ERC-3643/contracts",
+      "solidityFiles": 66,
+      "spdxCounts": {
+        "not_found_in_first_12_lines": 2,
+        "UNLICENSED": 1,
+        "GPL-3.0": 63
+      },
+      "headerScanLines": 12,
+      "missingHeaderPaths": [
+        "ERC-3643/contracts/_testContracts/ClaimIssuerTrick.sol",
+        "ERC-3643/contracts/_testContracts/MockContract.sol"
+      ]
+    }
+  ],
+  "referenceSnapshot": {
+    "fileCount": 428,
+    "sha256": "c01572afc35ef3cf18d1e7713a2949482bfc3cd2990489461de0a29e07a55a3d",
+    "digestMethod": "SHA256 of UTF-8 compact JSON mapping workspace-relative paths to file SHA256, keys sorted",
+    "unchangedAtAssessment": true
+  },
+  "reviewedSourceSha256": {
+    "contracts/CLAUDE.md": "b530a43788cfcf837b2768eae733837e2a439f083feeb7f5a5dea9c1adb71815",
+    "contracts/package.json": "3ce73600a54d7cd1e89c2f77c68b837d650a7d0ff0c1aa7e59da0ebf5e33d04e",
+    "contracts/foundry.toml": "8503aab1bcbaf0e20b6ff7893d1c19b5943b5681f4031ea2ab57c1a946e653d0",
+    "contracts/hardhat.config.ts": "a6ec42bca54c5db89f32ccfc8de83518ede9941fc99af2288dc6229555943329",
+    "contracts/contracts/README.md": "25236bdea23b7d56103df9b91e148b18fde3be66b77a5e98c49d0f99785640fa",
+    "contracts/contracts/assets/stable-coin/ATKStableCoinImplementation.sol": "42165ac952f911c3639bf5d4b067a18fdd9e00ca7eb7d181ec67c00c17f7db0f",
+    "contracts/contracts/assets/deposit/ATKDepositImplementation.sol": "2ce6b13cb9c6b50eb34e5bbbecaf2883c46519040ba14ab01818a1ccea6301cc",
+    "contracts/contracts/addons/xvp/ATKXvPSettlementImplementation.sol": "3889e3a09bb1f7447131045ca46b11fc9de34a93dd5d5d1f566444cce30d06d1",
+    "contracts/contracts/addons/xvp/IATKXvPSettlement.sol": "e7f1eb36087797f500f82b791e4c9b9ac1f8f28fefc342aadfbbc65f7fde286f",
+    "contracts/contracts/addons/vault/ATKVault.sol": "3a38feab0a68ad693eb7e15f8c13838bb9f26fd37dd7386ff7500f936f20f4c6",
+    "contracts/contracts/smart/modules/TransferApprovalComplianceModule.sol": "312f888d7ad8e5f3724af2b3f9b03e9d24ff7078964db9fac4564a519490a3e8",
+    "contracts/contracts/smart/modules/SMARTIdentityVerificationComplianceModule.sol": "9ca78ddcb4a4991c632cb205b6d17728321a5dd179f1de3594c68ac5d4296d2f",
+    "contracts/contracts/smart/interface/ERC-3643/IERC3643Compliance.sol": "c4d83347b32e739af391800563cab7a8bc27d81c7bbe5988f1d5eb224170ad61",
+    "contracts/test/mocks/ERC20Mock.sol": "4abe6c7def0292c5346a03570439e59c6a73641d53a3784bc8065486e6af3b63",
+    "contracts/test/utils/mocks/MockedERC20Token.sol": "a1a87e7b129cb8a1c27b02665c25733ed7b73de11f706a58e8199da26cbda105",
+    "contracts/test/addons/xvp/ATKXvPSettlement.t.sol": "9647582e9982ef5e31c68761851af0df18eb965ef4d4be76d1a1e288051e8fac",
+    "contracts/test/assets/ATKStableCoin.t.sol": "30650a85e2b50186153466c47265a1b67002586465be8cd2cf4446eb3afe04d8",
+    "ERC-3643/README.md": "3506ea6816de89eaa9e51d5307ac48093a2c084b07daf8c1a12b04b94f6cc14f",
+    "ERC-3643/LICENSE.md": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+    "ERC-3643/package.json": "1459fef0448074d3ce5b3a81f84eb7721d7522bd94146ff8e6702047d2a399bd",
+    "ERC-3643/foundry.toml": "3b1a4507dff04bccf35f79ab3cc964f92e6cc060c080688a923c15bf07c266c3",
+    "ERC-3643/contracts/token/Token.sol": "754bf46aa42f260fbab50c7dec08769935f65c6a5067a7a70f1ad74a91d34828",
+    "ERC-3643/contracts/token/IToken.sol": "36db234ae57863f6a158a469a93e6243875b615fcb84e564ef49b12416ee44c9",
+    "ERC-3643/contracts/roles/AgentRole.sol": "23705f81c449bdd6410af03c1bfb20791b9d690f7345dab6118caabe8f8eed26",
+    "ERC-3643/contracts/proxy/AbstractProxy.sol": "29ac7460fc0df80825b9b3cabdc4474316d760e5a59e00b9c59e993fabab909c",
+    "ERC-3643/contracts/proxy/authority/TREXImplementationAuthority.sol": "24c09f05946c5a083ae1842fd1b6bb0ef495b695294c82df8163ab2775a5bf03",
+    "ERC-3643/contracts/registry/implementation/IdentityRegistry.sol": "124aa7f7aac4c6f1d16b8768923a8b2d1d6a095e79f5885bff68f9b85e0dfd79",
+    "ERC-3643/contracts/compliance/modular/ModularCompliance.sol": "578e9fc32fef42560ebd2767705104a754b1fc2cc730c61548468ffe2bf7c429",
+    "ERC-3643/contracts/_testContracts/TestERC20.sol": "289adbd76a69767958d1b48235b18a5070b3228e71059effee65f0259f1ba974",
+    "ERC-3643/test/integration/token/TokenTransfer.t.sol": "70d28d3ef81ed3c71e334fd55dddc3d9d10fa6e39260d2f0e2ef208b5754a0df",
+    "ERC-3643/test/integration/token/TokenAgentOperations.t.sol": "8e1a0dfb85c080aa62b76cdb22cb0c8dd8cda32f6b6df06db1bce07bea3334e5",
+    "ERC-3643/test/integration/token/TokenRecovery.t.sol": "50f74e28c9d2978d246db58fae4daf6860144d590afd0fb5c82fabfc4345b7d2"
+  },
+  "existingMitTokenCompilation": {
+    "status": "passed",
+    "method": "Installed solc standard JSON, in memory; no project config/compiler/deploy imports",
+    "compiler": "0.8.24+commit.e11b9ed9.Emscripten.clang",
+    "source": "packages/paymaster-test-assets/contracts/StandardTestToken.sol",
+    "sourceSha256": "4401fb16568be4fc2f0bcfc8a01a530b5e746ef6db9c617584f40e061ae66b74",
+    "standardJsonInputSha256": "d1c60f742d255806e756affbe2b164c636735e7e94de795711800578533e74e1",
+    "settings": {
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "viaIR": false,
+      "evmVersion": "london",
+      "outputSelection": {
+        "*": {
+          "*": [
+            "abi",
+            "evm.bytecode.object",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.immutableReferences"
+          ]
+        }
+      }
+    },
+    "errorCount": 0,
+    "warnings": [],
+    "creationBytecodeBytes": 3057,
+    "creationBytecodeSha256": "a01a786eb2877d645fc042c6ca2b3f022baaa8a2db659fea1e91750987007db0",
+    "runtimeBytecodeTemplateBytes": 1920,
+    "runtimeBytecodeTemplateSha256": "4031b2b83b50c78cec853edcb1bfcc5932756d3073e5c4f695cbf5bb8a6ec28d",
+    "immutableReferences": {
+      "7": [
+        {
+          "length": 32,
+          "start": 264
+        }
+      ]
+    },
+    "abiSha256": "c32c24d5cf3918c0037955d3d8e8b93749a9b559303bccbee132a12c5b2175b4",
+    "abiChecks": {
+      "constructorInputs": [
+        "string",
+        "string",
+        "uint8",
+        "uint256",
+        "address"
+      ],
+      "transferInputs": [
+        "address",
+        "uint256"
+      ],
+      "transferReturnsBool": true,
+      "externalMintAbsent": true
+    },
+    "networkGuards": [
+      "net.Socket.connect",
+      "dgram.Socket.send",
+      "fetch"
+    ],
+    "networkAttemptCount": 0,
+    "limitations": [
+      "Compilation and ABI shape only; no EVM execution, deployment or OS compatibility proof",
+      "Runtime output is an immutable placeholder template, not deployed runtime code or its policy pin",
+      "London is an explicit experiment target, not a change to the existing compiler wrapper",
+      "Process-level egress guards are not an OS sandbox"
+    ]
+  },
+  "recommendations": [
+    {
+      "area": "2.0 basic ERC20 acceptance",
+      "decision": "Prefer existing MIT StandardTestToken; no source copy or new dependency",
+      "status": "Candidate compiled offline; live asset selection and authorization still required"
+    },
+    {
+      "area": "Restricted assets",
+      "decision": "Reference ERC-3643 and ATK failure scenarios, without adopting issuer-admin roles as AI payment authority",
+      "status": "Not implemented or accepted by this assessment"
+    },
+    {
+      "area": "Multi-party exchange",
+      "decision": "Consider ATK XvP only for explicit B2B exchange demand; not a 2.0 dependency",
+      "status": "Reference only; allowance and settlement consent are separate"
+    },
+    {
+      "area": "Source licensing",
+      "decision": "Per-file and dependency license review required before copying; no license conversion inferred",
+      "status": "No sources copied"
+    }
+  ],
+  "validation": {
+    "compile": "passed",
+    "referenceSourceHashes": "passed",
+    "documentationChecks": {
+      "gitDiffCheck": "passed",
+      "markdownLinks": {
+        "status": "passed",
+        "files": 108,
+        "command": "pnpm docs:check-links"
+      },
+      "releaseScripts": {
+        "status": "passed",
+        "tests": 135,
+        "failed": 0,
+        "skipped": 0,
+        "command": "pnpm test:release-scripts"
+      },
+      "documentedCompilationExample": "passed",
+      "fullWorkspaceTests": "not_rerun_documentation_and_compilation_only",
+      "priorRuntimeValidation": "E2.14 retained as historical evidence, not counted as new checks"
+    },
+    "upstreamTests": "not_run",
+    "upstreamCompilation": "not_run",
+    "upstreamReason": "Neither snapshot has its declared dependencies or node_modules; installation/compiler downloads excluded",
+    "runtimeChanges": false,
+    "referenceEdits": false,
+    "dependencyChanges": false,
+    "realRpcCalls": 0,
+    "realCredentialReads": 0,
+    "liveSignatures": 0,
+    "deployments": 0,
+    "mintTransactions": 0,
+    "paymentTransactions": 0,
+    "gitCommits": 0,
+    "publications": 0
+  },
+  "notEstablished": [
+    "Production-token suitability or audit assurance",
+    "Official USDC/USDT deployment identity",
+    "EVM execution or target-chain compatibility",
+    "ERC-3643 identity/compliance/proxy state enforcement",
+    "Merchant delivery, final settlement or complete B2B acceptance",
+    "Legal approval to redistribute mixed-license references"
+  ]
+}

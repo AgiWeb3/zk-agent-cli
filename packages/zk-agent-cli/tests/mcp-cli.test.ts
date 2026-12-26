@@ -64,13 +64,16 @@ test('mcp help explains the stdio entrypoint and legacy mode', async () => {
     const env = createCliEnv(homeDir);
     const help = await runCliText(['mcp', '--help'], env);
 
-    assert.match(help, /Serve the standard zk-agent tool surface over MCP stdio/);
+    assert.match(help, /Serve zk-agent tools over MCP stdio/);
     assert.match(help, /npx zk-agent-cli mcp/);
     assert.match(help, /packages\/agent-tools/);
     assert.match(help, /zkAgentRecommendedSequence/);
     assert.match(help, /--legacy serve/);
     assert.match(help, /--legacy reject/);
     assert.match(help, /--print-config <launcher>/);
+    assert.match(help, /--profile <profile>/);
+    assert.match(help, /trusted can sign, broadcast, mutate local state and export secrets/);
+    assert.match(help, /--legacy is protocol compatibility only/);
     assert.match(help, /zk-agent mcp --print-config npx/);
   } finally {
     await rm(homeDir, { recursive: true, force: true });
@@ -91,13 +94,15 @@ test('mcp command can print generic stdio config blocks for host runtimes', asyn
     assert.deepEqual(npxConfig, buildMcpStdioConfig('npx'));
     assert.deepEqual(globalConfig, buildMcpStdioConfig('global'));
     assert.deepEqual(workspaceConfig, buildMcpStdioConfig('workspace'));
+    const trustedConfig = JSON.parse(await runCliText(['mcp', '--profile', 'trusted', '--print-config', 'global'], env));
+    assert.deepEqual(trustedConfig.args, ['mcp', '--profile', 'trusted']);
   } finally {
     await rm(homeDir, { recursive: true, force: true });
   }
 });
 
-test('mcp server registers the standard tool catalog plus the recommended sequence helper', async () => {
-  const server = createZkAgentMcpServer() as unknown as {
+test('trusted mcp server registers the standard tool catalog plus the recommended sequence helper', async () => {
+  const server = createZkAgentMcpServer({ profile: 'trusted' }) as unknown as {
     _registeredTools: Record<
       string,
       {

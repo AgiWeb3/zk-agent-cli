@@ -29,11 +29,28 @@ Current practical rule:
 Current stable-line default:
 
 - treat this file as the execution runbook for the current stable-line cut,
-  whether it is a low-drift patch or a capability-bearing minor release
+  whether maintenance or an explicitly approved breaking major; the
+  [version roadmap](./24-next-release-roadmap.md) defines product exit gates,
+  and this runbook does not authorize publication
 - start from `validate:release`
 - add `review:release --write` when the stable-line public shell changed
 - add `zk-agent payment verify-preview` only when the hosted-preview proof is
   part of the release claim
+
+## Unpublished supervised-test candidate
+
+The currently prepared local target is `2.0.0-beta.1`; its intended tag is `beta`,
+not `latest`. It has not been published or checked for registry availability.
+Use `pnpm release:prepare --version <version> --from <git-ref> --unpublished`
+on a reviewed clean tree; for version-only local preparation use
+`pnpm release:sync-version --version <version> --date <YYYY-MM-DD> --unpublished`.
+Published history, public version/date and registry observations must not change.
+Do not combine this mode with tag/cache overrides or assume a cached plugin updated.
+
+Complete full local gates and review the [candidate scope](./history/releases/2.0.0-beta.1.md).
+A beta preview is not a stable2.0, Keystore live, abnormal-live-recovery or B2B
+sign-off. Actual publish/remote tags need explicit approval and the clean-tree
+checks below; do not use `--allow-dirty` to publish the development workspace.
 
 ## Canonical order
 

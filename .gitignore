@@ -1,6 +1,8 @@
 node_modules
 dist
 .env
+.env.local
+.zk-agent/
 .tmp-home-*
 .DS_Store
 *.tsbuildinfo

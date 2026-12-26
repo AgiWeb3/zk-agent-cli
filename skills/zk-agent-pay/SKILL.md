@@ -1,9 +1,16 @@
 ---
 name: zk-agent-pay
-description: Agent Pay-specific decision guide for zk-agent-cli on zkSync. Covers local-first payment request capture, workspace/dashboard/feed/report routing, approval repair, stable per-request reads such as handoff/share/parties/quote/settlement, the current hosted-preview proof through `payment publish -> payment serve -> verify-preview`, and when to choose `payment` instead of direct workflow execution. Use this skill only when the task is specifically about the Agent Pay request layer rather than broader operator routing, flagship AA execution, relay health, or DeFi writes.
+description: Operate the local-first zk-agent-cli Agent Pay request layer, including submit, approval readiness, workspace, handoff, feed, hosted previews and local lifecycle follow-up. Use when business request state or exports matter beyond a direct send. Not the OS Keystore executor, independent merchant settlement verification, or a managed multi-tenant payment service.
 ---
 
 # zk-agent-cli Agent Pay Skill
+
+This `payment` request layer is not the new OS execution/Keystore path; use
+[the OS payment skill](../zk-os-payment/SKILL.md) for that. Local status updates,
+`reconcile --status`, hosted previews and exported reports do not independently
+prove a merchant was paid. Do not mark an uncertain execution as settled to
+bypass recovery. Enterprise authorization, invoice-level deduplication across
+request IDs, merchant verification and fulfillment remain incomplete.
 
 ## Scope
 

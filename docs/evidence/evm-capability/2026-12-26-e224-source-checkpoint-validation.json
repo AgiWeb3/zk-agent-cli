@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.24 source checkpoint and local candidate freeze",
+  "date": "2026-12-26",
+  "status": "local validation and checkpoint contents complete; Git commit/push outcome is established by refs and final execution report",
+  "candidateVersion": "2.0.0-beta.1",
+  "authorization": {
+    "featureBranchCommitAndPushApproved": true,
+    "branch": "feat/workflow-execution-v2",
+    "noDefaultBranchPush": true,
+    "noForcePushOrHistoryRewrite": true,
+    "npmPublicationOrPaidModelCallsApproved": false
+  },
+  "validation": {
+    "typecheck": {
+      "id": "workspace-typecheck",
+      "command": "pnpm typecheck",
+      "ok": true,
+      "durationMs": 25291,
+      "exitCode": 0
+    },
+    "initialDefaultWorkspaceRun": {
+      "ok": false,
+      "command": "pnpm test",
+      "failure": "provider wallet independent-process workflow candidate test reached its unchanged 30000ms deadline during package-parallel execution",
+      "rawResultSha256": "b1c1bbda1e7a486237f14abc3683f0d2db919bb771ab88ba6299e09df41802bd",
+      "classification": "initial scheduling/resource-sensitive timeout; precise cause not proven; not hidden or counted as a pass"
+    },
+    "fullWorkspaceRetest": {
+      "id": "workspace-tests-serial-packages",
+      "command": "pnpm -r --workspace-concurrency=1 --if-present run test",
+      "ok": true,
+      "durationMs": 242214,
+      "exitCode": 0,
+      "passed": 2023,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "nodeRunnerPassed": 2015,
+      "vitestPassed": 8,
+      "originalTimeoutsAndAssertionsUnchanged": true,
+      "packageScheduling": "serial via --workspace-concurrency=1, no test subset or skip flags",
+      "logSha256": "9e09a2d2923407ae4590cac301274d28f16011d4f7805475abfda41e6ef67aa0"
+    },
+    "build": {
+      "id": "workspace-build",
+      "command": "pnpm build",
+      "ok": true,
+      "durationMs": 31540,
+      "exitCode": 0
+    },
+    "minimalTokenLocalTests": {
+      "id": "minimal-token-local-tests",
+      "command": "pnpm --filter @zk-agent/paymaster-test-assets test:token:local",
+      "ok": true,
+      "durationMs": 3583,
+      "exitCode": 0,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "rpc": "temporary local Anvil only"
+    },
+    "retainedE223Gate": {
+      "path": "docs/evidence/evm-capability/2026-12-26-e223-isolated-release-validation.json",
+      "allFourStagesPassedWithoutSkips": true,
+      "additionalPosixPtyPassed": 13,
+      "sameProductSources": true
+    },
+    "finalReleaseScriptTests": {
+      "command": "pnpm run test:release-scripts",
+      "passed": 149,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "d7b49d416477bc6d7a76a7d785f2abdf0217887d30ee6eba73fc82563b430867"
+    },
+    "documentation": {
+      "workingTreeMarkdownFiles": 111,
+      "workingTreeLinksPassed": true,
+      "stagedPublicExportDocumentationPassed": true,
+      "markdownFiles": 110,
+      "ignoredLocalFilesIncluded": false,
+      "workingTreeAndStagedDiffCheckPassed": true,
+      "portabilityFix": "README refers to intentionally ignored AGENTS.md as local instructions, not a broken checkout link; instruction file not modified or staged"
+    }
+  },
+  "frozenLocalCandidate": {
+    "ok": true,
+    "version": "2.0.0-beta.1",
+    "artifact": {
+      "path": "packages/zk-agent-cli/.release-pack/e224/zk-agent-cli-2.0.0-beta.1.tgz",
+      "sha256": "2ff217641b616e7e1fe04c56a3fa674c2affe8422934530f9f4da0568511f5a3",
+      "bytes": 690513,
+      "entries": 141,
+      "gitIgnored": true,
+      "retained": true,
+      "scope": "local checkpoint candidate, not an approved registry release"
+    },
+    "installation": {
+      "offline": true,
+      "dependencyScriptsDisabled": true,
+      "noWorkspacePackageLinks": true,
+      "strictSdkMcpConsumerDeclarations": 104
+    },
+    "checks": [
+      {
+        "id": "candidate-pack",
+        "command": "pnpm pack --pack-destination <temporary-check-root>/candidate-pack",
+        "ok": true,
+        "durationMs": 685
+      },
+      {
+        "id": "candidate-pack-list",
+        "command": "tar -tf <temporary-check-root>/candidate-pack/zk-agent-cli-2.0.0-beta.1.tgz",
+        "ok": true,
+        "durationMs": 14
+      },
+      {
+        "id": "candidate-offline-install",
+        "command": "pnpm add --offline --ignore-scripts <temporary-check-root>/candidate-pack/zk-agent-cli-2.0.0-beta.1.tgz",
+        "ok": true,
+        "durationMs": 1612
+      },
+      {
+        "id": "candidate-sdk-mcp-imports",
+        "command": "node --input-type=module -e <installed SDK/MCP import and version check>",
+        "ok": true,
+        "durationMs": 978
+      },
+      {
+        "id": "candidate-zk-agent-help",
+        "command": "<temporary-check-root>/candidate-installed/node_modules/.bin/zk-agent --help",
+        "ok": true,
+        "durationMs": 613
+      },
+      {
+        "id": "candidate-zksync-agent-help",
+        "command": "<temporary-check-root>/candidate-installed/node_modules/.bin/zksync-agent --help",
+        "ok": true,
+        "durationMs": 612
+      }
+    ],
+    "historicalE218ArchiveUnchanged": true,
+    "published": false
+  },
+  "review": {
+    "pendingProjectPathsBeforeThisReceipt": 262,
+    "sensitiveReview": {
+      "scannedPendingPaths": 262,
+      "sensitiveMatches": 16,
+      "realCredentialPatternsFound": 0,
+      "introducedMachineSpecificPaths": 0,
+      "preexistingLocalPathOccurrencesNotModified": 4,
+      "scope": "heuristic sensitive-pattern review plus manual safety-boundary review, not a comprehensive external security audit"
+    },
+    "outgoingExistingHistory": {
+      "outgoingExistingCommits": 9,
+      "historyBlobsScanned": 320,
+      "findings": [],
+      "valuesPrinted": false,
+      "scope": "outgoing preexisting commits relative to fetched origin/main; heuristic credential scan, not cryptographic or exhaustive security analysis"
+    },
+    "preexistingReceiptsPreserved": 81,
+    "publicScriptsAndPackagesMatchAcceptedSnapshot": 471,
+    "productSourcesModifiedInThisFinalization": false,
+    "dependenciesOrVersionsChangedInThisFinalization": false,
+    "historicalE218ArchiveSha256": "f746062eadff9996607285e51ba49019b4f2dd4e58f0a1fa37698d2834b58c36",
+    "requiredIgnoredPublicInputs": "E2.23 isolated snapshot included public AGENTS, six prebuilt profile artifacts and four legacy deployment records; not a claim of pristine-clone reproducibility without those inputs"
+  },
+  "boundaries": {
+    "newRealChainRpcAttempts": 0,
+    "realWalletCredentialOrJournalReads": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "deployments": 0,
+    "paidModelCalls": 0,
+    "npmRegistryQueriesOrPublication": 0,
+    "tags": 0,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "gitRemoteAuthentication": "ordinary Git transport under explicit push approval; no credentials printed"
+  },
+  "remaining": [
+    "fixed real host/model acceptance under separately approved environment and model budget",
+    "explicit publication approval, npm identity/version/tag verification and exact chosen artifact review",
+    "stable2.0 and B2B merchant/business/delivery/finality acceptance remain separate"
+  ]
+}

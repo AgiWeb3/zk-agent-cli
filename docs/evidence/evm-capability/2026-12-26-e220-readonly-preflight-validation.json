@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.20",
+  "status": "read-only-preflight-complete-live-payment-pending",
+  "validationDate": "2026-12-26",
+  "candidateVersion": "2.0.0-beta.1",
+  "publicationOnHold": true,
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "branch": "feat/workflow-execution-v2",
+  "authorization": {
+    "source": "owner explicitly approved the preceding proposal for official network checks and at most16 read-only RPC calls only",
+    "maxReadRpcAttempts": 16,
+    "realReadRpcAttempts": 16,
+    "grantConsumed": true,
+    "unusedAllowanceCarriesOver": false,
+    "retryAttempts": 0,
+    "receiptPolling": false,
+    "endpointFallbacks": 0,
+    "walletCredentialReads": 0,
+    "keystoreUnlocks": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "deployments": 0,
+    "registryQueries": 0,
+    "publicationOperations": 0
+  },
+  "operatorReportedKeystore": {
+    "name": "os-tty-test",
+    "publicAddressMatchesHistoricalSender": true,
+    "independentlyRead": false,
+    "passwordOrDecryptionTested": false
+  },
+  "officialNetworkCheck": {
+    "checkpoint": "E2.20",
+    "checkedOn": "2026-12-26",
+    "source": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+    "sourceType": "official ZKsync documentation; browser read, not an RPC call",
+    "observed": {
+      "network": "ZKsync OS Developer Preview",
+      "chainId": 8022833,
+      "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+      "currency": "ETH"
+    },
+    "repositoryTarget": "packages/agent-core/src/os-preview-target.json",
+    "recordedChainAndEndpointMatch": true,
+    "limitations": [
+      "Official listing does not prove live availability, account balance, deployed code or EVM execution.",
+      "Public preview identity is not a production or finality acceptance."
+    ]
+  },
+  "liveReadOnlyRun": {
+    "status": "read-only-preflight-complete",
+    "startedAt": "2026-12-26T12:25:53.863Z",
+    "completedAt": "2026-12-26T12:25:59.872Z",
+    "receiptPath": "docs/evidence/evm-capability/2026-12-26-e220-readonly-payment-preflight.json",
+    "receiptSha256": "5c38e85cfc07437adce5f38589c45f055a511500f6efebaa93ab464ca0765d74",
+    "fixedBalanceBlockNumber": "826252",
+    "fixedBalanceBlockHash": "0xf9347d00dea63475c0e579e6f4d55a62fd46887bdc52824aa10c81af27d7fe92",
+    "senderNativeBalanceTestEth": "0.0479628839369582",
+    "senderTokens": "999998.75",
+    "recipientTokens": "1.25",
+    "decimals": 6,
+    "runtimePinMatches": true,
+    "pendingNonce": "4",
+    "nodeGasPriceWei": "161351250",
+    "nativeGasEstimate": "21165",
+    "erc20GasEstimate": "34786",
+    "fixedBlockBookendMatched": true,
+    "hypotheticalBudgetCoverage": {
+      "notAnExecutionGrant": true,
+      "nativeValueWei": "1000000000000",
+      "combinedGasCapWei": "200000000000000",
+      "totalNativeExposureWei": "201000000000000",
+      "nativeBalanceCoversProposal": true,
+      "senderTokenBalanceCovers1250000": true
+    },
+    "pendingFieldsAreAtomicOrReserved": false,
+    "exactExecutionFeesOrNonceChosen": false
+  },
+  "validation": {
+    "mockOneShotHarness": {
+      "passed": 10,
+      "failed": 0,
+      "realNetworkAllowed": false,
+      "logSha256": "0fac87108483966369438ac50c2a2148934608ad2a7d99d4cf485f51b6706ebe",
+      "cases": [
+        {
+          "label": "happy bounded16",
+          "status": "passed",
+          "mockedRpcAttempts": 16
+        },
+        {
+          "label": "wrong chain stops before wallet/token reads",
+          "status": "passed",
+          "mockedRpcAttempts": 1
+        },
+        {
+          "label": "runtime mismatch prevents token calls/estimates",
+          "status": "passed",
+          "mockedRpcAttempts": 9
+        },
+        {
+          "label": "decimals mismatch prevents estimates",
+          "status": "passed",
+          "mockedRpcAttempts": 12
+        },
+        {
+          "label": "RPC failure is not retried",
+          "status": "passed",
+          "mockedRpcAttempts": 8
+        },
+        {
+          "label": "transport failure is not retried",
+          "status": "passed",
+          "mockedRpcAttempts": 1
+        },
+        {
+          "label": "malformed RPC id stops",
+          "status": "passed",
+          "mockedRpcAttempts": 2
+        },
+        {
+          "label": "fixed block bookend mismatch stops",
+          "status": "passed",
+          "mockedRpcAttempts": 15
+        },
+        {
+          "label": "budget guards before sixteenth call",
+          "status": "passed",
+          "mockedRpcAttempts": 15
+        },
+        {
+          "label": "write method and alternate endpoint rejected before fetch",
+          "status": "passed",
+          "mockedRpcAttempts": 0
+        }
+      ]
+    },
+    "offlineReceiptAndCredentialGuard": {
+      "offlineReceiptSemantics": "passed",
+      "credentialGuardChecksPassed": 5,
+      "realNetworkAllowed": false,
+      "realCredentialReads": 0,
+      "logSha256": "e59d79accf886f86c6892c1ed491394b246b6c11dde369a8208c83c712fa857b",
+      "sourceSha256": "dfc258a4d677d067aedd4a33fddd5b65cd37ad643b686b3f9422a1d14d2bc344",
+      "syntheticGuardPathsOnly": true,
+      "checks": "Independent ABI/native amount/routing/runtime-hash/chain/block/receipt verification; four synthetic credential read denials and one allowed public-file read."
+    },
+    "releaseScriptsAndDocs": {
+      "command": "pnpm test:release-scripts",
+      "passed": 149,
+      "failed": 0,
+      "skipped": 0,
+      "markdownFilesChecked": 111,
+      "logSha256": "a35efd2413f6ad03895d9d312e391e6ad1e90f95e4fbf40391d8d1c803c10d7e"
+    },
+    "scopeAndReceiptAudit": {
+      "status": "passed",
+      "comparison": "E2.20 start snapshot, not HEAD; ignored credential contents excluded",
+      "changedPaths": [
+        "PLANS.md",
+        "PROJECT_STATE.md",
+        "README.md",
+        "docs/44-keystore-tty-live-acceptance.md",
+        "docs/README.md",
+        "docs/evidence/README.md",
+        "docs/evidence/evm-capability/2026-12-26-e220-readonly-payment-preflight.json",
+        "docs/evidence/evm-capability/2026-12-26-e220-readonly-preflight-validation.json"
+      ],
+      "changedPathCount": 8,
+      "unexpectedChanges": [],
+      "stagedPaths": [],
+      "productionScriptsAndSkillsChanged": false,
+      "versionsDependenciesLockfileChanged": false,
+      "oldEvidenceAndReleaseNotesChanged": false,
+      "referenceContractFilesUnchanged": 428,
+      "priorArchiveUnchanged": true,
+      "sealedOneShotInputsUnchanged": true,
+      "readRpcAttempts": 16,
+      "attemptsMatchedLedger": true,
+      "receiptPinsAndBudgetChecksPassed": true,
+      "credentialContentsReadOrHashed": false,
+      "logSha256": "7ce7eb9f50e0a18c3a143c772c9ed1c0b20a8693f33da51925d87aefabb97b02"
+    },
+    "diffCheck": {
+      "command": "git diff --check",
+      "ok": true
+    },
+    "workspaceAndPackageReleaseGate": {
+      "rerunInThisBatch": false,
+      "reason": "No production code, package/dependency/lockfile, scripts, skills or prior release artifacts changed. E2.20 is a one-off approved read-only observation and documentation batch.",
+      "lastWorkspaceGateCheckpoint": "E2.19",
+      "lastFullFourStagePackageGateCheckpoint": "E2.18",
+      "freshPackageAccepted": false
+    }
+  },
+  "seals": {
+    "readonly-host.mjs": "eb89b8fb38157a61bb471da7a4ef538feff9c332c7fc5f95c7a4dcd9f94a4f57",
+    "no-credentials.mjs": "b160b32fae0c0a774752fbd52706233c10167900c579fb28444335041c7d9702",
+    "mock-validation.json": "0fac87108483966369438ac50c2a2148934608ad2a7d99d4cf485f51b6706ebe",
+    "official-network-check.json": "e9151b24ad3768c1b6290eb9883db8983dcfa460f8e162106bba5958943efa64",
+    "scripts/os-readonly.mjs": "dff09b9155bda6161ee77883424ee59489b1f480f6fa7c19b95efd4b33c3de31",
+    "packages/agent-core/src/os-preview-target.json": "c76f8e58bdd3fe8849af93402c1eed11ba77cd31169c41c92f4101b9a34deaf7",
+    "rpc-ledger.jsonl": "5b382797bc3091dd9a9fc2a3400f089c8dc86750339c6c9c39bbe1296ab2c164",
+    "claimFileSha256": "24529fa066fe98491a5150d7c37cd0601acf833823747a1362091da215d9b0ac",
+    "sourceAndLogsStorage": "local temporary audit workspace, not committed; no credential files or machine-specific paths archived"
+  },
+  "unchanged": {
+    "productionRuntime": true,
+    "dependenciesVersionsAndLockfile": true,
+    "oldReceiptsAndReleaseNotes": true,
+    "referenceContractFiles": 428,
+    "priorE218ArchiveSha256": "f746062eadff9996607285e51ba49019b4f2dd4e58f0a1fa37698d2834b58c36",
+    "commitPushTagOrPublish": false
+  },
+  "remainingGates": [
+    "Implement, independently review and seal a bounded one-off real-chain abnormal-response host; this read-only diagnostic is not that host.",
+    "Obtain a fresh exact bounded execution grant and fresh nonce/fee/balance/runtime checks before manual operator approval/unlock.",
+    "Human-operated Keystore/TTY native happy-path and separately scoped ERC20 abnormal recovery using original request/hash; no automatic resubmission.",
+    "Rerun full release gates and rebuild/independently install current artifacts after real-chain acceptance, then obtain required source/publication approval."
+  ],
+  "acceptance": {
+    "keystoreUnlockVerified": false,
+    "ttyLivePaymentAccepted": false,
+    "abnormalLiveRecoveryAccepted": false,
+    "paymentVerified": false,
+    "approvalBindingVerified": false,
+    "assetIdentityVerified": false,
+    "merchantSettlementAccepted": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false
+  }
+}

@@ -98,7 +98,7 @@ test('run-tool --list returns grouped tools with high-frequency entries first', 
 
   assert.deepEqual(toolByName('createWalletTool')?.exampleInput, {
     walletName: 'main',
-    chain: 'zksync-sepolia',
+    chain: 'zksync-era-testnet',
     connectorUrl: 'http://localhost:4444',
     policies: {
       expiresAt: '2026-07-14T00:00:00.000Z',
@@ -112,7 +112,7 @@ test('run-tool --list returns grouped tools with high-frequency entries first', 
 
   assert.deepEqual(toolByName('createWalletRequestTool')?.exampleInput, {
     walletName: 'main',
-    chain: 'zksync-sepolia',
+    chain: 'zksync-era-testnet',
     connectorUrl: 'http://localhost:4444',
     policies: {
       expiresAt: '2026-07-14T00:00:00.000Z',
@@ -346,15 +346,15 @@ test('run-tool --list returns grouped tools with high-frequency entries first', 
     amount: '0.02'
   });
   assert.deepEqual(toolByName('listTokensTool')?.exampleInput, {
-    chain: 'zksync-sepolia',
+    chain: 'zksync-era-testnet',
     symbol: 'USDC'
   });
   assert.deepEqual(toolByName('resolveTokenTool')?.exampleInput, {
-    chain: 'zksync-sepolia',
+    chain: 'zksync-era-testnet',
     symbol: 'USDC'
   });
   assert.deepEqual(toolByName('callContractTool')?.exampleInput, {
-    chain: 'zksync-sepolia',
+    chain: 'zksync-era-testnet',
     to: '0x5555555555555555555555555555555555555555',
     data: '0x70a082310000000000000000000000001111111111111111111111111111111111111111'
   });

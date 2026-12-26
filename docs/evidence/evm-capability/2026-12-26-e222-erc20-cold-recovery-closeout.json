@@ -1,0 +1,204 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.22",
+  "status": "bounded testnet Keystore/TTY acceptance complete; publication not authorized",
+  "provenance": [
+    "operator-pasted native and ERC20 product outputs",
+    "matching public ERC20 host recover.finished/claim/ledger verified locally; no independent chain probe or direct real-journal inspection"
+  ],
+  "erc20Recovery": {
+    "ok": true,
+    "phase": "recover",
+    "seal": "4cf9fb73cafd91720234c80f4cdc9b1f50b6a0da48111d96cece516baba610bf",
+    "counts": {
+      "reads": 20,
+      "signatures": 1,
+      "broadcasts": 1,
+      "discardedAcks": 1
+    },
+    "recovery": {
+      "requestId": "e222-erc20-abnormal-20261226-132807",
+      "observedAt": "2026-12-26T13:50:54.161Z",
+      "status": "included-success",
+      "execution": {
+        "schemaVersion": 3,
+        "provenance": "new-request",
+        "state": "unknown",
+        "request": {
+          "requestId": "e222-erc20-abnormal-20261226-132807",
+          "walletName": "os-tty-test",
+          "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+          "chainId": 8022833,
+          "goal": {
+            "intent": "send-token",
+            "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+            "amount": "1.25",
+            "tokenAddress": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+            "decimals": 6,
+            "paymaster": {
+              "mode": "none"
+            }
+          }
+        },
+        "action": {
+          "requestId": "e222-erc20-abnormal-20261226-132807",
+          "phase": "goal",
+          "walletName": "os-tty-test",
+          "walletAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+          "chainId": 8022833,
+          "approvalReference": "approval-v1:cf6b97cfcb1f4a10ae8dcc65cc82a8522e3d03051955a3214e3dd3e3c3466d21",
+          "goal": {
+            "intent": "send-token",
+            "to": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+            "amount": "1.25",
+            "tokenAddress": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+            "decimals": 6,
+            "paymaster": {
+              "mode": "none"
+            }
+          },
+          "execution": {
+            "accountKind": "eoa",
+            "profile": null,
+            "executionAddress": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+            "encoding": "evm-eip1559-direct-v1"
+          }
+        },
+        "txHash": "0xa02416dc14d0d5b9b65a5b2daa3c9888a8ba1406421f7f977b299d76628c5dce",
+        "locked": false
+      },
+      "receiptOutcome": "included-success",
+      "observation": {
+        "chainId": 8022833,
+        "txHash": "0xa02416dc14d0d5b9b65a5b2daa3c9888a8ba1406421f7f977b299d76628c5dce",
+        "receipt": {
+          "txHash": "0xa02416dc14d0d5b9b65a5b2daa3c9888a8ba1406421f7f977b299d76628c5dce",
+          "blockNumber": "826439",
+          "blockHash": "0x846400c4c496a44c21cb36647a25ecd0d9182cc2cb807721a01f98853ba12a4d",
+          "status": "success",
+          "canonical": true
+        }
+      },
+      "transactionObservation": {
+        "chainId": 8022833,
+        "txHash": "0xa02416dc14d0d5b9b65a5b2daa3c9888a8ba1406421f7f977b299d76628c5dce",
+        "transaction": {
+          "txHash": "0xa02416dc14d0d5b9b65a5b2daa3c9888a8ba1406421f7f977b299d76628c5dce",
+          "from": "0x523226698d86a8696d90c1fbfd3dfffeba5ccd28",
+          "to": "0x8f4a2ee60691f78443a0efd56253a5bcc1d117d0",
+          "value": "0",
+          "input": "0xa9059cbb000000000000000000000000e2f4a51246efa6e9ede0e8ac55ae036f34b0ddbf00000000000000000000000000000000000000000000000000000000001312d0",
+          "type": "2",
+          "blockNumber": "826439",
+          "blockHash": "0x846400c4c496a44c21cb36647a25ecd0d9182cc2cb807721a01f98853ba12a4d"
+        }
+      },
+      "nextActions": [
+        {
+          "kind": "manual",
+          "reason": "settlement-evidence-required",
+          "requiresApproval": true,
+          "automaticRetry": false
+        }
+      ],
+      "resubmissionAllowed": false,
+      "finality": "not-assessed",
+      "paymentVerified": false,
+      "guidance": "This recovery plan is not authorization to broadcast, not payment settlement and not finality. Obtain approval before RPC reads. Review the original request before any separately authorized first submission. Missing, reverted or inconsistent receipts never authorize resubmission. Preserve the original journal and locks; do not clear locks, create a replacement request or automatically poll/retry an uncertain payment.",
+      "paymentEvidence": {
+        "collection": "collected",
+        "source": "single-rpc-readonly",
+        "consistency": "matched-bookends",
+        "logCount": 1,
+        "inclusion": "included-success",
+        "action": "matched-envelope",
+        "asset": "token-event-observed",
+        "confirmation": {
+          "status": "not-assessed",
+          "reason": "network-policy-not-selected"
+        },
+        "amountBaseUnits": "1250000",
+        "writable": false,
+        "authorizationVerified": false,
+        "assetIdentityVerified": false,
+        "paymentVerified": false,
+        "finality": "not-assessed",
+        "resubmissionAllowed": false
+      },
+      "paymentPolicy": {
+        "id": "e222-erc20-abnormal-20261226-132807-policy",
+        "digest": "524a55c436dd831eed48d7629e4b3539ec0034199d6247f1fc6e59894eba99da",
+        "confirmation": "testnet-inclusion-only",
+        "configuration": "current-host-policy",
+        "requestMatch": "matched-request-pins",
+        "confirmationStatus": "observed-canonical-inclusion",
+        "runtimeCodePin": "not-observed-by-recovery",
+        "feeExposure": "not-observed-by-recovery",
+        "approvalBindingVerified": false,
+        "authorizationVerified": false,
+        "assetIdentityVerified": false,
+        "paymentVerified": false,
+        "finality": "not-assessed",
+        "resubmissionAllowed": false
+      }
+    }
+  },
+  "publicAudit": {
+    "source": "public source-host recover finished/claim/ledger; not independent chain observation or direct journal access",
+    "observedAt": "2026-12-26T13:52:37.698499+00:00",
+    "recoverFinishedMatchesUserOutput": true,
+    "seal": "4cf9fb73cafd91720234c80f4cdc9b1f50b6a0da48111d96cece516baba610bf",
+    "originalHash": "0xa02416dc14d0d5b9b65a5b2daa3c9888a8ba1406421f7f977b299d76628c5dce",
+    "counts": {
+      "reads": 20,
+      "signatures": 1,
+      "broadcasts": 1,
+      "discardedAcks": 1
+    },
+    "ledgerEvents": 23,
+    "ledgerSha256": "a9098149a177989c2e54e74da8a42ae14701b27e34b98c7ade9604acf8b860d3",
+    "originalSubmitLedgerPrefixDigestMatched": true,
+    "coldRecoveryAdded": {
+      "reads": 8,
+      "signatures": 0,
+      "broadcasts": 0,
+      "discardedAcks": 0
+    },
+    "reportedEvidence": {
+      "includedSuccess": true,
+      "blockNumber": "826439",
+      "oneTokenEventObserved": true,
+      "executionStateUnknownPreserved": true,
+      "paymentVerified": false,
+      "resubmissionAllowed": false,
+      "finality": "not-assessed"
+    },
+    "budget": {
+      "nativeReadsInferred": 39,
+      "erc20PreparationReadsCounted": 5,
+      "erc20HostReadsAudited": 20,
+      "readsUsed": 64,
+      "readCap": 64,
+      "signaturesUsed": 2,
+      "signatureCap": 2,
+      "broadcastsUsed": 2,
+      "broadcastCap": 2,
+      "remainingReads": 0,
+      "remainingSignatures": 0,
+      "remainingBroadcasts": 0,
+      "assumption": "exactly reported native operator attempts; ERC20 audited"
+    },
+    "agentRealCredentialOrJournalReads": 0,
+    "agentNewRpcAttempts": 0
+  },
+  "acceptance": {
+    "nativeNormalPath": "operator-reported included-success and cold recovery at block826377",
+    "erc20AbnormalPath": "operator-reported included-success and cold recovery at block826439 after matching ACK intentionally discarded",
+    "coldRecoveryAdditionalSignatures": 0,
+    "coldRecoveryAdditionalBroadcasts": 0,
+    "recoveryJournalUnknownPreserved": "expected non-mutating behavior, not a reason to clear or resubmit",
+    "paymentSettlementOrFinalityVerified": false,
+    "allLiveGrantLimitsSpent": true
+  },
+  "next": "local release gates only; preserve real journal/claims/audit and all old evidence; no new RPC/signing/broadcast/deploy/commit/publish without appropriate approval"
+}

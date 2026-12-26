@@ -1,0 +1,264 @@
+{
+  "format": "zk-agent-evm-capability-validation",
+  "version": 1,
+  "date": "2026-12-26",
+  "stage": "E2.14 ERC20 operator and abnormal-recovery preparation",
+  "status": "passed-local-only",
+  "release": {
+    "packageVersion": "1.1.0",
+    "developmentTarget": "2.0.0",
+    "versionChanged": false,
+    "published": false,
+    "committed": false,
+    "pluginCacheUpdated": false
+  },
+  "batch": {
+    "filesChanged": 16,
+    "files": [
+      "PLANS.md",
+      "PROJECT_STATE.md",
+      "README.md",
+      "packages/zk-agent-cli/README.md",
+      "docs/24-next-release-roadmap.md",
+      "docs/40-os-payment-operator.md",
+      "docs/41-interface-mcp-skills-review.md",
+      "skills/zk-os-payment/SKILL.md",
+      "packages/zk-agent-cli/src/lib/os-payment-host.ts",
+      "packages/zk-agent-cli/src/commands/workflow.ts",
+      "packages/zk-agent-cli/tests/os-payment-host.test.ts",
+      "packages/zk-agent-cli/tests/os-payment-cli.test.ts",
+      "packages/zk-agent-cli/tests/fixtures/os-payment-preload.mjs",
+      "docs/evidence/evm-capability/2026-12-26-e214-erc20-operator-recovery-validation.json",
+      "skills/QUICKSTART.md",
+      "packages/zk-agent-cli/tests/skills-contract.test.ts"
+    ],
+    "runtimeAndTestsSha256": {
+      "packages/zk-agent-cli/src/lib/os-payment-host.ts": "0e485e87f13b8c18a8f221cc0a717e86787a1c6a0bdbf380f4bc388e1f206832",
+      "packages/zk-agent-cli/src/commands/workflow.ts": "be855024e086cd2f5fda755e5681bc40808bf97695ceb84a66fcdd401626b9f1",
+      "packages/zk-agent-cli/tests/os-payment-host.test.ts": "bcee1d24cea2399cb0f3c72d4bd642718de37ebb8fd65c22b5e3166246973ed5",
+      "packages/zk-agent-cli/tests/os-payment-cli.test.ts": "bdef3d4071f8cd78943b7f1ed9953f48223220c18682032f64a8e30fcb1520eb",
+      "packages/zk-agent-cli/tests/fixtures/os-payment-preload.mjs": "fa6f32f52c2daf5aeeccc5eae70abf61875969fc68bbd489a75be63f6e4a530f",
+      "packages/zk-agent-cli/tests/skills-contract.test.ts": "7a83b51bd6eb1edd0da5d385f4208b782333aef9cc00fc18ae02d61e18e5c50b"
+    },
+    "sha256ExcludingThisReceipt": {
+      "PLANS.md": "755c9628cd74049673b60e4a2a935d24d36129c5f2fe2a7a1df8a6a803d64a8b",
+      "PROJECT_STATE.md": "50158249db0991b318831518d32958f29edae9ee486a43d43522a4fa384f84a8",
+      "README.md": "61952ba1ba002fb8290b730a4629fc849b6c40455784ba449b26c7046cf4867e",
+      "packages/zk-agent-cli/README.md": "7d0746cac62628ae72589521956f712f00a503a4fbe6e3681e189db80127ca60",
+      "docs/24-next-release-roadmap.md": "bffde6bbb571d320ec9b00936a720b3813c14a9f7c46235081878a953949c060",
+      "docs/40-os-payment-operator.md": "501c8ead0aada8063260f61107cacfb3f83c245db4f9648ef61f25f393ded794",
+      "docs/41-interface-mcp-skills-review.md": "b911a379fe3f48a8cbc2d24e99bf189d08aec49e10ce0370bac341544a761caa",
+      "skills/zk-os-payment/SKILL.md": "a03b1f43ee24b0a210a4e393f6af087125a26fca175697f5c39ba069ed3562bf",
+      "packages/zk-agent-cli/src/lib/os-payment-host.ts": "0e485e87f13b8c18a8f221cc0a717e86787a1c6a0bdbf380f4bc388e1f206832",
+      "packages/zk-agent-cli/src/commands/workflow.ts": "be855024e086cd2f5fda755e5681bc40808bf97695ceb84a66fcdd401626b9f1",
+      "packages/zk-agent-cli/tests/os-payment-host.test.ts": "bcee1d24cea2399cb0f3c72d4bd642718de37ebb8fd65c22b5e3166246973ed5",
+      "packages/zk-agent-cli/tests/os-payment-cli.test.ts": "bdef3d4071f8cd78943b7f1ed9953f48223220c18682032f64a8e30fcb1520eb",
+      "packages/zk-agent-cli/tests/fixtures/os-payment-preload.mjs": "fa6f32f52c2daf5aeeccc5eae70abf61875969fc68bbd489a75be63f6e4a530f",
+      "skills/QUICKSTART.md": "3e4d3e27557bfacb0da7b0cd616a3a0f28ea6526cbabbf90a84c2dff29aaccc5",
+      "packages/zk-agent-cli/tests/skills-contract.test.ts": "7a83b51bd6eb1edd0da5d385f4208b782333aef9cc00fc18ae02d61e18e5c50b"
+    }
+  },
+  "scope": {
+    "validationMode": "offline-only",
+    "chainId": 8022833,
+    "assets": "native ETH and explicitly pinned synthetic ERC20; no official USDC/USDT claim",
+    "credentials": "ephemeral unfunded test wallets, isolated temporary Keystores, mock local terminal input",
+    "network": "synthetic.invalid HTTP mock; real socket connections forbidden in packaged harness",
+    "dotenv": "validation preload excludes repository .env/.env.local; configured operator tests reject every dotenv read",
+    "priorLiveGrants": "consumed; not read or reused",
+    "realRpcCalls": 0,
+    "realCredentialAccess": false,
+    "liveSignatures": 0,
+    "liveBroadcasts": 0,
+    "deployments": 0
+  },
+  "implemented": [
+    "Reuse strict frozen WorkflowPaymentPolicy for native/ERC20 config; no token symbol lookup or default asset.",
+    "Approval separates actual recipient from ERC20 transaction target and displays contract, decimals, runtime code hash, amount/base units, native value, gas ceiling and original unsigned hash/policy digest.",
+    "Existing terminal approval, independent password Keystore, preflight, exact authorization binding, durable signed hash and non-retryable submission remain unchanged.",
+    "Both native and ERC20 packaged paths cover success and lost acknowledgment with one synthetic signature/broadcast each.",
+    "Read-only recovery retains original ID/hash/journal, never unlocks/signs/writes; same-ID replay is rejected after each abnormal observation.",
+    "Skill/runbook ERC20 patches execute offline against real config/start/preview code and distinguish token contract from recipient."
+  ],
+  "recoveryMatrix": [
+    {
+      "fault": "missing receipt",
+      "status": "receipt-not-found"
+    },
+    {
+      "fault": "reverted receipt",
+      "status": "included-reverted"
+    },
+    {
+      "fault": "no Transfer event",
+      "status": "included-success",
+      "asset": "token-event-missing"
+    },
+    {
+      "fault": "wrong event recipient",
+      "status": "included-success",
+      "asset": "token-event-missing"
+    },
+    {
+      "fault": "wrong event contract",
+      "status": "included-success",
+      "asset": "token-event-missing"
+    },
+    {
+      "fault": "wrong event amount",
+      "status": "included-success",
+      "asset": "token-event-missing"
+    },
+    {
+      "fault": "multiple token events",
+      "status": "included-success",
+      "asset": "ambiguous-token-events"
+    },
+    {
+      "fault": "wrong calldata envelope",
+      "status": "included-success",
+      "action": "mismatch"
+    },
+    {
+      "fault": "canonical block contradiction",
+      "status": "inconsistent"
+    },
+    {
+      "fault": "receipt bookend contradiction",
+      "error": "WORKFLOW_EVIDENCE_INCONSISTENT"
+    },
+    {
+      "fault": "wrong RPC chain",
+      "error": "WORKFLOW_RECEIPT_CHAIN_MISMATCH"
+    },
+    {
+      "fault": "RPC throws secret-bearing synthetic error",
+      "error": "WORKFLOW_EVIDENCE_QUERY_FAILED"
+    }
+  ],
+  "validation": {
+    "focused": {
+      "tests": 41,
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "command": "node --import ./scripts/ensure-test-storage-isolation.mjs --import tsx --test --test-concurrency=4 packages/zk-agent-cli/tests/os-payment-host.test.ts packages/zk-agent-cli/tests/os-payment-cli.test.ts packages/zk-agent-cli/tests/skills-contract.test.ts"
+    },
+    "newRegressionCases": 21,
+    "recoveryMatrixCounting": "12 abnormal observations are subcases within the packaged lost-ack test, not 12 additional top-level tests or an agent success rate.",
+    "strictTestTypes": {
+      "status": "passed",
+      "strict": true,
+      "allowJs": true,
+      "checkJs": false,
+      "typeRoots": "workspace node_modules/@types",
+      "note": "Explicit workspace Node ambient types avoid merging installed transitive @types/node 22.7.5 with workspace 22.19.21. No source/dependency change or relaxed TS assertions."
+    },
+    "skills": {
+      "status": "passed",
+      "files": 9,
+      "method": "Ruby YAML.safe_load plus required/allowed fields, folder/name, description bounds, placeholder checks; real example parsing/offline execution in focused tests. Python quick_validate.py unavailable because PyYAML is not installed; no dependencies installed."
+    },
+    "docsLinks": {
+      "status": "passed",
+      "markdownFiles": 107
+    },
+    "help": {
+      "status": "passed",
+      "commands": [
+        "pnpm zk-agent --help",
+        "pnpm zk-agent workflow evm-start --help"
+      ]
+    },
+    "workspace": {
+      "typecheck": "passed",
+      "tests": {
+        "total": 1972,
+        "byPackage": {
+          "agent-core": 660,
+          "agent-pay": 26,
+          "provider-zksync-defi": 38,
+          "provider-zksync-wallet": 599,
+          "agent-tools": 160,
+          "zk-agent-cli": 481,
+          "agent-session-protocol": 8
+        },
+        "failed": 0,
+        "skipped": 0
+      },
+      "build": "passed"
+    },
+    "releaseGate": {
+      "ok": true,
+      "steps": [
+        {
+          "id": "release-script-tests",
+          "title": "Release-script unit tests",
+          "command": "pnpm run test:release-scripts",
+          "ok": true,
+          "durationMs": 4454
+        },
+        {
+          "id": "release-check",
+          "title": "Published package release gate",
+          "command": "pnpm run release:check",
+          "ok": true,
+          "durationMs": 118749
+        },
+        {
+          "id": "agent-tools-tests",
+          "title": "Agent-tools package tests",
+          "command": "pnpm --filter @zk-agent/agent-tools test",
+          "ok": true,
+          "durationMs": 21273
+        },
+        {
+          "id": "cli-tests",
+          "title": "CLI package tests",
+          "command": "pnpm --filter zk-agent-cli test",
+          "ok": true,
+          "durationMs": 181455
+        }
+      ],
+      "skipped": false
+    },
+    "postDocumentation": {
+      "releaseScriptTests": 135,
+      "skillContractTests": 3,
+      "markdownFiles": 107,
+      "failed": 0,
+      "skipped": 0
+    },
+    "logSha256": {
+      "focused-final.log": "b18b626bc4c5c608314ee7e939809eb352deea8229bca29d029e66b6f23dd294",
+      "test-types-final.log": "3be143deca101c2c32c563912e80d97cf7b9c841d62e3fb53c6646c83c7b1b80",
+      "workspace-typecheck.log": "effa3395f84bb76919807408fce80671cfb8fb64bd9ce2be862388bc7dd2b16c",
+      "workspace-test.log": "ae14143f7b3bdf4612b65854c7281ed0eb0696644914a0d2a5d10b7cac05b46f",
+      "workspace-build.log": "2aea37ca5c82a8556cbb00510b3e40fbb8ff16bb79125422683ce341dcb5807b",
+      "release-gate.log": "8114b9b0ff4a8eabf685f8249f8c94473b4812e84de93887e3a896bc2fcf28ea",
+      "skills-yaml.log": "a019494700f5c99c586e1a21a0f9224919611f1d0c98a27c6dee5e736e2086f2",
+      "docs-final.log": "9b6436b4b4404ff5dfd61f3e82b0711004e13ca215670479db00408495d1da53",
+      "skills-final.log": "f444857ed9a285a2891347f1521959fc0e6dbe69236cb1aacde50cacece6826f"
+    }
+  },
+  "investigationNotes": [
+    "Initial focused run: 37/38 passed. One new test incorrectly expected an active mutex to persist after a normally unwound error. Existing withRequestLock releases only its own mutex; corrected test asserts locked:false plus durable unknown, unchanged recovery files and replay refusal. No production lock changes.",
+    "Initial supplemental test typecheck merged two installed Node ambient versions. Explicit workspace typeRoots resolves the test harness conflict without changing product code or dependencies."
+  ],
+  "limits": [
+    "No official token identity, deployed ERC20 semantics, issuer authenticity, proxy/storage pinning, token balance or allowance check, execution simulation or fee reservation is proven.",
+    "Receipt inclusion, exact calldata and even a matching Transfer event do not prove merchant settlement, authorization, delivery or L1 finality. paymentVerified, assetIdentityVerified and resubmissionAllowed remain false.",
+    "Normal callback unwind may release its own active mutex; existing durable unknown state is still non-retryable. Do not clear any surviving claim/lock or change ID/storage/config to re-pay.",
+    "No real ERC20 or live-failure acceptance, cross-ID invoice idempotency, enterprise signer enforcement or B2B reconciliation is claimed.",
+    "No MCP permission expansion, self-approval, Keystore loader or unattended custody is introduced."
+  ],
+  "hygiene": {
+    "filesChanged": 16,
+    "outOfScopeChanges": false,
+    "stagedChanges": false,
+    "agentsModified": false,
+    "dependencyOrLockfileChanges": false,
+    "runtimeDigestsUnchangedSinceFocusedChecks": true,
+    "previousReceiptsUnchanged": true
+  }
+}

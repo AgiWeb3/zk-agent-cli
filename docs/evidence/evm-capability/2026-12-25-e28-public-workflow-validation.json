@@ -1,0 +1,302 @@
+{
+  "format": "zk-agent-evm-capability-validation",
+  "version": 1,
+  "status": "passed",
+  "recordedAt": "2026-12-25T07:21:52.675530+00:00",
+  "scope": "E2.8 explicit public CLI/SDK/MCP OS EOA v3 request/preview and host-configured signer, single-attempt transport and exact-payment authorization. Same v3 journal; no credentials or real-chain acceptance.",
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "validation": {
+    "newTests": {
+      "status": "passed",
+      "total": 50,
+      "provider": 39,
+      "cliSdkMcp": 11
+    },
+    "focused": {
+      "status": "passed",
+      "tests": 222,
+      "newTests": 50,
+      "skipped": 0
+    },
+    "strictTestTypes": {
+      "status": "passed"
+    },
+    "workspaceTypecheck": {
+      "status": "passed",
+      "command": "pnpm typecheck"
+    },
+    "workspaceTests": {
+      "status": "passed",
+      "command": "pnpm test",
+      "tests": 1797,
+      "skipped": 0,
+      "packages": {
+        "packages/agent-core": 633,
+        "packages/agent-pay": 26,
+        "packages/provider-zksync-defi": 38,
+        "packages/provider-zksync-wallet": 543,
+        "packages/agent-tools": 160,
+        "packages/zk-agent-cli": 389,
+        "packages/agent-session-protocol": 8
+      }
+    },
+    "workspaceBuild": {
+      "status": "passed",
+      "command": "pnpm build"
+    },
+    "releaseGate": {
+      "status": "passed",
+      "command": "pnpm validate:release",
+      "note": "Initial full run completed all four steps in its logs, but its outer zsh wrapper failed while recording the exit code. The entire gate was rerun without skips or assertion changes; final recorded exit code is 0.",
+      "exitCode": 0,
+      "skippedSteps": [],
+      "releaseScriptTests": 135,
+      "markdownFilesChecked": 103,
+      "agentToolTests": 160,
+      "cliTests": 389,
+      "localTarballStandaloneAndCleanInstall": "passed",
+      "installedSdkAndMcp": "passed"
+    },
+    "help": {
+      "status": "passed",
+      "command": "pnpm zk-agent --help"
+    },
+    "builtSurfaces": {
+      "status": "passed",
+      "builtExports": "passed",
+      "rawHelpersPublic": false,
+      "builtinChainIds": [
+        300,
+        312,
+        324
+      ],
+      "globalCandidateBroadcast": "rejected",
+      "defaultRequestSchemaVersion": 2,
+      "signedHashSubmissionVersion": 1,
+      "toolCount": 62,
+      "mcpStrictSchemas": "passed",
+      "cli": [
+        {
+          "surface": "source",
+          "asset": "native",
+          "reservedSchema": 3,
+          "preview": "passed",
+          "broadcast": "rejected-without-host-dependencies",
+          "journalUnchanged": true
+        },
+        {
+          "surface": "source",
+          "asset": "ERC20",
+          "reservedSchema": 3,
+          "preview": "passed",
+          "broadcast": "rejected-without-host-dependencies",
+          "journalUnchanged": true
+        },
+        {
+          "surface": "built",
+          "asset": "native",
+          "reservedSchema": 3,
+          "preview": "passed",
+          "broadcast": "rejected-without-host-dependencies",
+          "journalUnchanged": true
+        },
+        {
+          "surface": "built",
+          "asset": "ERC20",
+          "reservedSchema": 3,
+          "preview": "passed",
+          "broadcast": "rejected-without-host-dependencies",
+          "journalUnchanged": true
+        }
+      ],
+      "ambientNetworkAttempts": 0,
+      "realSigning": 0,
+      "liveRpc": 0,
+      "command": "Isolated temporary public-probes.mjs; built public exports and real source/built CLI processes."
+    },
+    "finalDocumentation": {
+      "status": "passed",
+      "command": "pnpm test:release-scripts",
+      "exitCode": 0,
+      "tests": 135,
+      "skipped": 0,
+      "markdownFilesChecked": 103
+    },
+    "hygiene": {
+      "status": "passed",
+      "command": "git diff --check plus explicit scoped-file UTF-8/newline/whitespace/JSON/local-path and digest checks",
+      "scopedFiles": 28,
+      "sourceDigestsMatched": 16,
+      "retainedDigestsMatched": 34
+    },
+    "workflowCatalog": {
+      "status": "passed",
+      "catalogVersion": 2,
+      "summary": {
+        "total": 30,
+        "passed": 30,
+        "unmet": 0,
+        "errors": 0
+      },
+      "networkAttempts": 0,
+      "realTransactions": 0,
+      "report": "2026-12-25-e28-public-workflow-v2.json",
+      "sha256": "a344c6127619958f13d05809b0de279d3ef5f0aea23af42ddb9b10e5dfc0f642",
+      "note": "Retained L1 criteria unchanged; not real-agent or live-payment acceptance."
+    },
+    "retainedDigests": {
+      "status": "passed",
+      "count": 34
+    },
+    "developmentCorrections": [
+      "Initial empty-storage test snapshots assumed the temporary directory existed; the test harness now explicitly creates only its synthetic root. No production fallback added.",
+      "Workspace test exposed the existing exact tool-name list/count snapshot; extended it by exactly the two new public tools (60 to 62), preserving ordering/previous entries and all eval criteria.",
+      "The temporary shell-probe harness initially classified tsx Unix-domain IPC as network and assumed nested CLI error codes. Verified local loader source/stack and existing flat CLI error payload, corrected only the harness, kept all sockets blocked and the production contract unchanged; final probes passed. Initial logs retained outside the repository."
+    ],
+    "networkGuardControl": {
+      "status": "passed",
+      "control": "Temporary guard blocked synthetic TCP and fetch probes before connection, with the expected nonzero control exit; actual public workflow/CLI probes recorded zero ambient network attempts. Local tsx IPC is also blocked, not counted as TCP/RPC."
+    }
+  },
+  "boundaries": {
+    "publicWorkflowIntegrated": true,
+    "publicSubmissionRequiresHostDependencies": true,
+    "publicHttpTransportFactory": true,
+    "rawSubmissionAdapterPublic": false,
+    "stockCliBroadcastAvailable": false,
+    "newJournalSchema": false,
+    "optInJournalSchemaVersion": 3,
+    "defaultRequestSchemaVersion": 2,
+    "legacyMigration": false,
+    "globalBroadcastCapabilityActivated": false,
+    "registryChanged": false,
+    "defaultChainChanged": false,
+    "walletCredentialsRead": false,
+    "privateKeysRead": false,
+    "liveRpcRequests": 0,
+    "realTransactions": 0,
+    "fundsMoved": false,
+    "contractsDeployed": 0,
+    "rawSignedBytesPersistedInJournal": false,
+    "productionDependenciesAdded": false,
+    "versionChanged": false,
+    "commitOrPush": false,
+    "published": false,
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false,
+    "boundaryScope": "User-account credentials and live operations. The E2.8 workflow tests use fixed public synthetic signatures; workspace regressions may exercise synthetic cryptographic fixtures, not user accounts.",
+    "realAccountSignaturesProduced": 0
+  },
+  "remainingGates": [
+    "Genuine trusted signer/account/RPC integration and separately scoped credential/signing, recipient/amount/fee authorization for staged live tests. Stage A one-run read approval is consumed; Stage B/C/D/E remain incomplete.",
+    "Host authorization hook is a trust boundary, not enterprise authority, bounded delegation or continuously enforced expiry/revocation. Denial inside durable barrier remains non-retryable unknown.",
+    "Trusted token identity, confirmation/finality policy, independent merchant receipt/delivery and B2B business-document idempotency remain open."
+  ],
+  "sourceDigests": {
+    "packages/provider-zksync-wallet/src/index.ts": "7118b0823cebdaac3d8a31a0cf830fd4d64f34798f9bb8f0ca6a1d8ba0c17727",
+    "packages/provider-zksync-wallet/src/evm-payment-submission.ts": "a67fc68efcdda68de80b052174870563e673954cbe67622e3a2fbae9ef8152ae",
+    "packages/agent-tools/src/types.ts": "d37b099d6e84253ca82b76d1015aadc9e89d023e7c6eef304b1cca0669841d65",
+    "packages/agent-tools/src/index.ts": "d6c1ccb1be28298623cc7266998fb72b1fd721d3a4f211710fae339c72306d66",
+    "packages/agent-tools/src/create-toolset.ts": "d242b22037c77035d22144a6b7f912c0aae01831d02be8995afc4d7f11169cbd",
+    "packages/agent-tools/src/create-zksync-toolset.ts": "5feaafd410bf36849a4b4aba90c936bcd8250e43562a0bc979b5e3c676b77283",
+    "packages/agent-tools/src/run-standard-tool.ts": "bd354e20f08a1012a607548c65e032de4a4d387e80f8f3a29e5f58491d1710e8",
+    "packages/zk-agent-cli/src/sdk.ts": "c31284ced325241e3c743e7fd787aa6f1c4fdf04af493044f564ac982411c405",
+    "packages/zk-agent-cli/src/mcp-server.ts": "9dab933a0c1cea7f9d190085f523e7ff288e1703912c7398cd227c5484604f37",
+    "packages/zk-agent-cli/src/commands/workflow.ts": "cb06655b4222e83a4172c88fb6f4cc99a11ac50b1cb71848e67351f44e277c29",
+    "packages/agent-tools/tests/toolset.test.ts": "1cfce6719ae4c18f0b9c947b4722042918016f7659f6affc7cf779b61604a424",
+    "packages/provider-zksync-wallet/src/evm-payment-workflow.ts": "251764bbb689a2a05bc4d065c57543ebf26527c7694b49273eabc3792064aa0a",
+    "packages/agent-tools/src/workflow-evm-payment-tools.ts": "bf1db77cc7c959e07710c12014690362827b4e7c8b370255b272b32efbcb26a9",
+    "packages/provider-zksync-wallet/tests/fixtures/evm-payment-workflow.ts": "f50292a9dee2a625bceedc403eb52d2ee557a4ad326453ac34cc2208b1a36b37",
+    "packages/provider-zksync-wallet/tests/evm-payment-workflow.test.ts": "475b0d0b11e41247114fc340bec8ea153354d8d3b6cf741494ab90faa4af06f7",
+    "packages/zk-agent-cli/tests/workflow-evm-payment.test.ts": "e5880dc6b4547b7f48a82a974fcfd7eac3b243e654f4ccd097035600d5edc14e"
+  },
+  "retainedSourceAndHistoricalDigests": {
+    "packages/agent-core/src/workflow-execution.ts": "c0f16f6941be7482f94a2ea0f834b6af5bec7eece53c3df7cb108a4371811f22",
+    "packages/agent-core/src/workflow-execution-store.ts": "176f032695c0d9cec0a52bd0ecf88af66429163b993b00fd7c72b32d2e9f4d6d",
+    "packages/agent-core/src/workflow-recovery-plan.ts": "dceebb8342c395ad4a13f1251e35a813121346ac09c1555c7d99bd5c7cb9ac3c",
+    "packages/agent-core/src/workflow-reconcile.ts": "9a8f174555a1a2c6f99044edcbdbc4d69ed330f1128cef0d45256e2db571d588",
+    "packages/agent-core/src/workflow-payment-evidence.ts": "4cf41ac128ed507b5ac9600f06f9decb30fe60ec0df374e3996e7c72190414f9",
+    "packages/agent-core/tests/workflow-signed-hash.test.ts": "1649044a833f6160628ae662046454d5336cd3b44d5b942bf0d0bea4202d758b",
+    "packages/agent-core/tests/fixtures/workflow-signed-hash.mjs": "00b3f35934bd339c96f1badc03218ba096442d43bc86e416ad3692ebe5dae21b",
+    "packages/agent-core/tests/fixtures/workflow-signed-hash-worker.mjs": "c2eae152877df021c45b347ee38785064b1b27f5f096647aa2fd05f25efeece2",
+    "packages/provider-zksync-wallet/tests/evm-payment-signed-hash.test.ts": "cce24dd69584a57c3a8fa28681ecdd2e655273b75bfc11219ef6cd90aee29e08",
+    "packages/zk-agent-cli/tests/workflow-signed-hash-recovery.test.ts": "312e25f018296d67d1532b5c773bde411ba38b4048e7b10b186963c2235b63dc",
+    "packages/provider-zksync-wallet/tests/evm-payment-submission.test.ts": "0676c100cf99faf7b75f4c7a59fa5f5b2543432b6adb1225ed7e7850e0915751",
+    "packages/agent-core/src/transaction-evidence.ts": "bc2340df531b48f9394d46d9a47cf629361c684dadd026694c87ee135e3e1f6e",
+    "packages/agent-core/src/providers.ts": "f6c4aa19ce0d3531d0c4134355a98c5b95cf13e21546447602da7d67001e0a57",
+    "packages/agent-core/src/payment-capabilities.ts": "e95a2114e313d00db4fb5d175879de5f3a767300c2913ced4d466727676df279",
+    "packages/agent-core/src/index.ts": "d55bc72a54a42b0b1414d2f5569013e7c15e08bb6f130ef77bfa0f6d6bffb000",
+    "packages/agent-core/tests/workflow-payment-recovery.test.ts": "88b5b49cd2d919882a1518ba64a0c7b5f99d4973435bdca0b0cf68e02b81f69f",
+    "packages/provider-zksync-wallet/src/provider.ts": "57711a7e4bb60dd90d4b70cb7ccd6748cb4f597d63c4ee91476bb949fff67e94",
+    "packages/provider-zksync-wallet/src/transaction-evidence-rpc.ts": "3dd3c804af1d460ab32c170ecbe44282a6b6329f29274b25b9b65d4118d5f9cd",
+    "packages/provider-zksync-wallet/src/transaction-evidence.ts": "57148498799c4f850a5f8eec3ba2937541bac329a9b7369c0dcfc6b8cbe6f931",
+    "packages/provider-zksync-wallet/tests/transaction-evidence-rpc.test.ts": "e71d0a0f635c8b412cbfe9bcb97ce61189211cfe3693fe12da8f9fe636b87e37",
+    "packages/agent-tools/src/workflow-recovery-plan-tool.ts": "4a69c07e408eb9c97d96db5fd970e31d10d49cdbbeed169a80e9016040f7b977",
+    "packages/zk-agent-cli/tests/workflow-payment-recovery.test.ts": "4ec7e2388d829569a67e136a721b7fc5cdf95c6150ab872f639f055784526fcc",
+    "package.json": "9d01b84104d4823786eeebf8a3dc06c57cec4818c2b9ed3ca02f76555a26abb2",
+    "pnpm-lock.yaml": "0bff541443c7af7db7da46a97a0054ce7f922391aa661ff954f6aea1d493e689",
+    "packages/agent-core/tests/fixtures/workflow-settlement-model.ts": "9d4606a7d7d2eaedc9020070ac57763829d490d9388e24593b19504351eb6d25",
+    "packages/agent-tools/evals/workflow-eval.mjs": "6e887559f1f7389af1131c467490ccbbb601a1dda0c2ca1d883af26dcc82dbff",
+    "packages/agent-tools/evals/workflow-scenarios.json": "ba42ac5498a560ca9bfb2161c8a871ffb9c3448b248b96c0b07c40e2b6d08853",
+    "docs/evidence/network-readonly/2026-12-25-e24-os-preview-readonly.json": "7d862a3db122243841c3435762f05e64bdc303e9ce48cb5f8ecaac47d3671e98",
+    "packages/provider-zksync-wallet/src/evm-payment-transport.ts": "d2b92fcf6f866337c9f9fb7a3ceccfb43b6515dbd67a7145c483aadc7537abeb",
+    "packages/provider-zksync-wallet/tests/evm-payment-transport.test.ts": "a134600ecf3789239c18f24d85bc6e2c3a7bb23ff8e3de5f78deb6bdfdd60fe9",
+    "docs/evidence/evm-capability/2026-12-25-e26-transport-validation.json": "42ac46431975bc181fa43e790061b9540ff67a22371fe3ecf29c1b46bc42c74c",
+    "docs/evidence/evm-capability/2026-12-25-e26-transport-workflow-v2.json": "8933c6fc7d7d39990ef1f6f9ffd06fe5c0901d785deee69e4b49d3525f4f880c",
+    "docs/evidence/evm-capability/2026-12-25-e27-signed-hash-validation.json": "ab6475e52d7c09fa10408aafca1e74b7783880a08e8a73e0aa515ff9857feb9b",
+    "docs/evidence/evm-capability/2026-12-25-e27-signed-hash-workflow-v2.json": "a11b18858fcf86f9563d0e7d01606d14f558768b2c11c80c679f16cbdd582842"
+  },
+  "validationEnvironment": {
+    "localDotenvReads": "Blocked by temporary guard; stock CLI/default-context dotenv behavior otherwise unchanged.",
+    "storage": "Isolated temporary encrypted journals. New E2.8 path uses public synthetic signature fixtures; no real user wallet is opened.",
+    "network": "New integration tests deny ambient network and use injected mock HTTP. Actual source/built CLI probes block fetch and all sockets, including local tsx IPC; no live RPC or real signing.",
+    "runtime": {
+      "node": "v24.14.1",
+      "pnpm": "10.30.3"
+    }
+  },
+  "workingTree": "Prior uncommitted changes retained. No reset, commit, push or release.",
+  "completedAt": "2026-12-25T08:14:42.511155+00:00",
+  "validationLogDigests": {
+    "provider-focused.log": "2e5770eafcc9cd6e17b21fd1793eb117a1af0b033d188efbba1b8b1b198f6cb9",
+    "interfaces-focused.log": "c4da047a5167c7244f14d90238670ba31c29575ff9033ac4a2dc5646247e2dee",
+    "focused.log": "408eec6c77c842385119a542563d628655a1e2fbe10a766b0b1f0fc6b872b3f2",
+    "strict-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "typecheck.log": "d6d24c32ceecb1cea860f560acf8fb6ae9361d85da990b2ddb5af6b88ec05b6b",
+    "test.log": "fa9785c81528a63e036c0c90b5a649726f99052775a3d77f9d1f5faa045a9a05",
+    "build.log": "3fd898e2cb5134eea0ffb5be59c10f64f5a2f8f4e836940589bead8c3ce379c9",
+    "help.log": "89a221eb2bc009e07e7a5588c5b5e1f8e9e768b3634a72ed9a738dba21d15abd",
+    "tools-recheck.log": "b752e1c8edfcd4a8aa063b3ac60405956c7e152717750e85941666aaf2ea6613",
+    "workflow-v2.json": "a344c6127619958f13d05809b0de279d3ef5f0aea23af42ddb9b10e5dfc0f642",
+    "public-probes.json": "4910ce3deddd30569a0cb51fd0ec22d58fccc5ca88777f8a8be45f7bd3ca8b92",
+    "public-probes.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "network-guard-control.log": "4fa14d9d88cb1e7fc7f3ce800297692606d43dade6de02d7940500b4fcf5739e",
+    "release-gate.log": "d64526d56fcfc99d1faa5ca148a663e12603f7b07e7d6a03f6e79f6feff96498",
+    "release-gate-final.log": "99f0a87733518c6bdcdc0d4b6fa07284f6c192c0dd0443c2199306ae9178013d",
+    "release-gate-final.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "final-release-scripts.log": "c27e86a488070e7579f4026f6b615bbb947ccf67c0a48be77b4337460f6a27a8",
+    "final-release-scripts.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "provider-focused-initial.log": "7016faacefb4062a3905c27b133eebcf09716516ba61b417e357705ba00747aa",
+    "test-initial.log": "9f88efbfe98e5ba21f17d87470d44548ac67124a65f1cead58dea4ffcb8a7d51",
+    "tools-recheck-initial.log": "24bdec3baf63175de2299094e59a7b973bb450e8466fa21d55fadbc17c8552ff",
+    "public-probes.stderr.initial": "af438609bec98ce72d4ea5086685a3ed9c3e64ea5549d290d130c12de3461527",
+    "public-probes.stderr.schema-assumption": "c77019889912c54eabfc08d5bfa3f5bfaa51d4bd2b82ee041f0e930c60f74551",
+    "socket-diagnostic.stderr": "d0314feebcf8ef78a4350c2a0a4a342f7e8c2213cfdbd0b67f021ab219560405"
+  },
+  "validationLogAvailability": "Logs remain in the temporary validation workspace; only their portable filenames/digests and the results are recorded here. They are not release assets.",
+  "documentationDigests": {
+    "PLANS.md": "a4bdc63ead1747001c4394a613b37728bca08684799e193a59f858c658eb21c2",
+    "README.md": "cf200fa2f7d1c3ecd6c070600fd959268d32a026e6be1446fdba61082fbe800c",
+    "PROJECT_STATE.md": "cf52b75604127e45f2e3f5e735f7b83d4b5e5a2c36c1dd6522ee393a8b55ec9d",
+    "docs/24-next-release-roadmap.md": "64b9f4fce871673342ee6b635ab762489db67b8b5226e6ff5ca5f86920a4d182",
+    "docs/README.md": "f3582643e1539aa78fc5e8a0f403479df709539e44090633ce2e5b53d5aedf94",
+    "docs/evidence/README.md": "017bde4dad1bef02be2924e21fcc1ef683e394097f7332a86ddc1d7b40704bd7",
+    "docs/26-local-execution-store.md": "e1b0eb099a50f6b7aff81a000191d810afc615a5cc27636507b3cf04260ae4a2",
+    "docs/37-readonly-recovery-and-live-validation.md": "9dd2e45016c60ec5a2b9adb4e5e6b99b2c3dff78c869dd14f1baa4505e14dcaa",
+    "packages/zk-agent-cli/README.md": "809844edc3e90806c6f53057a9d39c32c57d90d528cfad96ef88698f176544ad",
+    "docs/38-public-evm-payment-workflow.md": "aa250af8bda6e58eaa3cf9092af55a0d42e82173c9a3a4e965bffcdffae39974"
+  }
+}

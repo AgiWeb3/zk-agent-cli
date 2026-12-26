@@ -8,6 +8,8 @@ export interface ChainDefinition {
   fundingUrl?: string;
 }
 
+export const DEFAULT_TESTNET_CHAIN = 'zksync-era-testnet';
+
 const BUILTIN_CHAINS: ChainDefinition[] = [
   {
     key: 'zksync-era',
@@ -15,6 +17,15 @@ const BUILTIN_CHAINS: ChainDefinition[] = [
     chainId: 324,
     rpcUrl: 'https://mainnet.era.zksync.io/',
     explorerUrl: 'https://explorer.zksync.io',
+    nativeSymbol: 'ETH',
+    fundingUrl: 'https://portal.zksync.io/bridge/'
+  },
+  {
+    key: DEFAULT_TESTNET_CHAIN,
+    name: 'ZKsync Era Testnet',
+    chainId: 312,
+    rpcUrl: 'https://rpc.zksync-era-testnet.zksync.dev',
+    explorerUrl: 'https://block-explorer.zksync-era-testnet.zksync.dev',
     nativeSymbol: 'ETH',
     fundingUrl: 'https://portal.zksync.io/bridge/'
   },
@@ -31,6 +42,7 @@ const BUILTIN_CHAINS: ChainDefinition[] = [
 
 const RPC_URL_ENV_BY_CHAIN_KEY: Partial<Record<ChainDefinition['key'], string>> = {
   'zksync-era': 'ZKSYNC_ERA_RPC_URL',
+  'zksync-era-testnet': 'ZKSYNC_ERA_TESTNET_RPC_URL',
   'zksync-sepolia': 'ZKSYNC_SEPOLIA_RPC_URL'
 };
 
@@ -56,7 +68,7 @@ export function resolveChain(chainOrId: string | number): ChainDefinition {
 
   if (Number.isFinite(numeric)) {
     const byId = BUILTIN_CHAINS.find((chain) => chain.chainId === numeric);
-    if (byId) return byId;
+    if (byId) return withRpcOverride(byId);
   }
 
   const byKey = BUILTIN_CHAINS.find(

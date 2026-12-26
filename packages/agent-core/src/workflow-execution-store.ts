@@ -11,7 +11,7 @@ import { loadEncryptedStorageRecord, loadWorkflowCheckpoint, storageDir, writeEn
 import { assertWorkflowExecutionInput } from './workflow-validation.js';
 import type { SendNativeWorkflowGoalInput, SendTokenWorkflowGoalInput } from './workflow-run.js';
 
-import type { WorkflowExecutionRequest, WorkflowExecutionStore, WorkflowPaymentExecutionBinding } from './workflow-execution.js';
+import type { WorkflowExecutionRequest, SignedHashWorkflowExecutionStore, WorkflowSignedHashSubmissionContext, WorkflowPaymentExecutionBinding } from './workflow-execution.js';
 
 const collection = 'workflow-executions';
 const requestsCollection = 'workflow-execution-requests';
@@ -24,16 +24,21 @@ export interface LocalWorkflowPaymentAction {
   walletName: string;
   walletAddress: string;
   chainId: number;
-  /** Bound public approval-material fingerprint; not authorization by itself. */
+  /** Public approval fingerprint, or explicit unsigned-evaluation sentinel; never authorization by itself. */
   approvalReference: string;
   goal: SendNativeWorkflowGoalInput | SendTokenWorkflowGoalInput;
-  /** Required only in v2; never backfilled into v1. */
+  /** Required in v2/v3; never backfilled into v1. */
   execution?: WorkflowPaymentExecutionBinding;
+  /** Offline bytes binding, NOT approval, a signed tx hash or submission evidence. */
+  unsignedEvaluation?: {
+    kind: 'evm-eip1559-unsigned-v1';
+    unsignedTransactionHash: string;
+  };
 }
 
 export interface LocalWorkflowExecutionRecord {
   format: 'zk-agent-local-workflow-execution';
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   action: LocalWorkflowPaymentAction;
   state: 'prepared' | 'submitting' | 'submitted' | 'unknown';
   createdAt: string;
@@ -96,11 +101,27 @@ function actionSnapshot(action: LocalWorkflowPaymentAction): LocalWorkflowPaymen
     ? { intent: source.intent, to: source.to, amount: source.amount, paymaster }
     : { intent: source.intent, to: source.to, amount: source.amount, tokenAddress: source.tokenAddress,
       decimals: source.decimals, symbol: source.symbol, paymaster };
+  const execution = action.execution === undefined ? undefined : executionSnapshot(action.execution);
+  const evaluation = action.unsignedEvaluation;
+  if (evaluation !== undefined && (!evaluation || typeof evaluation !== 'object' || Array.isArray(evaluation) ||
+      Object.keys(evaluation).some((key) => !['kind', 'unsignedTransactionHash'].includes(key)) ||
+      evaluation.kind !== 'evm-eip1559-unsigned-v1' ||
+      typeof evaluation.unsignedTransactionHash !== 'string' || !/^0x[a-f0-9]{64}$/.test(evaluation.unsignedTransactionHash) ||
+      action.approvalReference !== 'unsigned-evaluation:not-authorization' ||
+      execution?.accountKind !== 'eoa' || execution.profile !== null ||
+      execution.encoding !== 'evm-eip1559-direct-v1' ||
+      execution.executionAddress.toLowerCase() !== action.walletAddress.toLowerCase() ||
+      (paymaster !== undefined && (paymaster.mode !== 'none' || paymaster.address !== undefined || paymaster.token !== undefined)))) {
+    refuse('WORKFLOW_EXECUTION_ACTION_INVALID', 'Invalid unsigned evaluation binding; it is not payment authorization.', action.requestId);
+  }
   // Match persisted JSON representation; exact strings are intentionally bound.
   return JSON.parse(JSON.stringify({ requestId: action.requestId, phase: action.phase,
     walletName: action.walletName, walletAddress: action.walletAddress, chainId: action.chainId,
     approvalReference: action.approvalReference, goal,
-    ...(action.execution === undefined ? {} : { execution: executionSnapshot(action.execution) }) })) as LocalWorkflowPaymentAction;
+    ...(execution === undefined ? {} : { execution }),
+    ...(evaluation === undefined ? {} : { unsignedEvaluation: {
+      kind: evaluation.kind, unsignedTransactionHash: evaluation.unsignedTransactionHash
+    } }) })) as LocalWorkflowPaymentAction;
 }
 
 function executionDirectory(): string {
@@ -150,18 +171,24 @@ export async function loadLocalWorkflowExecution(requestId: string): Promise<Loc
   try {
     const record = await loadEncryptedStorageRecord<LocalWorkflowExecutionRecord>(collection, key);
     if (!record) return null;
-    if (record.format !== 'zk-agent-local-workflow-execution' || ![1, 2].includes(record.version) ||
-        (record.version === 2) !== (record.action?.execution !== undefined) ||
+    if (record.format !== 'zk-agent-local-workflow-execution' || ![1, 2, 3].includes(record.version) ||
+        (record.version >= 2) !== (record.action?.execution !== undefined) ||
         !states.has(record.state) || record.action?.requestId !== requestId ||
+        (record.action?.unsignedEvaluation !== undefined && (record.txHash !== undefined || record.state === 'submitted')) ||
         !isDeepStrictEqual(record.action, actionSnapshot(record.action)) ||
         !Number.isFinite(Date.parse(record.createdAt)) || !Number.isFinite(Date.parse(record.updatedAt)) ||
         (record.txHash !== undefined && !txHashPattern.test(record.txHash)) ||
         (record.state === 'submitted' && !record.txHash) ||
-        (['prepared', 'submitting'].includes(record.state) && record.txHash !== undefined)) {
+        ((record.state === 'prepared' || (record.state === 'submitting' && record.version !== 3)) && record.txHash !== undefined)) {
       throw new Error('Invalid local execution record');
     }
     const request = await loadRequest(requestId);
     if (request && request.version !== record.version) throw new Error('Mixed execution revisions');
+    if (record.version === 3) {
+      assertSignedHashAction(record.action);
+      if (!request) throw new Error('Missing v3 request');
+      boundRequestAction(request.request, record.action);
+    }
     return record;
   } catch {
     refuse('WORKFLOW_EXECUTION_CORRUPT', 'Execution record is unreadable or invalid; never replace it to retry.', requestId);
@@ -174,12 +201,12 @@ function assertSameAction(record: LocalWorkflowExecutionRecord, action: LocalWor
   }
 }
 
-async function prepareUnlocked(action: LocalWorkflowPaymentAction): Promise<LocalWorkflowExecutionRecord> {
+async function prepareUnlocked(action: LocalWorkflowPaymentAction, signedHash = false): Promise<LocalWorkflowExecutionRecord> {
   const existing = await loadLocalWorkflowExecution(action.requestId);
-  const version = action.execution === undefined ? 1 : 2;
+  const version = signedHash ? 3 : action.execution === undefined ? 1 : 2;
   const request = await loadRequest(action.requestId);
   if (request && request.version !== version) refuse('WORKFLOW_EXECUTION_BINDING_REQUIRED',
-    'The action revision must match the original request; no binding downgrade or v1 upgrade is allowed.', action.requestId);
+    'The action/submission protocol must match the original request; no revision upgrade, downgrade or migration is allowed.', action.requestId);
   if (existing) { assertSameAction(existing, action); return existing; }
   const now = new Date().toISOString();
   const record: LocalWorkflowExecutionRecord = {
@@ -198,10 +225,36 @@ export async function prepareLocalWorkflowExecution(input: LocalWorkflowPaymentA
   return withRequestLock(action.requestId, () => prepareUnlocked(action));
 }
 
-async function submitUnlocked<T extends { txHash?: string }>(action: LocalWorkflowPaymentAction, submit: () => Promise<T>): Promise<T> {
+function assertSubmittableAction(action: LocalWorkflowPaymentAction): void {
+  if (action.unsignedEvaluation !== undefined) refuse('WORKFLOW_UNSIGNED_EVALUATION_ONLY',
+    'Unsigned evaluation records cannot be signed or submitted. Preserve the original journal; this identity is not payment authorization.', action.requestId);
+}
+
+function assertSignedHashAction(action: LocalWorkflowPaymentAction): void {
+  assertSubmittableAction(action);
+  const binding = action.execution;
+  const fees = action.goal.paymaster;
+  if (binding?.accountKind !== 'eoa' || binding.profile !== null ||
+      binding.encoding !== 'evm-eip1559-direct-v1' ||
+      binding.executionAddress.toLowerCase() !== action.walletAddress.toLowerCase() ||
+      !/^approval-v1:[a-f0-9]{64}$/.test(action.approvalReference) ||
+      (fees !== undefined && (fees.mode !== 'none' || fees.address !== undefined || fees.token !== undefined))) {
+    refuse('WORKFLOW_SIGNED_HASH_ACTION_UNSUPPORTED',
+      'The v3 signed-hash protocol requires an explicit direct EVM EOA payment binding with native fees.', action.requestId);
+  }
+}
+
+async function submitUnlocked<T extends { txHash?: string }>(
+  action: LocalWorkflowPaymentAction,
+  submit: (context: WorkflowSignedHashSubmissionContext) => Promise<T>,
+  signedHash = false
+): Promise<T> {
+  assertSubmittableAction(action);
   const record = await loadLocalWorkflowExecution(action.requestId);
   if (!record) refuse('WORKFLOW_EXECUTION_NOT_PREPARED', 'No execution provenance exists. Legacy absence is not proof of no earlier submission.', action.requestId);
   assertSameAction(record, action);
+  if ((record.version === 3) !== signedHash) refuse('WORKFLOW_SIGNED_HASH_PROTOCOL_REQUIRED',
+    'The submission protocol must match the original journal revision. No upgrade or downgrade is allowed.', action.requestId);
   if (record.state !== 'prepared') {
     throw new AgentError(record.state === 'submitted' ? 'WORKFLOW_GOAL_ALREADY_SUBMITTED' : 'WORKFLOW_EXECUTION_UNCERTAIN',
       'This request may already have been submitted. Reconcile the original action; do not resend.',
@@ -211,42 +264,76 @@ async function submitUnlocked<T extends { txHash?: string }>(action: LocalWorkfl
   // Deliberately OUTSIDE the submit try: no provider call after any write/flush failure.
   await writeEncryptedStorageRecordDurably(collection, recordKey(action.requestId), submitting);
   let txHash: string | undefined;
+  let active = true;
+  let hashFailed = false;
+  let hashWrite: Promise<void> | undefined;
+  const context: WorkflowSignedHashSubmissionContext = Object.freeze({ persistSignedTransactionHash(hash: string) {
+    if (!active || !signedHash || typeof hash !== 'string' || !txHashPattern.test(hash) ||
+        (txHash !== undefined && hash.toLowerCase() !== txHash)) {
+      hashFailed = true;
+      const rejected = Promise.reject(new AgentError('WORKFLOW_SIGNED_HASH_INVALID',
+        'A single immutable local signed hash may be persisted only inside its active v3 callback.'));
+      void rejected.catch(() => {});
+      return rejected;
+    }
+    // Bind before awaiting: concurrent/conflicting calls cannot replace the first hash.
+    if (hashWrite) return hashWrite;
+    txHash = hash.toLowerCase();
+    hashWrite = writeEncryptedStorageRecordDurably(collection, recordKey(action.requestId), {
+      ...submitting, txHash, updatedAt: new Date().toISOString()
+    }).then(() => {}, () => {
+      throw new AgentError('WORKFLOW_SIGNED_HASH_PERSISTENCE_FAILED',
+        'Unable to durably persist the original signed hash. Do not broadcast or retry this payment.');
+    });
+    void hashWrite.catch(() => { hashFailed = true; });
+    return hashWrite;
+  } });
   try {
-    const result = await submit();
-    if (typeof result?.txHash !== 'string' || !txHashPattern.test(result.txHash)) throw new Error('Submission returned no valid transaction hash');
-    txHash = result.txHash;
+    const result = await submit(context);
+    active = false;
+    // Drain even an unawaited commit before any terminal write; no late submitting overwrite.
+    if (hashWrite) await hashWrite;
+    if (typeof result?.txHash !== 'string' || !txHashPattern.test(result.txHash) ||
+        (signedHash && (!hashWrite || hashFailed || result.txHash.toLowerCase() !== txHash))) {
+      throw new Error('Submission returned no consistently persisted signed hash');
+    }
+    if (!signedHash) txHash = result.txHash;
     await writeEncryptedStorageRecordDurably(collection, recordKey(action.requestId), {
       ...submitting, state: 'submitted', txHash, updatedAt: new Date().toISOString()
     });
     return result;
   } catch {
+    active = false;
+    if (hashWrite) try { await hashWrite; } catch { /* Retain the first local hash, never a conflicting ack. */ }
     try {
       await writeEncryptedStorageRecordDurably(collection, recordKey(action.requestId), {
         ...submitting, state: 'unknown', txHash, updatedAt: new Date().toISOString()
       });
-    } catch { /* The flushed submitting record is already an irreversible replay barrier. */ }
+    } catch { /* The flushed submitting record (and any flushed hash) remain the replay barrier. */ }
     throw new AgentError('WORKFLOW_EXECUTION_UNCERTAIN',
       'Submission or result persistence is uncertain; reconcile the original request, never retry automatically.',
       { requestId: action.requestId, txHash });
-  }
+  } finally { active = false; }
 }
 
 export async function executeLocalWorkflowSubmission<T extends { txHash: string }>(
   input: LocalWorkflowPaymentAction, submit: () => Promise<T>
 ): Promise<T> {
   const action = actionSnapshot(input);
-  return withRequestLock(action.requestId, () => submitUnlocked(action, submit));
+  return withRequestLock(action.requestId, () => submitUnlocked(action, () => submit()));
 }
 
 function requestSnapshot(input: WorkflowExecutionRequest): WorkflowExecutionRequest {
   // Reuse public-action validation only; this placeholder is NOT an approval.
-  const { phase, approvalReference, execution, ...request } = actionSnapshot({ ...input, phase: 'goal', approvalReference: 'unbound-request' });
+  const { phase, approvalReference, execution, unsignedEvaluation, ...request } = actionSnapshot({
+    ...input, unsignedEvaluation: undefined, phase: 'goal', approvalReference: 'unbound-request'
+  });
   return request;
 }
 
 interface StoredExecutionRequest {
   format: 'zk-agent-workflow-execution-request';
-  version: 1 | 2;
+  version: 1 | 2 | 3;
   request: WorkflowExecutionRequest;
 }
 
@@ -255,7 +342,7 @@ async function loadRequest(requestId: string): Promise<StoredExecutionRequest | 
   try {
     const saved = await loadEncryptedStorageRecord<StoredExecutionRequest>(requestsCollection, key);
     if (!saved) return null;
-    if (saved.format !== 'zk-agent-workflow-execution-request' || ![1, 2].includes(saved.version) ||
+    if (saved.format !== 'zk-agent-workflow-execution-request' || ![1, 2, 3].includes(saved.version) ||
         saved.request?.requestId !== requestId ||
         !isDeepStrictEqual(saved.request, requestSnapshot(saved.request))) throw new Error('Invalid provenance');
     return saved;
@@ -273,20 +360,56 @@ async function assertRequest(input: WorkflowExecutionRequest): Promise<void> {
     'Original request, wallet or network changed; provenance is immutable.', request.requestId);
 }
 
-export function createLocalExecutionStore(): WorkflowExecutionStore {
+/** @internal Shared request/action match for preparation, execution and read-only evidence. */
+export function boundRequestAction(input: WorkflowExecutionRequest, boundAction: LocalWorkflowPaymentAction) {
+  // Capture before the first await: callers cannot bind a moving object.
+  const request = requestSnapshot(input);
+  const action = actionSnapshot(boundAction);
+  const { paymaster: requestedFees, ...requestedGoal } = request.goal;
+  const { paymaster: boundFees, ...boundGoal } = action.goal;
+  if (!isDeepStrictEqual(requestedGoal, boundGoal) ||
+      !isDeepStrictEqual(request, requestSnapshot({ ...action, goal: request.goal })) ||
+      Object.entries(requestedFees ?? {}).some(([key, value]) => value !== undefined &&
+        value !== boundFees?.[key as keyof typeof boundFees])) {
+    refuse('WORKFLOW_EXECUTION_ACTION_MISMATCH', 'Bound action differs from the original request.', request.requestId);
+  }
+  return { request, action };
+}
+
+/** Internal local-only preparation: existing reservation/lock/store, never a submit callback. */
+export async function prepareLocalUnsignedWorkflowEvaluation(
+  input: WorkflowExecutionRequest, boundAction: LocalWorkflowPaymentAction
+): Promise<LocalWorkflowExecutionRecord> {
+  const { request, action } = boundRequestAction(input, boundAction);
+  if (action.unsignedEvaluation === undefined) refuse('WORKFLOW_UNSIGNED_EVALUATION_REQUIRED',
+    'This preparation entrypoint requires an explicit unsigned evaluation marker.', request.requestId);
+  return withRequestLock(request.requestId, async () => {
+    await assertRequest(request);
+    const record = await prepareUnlocked(action);
+    if (record.state !== 'prepared') refuse('WORKFLOW_EXECUTION_UNCERTAIN',
+      'Existing execution is not an unsigned preparation. Preserve its evidence; never retry or reset it.', request.requestId);
+    return record;
+  });
+}
+
+async function reserveRequest(input: WorkflowExecutionRequest, version: 2 | 3): Promise<void> {
+  const request = requestSnapshot(input);
+  await withRequestLock(request.requestId, async () => {
+    if (await loadWorkflowCheckpoint(request.requestId) || await loadLocalWorkflowExecution(request.requestId)) {
+      refuse('WORKFLOW_EXECUTION_REQUEST_EXISTS', 'Cannot import or replace an existing request. Inspect its original evidence.', request.requestId);
+    }
+    if (!await writeEncryptedStorageRecordDurably(requestsCollection, recordKey(request.requestId), {
+      format: 'zk-agent-workflow-execution-request', version, request
+    }, true)) refuse('WORKFLOW_EXECUTION_REQUEST_EXISTS', 'Execution identity is already reserved; never reuse it.', request.requestId);
+  });
+}
+
+export function createLocalExecutionStore(): SignedHashWorkflowExecutionStore {
   return {
     requestSchemaVersion: 2,
-    async createRequest(input) {
-      const request = requestSnapshot(input);
-      await withRequestLock(request.requestId, async () => {
-        if (await loadWorkflowCheckpoint(request.requestId) || await loadLocalWorkflowExecution(request.requestId)) {
-          refuse('WORKFLOW_EXECUTION_REQUEST_EXISTS', 'Cannot import or replace an existing request. Inspect its original evidence.', request.requestId);
-        }
-        if (!await writeEncryptedStorageRecordDurably(requestsCollection, recordKey(request.requestId), {
-          format: 'zk-agent-workflow-execution-request', version: 2, request
-        }, true)) refuse('WORKFLOW_EXECUTION_REQUEST_EXISTS', 'Execution identity is already reserved; never reuse it.', request.requestId);
-      });
-    },
+    signedHashSubmissionVersion: 1,
+    createRequest: (input) => reserveRequest(input, 2),
+    createSignedHashRequest: (input) => reserveRequest(input, 3),
     assertRequest,
     async inspect(requestId) {
       const key = recordKey(requestId);
@@ -298,22 +421,22 @@ export function createLocalExecutionStore(): WorkflowExecutionStore {
         request: request?.request, action: record?.action, txHash: record?.txHash,
         locked: fs.existsSync(path.join(storageDir(false), collection, `${key}.lock`)) };
     },
+    async executeWithSignedHash(input, boundAction, submit) {
+      const { request, action } = boundRequestAction(input, boundAction);
+      assertSignedHashAction(action);
+      return withRequestLock(request.requestId, async () => {
+        await assertRequest(request);
+        await prepareUnlocked(action, true);
+        return submitUnlocked(action, submit, true);
+      });
+    },
     async execute(input, boundAction, submit) {
-      // Capture before the first await: adapters must not bind a moving object.
-      const request = requestSnapshot(input);
-      const action = actionSnapshot(boundAction);
-      const { paymaster: requestedFees, ...requestedGoal } = request.goal;
-      const { paymaster: boundFees, ...boundGoal } = action.goal;
-      if (!isDeepStrictEqual(requestedGoal, boundGoal) ||
-          !isDeepStrictEqual(request, requestSnapshot({ ...action, goal: request.goal })) ||
-          Object.entries(requestedFees ?? {}).some(([key, value]) => value !== undefined &&
-            value !== boundFees?.[key as keyof typeof boundFees])) {
-        refuse('WORKFLOW_EXECUTION_ACTION_MISMATCH', 'Bound action differs from the original request.', request.requestId);
-      }
+      const { request, action } = boundRequestAction(input, boundAction);
+      assertSubmittableAction(action);
       return withRequestLock(request.requestId, async () => {
         await assertRequest(request);
         await prepareUnlocked(action);
-        return submitUnlocked(action, submit);
+        return submitUnlocked(action, () => submit());
       });
     }
   };

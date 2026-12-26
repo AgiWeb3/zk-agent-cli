@@ -19,6 +19,7 @@ import {
   releaseStageReviewsRelativeDir,
   resolveReleaseNotesPath
 } from '../../../scripts/release-doc-paths.mjs';
+import { assertInstalledTypes } from './check-installed-types.mjs';
 import { assertNoBrokenMarkdownLinks } from '../../../scripts/check-doc-links.mjs';
 
 const packageDir = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -40,8 +41,9 @@ const standaloneEnvKeys = [
 export const plansReleaseStageGatePattern =
   /## Current baseline[\s\S]*stable-line minimum machine gate[\s\S]*## Default restart checks[\s\S]*`pnpm validate:release`[\s\S]*`pnpm validate:rc`/;
 
+// Require an assessment in Snapshot, not one specific product strategy or a later section.
 export const projectStateReleaseStageAssessmentPattern =
-  /## Snapshot[\s\S]*current stable release: `[^`]+`[\s\S]*next planned product line: `[^`]+`[\s\S]*current focus: (?:move from `1\.0\.1` shell tightening into machine-contract[\s\S]*AI-native distribution[\s\S]*guardrailed DeFi[\s\S]*(?:early )?Agent Pay[\s\S]*platform primitives|protected native\/token workflow execution and explicit legacy \/[\s\S]*custom-adapter boundaries, before protocol breadth or hosted platform expansion)/;
+  /^## Snapshot\r?\n(?:(?!^#{1,6} )[\s\S])*?^- current stable release: `[^`\r\n]+`[^\r\n]*\r?\n(?:(?!^#{1,6} )[\s\S])*?^- next planned product line: `[^`\r\n]+`[^\r\n]*\r?\n(?:(?!^#{1,6} )[\s\S])*?^- current focus:[ \t]+[^\s\r\n][^\r\n]*(?:\r?\n|$)/m;
 
 const hostedPreviewFourProofPathsPattern =
   /The four public proof paths today are:[\s\S]*flagship pay:[\s\S]*default ready-wallet zkSync-native send path[\s\S]*Agent Pay:[\s\S]*local request capture plus follow-up surfaces[\s\S]*hosted Agent Pay preview:[\s\S]*published and served behind one operator-controlled URL(?:[\s\S]*validated against that same public export contract)?[\s\S]*hosted approval recovery:[\s\S]*remote-browser session recovery[\s\S]*single-host relay baseline/;
@@ -157,8 +159,9 @@ function assertReleaseMetadata(pkg) {
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.bin?.['zk-agent'], 'dist/index.js');
   assert.equal(pkg.bin?.['zksync-agent'], 'dist/index.js');
-  assert.equal(pkg.exports?.['.'], './dist/sdk.js');
-  assert.equal(pkg.exports?.['./mcp'], './dist/mcp.js');
+  assert.deepEqual(pkg.exports?.['.'], { types: './dist/sdk.d.ts', default: './dist/sdk.js' });
+  assert.equal(pkg.types, './dist/sdk.d.ts');
+  assert.deepEqual(pkg.exports?.['./mcp'], { types: './dist/mcp.d.ts', default: './dist/mcp.js' });
   assert.equal(pkg.exports?.['./package.json'], './package.json');
   assert.equal(pkg.publishConfig?.access, 'public');
   assert.equal(pkg.engines?.node, '>=24');
@@ -394,7 +397,7 @@ function assertPackageReadme(readme) {
   }
 }
 
-function assertRepositoryDocs(rootReadme, quickstart, skillGuide, cleanMachineWalkthroughDoc) {
+export function assertRepositoryDocs(rootReadme, quickstart, skillGuide, cleanMachineWalkthroughDoc) {
   const requiredChecks = [
     [
       rootReadme,
@@ -688,7 +691,7 @@ function assertRepositoryDocs(rootReadme, quickstart, skillGuide, cleanMachineWa
   }
 }
 
-function assertCurrentVersionDocs({
+export function assertCurrentVersionDocs({
   version,
   rootReadme,
   changelog,
@@ -705,6 +708,33 @@ function assertCurrentVersionDocs({
       ? 'beta'
       : 'stable';
   const stageTag = releaseStage === 'stable' ? 'latest' : releaseStage;
+  if (/^Publication status: `unpublished`$/m.test(releaseNotes)) {
+    const candidateLine = new RegExp(`^Prepared candidate: \`${escapedVersion}\` \\(unpublished\\)\\.$`, 'm');
+    assert.match(rootReadme, candidateLine, 'README must identify the exact unpublished candidate.');
+    const published = rootReadme.match(/^Current public stage: `([^`]+)`\.(?:[ \t]|$)/m);
+    assert.ok(published && published[1] !== version, 'An unpublished candidate cannot replace the published baseline.');
+    assert.match(projectState, new RegExp(`^- package stage: \`${escapedVersion}\`$`, 'm'));
+    assert.match(projectState, new RegExp(`^- current stable release: \`${escapeRegExp(published[1])}\`$`, 'm'));
+    assert.match(releaseNotes, new RegExp(`^Release stage: \`${releaseStage}\`$`, 'm'));
+    assert.match(plans, new RegExp(`- release stage: \`${releaseStage}\``));
+    assert.match(releaseGateDoc, candidateLine, 'Release gate must identify the unpublished candidate.');
+    assert.match(releaseNotes, new RegExp(`^# zk-agent-cli ${escapedVersion}$`, 'm'));
+    assert.match(releaseNotes, /^Release date: `TBD`$/m, 'An unpublished version cannot claim a release date.');
+    assert.match(releaseNotes, new RegExp(`^- Intended publish tag: \`${stageTag}\` \\(not assigned; registry not queried\\)$`, 'm'));
+    assert.doesNotMatch(releaseNotes, /- `(?:latest|beta|rc) -> /, 'Unpublished notes cannot claim observed npm tags.');
+    const prepared = changelog.match(/<!-- release-prepared:start -->([\s\S]*?)<!-- release-prepared:end -->/);
+    assert.ok(prepared, 'CHANGELOG must separate candidate metadata from published history.');
+    assert.match(prepared[1], new RegExp(`- version: \`${escapedVersion}\``));
+    assert.match(prepared[1], /- publication status: `unpublished`/);
+    assert.match(prepared[1], new RegExp(`- notes: \\[${escapedVersion}\\]\\(${releaseNotesLinkPath}\\)`));
+    for (const section of ['current', 'history']) {
+      const block = changelog.match(new RegExp(`<!-- release-${section}:start -->([\\s\\S]*?)<!-- release-${section}:end -->`));
+      assert.ok(block, 'Published history markers must remain present.');
+      assert.ok(!block[1].includes(`\`${version}\``), 'Unpublished candidate cannot enter shipped history.');
+      if (section === 'current') assert.match(block[1], new RegExp(`- version: \`${escapeRegExp(published[1])}\``));
+    }
+    return;
+  }
   const requiredChecks = [
     [
       rootReadme,
@@ -769,7 +799,7 @@ function assertCurrentVersionDocs({
   }
 }
 
-function assertReleaseStageDocs({
+export function assertReleaseStageDocs({
   packageReadme,
   rootReadme,
   plans,
@@ -785,7 +815,7 @@ function assertReleaseStageDocs({
   const requiredChecks = [
     [
       releaseGateDoc,
-      /## Release-stage progression[\s\S]*(?:`[0-9]+\.[0-9]+\.[0-9]+` is already shipped as the current stable line|`[0-9]+\.[0-9]+\.[0-9]+` is the last shipped stable line)[\s\S]*active release question is no longer `beta -> rc` or `rc -> 1\.0\.0`[\s\S]*(?:next planned stable-line cut is the `[0-9]+\.[0-9]+\.[0-9]+` patch scope|current prepared stable-line cut is `[0-9]+\.[0-9]+\.[0-9]+`[\s\S]*capability-bearing minor release)[\s\S]*current stable-line question is narrower/,
+      /## Release-stage progression[\s\S]*(?:`[0-9]+\.[0-9]+\.[0-9]+` is already shipped as the current stable line|`[0-9]+\.[0-9]+\.[0-9]+` is the last shipped stable line)[\s\S]*active release question is no longer `beta -> rc` or `rc -> 1\.0\.0`[\s\S]*(?:next planned stable-line cut is the `[0-9]+\.[0-9]+\.[0-9]+` patch scope|current prepared stable-line cut is `[0-9]+\.[0-9]+\.[0-9]+`[\s\S]*capability-bearing minor release|current development target is `[^`]+`[\s\S]*compatibility-break review)[\s\S]*current stable-line question is narrower/,
       'Release gate doc must keep the current stable-line judgment explicit.'
     ],
     [
@@ -899,8 +929,8 @@ function assertReleaseStageDocs({
     ],
     [
       projectState,
-      /## Current stable-line focus[\s\S]*keep the shipped baseline stable[\s\S]*Agent Pay attached to the same runtime[\s\S]*hosted-preview proof bounded[\s\S]*machine-readable output explicit[\s\S]*`sed-lite` as the primary AA\/session path[\s\S]*`validate:release` as the minimum release gate/,
-      'PROJECT_STATE.md must keep the current stable-line workstreams explicit.'
+      /## Current stable-line focus[\s\S]*keep the shipped baseline stable[\s\S]*Agent Pay attached to the same runtime[\s\S]*hosted-preview proof bounded[\s\S]*machine-readable output explicit[\s\S]*`validate:release` as the minimum release gate/,
+      'PROJECT_STATE.md must keep compatibility and release gates explicit.'
     ]
   ];
 
@@ -960,7 +990,7 @@ function assertTopLevelHelpContract(helpOutput) {
     'Start here by question: start -> public first touch with the same output contract as next next -> the CLI still needs to choose bootstrap, recovery, or workflow continuation pay -> the wallet is ready and you want the flagship proof path now submit -> you want to capture one Agent Pay request now suite -> wallet readiness is clear and the question is broader than one immediate send approval -> you need approval readiness for one Agent Pay request workspace -> you already know you need the current Agent Pay workbench anchor handoff -> you already need the stable single-request Agent Pay export feed -> you already need the integration-ready cross-request Agent Pay export payment -> execution is no longer the whole story and you need the Agent Pay request layer or workbench relay baseline -> the browser is remote and approval must move to the hosted fallback path',
     'Four public proof paths: flagship pay: zk-agent pay --wallet main --to <address> --amount <amount> zk-agent workflow next --request-id <id> zk-agent workflow status --request-id <id> Agent Pay requests: zk-agent submit --wallet main --to <address> --amount <amount> zk-agent payment next --request-id <id> zk-agent approval --request-id <id> zk-agent workspace zk-agent handoff --request-id <id> zk-agent feed hosted Agent Pay preview: zk-agent payment publish --public-base-url <https-url> zk-agent payment serve --public-origin <https-url> zk-agent payment verify-preview --url <https-url> hosted approval recovery: zk-agent relay baseline --relay-url <url> zk-agent wallet reapprove --name main --relay-url <url> --wait-relay --prompt-code zk-agent wallet status --name main',
     'Open these only when the default path is no longer the whole question: zk-agent suite zk-agent submit --wallet main --to <address> --amount <amount> zk-agent approval --request-id <id> zk-agent workspace zk-agent handoff --request-id <id> zk-agent feed zk-agent payment publish --public-base-url <https-url> zk-agent payment serve --public-origin <https-url> zk-agent payment verify-preview --url <https-url> zk-agent suite --include-onboarding zk-agent doctor zk-agent next --request-id <id> zk-agent wallet --help zk-agent workflow --help zk-agent relay baseline --relay-url <url> zk-agent wallet create|reapprove --relay-url <url> --wait-relay --prompt-code',
-    'Validated first-run baseline: setup defaults to zksync-sepolia and the local connector at http://localhost:4444',
+    'Local first-run defaults: setup defaults to zksync-era-testnet and the local connector at http://localhost:4444',
     'No custom .env is required for setup, next, or wallet create/reapprove request generation.',
     'Add RPC env vars later, before live reads or broadcasts.',
     'Use remote approval only when the browser is on another machine or cannot return to this terminal.'
@@ -980,7 +1010,7 @@ function assertSetupHelpContract(helpOutput) {
   const requiredSnippets = [
     'Use `setup` once at the beginning:',
     'It writes the local default chain and connector URL for the default first-run path.',
-    'Validated first-run baseline: Default chain: zksync-sepolia Connector URL: http://localhost:4444 Override --default-chain or --connector-url only when you intentionally deviate from that path.',
+    'Local first-run defaults: Default chain: zksync-era-testnet Connector URL: http://localhost:4444 Override --default-chain or --connector-url only when you intentionally deviate from that path.',
     'After setup, choose the entrypoint that fits: zk-agent start -> public first touch zk-agent next -> canonical live routing contract',
     'Then stay on the default local-first path: zk-agent start zk-agent wallet create --await-local zk-agent next zk-agent pay --wallet main --to <address> --amount <amount> Stop after the first successful pay. Approved wallets auto-sync local smart-account metadata when chain reads are available, so the default path does not depend on a separate manual wallet sync.',
     'Use the remote-browser variant only when the browser cannot return to this terminal: zk-agent relay baseline --relay-url <url> zk-agent wallet create --relay-url <url> --wait-relay --prompt-code zk-agent next',
@@ -1662,7 +1692,7 @@ function assertAgentStatusPayload(payload) {
 
 function assertSetupPayload(payload) {
   assert.equal(payload.ok, true);
-  assert.equal(payload.config?.defaultChain, 'zksync-sepolia');
+  assert.equal(payload.config?.defaultChain, 'zksync-era-testnet');
   assert.equal(payload.config?.connectorUrl, 'http://localhost:4444');
   assert.equal(payload.config?.provider, 'zksync-sso');
   assert.deepEqual(payload.onboardingSummary, {
@@ -1673,7 +1703,7 @@ function assertSetupPayload(payload) {
     walletExists: null,
     approvalReady: null,
     localExecutionKeyStored: null,
-    defaultChain: 'zksync-sepolia',
+    defaultChain: 'zksync-era-testnet',
     connectorUrl: 'http://localhost:4444',
     relayUrl: null,
     nextAction: 'zk-agent next',
@@ -1741,7 +1771,7 @@ function assertNextWalletBootstrapPayload(payload) {
     walletExists: false,
     approvalReady: null,
     localExecutionKeyStored: null,
-    defaultChain: 'zksync-sepolia',
+    defaultChain: 'zksync-era-testnet',
     connectorUrl: 'http://localhost:4444',
     relayUrl: null,
     nextAction: 'zk-agent wallet create --await-local',
@@ -1804,7 +1834,7 @@ function assertDoctorReadyPayload(payload) {
   assert.equal(payload.scope, 'wallet-ready');
   assert.equal(payload.walletName, 'main');
   assert.equal(payload.config?.exists, true);
-  assert.equal(payload.config?.defaultChain, 'zksync-sepolia');
+  assert.equal(payload.config?.defaultChain, 'zksync-era-testnet');
   assert.equal(payload.config?.connectorUrl, 'http://localhost:4444');
   assert.equal(payload.wallet?.exists, true);
   assert.equal(payload.wallet?.walletName, 'main');
@@ -1834,7 +1864,7 @@ function assertDoctorReadyPayload(payload) {
     walletExists: true,
     approvalReady: true,
     localExecutionKeyStored: true,
-    defaultChain: 'zksync-sepolia',
+    defaultChain: 'zksync-era-testnet',
     connectorUrl: 'http://localhost:4444',
     relayUrl: null,
     nextAction: 'zk-agent next',
@@ -1855,7 +1885,7 @@ function assertDoctorReadyPayload(payload) {
   assert.deepEqual(payload.suiteHandoffSummary, {
     currentSurface: 'doctor',
     recommendedNow: true,
-    command: 'zk-agent suite',
+    command: 'zk-agent suite --chain zksync-sepolia',
     useWhen:
       'Use suite once wallet approval and local signer readiness are no longer the blocker and you want one packaged, question-first surface for flagship pay plus the current post-flagship Agent Pay, hosted preview, discovery, paymaster, funding, and hosted recovery slices.',
     paymentCommand: 'zk-agent payment submit --wallet main --to <address> --amount <amount>',
@@ -1893,7 +1923,7 @@ function assertDoctorReadyPayload(payload) {
   });
   assert.deepEqual(payload.recommendedCommands, {
     next: 'zk-agent next',
-    suite: 'zk-agent suite',
+    suite: 'zk-agent suite --chain zksync-sepolia',
     walletStatus: 'zk-agent wallet status --name main',
     walletNext: 'zk-agent wallet next --name main',
     workflowPay: 'zk-agent workflow pay --wallet main --to <address> --amount <amount>',
@@ -1993,8 +2023,8 @@ function assertOperatorJsonContract(doc) {
       '`config`',
       '`onboardingSummary`',
       '`recommendedCommands`',
-      'Current stable baseline defaults on the validated first-run path:',
-      '`defaultChain = "zksync-sepolia"`',
+      'Current workspace defaults for a fresh local setup:',
+      '`defaultChain = "zksync-era-testnet"`',
       '`connectorUrl = "http://localhost:4444"`'
     ],
     'Operator JSON contract doc must describe the setup onboarding contract.'
@@ -2014,7 +2044,7 @@ function assertOperatorJsonContract(doc) {
       '"suiteHandoffSummary": {',
       '"currentSurface": "doctor"',
       '"recommendedNow": true',
-      '"command": "zk-agent suite"',
+      '"command": "zk-agent suite --chain zksync-sepolia"',
       '"recommendedQuestion": {',
       '"id": "send-now"',
       '"title": "Send Now"',
@@ -2028,7 +2058,7 @@ function assertOperatorJsonContract(doc) {
       '"nextAction": "zk-agent next"',
       '"recommendedCommands": {',
       '"next": "zk-agent next"',
-      '"suite": "zk-agent suite"',
+      '"suite": "zk-agent suite --chain zksync-sepolia"',
       '"walletStatus": "zk-agent wallet status --name main"',
       '"walletNext": "zk-agent wallet next --name main"',
       '"workflowPay": "zk-agent workflow pay --wallet main --to <address> --amount <amount>"',
@@ -2770,7 +2800,7 @@ function assertOperatorJsonContract(doc) {
       'Operator JSON contract doc must describe the wallet-bootstrap recommendedCommands contract.'
     ],
     [
-      /"scope": "wallet"[\s\S]*"suiteHandoffSummary": \{[\s\S]*"currentSurface": "next"[\s\S]*"recommendedNow": true[\s\S]*"command": "zk-agent suite"[\s\S]*"recommendedQuestion": \{[\s\S]*"id": "send-now"[\s\S]*"title": "Send Now"[\s\S]*"question": "I want to send native value now\."[\s\S]*"journeyId": "send-value-now"[\s\S]*"command": "zk-agent workflow pay --wallet main --to <address> --amount <amount>"[\s\S]*\}[\s\S]*"recommendedJourney": \{[\s\S]*"id": "send-value-now"[\s\S]*"title": "Send Value Now"[\s\S]*"command": "zk-agent workflow pay --wallet main --to <address> --amount <amount>"[\s\S]*\}[\s\S]*"onboardingSummary": \{[\s\S]*"stage": "wallet-ready"[\s\S]*"baseline": "local-first"[\s\S]*"localOnly": false[\s\S]*"defaultChain": "zksync-sepolia"[\s\S]*"connectorUrl": "http:\/\/localhost:4444"[\s\S]*"nextAction": "zk-agent workflow pay --wallet main --to <address> --amount <amount>"[\s\S]*"recommendedCommands": \{[\s\S]*"walletNext": "zk-agent wallet next --name main"[\s\S]*"walletStatus": "zk-agent wallet status --name main"[\s\S]*"discoverAssets": "zk-agent assets --wallet main"[\s\S]*"discoverOwnedTokens": "zk-agent tokens --wallet main --owned"[\s\S]*"discoverTokens": "zk-agent tokens --chain zksync-sepolia"[\s\S]*"inspectToken": "zk-agent resolve-token --chain zksync-sepolia --symbol <symbol>"[\s\S]*"discoverPaymasterTokens": "zk-agent tokens --chain zksync-sepolia --role paymaster-fee-token"[\s\S]*"inspectPaymasterToken": "zk-agent resolve-token --chain zksync-sepolia --symbol <symbol> --role paymaster-fee-token"[\s\S]*"workflowPay": "zk-agent workflow pay --wallet main --to <address> --amount <amount>"[\s\S]*"workflowAuto": "zk-agent workflow auto --wallet main --intent <intent> \[goal flags\] --create-checkpoint --execute-when-ready"/,
+      /"scope": "wallet"[\s\S]*"suiteHandoffSummary": \{[\s\S]*"currentSurface": "next"[\s\S]*"recommendedNow": true[\s\S]*"command": "zk-agent suite --chain zksync-sepolia"[\s\S]*"recommendedQuestion": \{[\s\S]*"id": "send-now"[\s\S]*"title": "Send Now"[\s\S]*"question": "I want to send native value now\."[\s\S]*"journeyId": "send-value-now"[\s\S]*"command": "zk-agent workflow pay --wallet main --to <address> --amount <amount>"[\s\S]*\}[\s\S]*"recommendedJourney": \{[\s\S]*"id": "send-value-now"[\s\S]*"title": "Send Value Now"[\s\S]*"command": "zk-agent workflow pay --wallet main --to <address> --amount <amount>"[\s\S]*\}[\s\S]*"onboardingSummary": \{[\s\S]*"stage": "wallet-ready"[\s\S]*"baseline": "local-first"[\s\S]*"localOnly": false[\s\S]*"defaultChain": "zksync-sepolia"[\s\S]*"connectorUrl": "http:\/\/localhost:4444"[\s\S]*"nextAction": "zk-agent workflow pay --wallet main --to <address> --amount <amount>"[\s\S]*"recommendedCommands": \{[\s\S]*"walletNext": "zk-agent wallet next --name main"[\s\S]*"walletStatus": "zk-agent wallet status --name main"[\s\S]*"discoverAssets": "zk-agent assets --wallet main"[\s\S]*"discoverOwnedTokens": "zk-agent tokens --wallet main --owned"[\s\S]*"discoverTokens": "zk-agent tokens --chain zksync-sepolia"[\s\S]*"inspectToken": "zk-agent resolve-token --chain zksync-sepolia --symbol <symbol>"[\s\S]*"discoverPaymasterTokens": "zk-agent tokens --chain zksync-sepolia --role paymaster-fee-token"[\s\S]*"inspectPaymasterToken": "zk-agent resolve-token --chain zksync-sepolia --symbol <symbol> --role paymaster-fee-token"[\s\S]*"workflowPay": "zk-agent workflow pay --wallet main --to <address> --amount <amount>"[\s\S]*"workflowAuto": "zk-agent workflow auto --wallet main --intent <intent> \[goal flags\] --create-checkpoint --execute-when-ready"/,
       'Operator JSON contract doc must describe the wallet-scope suite handoff and discovery recommendedCommands contract.'
     ],
     [
@@ -2876,6 +2906,10 @@ function assertTarballContents(entries) {
   assert.equal(entries.includes('package/dist/index.js'), true);
   assert.equal(entries.includes('package/dist/sdk.js'), true);
   assert.equal(entries.includes('package/dist/mcp.js'), true);
+  for (const name of ['sdk', 'mcp']) {
+    assert.equal(entries.includes(`package/dist/${name}.d.ts`), true);
+    assert.equal(entries.includes(`package/dist/types/zk-agent-cli/src/${name}.d.ts`), true);
+  }
   assert.equal(entries.includes('package/dist/connector-ui/index.html'), true);
   assert.equal(
     entries.includes('package/dist/builtin-account-profiles/package.json'),
@@ -3135,10 +3169,14 @@ function runInstalledCliJson(projectRoot, homeDir, args, options) {
 
 function runInstalledSdkImportSmoke(projectRoot, homeDir) {
   const script = [
+    "import { createRequire } from 'node:module';",
+    'const require = createRequire(import.meta.url);',
+    "if (typeof require('zk-agent-cli').runZkAgentTool !== 'function' || typeof require('zk-agent-cli/mcp').createZkAgentMcpServer !== 'function') throw new Error('Public JS default exports regressed');",
     "import {",
     "  buildZkAgentRecommendedSequence,",
     "  createZkAgentToolContext,",
     "  createLocalWorkflowExecutionStore,",
+    "  createEvmPaymentRecoveryReader,",
     "  reconcileWorkflowExecution,",
     "  planWorkflowRecovery,",
     "  listZkAgentTools,",
@@ -3147,6 +3185,8 @@ function runInstalledSdkImportSmoke(projectRoot, homeDir) {
     "import { createZkAgentMcpServer } from 'zk-agent-cli/mcp';",
     'const context = createZkAgentToolContext();',
     'const localStore = createLocalWorkflowExecutionStore();',
+    "const explicitReader = createEvmPaymentRecoveryReader({ rpcUrl: 'https://synthetic.invalid/', fetch: async () => { throw new Error('RPC must not run'); } });",
+    'const recoveryContext = createZkAgentToolContext({ evmPaymentRecoveryReader: explicitReader });',
     // Entirely synthetic SDK/storage smoke: no wallet, signer, provider or RPC.
     "const bindingRequest = { requestId: 'installed-binding-smoke', walletName: 'offline-only',",
     "  walletAddress: '0x1111111111111111111111111111111111111111', chainId: 300,",
@@ -3181,7 +3221,10 @@ function runInstalledSdkImportSmoke(projectRoot, homeDir) {
     'const tools = listZkAgentTools(context);',
     'const recommendedSequence = buildZkAgentRecommendedSequence(context);',
     "const unknownTool = await runZkAgentTool('notARealTool', {}, context);",
-    'const server = createZkAgentMcpServer({ context });',
+    'const defaultServer = createZkAgentMcpServer({ context });',
+    "const server = createZkAgentMcpServer({ context, profile: 'trusted' });",
+    "if (defaultServer._registeredTools?.walletExportTool || defaultServer._registeredTools?.createWalletTool || defaultServer._registeredTools?.workflowEvmRunTool) throw new Error('Default MCP exposed privileged tools');",
+    'await defaultServer.close();',
     'console.log(JSON.stringify({',
     '  ok: true,',
     "  hasExecutionStore: typeof context.executionStore?.execute === 'function',",
@@ -3203,6 +3246,8 @@ function runInstalledSdkImportSmoke(projectRoot, homeDir) {
     "  receiptToolOutcome: receiptTool.ok ? receiptTool.data.outcome : null,",
     "  hasReconcileTool: Boolean(server._registeredTools?.workflowReconcileTool),",
     '  toolCount: tools.length,',
+    '  hasExplicitRecoveryReader: recoveryContext.evmPaymentRecoveryReader === explicitReader,',
+    '  recoveryReaderMethods: Object.keys(explicitReader),',
     '  recommendedSequenceCount: recommendedSequence.length,',
     "  unknownToolCode: unknownTool.ok ? null : unknownTool.error.code,",
     "  hasWorkflowPayTool: Boolean(server._registeredTools?.workflowPayTool),",
@@ -4015,6 +4060,9 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
 
   try {
     installTarballInCleanMachineProject(projectRoot, tarballPath);
+    logReleaseCheckStep('Checking strict installed SDK/MCP types without workspace resolution.');
+    const declarationCount = assertInstalledTypes(projectRoot);
+    logReleaseCheckStep(`Strict installed consumer resolved ${declarationCount} public/transitive declarations.`);
     assert.equal(
       existsSync(join(projectRoot, 'node_modules', 'zk-agent-cli', 'dist', 'connector-ui', 'index.html')),
       true,
@@ -4040,6 +4088,8 @@ async function assertCleanMachineInstallSmoke(tarballPath) {
     );
     const sdkImportPayload = JSON.parse(sdkImportSmokeResult.stdout);
     assert.equal(sdkImportPayload.ok, true);
+    assert.equal(sdkImportPayload.hasExplicitRecoveryReader, true);
+    assert.deepEqual(sdkImportPayload.recoveryReaderMethods, ['getTransactionReceipt', 'getTransaction', 'getTransactionEvidence']);
     assert.equal(sdkImportPayload.toolCount > 0, true);
     assert.equal(sdkImportPayload.recommendedSequenceCount > 0, true);
     assert.equal(sdkImportPayload.unknownToolCode, 'UNKNOWN_TOOL');

@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.17",
+  "status": "bounded-live-test-asset-baseline-passed",
+  "completedAt": "2026-12-26T09:55:35.635641+00:00",
+  "scope": "One separately approved OS minimal-test-token deployment then one1.25-ZKTEST protected payment, original-ID inclusion recovery and replay refusal; not Keystore/TTY, live abnormal recovery, stablecoin, merchant/B2B or finality acceptance.",
+  "baseRevision": "61f12d7235f4661f38a34668a8aa2045b5ed05db",
+  "originalReport": {
+    "path": "evidence/evm-capability/2026-12-26-e217-os-erc20-deployment-payment.json",
+    "sha256": "3b11258f7103bad51fe48b141b77d10ba17f645f987d7118dc17772d333420b6",
+    "modified": false
+  },
+  "authorization": {
+    "chainId": 8022833,
+    "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+    "account": "0x523226698d86a8696D90C1fbfd3DFFfeBA5ccD28",
+    "recipient": "0xE2f4a51246EFa6e9eDE0E8Ac55aE036F34B0DDbf",
+    "name": "ZK Agent Test Token",
+    "symbol": "ZKTEST",
+    "decimals": 6,
+    "supply": "1000000000000",
+    "paymentAmount": "1.25",
+    "paymentUnits": "1250000",
+    "deploymentFeeCeiling": "300000000000000",
+    "paymentFeeCeiling": "100000000000000",
+    "totalFeeCeiling": "400000000000000",
+    "readLimit": 64,
+    "batchId": "os-zktest-deploy-payment-20261226-e217",
+    "requestId": "os-zktest-payment-20261226-e217",
+    "credentialField": "ZKSYNC_SEPOLIA_WALLET_PRIVATE_KEY",
+    "grantConsumed": true,
+    "unusedAllowanceCarriesOver": false,
+    "automaticRetryAllowed": false,
+    "additionalLiveOperationsAuthorized": false
+  },
+  "permissionHardening": {
+    "status": "hardened",
+    "completedAt": "2026-12-26T09:45:22.773898+00:00",
+    "source": ".env",
+    "beforeModeOctal": "0664",
+    "afterModeOctal": "0600",
+    "ownerMatchesProcess": true,
+    "regularFile": true,
+    "singleHardLink": true,
+    "noFollow": true,
+    "contentsRead": false,
+    "contentsModified": false,
+    "userApproved": true
+  },
+  "officialNetworkCheck": {
+    "status": "verified-before-rpc",
+    "httpStatus": 200,
+    "source": "https://docs.zksync.io/zksync-network/zksync-os/network-details",
+    "completedAt": "2026-12-26T09:46:05.813422+00:00",
+    "chainId": 8022833,
+    "rpcUrl": "https://zksync-os-testnet-alpha.zksync.dev/",
+    "htmlSha256": "26b202d0bf74a29be9ca9bf6dae70d7b32a4629d8a17bdb98939b25c70a672bd",
+    "scope": "Official target listing only; not a chain/VM/asset identity or fee observation"
+  },
+  "offlineValidation": {
+    "status": "passed",
+    "completedAt": "2026-12-26T09:48:35.860483+00:00",
+    "hostTests": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    "regressions": {
+      "passed": 805,
+      "failed": 0,
+      "skipped": 0,
+      "testFiles": 25
+    },
+    "localTokenTests": {
+      "passed": 11,
+      "behaviorCases": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "builds": [
+      "agent-core",
+      "provider-zksync-wallet",
+      "zk-agent-cli"
+    ],
+    "actualBatchMockProbe": {
+      "status": "passed",
+      "mockReads": 55,
+      "signatures": 2,
+      "broadcasts": 2,
+      "actualCredentialsRead": false,
+      "actualRpcUsed": false,
+      "recovery": "included-success",
+      "replayRefused": true
+    },
+    "permissionHardening": {
+      "status": "hardened",
+      "completedAt": "2026-12-26T09:45:22.773898+00:00",
+      "source": ".env",
+      "beforeModeOctal": "0664",
+      "afterModeOctal": "0600",
+      "ownerMatchesProcess": true,
+      "regularFile": true,
+      "singleHardLink": true,
+      "noFollow": true,
+      "contentsRead": false,
+      "contentsModified": false,
+      "userApproved": true
+    }
+  },
+  "hostSourceDigests": {
+    "host.mjs": "d270b14d7368fe7bcdf3c6c7d78ef9c33274b4747c103f051bc5b0ea20edcb4c",
+    "batch.mjs": "b9b95a2c1b1afeeba7d691f9c0f31a842f09a3bf54edb2aab1a9570b49b20b4b",
+    "run-live.mjs": "ac5df871b4916b5316aa5f39a87201c6b9e9299219ca62d92a43a357e4ab1f4d",
+    "host.test.mjs": "de6f832ede5f621e2067f37529305441cf45348ae0734dcb29ca9f9b0d101c53"
+  },
+  "implementation": {
+    "applicationFilesChanged": [],
+    "contractFilesChanged": [],
+    "dependencySchemaOrVersionChanges": false,
+    "chainOrTokenRegistryChanges": false,
+    "productSecretInputBoundaryChanged": false,
+    "oneOffHostPackaged": false,
+    "paymentApi": "createEvmPaymentWorkflow.start/check/run",
+    "paymentPolicyApi": "defineWorkflowPaymentPolicy",
+    "recoveryApi": "planWorkflowRecovery + readTransactionEvidence",
+    "sourceSha256": "4401fb16568be4fc2f0bcfc8a01a530b5e746ef6db9c617584f40e061ae66b74",
+    "hostChangesFromE216": "Batch/request/policy identifiers only; logic unchanged",
+    "KeystoreOrTtyProductFlowLiveValidated": false,
+    "credentialHandling": "Owner-approved0600 .env selected-field reader loaded test key once in process; matched fixed EOA. No full dotenv, secret logging/export, Keystore or password persistence, raw signed bytes artifact, or legacy-key migration claim."
+  },
+  "liveResult": {
+    "status": "deployed-and-erc20-included-success",
+    "requestId": "os-zktest-payment-20261226-e217",
+    "asset": {
+      "address": "0x8f4a2ee60691F78443a0Efd56253a5bcc1D117D0",
+      "runtimeCodeHash": "0x720933c7aba8f6c7ccb2b6e1e485b480daafc3c765225127993f8ca1bf231220",
+      "metadata": {
+        "name": "ZK Agent Test Token",
+        "symbol": "ZKTEST",
+        "decimals": 6,
+        "totalSupplyBaseUnits": "1000000000000",
+        "ownerBalanceBaseUnits": "1000000000000",
+        "recipientBalanceBaseUnits": "0"
+      },
+      "runtimeMatchedCompiledSourceAndImmutable": true,
+      "canonicalBlockBookendMatched": true,
+      "issuer": "self-deployed-test-asset",
+      "officialStablecoin": false
+    },
+    "deployment": {
+      "txHash": "0x2a84b15a27ab5aff66e1dda6123da6086d55b5eb981f9314eae7017d34f5c455",
+      "blockNumber": "825909",
+      "blockHash": "0x9b3c1c7e29a5323ca25731c3c37b19dd25885b6a1fd60121d9ef8ca5c4a0b4a4",
+      "nonce": 2,
+      "cost": {
+        "gasUsed": "578679",
+        "effectiveGasPriceWei": "125000100",
+        "actualFeeWei": "72334932867900"
+      },
+      "maximumFeeWei": "189942901954200"
+    },
+    "payment": {
+      "txHash": "0xdaffd405336af95bc44819d95d5cca922366399081452a20625f8b91418c818e",
+      "blockNumber": "825914",
+      "blockHash": "0xbfb6c94334aae1042713fd80fd7a72a9c877834f5164abaca745d1e42c709f41",
+      "nonce": 3,
+      "amountBaseUnits": "1250000",
+      "cost": {
+        "gasUsed": "51527",
+        "effectiveGasPriceWei": "126583300",
+        "actualFeeWei": "6522457699100"
+      },
+      "maximumFeeWei": "16874013499200",
+      "balanceObservation": {
+        "blockNumber": "825914",
+        "senderBeforeBaseUnits": "1000000000000",
+        "recipientBeforeBaseUnits": "0",
+        "senderAfterBaseUnits": "999998750000",
+        "recipientAfterBaseUnits": "1250000",
+        "recipientDeltaBaseUnits": "1250000",
+        "exactExpectedDeltaObserved": true,
+        "consistency": "Pinned block reads, not independent finality or proof of exclusive balance-change causality"
+      },
+      "originalIdRecoveryStatus": "included-success",
+      "paymentEvidence": {
+        "collection": "collected",
+        "source": "single-rpc-readonly",
+        "consistency": "matched-bookends",
+        "logCount": 1,
+        "inclusion": "included-success",
+        "action": "matched-envelope",
+        "asset": "token-event-observed",
+        "confirmation": {
+          "status": "not-assessed",
+          "reason": "network-policy-not-selected"
+        },
+        "amountBaseUnits": "1250000",
+        "writable": false,
+        "authorizationVerified": false,
+        "assetIdentityVerified": false,
+        "paymentVerified": false,
+        "finality": "not-assessed",
+        "resubmissionAllowed": false
+      },
+      "currentHostPolicyAssessment": {
+        "id": "os-zktest-policy-e217",
+        "digest": "49a172b972cd0b4e0e3318a0fd0e2e5c0ca1640bd1743877b00c1b150b58571f",
+        "confirmation": "testnet-inclusion-only",
+        "configuration": "current-host-policy",
+        "requestMatch": "matched-request-pins",
+        "confirmationStatus": "observed-canonical-inclusion",
+        "runtimeCodePin": "not-observed-by-recovery",
+        "feeExposure": "not-observed-by-recovery",
+        "approvalBindingVerified": false,
+        "authorizationVerified": false,
+        "assetIdentityVerified": false,
+        "paymentVerified": false,
+        "finality": "not-assessed",
+        "resubmissionAllowed": false
+      },
+      "checkLeftJournalUnchanged": true,
+      "recoveryLeftJournalUnchanged": true,
+      "exactPreviewAuthorized": true,
+      "durableJournalHashAtBroadcast": "0xdaffd405336af95bc44819d95d5cca922366399081452a20625f8b91418c818e",
+      "replayRefusedWithoutSignerOrRpc": true
+    },
+    "combinedActualFeeWei": "78857390567000",
+    "readRpcCalls": 55,
+    "credentialLoadAttempts": 1,
+    "credentialAddressMatched": true,
+    "signatureAttempts": 2,
+    "broadcastAttempts": 2,
+    "retryOrReplacementCount": 0,
+    "receiptPollingLoops": 0,
+    "keystoreCreated": false,
+    "rawSignedBytesRetained": false,
+    "secretExported": false,
+    "finality": "not-assessed",
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "resubmissionAllowed": false
+  },
+  "independentJournalReopen": {
+    "status": "passed",
+    "method": "independent-process-original-store-reopen-no-rpc-no-signer",
+    "requestId": "os-zktest-payment-20261226-e217",
+    "txHash": "0xdaffd405336af95bc44819d95d5cca922366399081452a20625f8b91418c818e",
+    "journalState": "submitted",
+    "schemaVersion": 3,
+    "localRecoveryStatus": "receipt-check-available",
+    "localRecoveryDoesNotRepeatChainObservation": true,
+    "replayError": "WORKFLOW_EXECUTION_UNCERTAIN",
+    "rpcSignerAndAuthorizationCallbackCalls": 0,
+    "originalStoreAndReportsUnchanged": true,
+    "envCredentialRead": false,
+    "scriptSha256": "5454b6ef89d94615902752e069a126286d55a98d49858d868b59590f533ed29b"
+  },
+  "notVerified": [
+    "Keystore/TTY live product signer flow",
+    "live abnormal transaction recovery",
+    "USDC/USDT or stable asset backing",
+    "merchant identity/fulfillment, business reconciliation and B2B acceptance",
+    "L1 finality",
+    "real host/model evaluation",
+    "full workspace/release gate not rerun by this checkpoint"
+  ],
+  "postRunValidation": {
+    "status": "passed",
+    "batchChangedPaths": [
+      "PLANS.md",
+      "PROJECT_STATE.md",
+      "README.md",
+      "docs/24-next-release-roadmap.md",
+      "docs/40-os-payment-operator.md",
+      "docs/43-os-erc20-test-asset-baseline.md",
+      "docs/README.md",
+      "docs/evidence/evm-capability/2026-12-26-e217-os-erc20-deployment-payment-validation.json",
+      "docs/evidence/evm-capability/2026-12-26-e217-os-erc20-deployment-payment.json"
+    ],
+    "exactNineFileScope": true,
+    "stagedChanges": false,
+    "publicArtifactPathAndSecretAssignmentChecks": "passed",
+    "broadcastBytesRedacted": true,
+    "publicJsonParse": "passed",
+    "actualFeesWithinAllApprovedCaps": true,
+    "sealedApplicationAndHostDigests": "unchanged",
+    "referenceFileDigestsUnchanged": 428,
+    "priorE216PublicEvidenceUnchanged": true,
+    "priorE216PrivateClaimAndReportUnchanged": true,
+    "E217ReportCopiesMatchOriginal": true,
+    "envModeOctal": "0600",
+    "envContentsChanged": false,
+    "extraLiveRpcOrSignaturesAfterRunner": 0,
+    "contractSourceAndPackageVersionsUnchanged": true,
+    "releaseScriptTests": {
+      "passed": 135,
+      "failed": 0,
+      "skipped": 0
+    },
+    "markdownLinkFiles": 109,
+    "gitDiffCheck": "passed",
+    "fullWorkspaceRerun": false,
+    "fullReleaseGateRerun": false,
+    "logs": {
+      "host-tests-final.log": {
+        "sha256": "a7505fc2aeb4f4f071843825b54a4b51dd1523cb4566cc003868159c85d98f60"
+      },
+      "regressions.log": {
+        "sha256": "5436c8e310439541a367f7e7af80fb6978e438e94dacd71893edfb1624df9325"
+      },
+      "build-token-tests.log": {
+        "sha256": "396342f855678c95df1e2cc07f2188636ed73f25cc6ca760c23e7558897d86e5"
+      },
+      "reopen-validation.log": {
+        "sha256": "27f5cb8a60a5f0b52728be08af77505fb65dd246b9a7becfdc1eef836beec521"
+      },
+      "post-run-release-scripts.log": {
+        "sha256": "b3ae964b65794f4f23aca398e475f3030738621e453f98b41a90a8fa97343e4e"
+      }
+    }
+  }
+}
