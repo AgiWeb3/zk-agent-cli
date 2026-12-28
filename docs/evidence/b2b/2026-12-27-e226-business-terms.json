@@ -1,0 +1,108 @@
+{
+  "format": "zk-agent-local-validation",
+  "version": 1,
+  "date": "2026-12-27",
+  "batch": "E2.26",
+  "scope": "Internal B1 business-terms draft and post-beta delivery plan",
+  "baseRevision": "16b89c3e0f856c4e83fdef9b1e7e9beeb2d4d707",
+  "workingTreeChanges": true,
+  "sourceFiles": [
+    {
+      "path": "packages/agent-pay/src/business-terms.ts",
+      "sha256": "b625fa847d19dd87854e5fa25ba99a73de11b6c5e371760b9b43be2e38eb382c"
+    },
+    {
+      "path": "packages/agent-pay/tests/business-terms.test.ts",
+      "sha256": "8f689150e55f144ff9d1b88755ab556193c190e6a8f25b752923bbbae06255a6"
+    }
+  ],
+  "runtime": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "checks": [
+    {
+      "command": "pnpm --filter @zk-agent/agent-pay typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm --filter @zk-agent/agent-pay test",
+      "exitCode": 0,
+      "tests": 112,
+      "passed": 112,
+      "failed": 0,
+      "skipped": 0,
+      "newBusinessTermsCases": 86,
+      "existingPaymentRequestCases": 26
+    },
+    {
+      "command": "pnpm typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm build",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm docs:check-links",
+      "exitCode": 0,
+      "markdownFiles": 112
+    },
+    {
+      "command": "node --test scripts/release-check.test.mjs",
+      "exitCode": 0,
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "publicBoundary": {
+    "agentPayRootExported": false,
+    "cliSdkMcpEntrypointReferenceFound": false,
+    "newCommands": false,
+    "versionChanged": false
+  },
+  "observedScope": {
+    "businessTermsValidation": true,
+    "deterministicBinding": true,
+    "sameBusinessTermsConflictDetection": true,
+    "persistentBusinessDeduplication": false,
+    "authenticatedBusinessIdentity": false,
+    "authorizationVerified": false,
+    "currentTimeValidityAssessed": false,
+    "paymentVerified": false,
+    "resubmissionAllowed": false
+  },
+  "notPerformed": [
+    "full workspace test suite",
+    "complete release/package-install gate",
+    "real host/model benchmark",
+    "competitor runtime benchmark",
+    "chain RPC",
+    "signing or broadcasting",
+    "real wallet/keystore/dotenv/journal access",
+    "supplier settlement or delivery acceptance",
+    "publication or Git push"
+  ],
+  "officialPublicReads": {
+    "date": "2026-12-27",
+    "tlsVerificationDisabled": false,
+    "successfulUrls": [
+      "https://raw.githubusercontent.com/0xPolygon/polygon-agent-cli/main/packages/polygon-agent-cli/README.md",
+      "https://docs.zksync.io/zksync-network/zksync-os",
+      "https://docs.zksync.io/zksync-network/zksync-os/faqs",
+      "https://docs.zksync.io/zk-stack/prividium/developer-considerations"
+    ],
+    "failedUrl": {
+      "url": "https://docs.x402.org/core-concepts/network-support",
+      "httpStatus": 404,
+      "inference": "No inference about ZKsync support; reverify current protocol/network/facilitator before integration."
+    },
+    "transportNote": "Python default trust-store reads failed certificate verification; normal system curl with TLS verification succeeded for the listed URLs. No insecure TLS override."
+  }
+}

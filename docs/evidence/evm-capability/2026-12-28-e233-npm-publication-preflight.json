@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.33",
+  "status": "blocked-on-npm-authentication",
+  "observedAt": "2026-12-28T01:07:52.430Z",
+  "ownerAuthorization": {
+    "date": "2026-12-28",
+    "scope": "Publish the already-accepted exact beta.2 archive under beta; preserve latest and rc."
+  },
+  "artifact": {
+    "name": "zk-agent-cli-2.0.0-beta.2.tgz",
+    "sha256": "249a4faf5b78fadf24a427b6c6ca72831f3b1965d628c0778575303ddcefad99",
+    "integrity": "sha512-3txLFR+7+S+xHJgt0m+57Y/A/GR9QJgx+4vsCxCQsFWmFYWooH9aG7Qv4PIDhkHSejubuiDN2WKIZgUmqUkm5A==",
+    "bytes": 691663,
+    "files": 141
+  },
+  "sourceComparison": {
+    "manifestInputs": 712,
+    "unchangedInputs": 705,
+    "allowedDocumentationChanges": [
+      "PLANS.md",
+      "PROJECT_STATE.md",
+      "README.md",
+      "docs/11-npm-release-gate.md",
+      "docs/24-next-release-roadmap.md",
+      "docs/45-post-beta-delivery-plan.md",
+      "docs/history/releases/2.0.0-beta.2.md"
+    ],
+    "historicalBeta1ArtifactPreserved": true,
+    "candidateReceipt": "docs/evidence/evm-capability/2026-12-27-e232-beta2-local-candidate.json"
+  },
+  "registryPreflight": {
+    "registry": "https://registry.npmjs.org/",
+    "package": "zk-agent-cli",
+    "version": "2.0.0-beta.2",
+    "versionLookup": "E404: version not published at observation",
+    "distTags": {
+      "beta": "2.0.0-beta.1",
+      "rc": "0.1.0-rc.9",
+      "latest": "1.1.0"
+    },
+    "listedOwner": "jerrygod",
+    "neutralDirectoryWhoami": "E401 Unauthorized",
+    "workspaceWhoami": "EBADDEVENGINES: npm rejected by pnpm-only development packageManager; not an authentication result",
+    "projectNpmrcPresent": false
+  },
+  "dryRun": {
+    "ok": true,
+    "exitCode": 0,
+    "tag": "beta",
+    "access": "public",
+    "ignoreScripts": true,
+    "exactArchiveIntegrityMatched": true,
+    "bytes": 691663,
+    "files": 141,
+    "shasum": "9ea11718406eae549cc5a8c8377c42a607fa7aee",
+    "integrity": "sha512-3txLFR+7+S+xHJgt0m+57Y/A/GR9QJgx+4vsCxCQsFWmFYWooH9aG7Qv4PIDhkHSejubuiDN2WKIZgUmqUkm5A=="
+  },
+  "publication": {
+    "status": "not-attempted",
+    "realPublishAttempts": 0,
+    "distTagWrites": 0,
+    "registryInstalledConsumerRun": false,
+    "commitOrPushPerformed": false
+  },
+  "nextRequiredAction": {
+    "actor": "owner",
+    "action": "Authenticate npm locally from outside the pnpm workspace, then rerun identity/registry preflight before one exact-artifact publication. Do not send credentials or OTP in chat."
+  },
+  "auxiliaryHarnessNotes": [
+    "The initial dry-run output parser expected top-level integrity, but npm 11.15.0 returned metadata under the package-name key. Parsed the saved successful dry-run result with the observed shape and verified integrity; no second dry-run or actual publish."
+  ],
+  "boundaries": {
+    "newChainRpcReads": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "additionalModelApiCalls": 0,
+    "latestPromotion": false,
+    "rebuildOrRepack": false,
+    "dependencyChanges": false,
+    "credentialValuesInspectedOrPrinted": false
+  },
+  "logSha256": {
+    "dist-tags-before.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "dist-tags-before.stdout": "c626e27b57d700e3a19048c80ffc40e4948ca5d225e9dbfedccc87239d57a38b",
+    "owners.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "owners.stdout": "0fe0fbbd429f26bda06b1cda78bf61154770b3d05b08bc0b28ad58ec71413897",
+    "publish-dry-run.stderr": "380f43f37eb4139366cd24c6c7cd9fcf488e07574fbbf3fc83e21840bb6a3c4f",
+    "publish-dry-run.stdout": "9cd11f3c2f9514a32efb5e2e706135ea7f2f58f049319c1d98fd1fcc07a2db02",
+    "publish-help.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "publish-help.stdout": "e9e2f665865b1da8b3913f8caf61b9139c435d049f8758e1ae30f23cde8db717",
+    "version-before.stderr": "6693c1b39c543712b77277a6653ee14e4c08aa40721e96acfa7f7f1f98e7e146",
+    "version-before.stdout": "adf32cac632c1dc362b6eda54b4ab0087882670a18c2dd17a447d36dcbb8381d",
+    "whoami.stderr": "44c46466fc441c14df2b34541eaff86e3598035f288e8dc3e77b950fa8839896",
+    "whoami.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "workspace-whoami.stderr": "c2f063ddcbb08a7cbd4b4bf94ab0691d4848ec21d64b682f6a3430ec92f7303a",
+    "workspace-whoami.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "finalizationChecks": {
+    "markdownFilesChecked": 117,
+    "gitDiffWhitespaceCheckPassed": true,
+    "exactArchiveSha256Rechecked": true,
+    "broaderGateRerun": false,
+    "reason": "This batch changes only release preflight documents/evidence; E2.32 exact-artifact acceptance remains unchanged."
+  }
+}

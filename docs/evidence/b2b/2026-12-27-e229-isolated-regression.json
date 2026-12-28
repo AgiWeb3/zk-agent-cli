@@ -1,0 +1,241 @@
+{
+  "format": "zk-agent-cli-local-validation/v1",
+  "batch": "E2.29",
+  "date": "2026-12-27",
+  "version": "2.0.0-beta.1",
+  "baseRevision": "16b89c3e0f856c4e83fdef9b1e7e9beeb2d4d707",
+  "scope": "Repeatable cooperative POSIX source-snapshot regression; no new public B2B surface.",
+  "runtime": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "checks": {
+    "runnerTests": 27,
+    "releaseScriptTestsIncludingRunner": 179,
+    "workspaceSuites": [
+      8,
+      660,
+      215,
+      38,
+      627,
+      160,
+      532
+    ],
+    "workspaceTestsAcrossRuns": 2240,
+    "notOneUninterruptedWorkspacePass": true,
+    "steps": [
+      {
+        "id": "release-script-tests",
+        "exitCode": 0,
+        "signal": null,
+        "interrupted": false,
+        "guardEvents": 0
+      },
+      {
+        "id": "core-build",
+        "exitCode": 0,
+        "signal": null,
+        "interrupted": false,
+        "guardEvents": 0
+      },
+      {
+        "id": "cli-build",
+        "exitCode": 0,
+        "signal": null,
+        "interrupted": false,
+        "guardEvents": 0
+      },
+      {
+        "id": "cli-tests",
+        "exitCode": 0,
+        "signal": null,
+        "interrupted": false,
+        "guardEvents": 0
+      },
+      {
+        "id": "typecheck",
+        "exitCode": 0,
+        "signal": null,
+        "interrupted": false,
+        "guardEvents": 0
+      },
+      {
+        "id": "build",
+        "exitCode": 0,
+        "signal": null,
+        "interrupted": false,
+        "guardEvents": 0
+      },
+      {
+        "id": "cli-help",
+        "exitCode": 0,
+        "signal": null,
+        "interrupted": false,
+        "guardEvents": 0
+      },
+      {
+        "id": "doc-links",
+        "exitCode": 0,
+        "signal": null,
+        "interrupted": false,
+        "guardEvents": 0
+      }
+    ],
+    "sourceInventoryAndContentsUnchangedAtRunEnd": true,
+    "disposableStateRemoved": true,
+    "priorSourceDigestsUnchanged": 11,
+    "finalOuterGuardEvents": 0,
+    "intentionalNegativeGuardEventsAreTestLocal": true
+  },
+  "attribution": {
+    "reproducedHost": "sepolia.era.zksync.dev",
+    "owningTest": "packages/zk-agent-cli/tests/smoke-remote-approval-runtime.test.mjs",
+    "path": [
+      "src/smoke-remote-approval.ts",
+      "src/index.ts wallet status",
+      "provider inspectWallet"
+    ],
+    "cause": "Final best-effort wallet-status read used default RPC; conditional status assertion allowed caught read failure.",
+    "fix": "Loopback JSON-RPC with explicit chain/code/balance-only methods, address/block assertions and mandatory successful wallet status.",
+    "historicalE228PidOnlyEventRetroactivelyProven": false
+  },
+  "deviations": [
+    "Initial synthetic runner checks corrected macOS canonical-path aliases, example filtering and an overbroad redaction assertion.",
+    "First real snapshot setup rejected an existing internal dangling optional test-erc20 package link; now preserved without installation.",
+    "Two diagnostic CLI runs each blocked one real default-RPC connection; deliberately interrupted after reproduction/ancestry attribution, not green runs.",
+    "First full workspace attempt had five core worker-start failures: minimal child env retained NODE_OPTIONS but dropped guard config. Fixed relative config/phase fallback; no core test or timeout changes.",
+    "Next workspace run passed all 1708 non-CLI cases; CLI passed 530/532, failing the new missing-balance fixture and one inherited 20s deadline. Balance stub corrected; timeout root cause not established.",
+    "Final cli-serial profile kept every existing test file/assertion/deadline, reduced file/package concurrency and passed 532/532 plus all eight requested phases.",
+    "Validation is cross-run coverage, not a single green stock workspace invocation. External temporary parent used while system volume was observed as low as 242MiB; no unrelated cleanup performed.",
+    "Documentation closeout and this receipt authored after full validation; final doc/link/whitespace checks are recorded separately."
+  ],
+  "sourceFiles": [
+    {
+      "path": "package.json",
+      "sha256": "1b03bff08637559edff57aa53680e83be40d7216a7a377181a7e94d3b3ceb47c"
+    },
+    {
+      "path": "scripts/isolated-regression.mjs",
+      "sha256": "8ead77c0558f3de578dc128ef30e5e4d3aab1e4b5db7f95c370b98af6a87b9cf"
+    },
+    {
+      "path": "scripts/isolated-regression-guard.mjs",
+      "sha256": "cdab3170fbe219099943660fe9ca8dceec512fdde1fd2e8f38906fdead95550c"
+    },
+    {
+      "path": "scripts/isolated-regression.test.mjs",
+      "sha256": "f76976b99bac458531178cecf54a708c30a734b067b4580d2e8f839adf16ff01"
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/smoke-remote-approval-runtime.test.mjs",
+      "sha256": "cdf936defad5d3e557c87e3cc9a4684cc36e96230e676a80b2fab4d5b6483a15"
+    },
+    {
+      "path": "docs/48-isolated-regression.md",
+      "sha256": "0aa9091f80a917fa2b4c34459a5a14cae8c004220d306086e83050de10de65f9"
+    }
+  ],
+  "temporaryEvidence": [
+    {
+      "label": "report.json",
+      "sha256": "f7310a97cc49cffb66901f5f3dd2154dbf58515eb42b9cfbee2ff328eb6d6f39"
+    },
+    {
+      "label": "source-manifest.json",
+      "sha256": "b4ef3100cb56577715bc29d25e1b765fb89f76910b922b9313ed051c10da1a0c"
+    },
+    {
+      "label": "guard-events.jsonl",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "guard-processes.jsonl",
+      "sha256": "6f768c1eb71b2c8c21cadb80615f733b38aa50cc07d19f002c9d025f14dcbc62"
+    },
+    {
+      "label": "release-script-tests.log",
+      "sha256": "a3f77022d546917d21b90cb23520248435b41efe83a003d1934c93143a4b1efb"
+    },
+    {
+      "label": "core-build.log",
+      "sha256": "b14f4ec1ef9ae144f5a8acbdcb8f62de71d875941d22f7cc12d78cb1d21e9fc3"
+    },
+    {
+      "label": "cli-build.log",
+      "sha256": "cbbf15d24e1eda62cabdaa42dfe513f88922d5c37969d3c6732795b5051c6cf0"
+    },
+    {
+      "label": "cli-tests.log",
+      "sha256": "40d952c2b7642d9af1f63df30c250e492930f34c20d0a082ca600e53775db5a3"
+    },
+    {
+      "label": "typecheck.log",
+      "sha256": "65965cd15c9cd6963ebc194416cf1e49e7cd1917cb1931fc1b2f9ce37efb5bef"
+    },
+    {
+      "label": "build.log",
+      "sha256": "6ca6808287b8779bd08cd932a410c6b20b1f22e829776eca56c509ff2f090b39"
+    },
+    {
+      "label": "cli-help.log",
+      "sha256": "bafcf132d8fad67604e6b1040ea6222b50ee5732f821cf5c7504059d3ee40f11"
+    },
+    {
+      "label": "doc-links.log",
+      "sha256": "d84823385147614e5c5e25d7621503e414628e59bef0c67220a65a1a46b4d714"
+    },
+    {
+      "label": "preceding-report.json",
+      "sha256": "e7dbd2e61146476a08563435f0c2f43508c464134067cf27eb703dcf24449945"
+    },
+    {
+      "label": "preceding-workspace-tests.log",
+      "sha256": "95863ebd1afd3448923e8246e1efd697daf8676e1b57428c52808fa9a19558b5"
+    },
+    {
+      "label": "final-release-doc-tests.log",
+      "sha256": "b8787f08cb14b3962828258b02b8293ff520426200ee51ae6e05ba0f1b89b5c4"
+    },
+    {
+      "label": "initial-setup-report.json",
+      "sha256": "323ff096af92c8e9bde3367d15759aa7af3489c3dbf2d6142b7d9961bc57582d"
+    },
+    {
+      "label": "reproduction-report.json",
+      "sha256": "2c5de40f8d561b913ac07ce5e28ca06d3c5e2e6839056f24400b7249e4d7dbe2"
+    },
+    {
+      "label": "ancestry-report.json",
+      "sha256": "9b99b4832e432ceab207a8fb4259fefd414bddbf8cc710cbd44a1f86b5e014bd"
+    },
+    {
+      "label": "minimal-worker-failure-report.json",
+      "sha256": "60994c72f7005f579abfa3b818c73c7284975e30a62fef4891b2c8a001193906"
+    }
+  ],
+  "limitations": [
+    "Cooperative trusted source/dependencies only; Node instrumentation is not an OS sandbox.",
+    "Native code/non-Node subprocesses, children stripping NODE_OPTIONS, pre-opened descriptors and same-user tampering are not contained.",
+    "Whitelist/input seals are not arbitrary secret detection or dependency integrity attestation.",
+    "Old E2.28 pid-only connection remains unprovable from saved metadata; fresh reproduction is separately attributed.",
+    "Outer guard zero events does not mean zero deliberate denied attempts in nested negative tests."
+  ],
+  "notPerformed": [
+    "real credential/wallet/journal access",
+    "real RPC/signing/broadcast/deployment",
+    "paid-model or stable 20x3 host benchmark",
+    "public B2B/operator approval record integration",
+    "supplier settlement/delivery/reconciliation acceptance",
+    "complete release or installed-package gate",
+    "dependency/version/default migration",
+    "Git commit/push/npm publication"
+  ],
+  "postValidationDocumentationChecks": {
+    "releaseDocTests": 19,
+    "markdownFiles": 115,
+    "gitDiffCheck": "passed",
+    "newFileWhitespace": "passed",
+    "currentCodeMatchesValidatedSnapshot": true,
+    "historicalReceiptsAnd11SourceDigestsUnchanged": true
+  }
+}

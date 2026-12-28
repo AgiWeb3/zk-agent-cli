@@ -717,7 +717,12 @@ export function assertCurrentVersionDocs({
     const published = rootReadme.match(/^Current public stage: `([^`]+)`\.(?:[ \t]|$)/m);
     assert.ok(published && published[1] !== version, 'An unpublished candidate cannot replace the published baseline.');
     assert.match(projectState, new RegExp(`^- package stage: \`${escapedVersion}\`$`, 'm'));
-    assert.match(projectState, new RegExp(`^- current stable release: \`${escapeRegExp(published[1])}\`$`, 'm'));
+    const currentRelease = changelog.match(/<!-- release-current:start -->([\s\S]*?)<!-- release-current:end -->/);
+    const stableBaseline = /^\d+\.\d+\.\d+$/.test(published[1])
+      ? published[1]
+      : currentRelease?.[1].match(/`latest -> (\d+\.\d+\.\d+)`/)?.[1];
+    assert.ok(stableBaseline, 'Published prerelease baseline must record the preserved stable latest tag.');
+    assert.match(projectState, new RegExp(`^- current stable release: \`${escapeRegExp(stableBaseline)}\`$`, 'm'));
     assert.match(releaseNotes, new RegExp(`^Release stage: \`${releaseStage}\`$`, 'm'));
     assert.match(plans, new RegExp(`- release stage: \`${releaseStage}\``));
     assert.match(releaseGateDoc, candidateLine, 'Release gate must identify the unpublished candidate.');

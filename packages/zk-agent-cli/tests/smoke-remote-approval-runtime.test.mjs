@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
@@ -218,9 +219,32 @@ test('smoke remote approval can print the manual browser-approval plan', async (
 
 test('smoke remote approval completes the local relay-backed create -> approve -> import path', async () => {
   const homeDir = await mkdtemp(path.join(os.tmpdir(), 'zk-agent-smoke-remote-run-'));
+  const calls = [];
+  // The smoke finishes with a real CLI wallet-status read. Keep that read local;
+  // previously its best-effort failure hid a connection to the default testnet.
+  const rpc = createServer(async (req, res) => {
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const payload = JSON.parse(body);
+    function response(item) {
+      calls.push(item);
+      if (item.method === 'eth_chainId') return { jsonrpc: '2.0', id: item.id, result: '0x12c' };
+      if (item.method === 'eth_getCode') return { jsonrpc: '2.0', id: item.id, result: '0x6000' };
+      if (item.method === 'eth_getBalance') return { jsonrpc: '2.0', id: item.id, result: '0xde0b6b3a7640000' };
+      return { jsonrpc: '2.0', id: item.id, error: { code: -32601, message: 'Unexpected fixture method' } };
+    }
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(Array.isArray(payload) ? payload.map(response) : response(payload)));
+  });
 
   try {
-    const result = await runSmokeJson(['--wallet', 'remote-approved'], createCliEnv(homeDir));
+    await new Promise((resolve, reject) => {
+      rpc.once('error', reject);
+      rpc.listen(0, '127.0.0.1', resolve);
+    });
+    const result = await runSmokeJson(['--wallet', 'remote-approved'], {
+      ...createCliEnv(homeDir), ZKSYNC_SEPOLIA_RPC_URL: `http://127.0.0.1:${rpc.address().port}`
+    });
     const { loadWalletSession } = await loadAgentCoreStorage(homeDir);
     const storedWallet = await loadWalletSession('remote-approved');
 
@@ -239,15 +263,23 @@ test('smoke remote approval completes the local relay-backed create -> approve -
     assert.equal(storedWallet.walletName, 'remote-approved');
     assert.equal(storedWallet.walletAddress, '0x9999999999999999999999999999999999999999');
     assert.equal(storedWallet.accountKind, 'smart-account');
-    if (result.walletStatus) {
-      assert.equal(result.walletStatus.summary.walletName, 'remote-approved');
-      assert.equal(result.walletStatus.summary.accountKind, 'smart-account');
+    assert.equal(result.walletStatusError, undefined);
+    assert.equal(result.walletStatus.summary.walletName, 'remote-approved');
+    assert.equal(result.walletStatus.summary.accountKind, 'smart-account');
+    assert.ok(calls.some(item => item.method === 'eth_chainId'));
+    assert.ok(calls.some(item => item.method === 'eth_getCode'));
+    assert.ok(calls.some(item => item.method === 'eth_getBalance'));
+    assert.ok(calls.every(item => ['eth_chainId', 'eth_getCode', 'eth_getBalance'].includes(item.method)));
+    for (const item of calls.filter(item => ['eth_getCode', 'eth_getBalance'].includes(item.method))) {
+      assert.deepEqual(item.params, ['0x9999999999999999999999999999999999999999', 'latest']);
     }
     assert.equal(
       result.nextAction,
       'zk-agent wallet signer attach --name remote-approved --private-key <hex>'
     );
   } finally {
+    rpc.closeAllConnections();
+    if (rpc.listening) await new Promise(resolve => rpc.close(resolve));
     await rm(homeDir, { recursive: true, force: true });
   }
 });

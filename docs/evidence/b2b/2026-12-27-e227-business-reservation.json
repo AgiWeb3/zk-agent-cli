@@ -1,0 +1,145 @@
+{
+  "format": "zk-agent-local-validation",
+  "version": 1,
+  "date": "2026-12-27",
+  "batch": "E2.27",
+  "scope": "Internal B2.A immutable local business allocation; no production payment wiring",
+  "baseRevision": "16b89c3e0f856c4e83fdef9b1e7e9beeb2d4d707",
+  "workingTreeChanges": true,
+  "sourceFiles": [
+    {
+      "path": "packages/agent-pay/src/business-reservation.ts",
+      "sha256": "0a265361f0a202df7d75af0249d2b96887cb8ad25ab2665f1187a395fef66f6d"
+    },
+    {
+      "path": "packages/agent-pay/tests/business-reservation.test.ts",
+      "sha256": "fc358fbce7b3c88e8d94fa421641d84780f0a16683e8a2993824994efcdf18fb"
+    },
+    {
+      "path": "packages/agent-pay/tests/fixtures/business-payment.mjs",
+      "sha256": "fe3ae866efb3948cd7f0c929a86af7c7dd6832b1726edca1ee8f05aef38c9d0d"
+    },
+    {
+      "path": "packages/agent-pay/tests/fixtures/business-reservation-worker.mjs",
+      "sha256": "fc0d6a6a9098bd2174ce2cbf8a2e737043af7a264bcb22f03f97763e28b2a582"
+    }
+  ],
+  "priorB1Receipt": "docs/evidence/b2b/2026-12-27-e226-business-terms.json",
+  "priorB1SourceDigestsUnchanged": true,
+  "runtime": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "checks": [
+    {
+      "command": "pnpm --filter @zk-agent/agent-pay typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm --filter @zk-agent/agent-pay test",
+      "exitCode": 0,
+      "tests": 162,
+      "pass": 162,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "newB2ReservationCases": 50,
+      "existingB1AndPaymentCases": 112
+    },
+    {
+      "cwd": "packages/agent-core",
+      "command": "node --import ../../scripts/ensure-test-storage-isolation.mjs --import tsx --test ./tests/local-file-persistence.test.ts ./tests/workflow-execution-store.test.ts ./tests/workflow-execution-binding.test.ts ./tests/workflow-signed-hash.test.ts",
+      "exitCode": 0,
+      "tests": 114,
+      "pass": 114,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "command": "pnpm typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm build",
+      "exitCode": 0
+    },
+    {
+      "command": "node --test scripts/release-check.test.mjs",
+      "exitCode": 0,
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "command": "pnpm docs:check-links",
+      "exitCode": 0,
+      "markdownFiles": 113
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    },
+    {
+      "command": "node packages/zk-agent-cli/dist/index.js --help",
+      "executionContext": "neutral temporary cwd/HOME; explicit isolated storage and minimal environment",
+      "exitCode": 0,
+      "exactBetaPinRetained": true,
+      "temporaryHomeUnchanged": true
+    }
+  ],
+  "newProcessChecks": {
+    "sameTermsRaceWorkers": 8,
+    "conflictingTermsRaceWorkers": 8,
+    "confirmedSigkillBoundaries": [
+      "after business lock publication",
+      "after business record publication",
+      "after successful reservation return",
+      "after mapped v3 mock acceptance with original signed-hash placeholder persisted"
+    ],
+    "unknownAndSubmittedReplay": "fresh process; one total mock submission in each case; original reservation and execution ciphertext unchanged",
+    "killedWorkflowReplay": "original mapping retained; original submitting lock/hash retained; second callback refused",
+    "fixtureOnly": true,
+    "realSignatureOrBroadcast": false
+  },
+  "verifiedBoundary": {
+    "strictHostScopePins": true,
+    "storageRootPinnedPerFactory": true,
+    "immutableEncryptedReservation": true,
+    "deterministicWorkflowId": "b2b-<B1 businessKey>",
+    "callerRequestIdOverrideAllowed": false,
+    "keyInitializationByBusinessStore": false,
+    "automaticUnlockOrRepair": false,
+    "createsActualWorkflowRequest": false,
+    "productionBusinessExecutionWired": false,
+    "publicCliSdkMcpExportsAdded": false,
+    "currentTimeValidityEnforced": false,
+    "businessAuthenticationProvided": false,
+    "authorizationVerified": false,
+    "paymentVerified": false,
+    "resubmissionAllowed": false
+  },
+  "limitations": [
+    "Cooperating processes sharing one local storage root only; not distributed/NFS or physical-power-loss acceptance.",
+    "Host must provide trusted stable business references; different business IDs are not semantic duplicate-purchase detection.",
+    "Reservation lock state is distinct from workflow execution lock/state; created/existing/locked:false grants no submission permission.",
+    "Production approval, validity, original v3 request/terms/fees binding and public payment entrypoint integration remain B2.B work.",
+    "No end-to-end B2B duplicate-payment or commercial acceptance claim."
+  ],
+  "notPerformed": [
+    "full workspace test suite",
+    "complete release/package-install gate",
+    "real host/model or competitor benchmark",
+    "chain RPC",
+    "real signer use or broadcasting",
+    "real dotenv/Keystore/wallet/journal access",
+    "merchant settlement/delivery acceptance",
+    "version bump or dependency change",
+    "Git commit/push or npm publication"
+  ]
+}

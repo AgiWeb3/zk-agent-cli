@@ -1,12 +1,21 @@
 # zk-agent-cli
 
-`zk-agent-cli` is the packaged local-first, payment-first CLI for the default
-zk-agent product path on zkSync Era and zkSync Sepolia.
+`zk-agent-cli` is being developed as a **ZKsync enterprise Agent CLI**, with
+local-first wallet approval, supervised payments and original-request recovery.
+CLI, SDK and MCP use the same execution and permission boundaries.
 
-**Prove one zkSync-native pay path in minutes, keep wallet control local, and
-grow into Agent Pay on the same runtime.**
+**Enterprise is the intended audience, not a production-readiness claim.** The
+current public package is a supervised testnet developer beta. B2B procurement,
+independent supplier settlement/delivery evidence, enterprise identity, enforceable
+delegation and production acceptance are not provided by this positioning.
+Base/Arbitrum, new wallet-platform integrations and mandatory ERC-4337/x402 are
+outside the next beta's scope. Existing OS and EraVM paths remain distinct;
+no default network, wallet or record migration is implied.
 
-This is the packaged CLI manual for the public product shell:
+Prepared candidate: `2.0.0-beta.2` (unpublished). The last recorded public beta
+is `2.0.0-beta.1`; do not assume npm provides this candidate before publication.
+
+The legacy Era public shell described later in this manual is:
 `setup -> start -> wallet create --await-local -> next -> pay -> suite`,
 with `submit`, `workspace`, `handoff`, and `feed` as the current Agent Pay
 shortcuts.
@@ -19,7 +28,7 @@ For npm users evaluating it quickly, the product claim is simple:
 - use `payment publish -> payment serve -> verify-preview` as the current
   public hosted-preview proof, not as a claim of multi-tenant hosting
 
-## 2.0.0-beta.1: supervised testnet developer preview
+## 2.0.0-beta.2: supervised testnet developer preview
 
 This beta includes `workflow evm-signer import/show` and explicit
 `--config <path>` on `workflow evm-start`, `evm-check`, `evm-run` and `recovery-plan`.
@@ -64,7 +73,9 @@ See the [review](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d
 
 ### Release and network selection
 
-This manual describes `2.0.0-beta.1`, intended for the **`beta` dist-tag only**.
+This manual describes `2.0.0-beta.2`, intended for the **`beta` dist-tag only**.
+The version-pinned npm commands below apply only after explicit publication and
+registry verification; while unpublished, use the reviewed local tarball.
 Use the exact version below for reproducibility; unversioned installation selects
 `latest`, not necessarily this beta. Node.js **>=24** is required. `pnpm` and a
 source checkout are not required for the installed CLI/SDK/MCP.
@@ -100,15 +111,15 @@ Use the install path that matches your environment:
 
 ```bash
 npx skills add https://github.com/AgiWeb3/zk-agent-cli
-npx zk-agent-cli@2.0.0-beta.1 --help
-npx zk-agent-cli@2.0.0-beta.1 mcp
-npm install -g zk-agent-cli@2.0.0-beta.1
+npx zk-agent-cli@2.0.0-beta.2 --help
+npx zk-agent-cli@2.0.0-beta.2 mcp
+npm install -g zk-agent-cli@2.0.0-beta.2
 ```
 
 - `skills add`: install into an agent harness
-- `npx zk-agent-cli@2.0.0-beta.1`: one-shot evaluation without a global install
-- `npx zk-agent-cli@2.0.0-beta.1 mcp`: start the AI-facing MCP stdio server instead of the human CLI
-- `npm install -g zk-agent-cli@2.0.0-beta.1`: keep `zk-agent` on your shell path
+- `npx zk-agent-cli@2.0.0-beta.2`: one-shot evaluation without a global install
+- `npx zk-agent-cli@2.0.0-beta.2 mcp`: start the AI-facing MCP stdio server instead of the human CLI
+- `npm install -g zk-agent-cli@2.0.0-beta.2`: keep `zk-agent` on your shell path
 
 ## AI-native entrypoint
 
@@ -116,7 +127,7 @@ When the consumer already speaks MCP and wants tools rather than CLI text,
 start:
 
 ```bash
-npx zk-agent-cli@2.0.0-beta.1 mcp
+npx zk-agent-cli@2.0.0-beta.2 mcp
 ```
 
 Current boundary:
@@ -129,7 +140,7 @@ Current boundary:
 - `1.1.0` completes the packaged MCP baseline; it does not yet claim
   framework-specific adapters or a fully expanded MCP ecosystem layer
 
-**2.0 development compatibility change (not yet published):** default MCP is
+**2.0 beta compatibility change:** default MCP is
 `read-only`: eight reviewed local/recovery/check tools plus the sequence helper.
 No wallet creation/restore/export, checkpoint mutation or broadcast tools are
 registered, even if the host context contains a signer. The helper only lists
@@ -162,7 +173,7 @@ The direct SDK catalog/runner remains a trusted host API, not an MCP sandbox.
 Generic stdio config blocks for MCP-capable hosts:
 
 ```bash
-npx zk-agent-cli@2.0.0-beta.1 mcp --print-config npx
+npx zk-agent-cli@2.0.0-beta.2 mcp --print-config npx
 zk-agent mcp --print-config global
 pnpm zk-agent mcp --print-config workspace
 ```
@@ -170,7 +181,7 @@ pnpm zk-agent mcp --print-config workspace
 Use:
 
 - `npx` for one-shot host evaluation
-- `global` after `npm install -g zk-agent-cli@2.0.0-beta.1`
+- `global` after `npm install -g zk-agent-cli@2.0.0-beta.2`
 - `workspace` when the host should run against a local checkout from the repo root
 
 For the host-facing onboarding checklist, use
@@ -559,13 +570,13 @@ the waiting terminal.
 One-shot execution:
 
 ```bash
-npx zk-agent-cli@2.0.0-beta.1 --help
+npx zk-agent-cli@2.0.0-beta.2 --help
 ```
 
 Global install:
 
 ```bash
-npm install -g zk-agent-cli@2.0.0-beta.1
+npm install -g zk-agent-cli@2.0.0-beta.2
 zk-agent --help
 ```
 
@@ -578,7 +589,7 @@ zksync-agent --help
 The `npx skills add ...` path belongs to the skill bundle, not the
 packaged CLI install surface.
 
-## Checkpoint replay safety (unreleased patch)
+## Checkpoint replay safety
 
 If a stored checkpoint already records a goal broadcast or goal transaction hash,
 execution returns `WORKFLOW_GOAL_ALREADY_SUBMITTED` instead of sending again.
@@ -594,13 +605,13 @@ before any further payment. Do not delete the checkpoint or automatically
 create another request just to bypass this error.
 
 That checkpoint guard alone is sequential replay protection **after the
-submission record is saved**, not exactly-once execution. The unreleased 2.0.0
+submission record is saved**, not exactly-once execution. The 2.0 beta
 protected native/token path separately requires trusted request provenance and a
 durable execution journal with cross-process exclusion and a write-before-submit
 barrier. Low-level send, funding and DeFi remain outside that protection; no
 receipt success or payment settlement is implied.
 
-## Payment recovery plan (unreleased 2.0.0 target)
+## Payment recovery plan (2.0 beta)
 
 ```bash
 # Local-only inspection; no wallet/checkpoint or RPC needed
@@ -629,10 +640,10 @@ load `.env`. For credential-isolated validation, use explicitly injected depende
 and the direct function rather than those bootstraps. The source-workspace guide is
 `docs/37-readonly-recovery-and-live-validation.md` (not bundled in this package).
 
-This additive workspace capability does not migrate records, load a wallet,
+This additive beta capability does not migrate records, load a wallet,
 clear locks, sign, broadcast or authorize another payment. Receipt success is not
 finality or verified payment. All plans keep `resubmissionAllowed: false` and
-`paymentVerified: false`. Package versions remain unchanged; this is not published.
+`paymentVerified: false`. This is included in the 2.0 beta line, not a promotion of the stable latest release.
 
 ## Defaults
 
@@ -938,7 +949,7 @@ zk-agent relay --help
 
 MIT. See the project `LICENSE`.
 
-## Shared payment input validation (unreleased)
+## Shared payment input validation
 
 Workflow execution now rejects invalid native/token payment goals before provider
 access, rather than relying only on MCP schemas or provider errors:
@@ -952,7 +963,7 @@ MCP-handler path. Valid zero amounts and provider-supported surrounding amount
 whitespace remain accepted; no rounding or Number conversion is introduced.
 These checks do not replace transaction/policy validation or prove payment success.
 
-## Protected native/token workflows (unreleased 2.0.0 development target)
+## Protected native/token workflows (2.0 beta)
 
 CLI run/resume/auto/pay and SDK/MCP workflow tools now share a write-before-submit
 journal for native/token goals with trusted new-request provenance. Old v1 requests
@@ -986,10 +997,10 @@ goal are separate actions. Low-level send, DeFi and explicit funding are not cov
 Unknown/submitting/stale-lock states stop automatic execution. No automatic unlock,
 legacy migration, receipt confirmation or wallet-wide exactly-once claim is provided.
 See the [local protocol and upgrade guide](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/26-local-execution-store.md)
-and [versioned offline evidence](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/25-workflow-evaluation.md). Package
-versions remain unchanged; this is not a published `2.0.0` release.
+and [versioned offline evidence](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/25-workflow-evaluation.md). This remains
+a supervised beta, not a stable `2.0.0` release.
 
-## Explicit OS EVM payment workflow (unreleased 2.0.0 development target)
+## Explicit OS EVM payment workflow (2.0 beta)
 
 - `zk-agent --json workflow evm-start --input <json>` reserves a genuinely new v3
   payment and returns a local unsigned preview.
@@ -1070,7 +1081,7 @@ exposure. All verified flags stay false, finality not-assessed, resend forbidden
 No L1-finality/confirmation-count, merchant receipt or B2B acceptance is claimed.
 See [policy usage and limits](https://github.com/AgiWeb3/zk-agent-cli/blob/17f180b4dddad9d89d5454b3ba9c852bec629237/docs/39-host-payment-policy.md).
 
-## Read-only workflow reconciliation (unreleased 2.0.0 development target)
+## Read-only workflow reconciliation (2.0 beta)
 
 ```bash
 zk-agent workflow reconcile --request-id <original-id>

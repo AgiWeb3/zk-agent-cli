@@ -22,6 +22,11 @@ ACK-loss cold recovery with self-deployed ZKTEST. This is not a verified USDC/US
 deployment, merchant settlement or fresh permission to repeat those payments.
 [Beta publication evidence](../../docs/evidence/evm-capability/2026-12-26-e225-npm-publication.json).
 
+The source/plugin candidate is `2.0.0-beta.2` (unpublished). For an explicitly
+approved local candidate install, inspect that installed `zk-agent workflow --help`
+instead of fetching the public beta.1 command above. The same supervised safety
+boundaries apply; candidate preparation is not upgrade or payment authorization.
+
 ## Credentials stay with the operator
 
 Ask the operator to run these locally; never ask for the private key or password

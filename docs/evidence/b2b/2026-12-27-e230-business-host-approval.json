@@ -1,0 +1,455 @@
+{
+  "format": "zk-agent-local-validation-receipt",
+  "version": 1,
+  "batch": "E2.30",
+  "observedAt": "2026-12-27T06:30:57.555Z",
+  "scope": "Internal B2.C trusted host approval record; synthetic local validation only",
+  "implementation": "complete-internal-slice",
+  "broadCliAcceptance": "incomplete",
+  "releaseReady": false,
+  "runtime": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "sourceFiles": [
+    {
+      "path": "packages/agent-pay/src/business-approval.ts",
+      "sha256": "a2b6d6c4b1617c2be774c91bf74d3a94d78ba05245be3ed3a6217b4cfea37603"
+    },
+    {
+      "path": "packages/agent-pay/tests/business-approval.test.ts",
+      "sha256": "307e1c4f3846d09a5f7e00469bc88b02f71d24bc68ff23356d55e8a06086cd16"
+    },
+    {
+      "path": "packages/agent-pay/tests/fixtures/business-approval.mjs",
+      "sha256": "b47a4157058dc799aae675accc7c8ba3a33b3aa52cfcf7d35110e933b1a3d6c3"
+    },
+    {
+      "path": "packages/agent-pay/tests/fixtures/business-approval-worker.mjs",
+      "sha256": "c66f12bf147f04cf8e5f920fb6cb6bc05bdcb86ea7ee502392d7ff5a12478256"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/tests/business-payment-composition.test.ts",
+      "sha256": "e6a4d187e73b35170aa06961156f0678021a2d564639751df0ede6d75117a151"
+    }
+  ],
+  "executableSourcesMatchFinalIsolatedSnapshot": true,
+  "priorReceipts": [
+    {
+      "path": "docs/evidence/b2b/2026-12-27-e226-business-terms.json",
+      "sha256": "724db4420980584f787bc390aa5703a5d03f97877c1d6aed330e684a0d6db2c8",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/b2b/2026-12-27-e227-business-reservation.json",
+      "sha256": "66f303f4ba7a6b6d34145bb79b1c9397b46ca7a6f3ac2ae5632828aa43f8a568",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/b2b/2026-12-27-e228-business-execution.json",
+      "sha256": "2fc7850bc9331cd1bfe20e163b3231bcabbbea0475cb139a09d952aff535d72f",
+      "unchanged": true
+    },
+    {
+      "path": "docs/evidence/b2b/2026-12-27-e229-isolated-regression.json",
+      "sha256": "14d0e52809777f2375fa0d583dbc37ebd585277f6b2f41351da18f7c43e4bc54",
+      "unchanged": true
+    }
+  ],
+  "priorSourceComparisons": [
+    {
+      "path": "packages/agent-pay/src/business-terms.ts",
+      "historicalSha256": "b625fa847d19dd87854e5fa25ba99a73de11b6c5e371760b9b43be2e38eb382c",
+      "currentSha256": "b625fa847d19dd87854e5fa25ba99a73de11b6c5e371760b9b43be2e38eb382c",
+      "unchanged": true
+    },
+    {
+      "path": "packages/agent-pay/tests/business-terms.test.ts",
+      "historicalSha256": "8f689150e55f144ff9d1b88755ab556193c190e6a8f25b752923bbbae06255a6",
+      "currentSha256": "8f689150e55f144ff9d1b88755ab556193c190e6a8f25b752923bbbae06255a6",
+      "unchanged": true
+    },
+    {
+      "path": "packages/agent-pay/src/business-reservation.ts",
+      "historicalSha256": "0a265361f0a202df7d75af0249d2b96887cb8ad25ab2665f1187a395fef66f6d",
+      "currentSha256": "0a265361f0a202df7d75af0249d2b96887cb8ad25ab2665f1187a395fef66f6d",
+      "unchanged": true
+    },
+    {
+      "path": "packages/agent-pay/tests/business-reservation.test.ts",
+      "historicalSha256": "fc358fbce7b3c88e8d94fa421641d84780f0a16683e8a2993824994efcdf18fb",
+      "currentSha256": "fc358fbce7b3c88e8d94fa421641d84780f0a16683e8a2993824994efcdf18fb",
+      "unchanged": true
+    },
+    {
+      "path": "packages/agent-pay/tests/fixtures/business-payment.mjs",
+      "historicalSha256": "fe3ae866efb3948cd7f0c929a86af7c7dd6832b1726edca1ee8f05aef38c9d0d",
+      "currentSha256": "fe3ae866efb3948cd7f0c929a86af7c7dd6832b1726edca1ee8f05aef38c9d0d",
+      "unchanged": true
+    },
+    {
+      "path": "packages/agent-pay/tests/fixtures/business-reservation-worker.mjs",
+      "historicalSha256": "fc0d6a6a9098bd2174ce2cbf8a2e737043af7a264bcb22f03f97763e28b2a582",
+      "currentSha256": "fc0d6a6a9098bd2174ce2cbf8a2e737043af7a264bcb22f03f97763e28b2a582",
+      "unchanged": true
+    },
+    {
+      "path": "packages/agent-pay/src/business-execution.ts",
+      "historicalSha256": "4c7ea8c1fb754a2b4735f575519d2deaede338a032f93b9c60b4c0b5232e4915",
+      "currentSha256": "4c7ea8c1fb754a2b4735f575519d2deaede338a032f93b9c60b4c0b5232e4915",
+      "unchanged": true
+    },
+    {
+      "path": "packages/agent-pay/tests/business-execution.test.ts",
+      "historicalSha256": "c51d58b5d78ee0719c2df6239a34f8271d128ff727a0d689c17cca1f1dd807ee",
+      "currentSha256": "c51d58b5d78ee0719c2df6239a34f8271d128ff727a0d689c17cca1f1dd807ee",
+      "unchanged": true
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/evm-payment-submission.ts",
+      "historicalSha256": "50e344da8a0f802efaed42ad881cd11d923b451d2cd57120dbb8263b19f5bf4d",
+      "currentSha256": "50e344da8a0f802efaed42ad881cd11d923b451d2cd57120dbb8263b19f5bf4d",
+      "unchanged": true
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/evm-payment-workflow.ts",
+      "historicalSha256": "c7d8e2e184f9bdfe97979398f8c954659709c2ffbd622d46ac34c7a5e1a30d34",
+      "currentSha256": "c7d8e2e184f9bdfe97979398f8c954659709c2ffbd622d46ac34c7a5e1a30d34",
+      "unchanged": true
+    },
+    {
+      "path": "packages/provider-zksync-wallet/tests/business-payment-composition.test.ts",
+      "historicalSha256": "67353aa62219a04c98b3a5e096fe9765c2b7cd1adef1b3b878d6e2238bd53775",
+      "currentSha256": "e6a4d187e73b35170aa06961156f0678021a2d564639751df0ede6d75117a151",
+      "unchanged": false
+    },
+    {
+      "path": "package.json",
+      "historicalSha256": "1b03bff08637559edff57aa53680e83be40d7216a7a377181a7e94d3b3ceb47c",
+      "currentSha256": "1b03bff08637559edff57aa53680e83be40d7216a7a377181a7e94d3b3ceb47c",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/isolated-regression.mjs",
+      "historicalSha256": "8ead77c0558f3de578dc128ef30e5e4d3aab1e4b5db7f95c370b98af6a87b9cf",
+      "currentSha256": "8ead77c0558f3de578dc128ef30e5e4d3aab1e4b5db7f95c370b98af6a87b9cf",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/isolated-regression-guard.mjs",
+      "historicalSha256": "cdab3170fbe219099943660fe9ca8dceec512fdde1fd2e8f38906fdead95550c",
+      "currentSha256": "cdab3170fbe219099943660fe9ca8dceec512fdde1fd2e8f38906fdead95550c",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/isolated-regression.test.mjs",
+      "historicalSha256": "f76976b99bac458531178cecf54a708c30a734b067b4580d2e8f839adf16ff01",
+      "currentSha256": "f76976b99bac458531178cecf54a708c30a734b067b4580d2e8f839adf16ff01",
+      "unchanged": true
+    },
+    {
+      "path": "packages/zk-agent-cli/tests/smoke-remote-approval-runtime.test.mjs",
+      "historicalSha256": "cdf936defad5d3e557c87e3cc9a4684cc36e96230e676a80b2fab4d5b6483a15",
+      "currentSha256": "cdf936defad5d3e557c87e3cc9a4684cc36e96230e676a80b2fab4d5b6483a15",
+      "unchanged": true
+    },
+    {
+      "path": "docs/48-isolated-regression.md",
+      "historicalSha256": "0aa9091f80a917fa2b4c34459a5a14cae8c004220d306086e83050de10de65f9",
+      "currentSha256": "0aa9091f80a917fa2b4c34459a5a14cae8c004220d306086e83050de10de65f9",
+      "unchanged": true
+    }
+  ],
+  "intentionalPriorSourceChange": "Expand the existing provider composition fixture/tests; no prior production source or receipt changed.",
+  "checks": {
+    "newApprovalCases": {
+      "passed": 55,
+      "failed": 0
+    },
+    "providerComposition": {
+      "passed": 48,
+      "newCases": 20,
+      "fixedPublicSignatureOnly": true
+    },
+    "nonCliWorkspace": {
+      "passed": 1783,
+      "failed": 0,
+      "packages": {
+        "agent-session-protocol": 8,
+        "agent-core": 660,
+        "agent-pay": 270,
+        "provider-zksync-wallet": 647,
+        "provider-zksync-defi": 38,
+        "agent-tools": 160
+      },
+      "scheduling": "Exact original Node test file sets, serial file scheduling; original assertions/deadlines and in-test process races unchanged. Existing tools build and session test script retained."
+    },
+    "releaseScriptTests": {
+      "passed": 179,
+      "failed": 0
+    },
+    "workspaceTypecheck": "passed-serial-packages",
+    "workspaceBuild": "passed-serial-packages",
+    "cliHelp": "passed",
+    "selectedCliRecheck": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "wholeCliSuite": false,
+      "originalAssertionsAndTimeouts": true
+    },
+    "markdownLinks": {
+      "passed": true,
+      "files": 116
+    },
+    "isolatedRuns": {
+      "initialFocused": {
+        "ok": false,
+        "steps": [
+          {
+            "id": "approval-tests",
+            "exitCode": 1,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          }
+        ],
+        "sourceUnchanged": false,
+        "disposableStateRemoved": true,
+        "outerGuardEventCount": 0,
+        "localRunId": "zk-agent-regression-MKYsZu",
+        "reportSha256": "38e8aa569586033dbd6cf5e5415079de6333701d4142320decdd7b901801ea4d"
+      },
+      "focused": {
+        "ok": true,
+        "steps": [
+          {
+            "id": "approval-tests",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "pay-typecheck",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "composition-tests",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          }
+        ],
+        "sourceUnchanged": true,
+        "disposableStateRemoved": true,
+        "outerGuardEventCount": 0,
+        "localRunId": "zk-agent-regression-OgW01O",
+        "reportSha256": "4e2e703e6d4c4fb39caf44681b4b1354664e69285d197fe7a0049569efa94372"
+      },
+      "initialBroad": {
+        "ok": false,
+        "steps": [
+          {
+            "id": "release-script-tests",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "non-cli-tests",
+            "exitCode": 1,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          }
+        ],
+        "sourceUnchanged": true,
+        "disposableStateRemoved": true,
+        "outerGuardEventCount": 0,
+        "localRunId": "zk-agent-regression-XvWVjh",
+        "reportSha256": "fdeb135df41854e82f14a74647cedf31fca3b1558729d10f6639d7be6080bf3f"
+      },
+      "serialBroad": {
+        "ok": false,
+        "steps": [
+          {
+            "id": "session-tests",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "agent-core-tests-serial",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "agent-pay-tests-serial",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "provider-zksync-wallet-tests-serial",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "provider-zksync-defi-tests-serial",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "tools-build",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "agent-tools-tests-serial",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "core-build",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "cli-build",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "cli-tests",
+            "exitCode": null,
+            "signal": "SIGKILL",
+            "interrupted": true,
+            "guardEvents": 0
+          }
+        ],
+        "sourceUnchanged": true,
+        "disposableStateRemoved": true,
+        "outerGuardEventCount": 0,
+        "localRunId": "zk-agent-regression-PTtfkB",
+        "reportSha256": "468fd2f3c842ee9fc0f91191c6fd83f2d257af3d2c9d74a493ce1434e25176d0"
+      },
+      "finalChecks": {
+        "ok": true,
+        "steps": [
+          {
+            "id": "typecheck",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "build",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "cli-help",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "cli-selected-recheck",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          },
+          {
+            "id": "doc-links",
+            "exitCode": 0,
+            "signal": null,
+            "interrupted": false,
+            "guardEvents": 0
+          }
+        ],
+        "sourceUnchanged": true,
+        "disposableStateRemoved": true,
+        "outerGuardEventCount": 0,
+        "localRunId": "zk-agent-regression-cbA82J",
+        "reportSha256": "f79168988c833d52de571119dcd15c8be3bfd951acce63a1a6d213d391ef8464"
+      }
+    },
+    "postValidationDocumentation": {
+      "passed": 25,
+      "failed": 0,
+      "commands": [
+        "TMPDIR=<external-temporary-parent> node --test scripts/check-doc-links.test.mjs scripts/release-checklist.test.mjs scripts/release-check.test.mjs",
+        "node scripts/check-doc-links.mjs",
+        "git diff --check"
+      ],
+      "markdownFiles": 116,
+      "executableAndHistoricalReceiptHashReadback": "passed",
+      "newFileWhitespaceAndPortablePaths": "passed"
+    }
+  },
+  "deviations": [
+    "First focused run:44/45; a newly written test guessed the wrong request-file path. Corrected after reading the actual store. Its source seal also failed because composition tests were edited concurrently; not counted as acceptance.",
+    "Second focused run:50 approval cases,48 composition cases and agent-pay typecheck passed. Five further clock/input/release cases then passed in the full270-case agent-pay suite.",
+    "Initial broad custom pnpm filter inadvertently selected the workspace root test script, nesting a default full-workspace run. Core had two worker-start failures and one cancelled30-second test. The complete660 core cases subsequently passed with serial file scheduling and unchanged thresholds; no claim that scheduling proves the sole timeout cause.",
+    "Serial broad run completed all1783 non-CLI cases. CLI later reported failures in two existing relay timeout/expiry cases and trusted MCP stdio; no new module is imported into those product entrypoints. The CLI phase was manually interrupted via runner SIGTERM handling when system disk free space was severely low (observed down to150MiB during this batch); no unrelated user files or caches were removed. Resource pressure is observed, not a proven root cause.",
+    "Final separate isolated run passed workspace typecheck/build/help, all three selected prior CLI failures at original deadlines, and links. This does not finish the interrupted532-case CLI suite or establish a fully green release gate.",
+    "Outer guard logs have zero rejects. Intentional guard negative probes run in test-local logs; do not describe the entire batch as zero network attempts. The Node guard is cooperative instrumentation, not OS isolation."
+  ],
+  "verifiedBoundary": [
+    "One explicit trusted host approval of the complete actual runtime review and bounded expiry; no hash-only authority or agent-issued approval.",
+    "Original business reservation and unused exact v3 request checked before approval; read-only verifier used by the existing authorize/revalidate hooks.",
+    "Write-once encrypted approval, permanent revocation, owner locks, restart/concurrency/publication failure and SIGKILL cases; release failure attempts exclusive deny-lock restoration, not a guarantee under persistent filesystem failure.",
+    "Actual native/ERC20 protected-runtime composition blocks the next sign/send when revocation/approval expiry is observed at checks; retains signed hash, unknown and replay refusal after ACK loss.",
+    "Local trusted clock/scope/root/key/runtime required; no atomic cancellation of an in-flight sign/broadcast, enterprise authentication, hostile same-user protection or merchant/finality proof."
+  ],
+  "publicBoundary": {
+    "agentPayRootExportAdded": false,
+    "cliSdkMcpEntryAdded": false,
+    "operatorTtyWired": false,
+    "localApprovalEqualsEnterpriseAuthorization": false,
+    "paymentVerified": false,
+    "resubmissionAllowed": false,
+    "finality": "not-assessed"
+  },
+  "notPerformed": [
+    "Real dotenv/credential/wallet/Keystore/journal access",
+    "Real chain RPC, private-key signing, broadcast, deployment or funds movement",
+    "Paid model/API calls",
+    "Dependency installation/upgrade, package-version/default-chain changes or wallet migration",
+    "Git commit/push or npm publication",
+    "Complete release/installed-package gate, full successful current CLI suite, stable benchmark or commercial B2B/supplier acceptance"
+  ],
+  "next": [
+    "Supervised operator prepare/review/approve/revoke/original-ID recovery flow",
+    "One shared business service for future CLI/SDK/MCP",
+    "Complete the full CLI/release gate in a healthy clean environment; no automatic broad retries on the disk-constrained workstation",
+    "Independent supplier evidence, fulfillment and reconciliation"
+  ]
+}

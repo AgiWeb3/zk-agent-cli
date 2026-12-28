@@ -64,6 +64,8 @@ export interface EvmPaymentSubmissionDependencies {
   signer: Pick<Signer, 'getAddress' | 'signTransaction'>;
   transport: EvmPaymentTransport;
   authorize(payment: EvmPaymentWorkflowPreview): Promise<boolean>;
+  /** Internal host lease check; never accepted from agent JSON or used to prompt. */
+  revalidate?: () => Promise<void>;
 }
 
 const fees = ['nonce', 'gasLimit', 'maxFeePerGas', 'maxPriorityFeePerGas'];
@@ -112,7 +114,8 @@ function preview(request: WorkflowExecutionRequest, input: EvmPaymentWorkflowFee
 function capture(input?: EvmPaymentSubmissionDependencies): EvmPaymentSubmissionDependencies | undefined {
   if (input === undefined) return undefined;
   try {
-    return { authorize: input.authorize.bind(input), signer: {
+    return { authorize: input.authorize.bind(input),
+      ...(input.revalidate === undefined ? {} : { revalidate: input.revalidate.bind(input) }), signer: {
       getAddress: input.signer.getAddress.bind(input.signer),
       signTransaction: input.signer.signTransaction.bind(input.signer)
     }, transport: {
@@ -227,7 +230,8 @@ export function createEvmPaymentWorkflow(dependencies: {
       const submitted = await submitProtectedEvmPayment({ request, action, payment: payment(request, input),
         broadcast: true, signedHashBeforeBroadcast: true,
         ...(policy?.asset.kind === 'erc20' ? { assetCodePin: { address: policy.asset.address, runtimeCodeHash: policy.asset.runtimeCodeHash } } : {}) }, { executionStore: adapter,
-        signer: submission!.signer, transport: submission!.transport, authorize: async () => {
+        signer: submission!.signer, transport: submission!.transport,
+        revalidate: submission!.revalidate, authorize: async () => {
           if (await submission!.authorize(review) !== true) throw new Error('Payment not authorized');
         } });
       return { ...submitted, ...(policy ? { paymentPolicy: result.paymentPolicy } : {}),

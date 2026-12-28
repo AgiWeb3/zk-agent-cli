@@ -1,5 +1,24 @@
 # npm Release Gate
 
+Prepared candidate: `2.0.0-beta.2` (unpublished).
+
+E2.33 (2026-12-28): owner approved publication; exact-archive comparison and npm
+beta/public dry-run passed. Fresh registry still reports beta.1/latest1.1.0/rc0.1.0-rc.9,
+with beta.2 absent (E404). Neutral-directory npm identity failed E401. No actual
+publish or tag write was attempted. Authenticate locally outside this pnpm-only
+workspace before resuming identity/owner/version checks. Never send credentials
+or OTP in chat. [Preflight receipt](./evidence/evm-capability/2026-12-28-e233-npm-publication-preflight.json).
+
+E2.32 has passed local candidate acceptance: all four release stages without skips,
+185 script/160 tool/532 CLI cases, workspace build/typecheck and13 synthetic real-PTY
+cases. The exact retained gate tarball passed supplementary independent offline
+CLI/SDK/MCP use,104 strict declarations and read-only MCP stdio refusal/recovery.
+The supplementary archive heuristic correction and separate same-source rerun are
+recorded, not hidden. [Candidate receipt](./evidence/evm-capability/2026-12-27-e232-beta2-local-candidate.json).
+No commit, push, publication, registry read or new live/model authority was used.
+Publish only after a separate review/approval, using the exact retained archive;
+root documentation closeout does not authorize rebuilding a different tarball.
+
 Published beta: `2.0.0-beta.1` (2026-12-26); `latest -> 1.1.0` unchanged.
 
 E2.25 is published and verified: beta2.0.0-beta.1, stable latest1.1.0 and

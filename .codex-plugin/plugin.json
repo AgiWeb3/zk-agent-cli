@@ -1,6 +1,6 @@
 {
   "name": "zk-agent-cli",
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0-beta.2",
   "description": "Local-first ZKsync agent skills for Era wallet/workflow operations and the unreleased supervised OS native-payment development path.",
   "author": {
     "name": "AgiWeb3",

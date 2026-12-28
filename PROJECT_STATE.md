@@ -2,22 +2,28 @@
 
 ## Snapshot
 
-- updated: `2026-12-26`
+- updated: `2026-12-28`
 - branch: `feat/workflow-execution-v2`
 - current stable release: `1.1.0`
 
-- package stage: `2.0.0-beta.1`
+- package stage: `2.0.0-beta.2`
+- candidate publication: `unpublished`
 - next planned product line: `2.0.0` stable target; 2.0.0-beta.1 is published as the supervised developer beta
-- npm readback: beta2.0.0-beta.1, latest1.1.0, rc0.1.0-rc.9; registry artifact byte-identical (E2.25)
-- current focus: E2.25 beta publication completed. npm beta2.0.0-beta.1 is verified,
-  latest remains1.1.0. Package/help/MCP configs select the exact beta.16 current-Codex
-  installed-tool tasks and all four release stages passed; fresh registry install,
-  CLI aliases, SDK/MCP imports and104 strict declarations passed. The published
-  tarball is byte-identical to the reviewed candidate. Stable20x3 host/model,
-  third-party native MCP certification, merchant/B2B and mainnet gates remain open.
-  E2.22 live authority remains fully spent; no new chain or paid model call.
-- target: Polygon-class payment-related basic agent capability as the foundation;
-  ZKsync-native B2B Agent Payment execution and reconciliation as the mainline
+- npm readback: on2026-12-28 E2.33 observed beta2.0.0-beta.1, latest1.1.0, rc0.1.0-rc.9; beta.2 version lookup E404. Historical beta.1 byte identity remains E2.25 evidence.
+- current focus: E2.32 beta.2 local candidate acceptance is complete; candidate
+  remains unpublished/uncommitted. All four release stages passed without skips:
+  185 script,160 tool and532 CLI tests, workspace typecheck/build,13 synthetic
+  real-PTY cases. The exact retained tarball passed independent offline CLI/SDK/
+  MCP use and104 strict declarations. Extra consumer acceptance passed separately
+  after correcting a declaration-path heuristic; failed attempts remain recorded.
+  E2.30 business modules remain private; operator/supplier work stays on2.1.
+  No new host/model, live, mainnet, merchant or enterprise acceptance. E2.25 is
+  still the public beta. E2.33 registry preflight is current; no new chain/model
+  acceptance. E2.22 authority is spent.
+- target: ZKsync enterprise Agent CLI, confirmed by the owner on2026-12-27;
+  supervised ZKsync approval/payment/recovery first, B2B Agent Payment as the
+  business mainline. Enterprise is an audience/goal, not current production status.
+  Polygon is a task-quality reference; no next-beta feature-parity expansion.
 - latest bounded live acceptance: E2.22 native/ERC20 Keystore/TTY normal and injected-ACK recovery;
   E2.17 test-token deployment/payment remains the original asset baseline;
   E2.19 adds terminal-error preservation and real-PTY acceptance to E2.14.
@@ -25,6 +31,248 @@
   E2.12 native-payment baseline are retained, not overwritten
 - chain use: testnet-only; no mainnet write or production-funds acceptance
 - direction: ADR-0002 option B Accepted on 2026-12-25; no repeat direction vote needed
+
+## E2.33 npm publication preflight blocked on authentication — 2026-12-28
+
+- Owner approved the exact-artifact beta.2 release. Rechecked691663-byte/141-file
+  archive SHA256/integrity,705 unchanged source inputs and seven permitted root
+  documentation differences. Historical beta.1 archive remains unchanged.
+- Fresh registry reads: beta2.0.0-beta.1, latest1.1.0, rc0.1.0-rc.9;
+  beta.2 does not exist (E404). Neutral-directory npm identity check failed E401.
+  Workspace identity side-check was rejected by the pnpm-only devEngines rule,
+  not an additional authentication result. No project .npmrc was found/read.
+- Exact-tarball npm dry-run passed with explicit beta/public and ignored scripts;
+  saved npm11 metadata matched archive integrity/size/count. The external parser
+  was corrected for npm's package-keyed JSON shape; no second dry-run or publish.
+- No real publish/tag write, registry install, source commit/push, repack, RPC,
+  signing, paid model call or credential-value inspection. Owner must log in locally outside
+  the pnpm workspace; resume with fresh identity/tag/version checks, not blind retry.
+- [Preflight receipt](./docs/evidence/evm-capability/2026-12-28-e233-npm-publication-preflight.json).
+
+## E2.32 unpublished beta.2 exact-artifact local acceptance — 2026-12-27
+
+- Prepared beta.2 using the supported unpublished command; public beta.1, stable
+  latest1.1.0, historical receipts and original published tarball remain intact.
+  No default/record migration, new rail, dependency or public B2B export.
+- Fixed candidate release validation incorrectly treating the public beta as
+  stable latest; six new positive/negative cases retain stable-promotion refusal.
+  Current npm manual pins and skills now distinguish published and local builds;
+  stale source-only/unreleased descriptions of existing beta features corrected.
+- All four unmodified release commands passed without skips in a credential-free
+  snapshot:185 script/160 tool/532 CLI cases. Workspace build/typecheck and13 actual
+  POSIX PTY tests with synthetic credentials/RPC passed at original thresholds.
+- Exact gate tarball:691663 bytes,141 files; SHA256
+  `249a4faf5b78fadf24a427b6c6ca72831f3b1965d628c0778575303ddcefad99`.
+  Supplementary independent offline install, aliases, SDK/MCP imports,104 strict
+  declarations and actual read-only MCP calls/refusal/EOF passed. Entry hashes
+  match a fresh identical-source build; no repack. Artifact/logs remain outside Git.
+- The extra archive heuristic initially rejected packaged dist/types declarations.
+  Corrected the external check, with two valid/seven rejection probes, and reran
+  only supplemental acceptance in a fresh identical-source snapshot. This is
+  separate-run evidence; the first outer runner is not falsely marked green.
+  Two earlier preparatory runs were stopped before final source freeze.
+- Both snapshots had unchanged-source seals, zero outer guard events and copied
+  source/dependency/HOME cleanup. Public caches only, offline installs and disabled
+  dependency lifecycle scripts; cooperative guard is not an OS sandbox or audit.
+- [Receipt](./docs/evidence/evm-capability/2026-12-27-e232-beta2-local-candidate.json).
+  Only root-doc/receipt closeout followed; package inputs and artifact unchanged.
+  No new full non-CLI workspace run, real credentials, RPC/signing/broadcast,
+  host/model benchmark, commit, push, npm release or cached-plugin installation.
+
+## E2.31 enterprise CLI positioning and release scope — 2026-12-27
+
+- Owner decision: ZKsync enterprise Agent CLI; not a Base-first generic multi-chain
+  wallet platform. [Current scope and release blockers](./docs/45-post-beta-delivery-plan.md).
+- Next planned candidate remains2.0.0-beta.2, not prepared or published. Preserve
+  current OS testnet payments, Keystore/TTY, original-ID recovery and EraVM support.
+  No default/record migration, SDK rewrite, new wallet-platform integration or
+  mandatory ERC-4337/x402. Internal business modules/receipts are preserved.
+- Enterprise positioning does not complete identity, organization controls,
+  enforceable delegation, production settlement, merchant delivery or SLA gates.
+  Operator business workflows and supplier reconciliation remain2.1 work.
+- Validation:29 focused document/version tests; isolated cli-serial all8 stages
+  passed, including179 script cases,532 CLI cases (zero skipped/cancelled),
+  workspace typecheck/build/help and116-file links. Source remained unchanged
+  during the run, outer guard events0, temporary source/dependencies/HOME removed.
+  Reports remain outside Git. Only documentation closeout followed the run.
+- This closes the previous full CLI gap without rewriting E2.30 evidence or
+  changing assertions/timeouts. It is not a full workspace-test rerun or final
+  frozen-tarball/installed-consumer/host-model/live acceptance. No runtime/test
+  edits, dependency/version, real credentials, RPC/signing, push or publication.
+
+## E2.30 internal trusted host approval record — 2026-12-27
+
+- Internal [B2.C approval store](./docs/49-business-host-approval.md) separates
+  explicit trusted-operator approve/revoke from read-only verifyApproval.
+  One exact actual runtime review and bounded expiry per original business;
+  immutable encrypted records, permanent deny marker and owner locks reuse core
+  durable persistence. No second payment journal, new dependency or public export.
+- Approval issuance requires original reservation and unused matching v3 request;
+  submitting/unknown/locked cannot mint approval. Executor verification never
+  prompts or issues approval. Existing pre-sign/pre-broadcast hooks enforce the
+  current record; signed-hash/unknown and resubmission refusal remain intact.
+- Validation:55 new approval cases and20 new composition cases; complete
+  agent-pay270/provider-wallet647 suites passed. All1,783 non-CLI workspace cases,
+  179 release-script tests, serial workspace typecheck/build, CLI help and116
+  Markdown-file links passed. Exact assertions/deadlines and in-test races remain.
+- Deviations: first focused run44/45 failed due to a guessed request-file path;
+  its source seal also failed because test edits ran concurrently. Fixed before
+  the next50+48 focused run passed with unchanged sources. Initial broad custom
+  pnpm filtering accidentally included the root test script; core had two worker
+  startup failures and one cancelled30-second case. All660 subsequently passed
+  serially without test changes; sole root cause is not established.
+- The later serial CLI run reported two existing relay timeout/expiry failures
+  and one trusted MCP stdio failure. It was intentionally stopped during severe
+  system-disk pressure (observed down to150MiB), not counted as full CLI coverage.
+  No unrelated files/caches were deleted. A separate clean-snapshot recheck passed
+  those3 selected cases at original thresholds, plus typecheck/build/help/links;
+  **the full532-case CLI/release gate remains incomplete**, not green by selection.
+- Final runtime-check snapshot source seal/cleanup passed; outer guards had zero
+  rejects. Intentional guard negative probes use test-local logs; this is not a
+  zero-attempt/OS-sandbox claim. Code hashes match the final validated snapshot;
+  historical receipts/production sources are preserved. Only the prior provider
+  composition test was extended. Documentation/receipt were finalized afterward.
+  Post-closeout25 documentation tests,116-file links, diff/new-file whitespace
+  and source/receipt hash checks passed.
+  [Validation receipt](./docs/evidence/b2b/2026-12-27-e230-business-host-approval.json).
+- No real dotenv/wallet/Keystore/journal, RPC, real signing/broadcast, paid model,
+  commit/push or publication. Operator TTY/business entrypoints, independent
+  supplier evidence/fulfillment/reconciliation and stable benchmarks remain open.
+
+## E2.29 isolated regression and blocked-connection attribution — 2026-12-27
+
+- [Repeatable local runner](./docs/48-isolated-regression.md): source-only snapshot,
+  independent dependency copies, clean HOME/TMP/environment, cached exact pnpm,
+  Node credential/TCP/TLS guard, safe process ancestry and fail-on-denial report.
+  Source inventory/content seals and cleanup are checked; no shared storage override.
+  This is cooperative POSIX regression tooling, not an OS sandbox.
+- Reproduced default-RPC attempt: remote-approval runtime test → smoke → CLI wallet
+  status. Its best-effort read failure and conditional assertion hid the connection.
+  The test now supplies loopback chain/code responses and requires successful status,
+  exact synthetic address/block parameters and an allowed read-only method set.
+  This attributes a fresh reproduction, not the old E2.28 pid-only event itself.
+- Validation:27 new runner tests (included in179 release-script tests), non-CLI1,708 cases in the preceding workspace run, then all532 CLI cases
+  with cli-serial/original deadlines, plus serial typecheck/build, source CLI help
+  and115 Markdown files passed. Not one uninterrupted green workspace run. Outer guard recorded no denials; intentional guard
+  negatives are asserted in test-local logs. Source inventory/content and cleanup
+  passed; all11 source digests in E2.26–E2.28 still match.
+- Deviations: initial runner tests corrected macOS path aliases/example selection;
+  first setup rejected an existing internal dangling optional-package link (now
+  retained without installing). Two blocked-RPC diagnostic runs were deliberately
+  stopped after reproduction/attribution, not counted as green runs. First full
+  attempt failed five core worker-start cases because they inherited NODE_OPTIONS
+  but not the config variable; guard-relative config/phase fallback fixes this,
+  with a new minimal-env test and unchanged core cases/timeouts. The next workspace
+  run passed all1,708 non-CLI cases but CLI had a missing eth_getBalance fixture
+  response (fixed) and one inherited20s timeout (root cause not established).
+  cli-serial keeps the same files/assertions/deadlines, reduces file/package
+  concurrency, and passed all532 cases. The system volume was observed as low as
+  242MiB; no unrelated user files or caches were deleted.
+- [Receipt](./docs/evidence/b2b/2026-12-27-e229-isolated-regression.json). No new real wallet/RPC/paid-model authority,
+  publication, commit or push. E2.28 history is preserved; that old pid-only event
+  cannot be retroactively attributed. No new public B2B/settlement acceptance or
+  complete release/package-install gate is claimed.
+
+## E2.28 B2.B internal business execution — 2026-12-27
+
+- [Design/boundary](./docs/47-business-execution.md): new private agent-pay executor
+  fixes host scope/wallet alias/dependencies, normalizes exact units/fees, reserves
+  the one business ID and creates or strictly checks its original v3 request.
+  Legacy/mismatch/attempted/locked states cannot be adopted or replaced.
+- Host policy ID includes the complete B1 terms digest; the existing exact-byte
+  approval action thus binds service/validity/asset/code/fee pins as well as the
+  request and unsigned hash. A digest/reference is still not authority.
+- Existing provider host dependencies gain an optional non-interactive revalidate
+  hook, captured and invoked immediately before signer and broadcast callbacks.
+  Business validity and current exact-review approval are checked after awaits;
+  failures retain the original unknown barrier/hash. Unconfigured hosts keep their
+  existing one-shot authorizer behavior. No public business command or root export.
+- Validation: agent-pay215/215 (53 new), provider627/627 (28 new actual protected
+  native/ERC20 composition cases; fixed public signature fixtures). All seven
+  workspace suites total2,240 passed across isolated suite runs and the corrected
+  CLI rerun532/532; this is not a single uninterrupted green full-suite command.
+  Workspace typecheck/build,19 release-doc tests,114 Markdown files and public
+  entrypoint/neutral-help isolation passed.
+  [Receipt](./docs/evidence/b2b/2026-12-27-e228-business-execution.json).
+- Initial simultaneous pay/provider validation exposed a new assertion's JSON
+  field-order assumption (fixed to use the actual approved runtime request) and
+  an existing provider child-process30s timeout. No deadline/assertion weakening;
+  full serial package scheduling is used for the final broader check.
+- Host scope/clock/adapter/approval verifier and stable storage configuration are
+  trusted. This is not a plugin sandbox, distributed transaction, authenticated
+  procurement, historical approval proof or merchant settlement. Runtime key/
+  signer discovery and CLI/SDK/MCP business wiring remain unimplemented.
+- Validation isolation deviation: the initial in-place workspace run reached the
+  existing toolset test that automatically loads the repository dotenv. Its content
+  was not printed or manually inspected. That run was stopped; final verification
+  uses a source-only snapshot without real dotenv or local stores, sanitized child
+  environment and guards against real-secret reads/non-loopback connections.
+  The first snapshot CLI run had five cross-test failures from one global storage
+  override superseding per-test HOME. Removed that override only; all532 CLI
+  cases then passed without changing tests or deadlines. One final CLI non-loopback
+  connection attempt was blocked; its source is not established by the saved log.
+  No final real-secret read intercepts. Do not claim zero network attempts or zero
+  dotenv reads across the whole batch. This is not permission to load real keys.
+- No real wallet signing/broadcast, dependency/version/default changes, Git
+  commit/push or npm publication. No completed release/package-install gate.
+
+## E2.27 B2.A immutable local business reservation — 2026-12-27
+
+- [Design and boundary](./docs/46-business-reservation.md): one encrypted write-once
+  reservation per host-scoped B1 business; original workflow ID deterministically
+  derives from businessKey, with no arbitrary override or reverse-index transaction.
+  Terms conflicts cannot overwrite the original record. Scope and storage root are
+  pinned; missing/truncated application key cannot be bootstrapped by allocation.
+- Added internal `business-reservation.ts` with reserve/inspect, durable owner locks,
+  exclusive record publication and strict readback validation. Uncertain writes,
+  corrupted data and retained locks fail closed. No update/delete/unlock API,
+  automatic retries, v3 request creation or actual submission callback.
+- 50 new B2 tests and112 existing agent-pay tests passed (162/162). Two8-process
+  allocation/conflict races and4 confirmed SIGKILL boundaries passed. Fresh-process
+  mapped v3 unknown/submitted/locked tests show one mock submission total and no
+  replacement identity; no real signatures/broadcasts, and no production entrypoint
+  is wired by these composition fixtures.
+- 114 relevant core persistence/execution/binding/signed-hash regressions passed;
+  workspace typecheck/build,19 release-doc tests,113 Markdown-file links and diff
+  checks passed. Built CLI/SDK/MCP entrypoints do not contain the private B1/B2 API.
+  [Validation receipt](./docs/evidence/b2b/2026-12-27-e227-business-reservation.json).
+- Existing B1 source digests and historical receipt are unchanged. No core/payment
+  runtime, public exports, package/dependency versions, AGENTS, defaults or real
+  stores changed. No complete release gate, full-workspace tests, real host/model,
+  chain/merchant acceptance, commit/push or publication was performed.
+- Next B2.B: trusted stable business mapping, exact original v3 request/asset/fee/
+  approval binding and current-validity enforcement before signing, then one
+  guarded business execution service shared by future CLI/SDK/MCP. Do not equate
+  created/existing or business locked:false with workflow permission or settlement.
+
+## E2.26 Post-beta delivery and internal B1 business terms — 2026-12-27
+
+- [Delivery plan](./docs/45-post-beta-delivery-plan.md) defines beta.2/RC/stable
+  and2.1 B1-B3 outcomes, Polygon task scorecard and capability-gated ZK priorities.
+  Corrected the active roadmap's stale unpublished-beta wording; no historical
+  receipt was rewritten and no npm/package version or public API was changed.
+- Added internal `packages/agent-pay/src/business-terms.ts`: strict v1 terms,
+  normalized/frozen snapshot, namespaced buyer/supplier/business identity,
+  service-content pin, exact chain/payer/recipient/asset/base-units/fee/
+  confirmation/validity binding and deterministic same-business conflict checks.
+  Workflow request ID/legacy metadata are not business identity or authority.
+- Intentionally not re-exported by agent-pay or shipped CLI/SDK/MCP entrypoints.
+  Equality does not assess current validity, authenticate parties, approve a
+  payment, reserve business execution or authorize retry. All authority/payment/
+  resubmission flags stay false; no persistent or concurrent B2B dedup claim.
+- Validation:86 new offline terms cases plus26 existing agent-pay regressions,
+  112/112 passed. Agent-pay and workspace typecheck, workspace build,19 release-doc
+  guard tests and112 Markdown-file link check passed. Public entrypoints have no
+  B1 draft references; no dependency/AGENTS/default-chain/record changes.
+  [Local receipt](./docs/evidence/b2b/2026-12-27-e226-business-terms.json).
+- Official Polygon/OS/Prividium documentation was read without disabling TLS.
+  The old x402 network-support URL returned404: not evidence for or against any
+  target network/facilitator. No competitor runtime, full workspace test suite,
+  complete release gate, paid model, chain RPC, real credentials/stores, supplier
+  acceptance, publication or Git push was performed in this batch.
+- Next: B2 design/review for trusted namespace mapping, durable business
+  reservation/original execution linkage, validity/approval enforcement and
+  multi-process crash/unknown tests before public interface or payment wiring.
 
 ## E2.25 Published and verified supervised developer beta
 

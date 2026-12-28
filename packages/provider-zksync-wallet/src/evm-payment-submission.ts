@@ -42,6 +42,8 @@ export async function submitProtectedEvmPayment(original: ProtectedEvmPaymentInp
   transport: EvmPaymentTransport;
   /** Trusted host gate, run under the durable barrier before signer/transport callbacks. */
   authorize?: () => Promise<void>;
+  /** Optional trusted non-interactive lease check, immediately before sign/send. */
+  revalidate?: () => Promise<void>;
 }) {
   let input: ProtectedEvmPaymentInput;
   try { input = structuredClone(original); } catch { return invalid(); }
@@ -73,8 +75,10 @@ export async function submitProtectedEvmPayment(original: ProtectedEvmPaymentInp
       typeof transport.getTransactionCount !== 'function' || typeof transport.getBalance !== 'function' ||
       typeof transport.broadcastTransaction !== 'function') invalid();
   // Capture methods too: delayed storage/RPC must not switch dependencies mid-flight.
-  if (dependencies.authorize !== undefined && typeof dependencies.authorize !== 'function') invalid();
+  if ((dependencies.authorize !== undefined && typeof dependencies.authorize !== 'function') ||
+      (dependencies.revalidate !== undefined && typeof dependencies.revalidate !== 'function')) invalid();
   const authorize = dependencies.authorize?.bind(dependencies);
+  const revalidate = dependencies.revalidate?.bind(dependencies);
   const execute = store.execute.bind(store);
   const executeWithSignedHash = signedStore?.executeWithSignedHash.bind(signedStore);
   const getAddress = signer.getAddress.bind(signer);
@@ -101,6 +105,7 @@ export async function submitProtectedEvmPayment(original: ProtectedEvmPaymentInp
         throw new Error('Signer mismatch');
       }
       if (assetCodePin) await inspectPendingAssetCode(assetCodePin, readTransport);
+      await revalidate?.();
       const raw = await signTransaction({ ...candidate.transaction, from: sender });
       if (typeof raw !== 'string') throw new Error('Invalid signer result');
       const signed = Transaction.from(raw);
@@ -114,6 +119,7 @@ export async function submitProtectedEvmPayment(original: ProtectedEvmPaymentInp
         await context.persistSignedTransactionHash(hash);
       }
       await checkChain();
+      await revalidate?.();
       const response = await broadcastTransaction(serialized);
       if (typeof response?.hash !== 'string' || response.hash.toLowerCase() !== hash) {
         throw new Error('Broadcast hash mismatch');

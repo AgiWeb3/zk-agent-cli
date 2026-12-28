@@ -18,6 +18,11 @@ With operator-approved beta installation, use
 `npx --yes zk-agent-cli@2.0.0-beta.1 workflow --help`; source checkouts use
 `pnpm zk-agent`. No upgrade or chain action is authorized by reading this skill.
 
+The source/plugin candidate is `2.0.0-beta.2` (unpublished). For an explicitly
+approved local candidate install, inspect that installed `zk-agent workflow --help`
+instead of fetching the public beta.1 command above. The same supervised safety
+boundaries apply; candidate preparation is not upgrade or payment authorization.
+
 Beta MCP defaults to a reviewed read-only allowlist; unavailable tools
 cannot be enabled by tool JSON. Only the operator may select `--profile trusted`
 in host startup config; it permits legacy writes/signing and secret exports.

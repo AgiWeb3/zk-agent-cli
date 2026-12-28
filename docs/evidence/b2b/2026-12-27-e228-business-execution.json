@@ -1,0 +1,311 @@
+{
+  "format": "zk-agent-local-validation",
+  "version": 1,
+  "date": "2026-12-27",
+  "batch": "E2.28",
+  "scope": "Internal B2.B complete-terms/original-v3-request/host-approval execution binding; no public B2B command or merchant acceptance",
+  "baseRevision": "16b89c3e0f856c4e83fdef9b1e7e9beeb2d4d707",
+  "workingTreeChanges": true,
+  "runtime": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3"
+  },
+  "sourceFiles": [
+    {
+      "path": "packages/agent-pay/src/business-execution.ts",
+      "sha256": "4c7ea8c1fb754a2b4735f575519d2deaede338a032f93b9c60b4c0b5232e4915"
+    },
+    {
+      "path": "packages/agent-pay/tests/business-execution.test.ts",
+      "sha256": "c51d58b5d78ee0719c2df6239a34f8271d128ff727a0d689c17cca1f1dd807ee"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/evm-payment-submission.ts",
+      "sha256": "50e344da8a0f802efaed42ad881cd11d923b451d2cd57120dbb8263b19f5bf4d"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/src/evm-payment-workflow.ts",
+      "sha256": "c7d8e2e184f9bdfe97979398f8c954659709c2ffbd622d46ac34c7a5e1a30d34"
+    },
+    {
+      "path": "packages/provider-zksync-wallet/tests/business-payment-composition.test.ts",
+      "sha256": "67353aa62219a04c98b3a5e096fe9765c2b7cd1adef1b3b878d6e2238bd53775"
+    }
+  ],
+  "priorReceipts": [
+    "docs/evidence/b2b/2026-12-27-e226-business-terms.json",
+    "docs/evidence/b2b/2026-12-27-e227-business-reservation.json"
+  ],
+  "priorB1B2ASourceDigestsUnchanged": true,
+  "snapshot": {
+    "sourceFiles": 699,
+    "realDotenvCopied": false,
+    "realLocalStoresCopied": false,
+    "npmrcCopied": false,
+    "productAndTestInputsMatchWorkingTree": true,
+    "dependencies": "existing local dependency files hard-linked; relative workspace links remain inside snapshot; no install or dependency upgrade",
+    "childEnvironment": "sanitized HOME/TMP/PATH; cached existing pnpm shim; no credentials inherited; final CLI uses its own per-test HOME, no global storage override",
+    "guard": "real repository dotenv/user-store reads denied; non-loopback Socket connections denied; loopback fixtures allowed"
+  },
+  "checks": [
+    {
+      "command": "pnpm -r --workspace-concurrency=1 --if-present run test",
+      "workingDirectory": "isolated source snapshot",
+      "exitCode": 1,
+      "result": "Protocol/core/pay/defi/wallet/tools passed; five CLI failures from global ZK_AGENT_STORAGE_DIR overriding per-test HOME. No test or deadline changes."
+    },
+    {
+      "command": "pnpm --filter zk-agent-cli test",
+      "workingDirectory": "same isolated snapshot; global storage override removed",
+      "exitCode": 0,
+      "tests": 532,
+      "pass": 532,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    {
+      "command": "pnpm typecheck",
+      "workingDirectory": "isolated source snapshot",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm build",
+      "workingDirectory": "isolated source snapshot",
+      "exitCode": 0
+    },
+    {
+      "command": "node --test scripts/release-check.test.mjs",
+      "workingDirectory": "isolated source snapshot",
+      "exitCode": 0,
+      "tests": 19,
+      "pass": 19,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    {
+      "command": "pnpm docs:check-links",
+      "workingDirectory": "isolated source snapshot; final docs synced after checks",
+      "exitCode": 0,
+      "markdownFiles": 114
+    },
+    {
+      "command": "git diff --check and new-file whitespace checks",
+      "exitCode": 0
+    },
+    {
+      "command": "built CLI/SDK/MCP runtime and declarations; agent-pay root export inspection",
+      "exitCode": 0,
+      "newPrivateBusinessModulesInPublicEntrypoints": false
+    },
+    {
+      "command": "node dist/index.js --help",
+      "workingDirectory": "neutral isolated cwd/HOME",
+      "exitCode": 0,
+      "exactBetaPinRetained": true,
+      "homeUnchanged": true
+    }
+  ],
+  "workspaceSuiteCoverage": {
+    "method": "aggregate of all seven unchanged package suites from the isolated workspace run and corrected CLI rerun; NOT a single uninterrupted green full command",
+    "tests": 2240,
+    "pass": 2240,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "suites": [
+      {
+        "package": "@zk-agent/agent-session-protocol",
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "package": "@zk-agent/agent-core",
+        "tests": 660,
+        "pass": 660,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "package": "@zk-agent/agent-pay",
+        "tests": 215,
+        "pass": 215,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "package": "@zk-agent/provider-zksync-defi",
+        "tests": 38,
+        "pass": 38,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "package": "@zk-agent/provider-zksync-wallet",
+        "tests": 627,
+        "pass": 627,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "package": "@zk-agent/agent-tools",
+        "tests": 160,
+        "pass": 160,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "package": "zk-agent-cli",
+        "tests": 532,
+        "pass": 532,
+        "fail": 0,
+        "skipped": 0
+      }
+    ],
+    "newCases": {
+      "agentPayBusinessExecution": 53,
+      "providerProtectedRuntimeComposition": 28,
+      "total": 81
+    }
+  },
+  "verifiedBoundary": {
+    "businessWorkflowId": "b2b-<B1 businessKey>",
+    "paymentPolicyId": "b2b-<complete B1 termsDigest>",
+    "exactOriginalV3RequestRequired": true,
+    "legacyOrMismatchedAdoptionAllowed": false,
+    "unknownSubmittedLockedReplayAllowed": false,
+    "hostApprovalVerification": "exact frozen terms and actual runtime payment preview; literal true; required under durable barrier",
+    "validityInterval": "notBefore <= trusted host clock < expiresAt; checked after awaits",
+    "revalidateHooks": [
+      "after pending/signer-address/token-code awaits immediately before signTransaction",
+      "after signed-hash persistence/final chain await immediately before broadcastTransaction"
+    ],
+    "protectedRuntimeReused": true,
+    "newSignerOrJournalImplementation": false,
+    "nonInteractiveHostHookOptionalForExistingHosts": true,
+    "publicCliSdkMcpBusinessExportsAdded": false,
+    "businessAuthenticationProvided": false,
+    "authorizationVerified": false,
+    "assetIdentityVerified": false,
+    "paymentVerified": false,
+    "finality": "not-assessed",
+    "resubmissionAllowed": false
+  },
+  "validationDeviations": [
+    {
+      "attempt": "initial simultaneous in-place pay/provider tests",
+      "result": "One new test fingerprint assertion used reconstructed field order; corrected to actual approved runtime request. Existing provider process test timed out at its unchanged 30s deadline; isolated run later passed."
+    },
+    {
+      "attempt": "initial in-place workspace run",
+      "result": "Existing toolset test automatically loaded real repository dotenv. Contents not printed or manually inspected. Run stopped at CLI stage and replaced by secret-free snapshot. Unguarded initial incidental network behavior was not instrumented; do not claim zero contact for that run."
+    },
+    {
+      "attempt": "isolated bootstrap",
+      "result": "Empty HOME caused Corepack to attempt package-manager download; one non-loopback connection denied. Switched to already cached pnpm 10.30.3, no download performed."
+    },
+    {
+      "attempt": "first isolated workspace run",
+      "result": "All non-CLI suites passed; five CLI failures from global storage override. Two non-loopback connections denied; no real-secret read intercepts."
+    },
+    {
+      "attempt": "corrected isolated CLI and final checks",
+      "result": "532 CLI tests, typecheck/build/docs passed. One non-loopback attempt denied; source not established by saved log. No real-secret read intercepts. Not a zero-attempt claim."
+    },
+    {
+      "attempt": "neutral CLI probe",
+      "result": "An initial unsupported --version probe was rejected. Final check uses documented --help and checks its exact package installation pin; no CLI version flag added."
+    }
+  ],
+  "guardObservations": {
+    "bootstrapNonLoopbackAttemptsBlocked": 1,
+    "firstIsolatedWorkspaceNonLoopbackAttemptsBlocked": 2,
+    "finalNonLoopbackAttemptsBlocked": 1,
+    "finalRealSecretReadIntercepts": 0,
+    "successfulNonLoopbackConnectionsDuringGuardedRuns": 0,
+    "doesNotProveZeroAttemptsOrZeroDotenvReadsAcrossBatch": true
+  },
+  "limitations": [
+    "Trusted stable host business references/clock/adapter/approval verifier are dependencies, not authenticated procurement or an untrusted plugin sandbox.",
+    "Local cooperating processes only, no same-user file deletion/key/root mutation, distributed/NFS or physical-power-loss acceptance.",
+    "A changed storage root blocks later sensitive callbacks but core terminal writes are not guaranteed pinned across hostile in-flight environment mutation.",
+    "Current host checks do not prove historical approval, token identity, merchant settlement/delivery or finality.",
+    "B1 can store 0-255 token decimals; the installed protected EVM execution adapter accepts 0-80 only, with higher precision refused before allocation.",
+    "One final CLI external-connection attempt was blocked and its source remains unclassified."
+  ],
+  "notPerformed": [
+    "public CLI/SDK/MCP B2B execution wiring",
+    "authenticated host approval record/operator workflow",
+    "independent supplier settlement/delivery/reconciliation acceptance",
+    "new live chain or real-wallet-signing/broadcast acceptance",
+    "paid-model or stable 20x3 host benchmark",
+    "complete release/package-install gate",
+    "dependency/version/default migration",
+    "Git commit/push or npm publication"
+  ],
+  "temporaryEvidence": [
+    {
+      "label": "workspace-tests.log",
+      "sha256": "ed0ce7b4e2ad839dee5e3720993356444446c105ba9a87d436daf5ca6a297211"
+    },
+    {
+      "label": "cli-tests.log",
+      "sha256": "33221419c2153afb717ef243d177a56d76fc8eb08657d487998ecea548677ab1"
+    },
+    {
+      "label": "typecheck.log",
+      "sha256": "a55af7373f8f54e5159cd4ebcdd7400e6b24819b8c95d1c59b9b39893d043325"
+    },
+    {
+      "label": "build.log",
+      "sha256": "8ea5079d5afaf832bf23bbb7a8495a74e9efa22bca31955a3c0175185492ee19"
+    },
+    {
+      "label": "release-doc-tests.log",
+      "sha256": "6e41e6c5bfb142c31523b7e49edaa5cef2a75daa607329db30eee24a8c9e2349"
+    },
+    {
+      "label": "doc-links.log",
+      "sha256": "1071831e37b8b5349714496f903a1469cbd5d241abc9ef6ab609edd7ac84b7b9"
+    },
+    {
+      "label": "guard-events.jsonl",
+      "sha256": "95618c47d1b45dceecbd8a73c84bfcc301ee4d60bfa0c9a7b26e56f657c7b75b"
+    },
+    {
+      "label": "first-workspace-guard-events.jsonl",
+      "sha256": "eef8a0ca6ed7e9605347bc743331c9f187794b89e2bd472b3059fce18e4955ca"
+    },
+    {
+      "label": "bootstrap-corepack-blocked.log",
+      "sha256": "a9368cf69c3a6c043d33c4b272ea43c2348c4e634f15977097063333a55d0fc3"
+    },
+    {
+      "label": "bootstrap-guard-events.jsonl",
+      "sha256": "eaea753aef97a19ad600eceee4834c810a10ad52d4f8b0b0f2d3b4f16cb9a5d0"
+    },
+    {
+      "label": "export-help-checks.json",
+      "sha256": "8f106d7431c025415641cddb912e87f35753fa3cc71d10a3d8c282b2b08529a4"
+    },
+    {
+      "label": "neutral-help.log",
+      "sha256": "3b9730d8552feb36d64a0b3a891289d9540c0e0c58afcc660b3a2809bf2481a4"
+    },
+    {
+      "label": "final-release-doc-tests.log",
+      "sha256": "9ca2827861ed7f1a54e5657b919f39b6eedfc8d63aa608b1cfdeb6b1d8bd8b5c"
+    },
+    {
+      "label": "final-doc-links.log",
+      "sha256": "215c04fb9cd24ea79e3b6943d4eec13b9640e99b653256f802ebec099891f296"
+    }
+  ],
+  "sourceSealRecheckedAfterAllValidation": true,
+  "snapshotCleanup": "Disposable workspace, HOME, storage and test temp files removed after validation; temporary logs, input manifest and guards retained."
+}

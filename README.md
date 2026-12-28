@@ -1,15 +1,22 @@
 # zk-agent-cli
 
-`zk-agent-cli` is a local-first, agent-oriented ZKsync toolkit for wallet approval,
-payment execution, recovery and Agent Pay requests.
+`zk-agent-cli` is being developed as a **ZKsync enterprise Agent CLI**: a
+local-first tool for supervised wallet approval, payment execution, recovery
+and Agent Pay workflows, with shared CLI, SDK and MCP boundaries.
 
-**Product target: Polygon-class basic agent capability, with ZKsync-native B2B
-Agent Payment as the business mainline — authorized, verifiable and recoverable.**
+**Enterprise describes the target audience, not production readiness.** The
+current release focus is the existing ZKsync testnet operator path; B2B payment
+and reconciliation remain the business mainline. The owner confirmed this scope
+on **2026-12-27**. Base/Arbitrum expansion, new wallet-platform integrations and
+mandatory ERC-4337/x402 are not requirements for the next beta.
+See the [release scope and remaining gates](./docs/45-post-beta-delivery-plan.md).
 
 Current public stage: `2.0.0-beta.1`. Published supervised testnet developer beta;
 `beta -> 2.0.0-beta.1`, stable `latest -> 1.1.0`. The B2B target below does not claim
 that enterprise payment, constrained delegation or production settlement is already implemented.
 This README is only the project front door.
+
+Prepared candidate: `2.0.0-beta.2` (unpublished).
 
 The E2.18 preview checkpoint passed its local gates; E2.19/E2.21 added tested
 Keystore/TTY and one-shot abnormal-response handling. E2.22 now completes the
@@ -50,7 +57,42 @@ tool bindings remain a follow-up gap, not completed B2B support.
 
 Keystore/TTY and abnormal-recovery acceptance: [operator runbook](./docs/44-keystore-tty-live-acceptance.md).
 
+For credential-bearing development checkouts, use the
+[isolated regression runner](./docs/48-isolated-regression.md), not in-place broad tests.
+It copies public source/installed dependencies, strips inherited credentials and reports
+blocked connections even when a test catches the error. It is not an OS sandbox. [E2.29 local validation](./docs/evidence/b2b/2026-12-27-e229-isolated-regression.json) passed;
+this does not add a public B2B API or authorize another live run.
+
 ## Product direction and current boundary
+
+Prepared `2.0.0-beta.2` has passed its bounded **local candidate acceptance**:
+all four unskipped release stages (185 script,160 tool and532 CLI cases), workspace
+typecheck/build,13 synthetic real-PTY cases, and independent consumption of the
+exact retained tarball with104 strict SDK/MCP declarations. Installed read-only
+MCP discovery, write refusal, no-evidence recovery and EOF shutdown also passed.
+The extra archive check needed a declaration-path heuristic correction; its fresh
+same-source consumer run is separate evidence, not an uninterrupted green run.
+[Candidate receipt](./docs/evidence/evm-capability/2026-12-27-e232-beta2-local-candidate.json).
+E2.32 performed no commit, push, npm publication or registry query. On2026-12-28,
+[E2.33 publication preflight](./docs/evidence/evm-capability/2026-12-28-e233-npm-publication-preflight.json)
+confirmed beta.1/latest1.1.0/rc0.1.0-rc.9 and no published beta.2; exact-tarball
+npm dry-run passed, but identity failed E401. No actual publish was attempted.
+E2.34 now completes reviewed feature-branch source delivery before publication;
+Git delivery and npm authentication are separate gates, neither substitutes for
+new host/model or live acceptance.
+Only root documentation closeout followed the freeze; the packaged README,
+runtime, tests, skills, manifests and retained artifact remain unchanged.
+Polygon remains a task-quality reference, not a feature-expansion gate.
+
+Post-beta delivery: [2.0 reliability and 2.1 B2B delivery plan](./docs/45-post-beta-delivery-plan.md).
+Internal [B1/B2.A business reservations](./docs/46-business-reservation.md) and
+[B2.B original-request/approval execution binding](./docs/47-business-execution.md)
+are validated only with isolated synthetic hosts. B2.B reuses the protected v3
+runtime and rechecks approval/validity before signing and broadcasting. The internal
+[B2.C host approval record](./docs/49-business-host-approval.md) separates explicit
+approval/revocation from read-only execution verification; supervised operator
+wiring is still pending. This is not a public B2B API, merchant settlement or end-to-end commercial acceptance.
+No new release or chain authority is implied.
 
 The owner approved [ADR-0002 option B](./docs/adr/0002-zksync-os-capability-boundary.md)
 on 2026-12-25: EVM-first new investment, explicit EraVM compatibility, shared
@@ -606,6 +648,7 @@ npx skills add https://github.com/AgiWeb3/zk-agent-cli
 ```bash
 pnpm install
 pnpm zk-agent --help
+pnpm validate:isolated
 ```
 
 The remote-approval surface is a fallback, not the first thing a new user

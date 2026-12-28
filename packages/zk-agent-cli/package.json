@@ -1,6 +1,6 @@
 {
   "name": "zk-agent-cli",
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0-beta.2",
   "description": "Local-first zkSync-native CLI for wallet readiness, flagship pay, hosted approval fallback, and Agent Pay follow-up.",
   "license": "MIT",
   "type": "module",

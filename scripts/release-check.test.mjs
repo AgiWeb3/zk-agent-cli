@@ -167,6 +167,32 @@ for (const [label, mutate] of [
 }
 
 
+function nextBetaCandidateFixture() {
+  const fixture = unpublishedCandidateFixture();
+  for (const key of Object.keys(fixture)) fixture[key] = fixture[key].replaceAll('2.0.0-beta.1', '2.0.0-beta.2');
+  fixture.rootReadme = fixture.rootReadme.replace('Current public stage: `1.1.0`', 'Current public stage: `2.0.0-beta.1`');
+  fixture.changelog = fixture.changelog.replace('<!-- release-current:start -->\n- version: `1.1.0`',
+    '<!-- release-current:start -->\n- version: `2.0.0-beta.1`\n- dist-tags: `beta -> 2.0.0-beta.1`, `latest -> 1.1.0`');
+  return fixture;
+}
+
+test('next unpublished beta preserves distinct published beta and stable latest baselines', () => {
+  assertCurrentVersionDocs(nextBetaCandidateFixture());
+});
+
+for (const [label, mutate] of [
+  ['missing stable latest', x => { x.changelog = x.changelog.replace(', `latest -> 1.1.0`', ''); }],
+  ['prerelease latest', x => { x.changelog = x.changelog.replace('latest -> 1.1.0', 'latest -> 2.0.0-beta.1'); }],
+  ['state promotes old beta to stable', x => { x.projectState = x.projectState.replace('current stable release: `1.1.0`', 'current stable release: `2.0.0-beta.1`'); }],
+  ['mismatched stable state', x => { x.projectState = x.projectState.replace('1.1.0', '1.0.0'); }],
+  ['mismatched published release', x => { x.changelog = x.changelog.replace('- version: `2.0.0-beta.1`', '- version: `1.1.0`'); }]
+]) {
+  test(`next unpublished beta rejects ${label}`, () => {
+    const fixture = nextBetaCandidateFixture(); mutate(fixture);
+    assert.throws(() => assertCurrentVersionDocs(fixture));
+  });
+}
+
 test('npm beta manual pins installation and does not escape the published package', () => {
   const readme = readFileSync(new URL('../packages/zk-agent-cli/README.md', import.meta.url), 'utf8');
   const pkg = JSON.parse(readFileSync(new URL('../packages/zk-agent-cli/package.json', import.meta.url), 'utf8'));

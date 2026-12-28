@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.32 unpublished beta.2 exact-artifact local acceptance",
+  "date": "2026-12-27",
+  "status": "passed bounded local candidate gate; not publication or stable/enterprise acceptance",
+  "candidate": {
+    "version": "2.0.0-beta.2",
+    "published": false,
+    "registryQueried": false,
+    "distTagAssigned": false,
+    "commitPush": false,
+    "baselineHead": "16b89c3e0f856c4e83fdef9b1e7e9beeb2d4d707",
+    "uncommittedSourceIncluded": true
+  },
+  "fix": {
+    "summary": "Unpublished-candidate gate separates the recorded public beta from stable latest; candidate preparation preserves both.",
+    "newRegressionCases": 6,
+    "existingAssertionsAndTimeoutsNotRelaxed": true,
+    "npmManualAndSkillReleaseSelectionAligned": true
+  },
+  "validation": {
+    "node": "24.14.1",
+    "pnpm": "10.30.3",
+    "fullReleaseGate": {
+      "command": "pnpm run validate:release",
+      "stages": [
+        "release-script-tests",
+        "release-check",
+        "agent-tools-tests",
+        "cli-tests"
+      ],
+      "skippedStages": 0,
+      "tests": {
+        "release-script-tests": 185,
+        "agent-tools-tests": 160,
+        "cli-tests": 532
+      },
+      "strictInstalledDeclarations": 104,
+      "independentInstallAndLocalRelay": true
+    },
+    "customRunnerSteps": "The exported isolation runner supplies snapshot/guard/cleanup; custom steps explicitly run the actual release gate and exact-artifact consumer. Its generic built-in-suite packaging disclaimer is preserved in the raw report, not used as the acceptance claim.",
+    "workspaceBuild": true,
+    "workspaceTypecheck": true,
+    "additionalSyntheticRealPty": 13,
+    "frozenArtifactConsumer": {
+      "schemaVersion": 1,
+      "version": "2.0.0-beta.2",
+      "sha256": "249a4faf5b78fadf24a427b6c6ca72831f3b1965d628c0778575303ddcefad99",
+      "bytes": 691663,
+      "entries": 141,
+      "offline": true,
+      "lifecycleScripts": false,
+      "sensitivePatternHeuristics": "no matches; not a secret audit",
+      "strictInstalledDeclarations": 104,
+      "workspaceEntryHashes": {
+        "dist/index.js": "c901e374cf586f0ebaf3df44e8733e505324d8f23560d1241b5b546ee1a08273",
+        "dist/sdk.js": "d4e701c6bd4a0d9240c46cc22da21b7e3c149b0b0462ffdda0599b2ede9c95f2",
+        "dist/mcp.js": "df89d3fcbd837add350465795da40288741da2edb17b3fc06fabe4c168d7d496",
+        "dist/sdk.d.ts": "d9a3c4b1d92c9f9fe7029bc253b58028fb77ff92b106372ccb7ed8c2d88d1b76",
+        "dist/mcp.d.ts": "71c1f03ea31642152fb9e46520ff09573d21183843540129d0818f5a6a864157",
+        "README.md": "221c174d55f662ea4a9d932b226445c5ba7e6f0d83d0a0bc37829ab57b8b8b4a"
+      },
+      "cliAliases": true,
+      "pinnedMcpConfig": true,
+      "sdk": {
+        "toolCount": 63,
+        "recovery": "no-evidence"
+      },
+      "mcp": {
+        "profile": "read-only",
+        "tools": 9,
+        "noEvidenceRecovery": "no-evidence",
+        "paymentVerified": false,
+        "resubmissionAllowed": false,
+        "writeRejected": true,
+        "eofExit": 0
+      },
+      "notes": [
+        "Cooperative Node guard, not OS isolation.",
+        "Not a live-chain, paid model, native third-party MCP-host, stable benchmark or enterprise/B2B acceptance."
+      ]
+    },
+    "archivePathHeuristicProbes": {
+      "valid": 2,
+      "rejected": 7
+    }
+  },
+  "artifact": {
+    "file": "zk-agent-cli-2.0.0-beta.2.tgz",
+    "sha256": "249a4faf5b78fadf24a427b6c6ca72831f3b1965d628c0778575303ddcefad99",
+    "sha512": "dedc4b151fbbf92fb11c982dd26fb9ed8fc0fc647d409831fb8bec0b1090b055a61585a8a07f5a1bb42fe0f2038641d27a3b9bba20cdd96288660526a94926e4",
+    "bytes": 691663,
+    "entries": 141,
+    "capturedExactGateTarball": true,
+    "outsideGit": true,
+    "notRepackedAfterGate": true
+  },
+  "isolation": {
+    "publicSourceFiles": 712,
+    "sourceManifestSha256": "ad70b1c1a7c82c230821b2779d8703d8ea61e2bb4878967c2931225749921269",
+    "sourceUnchangedDuringRun": true,
+    "temporarySourceDependenciesHomeRemoved": true,
+    "outerGuardEvents": 0,
+    "externalTcpTlsBlocked": true,
+    "realDotenvWalletKeystoreJournalRead": false,
+    "realRpcSigningBroadcast": false,
+    "paidModel": false,
+    "existingPublicDependencyStoreAndMetadataOnly": true,
+    "offlineIndependentInstall": true,
+    "lifecycleScriptsDisabled": true,
+    "nodeExecutableCopiedToDisposableBinToAvoidCorepackShim": true,
+    "guardNotOsSandbox": true,
+    "ignoredPublicArtifactsRequired": "AGENTS.md and existing account-profile/deployment public JSON inputs; not a pristine-clone reproducibility proof"
+  },
+  "logs": {
+    "full-release-gate.log": "bf400bd3655247b1fcf63cff4e72edffef3985ec23a24ae696446bd6bc470f66",
+    "retained-artifact-consumer.log": "8ae2f22748b0fe4ca194afe42dfdc9a6c75eb6a85b250ef1a477df3d649aa787",
+    "public-cache-and-capture.log": "ee7c980f112e7db476e08bb92b54777493b9b5877775d611bf023a6cf52e6491",
+    "workspace-build.log": "644e3a5c3fbdf8c1a3c5bb9d9cfc12128281bc9b5d52f8f6d173b4d05075869d",
+    "synthetic-posix-pty.log": "ea8ecc252ddbd55855a03eb465939e5df789d4333ac554ac7154d38e27da5481",
+    "workspace-typecheck.log": "b8825290780d097c1fee0e6a74fa44caddaa311b3b42c19c92a467ed6c4f8d29"
+  },
+  "reportSha256": "1daadabc6c8a5e921049782ba798f07738b64234d30bef7a249720c33f0ef616",
+  "separateConsumerReportSha256": "0f80a98e97740cbad3395364daa2711fe6838d435dcc2c569368ff3f0a8cff3b",
+  "separateConsumerLogSha256": "0836fa566b771deeb3190876e2a208e93693c4d42043e016b3da81d43c5ae99e",
+  "harness": {
+    "zk-e232-candidate-run.mjs": "24682fb6af36255049a98b948ff3950b9968431d21bd0696343e13129eb9e630",
+    "zk-e232-consumer-run.mjs": "ebf286230a94dc6f0dff37e67a9cf04fde3139b199f2118ba51b0db9c5958f07",
+    "zk-e232-installed-consumer-initial.mjs": "e7e0569270c7150ba028478d24cc731b0eb40ae9a7413ed06541d2bc309cf4ab",
+    "zk-e232-installed-consumer.mjs": "16a6c93db3e4733cdab6be1a26aa160c574ad463c227057892b417efa51583e5"
+  },
+  "earlierAttempts": [
+    {
+      "stage": "focused-doc-version-checks",
+      "result": "First run exposed an exact package-stage formatting error, stale npm manual pins and a gate assumption equating public beta with stable latest. Second focused run isolated the gate assumption. Formatting/pins were corrected; the gate was fixed with six additional positive/negative cases; 36 then 39 focused cases passed."
+    },
+    {
+      "stage": "extra-consumer-archive-heuristic",
+      "result": "The full four-stage release gate and all 13 PTY tests passed. An extra consumer script then incorrectly rejected packaged dist/types/.../src/*.d.ts declarations as raw source. Corrected the external heuristic to permit declarations only in dist/types, retaining raw-source, credential/path and traversal rejection. Re-ran supplemental consumer acceptance in a fresh identical-source snapshot against the SAME retained archive; did not alter product source, tests or artifact. This is separate-run evidence, not one uninterrupted all-green runner report."
+    },
+    {
+      "stage": "pre-freeze-isolated-runs",
+      "result": "Two preparatory runs were intentionally stopped during typecheck: first to keep nested pnpm calls on the isolated launcher rather than an uncached Corepack shim, second to finish stale release-selection/manual wording review before freezing. Neither counted as a complete gate. Both source seals and disposable cleanup passed, with zero outer guard events."
+    }
+  ],
+  "limits": [
+    "Not a new full non-CLI workspace-test rerun; historical E2.30 coverage remains separate.",
+    "No fresh external host/model, third-party native MCP-host, chain, stable 20x3, mainnet, merchant or enterprise acceptance.",
+    "No public B2B operator workflow/export, new settlement rail, ERC-4337/x402, wallet/default migration or dependency upgrade.",
+    "E2.22 live authority remains exhausted. No commit, push or npm publication.",
+    "Archive pattern checks are heuristics, not an external secret/security audit.",
+    "Validation uses trusted source/dependencies and a cooperative Node guard, not OS containment."
+  ],
+  "closeout": {
+    "focusedTests": 39,
+    "markdownFiles": 117,
+    "diffCheck": true,
+    "nonCloseoutManifestFilesUnchanged": 705,
+    "changedRepositoryDocsOnly": [
+      "PLANS.md",
+      "PROJECT_STATE.md",
+      "README.md",
+      "docs/11-npm-release-gate.md",
+      "docs/24-next-release-roadmap.md",
+      "docs/45-post-beta-delivery-plan.md",
+      "docs/history/releases/2.0.0-beta.2.md"
+    ],
+    "newFile": "docs/evidence/evm-capability/2026-12-27-e232-beta2-local-candidate.json",
+    "packagedInputsAndArchiveUnchanged": true,
+    "historicalPublishedArchiveUnchanged": true,
+    "scope": "Local candidate acceptance only; uncommitted and unpublished. Failed supplementary heuristic attempt and separate successful rerun are retained."
+  }
+}

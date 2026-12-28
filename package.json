@@ -1,7 +1,7 @@
 {
   "name": "zk-agent-cli-workspace",
   "private": true,
-  "version": "2.0.0-beta.1",
+  "version": "2.0.0-beta.2",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.30.3",
@@ -46,13 +46,15 @@
     "release:prepare": "node ./scripts/release-prepare.mjs",
     "release:publish": "node ./scripts/release-publish.mjs",
     "release:check": "pnpm --filter zk-agent-cli release:check",
-    "test:release-scripts": "node --test ./scripts/testnet-baseline.test.mjs ./scripts/os-readonly.test.mjs ./scripts/era312-contract-preflight.test.mjs ./scripts/check-doc-links.test.mjs ./scripts/release-git-state.test.mjs ./scripts/release-publish.test.mjs ./scripts/sync-release-version.test.mjs ./scripts/validate-release.test.mjs ./scripts/review-release.test.mjs ./scripts/validate-rc.test.mjs ./scripts/review-rc.test.mjs ./scripts/release-checklist.test.mjs ./scripts/release-check.test.mjs && pnpm docs:check-links",
+    "test:release-scripts": "node --test ./scripts/isolated-regression.test.mjs ./scripts/testnet-baseline.test.mjs ./scripts/os-readonly.test.mjs ./scripts/era312-contract-preflight.test.mjs ./scripts/check-doc-links.test.mjs ./scripts/release-git-state.test.mjs ./scripts/release-publish.test.mjs ./scripts/sync-release-version.test.mjs ./scripts/validate-release.test.mjs ./scripts/review-release.test.mjs ./scripts/validate-rc.test.mjs ./scripts/review-rc.test.mjs ./scripts/release-checklist.test.mjs ./scripts/release-check.test.mjs && pnpm docs:check-links",
     "review:release": "node ./scripts/review-release.mjs",
     "review:rc": "node ./scripts/review-rc.mjs",
     "validate:rc": "node ./scripts/validate-rc.mjs",
     "validate:release": "node ./scripts/validate-release.mjs",
     "validate:phase3": "pnpm --filter @zk-agent/agent-core test && pnpm --filter @zk-agent/agent-tools test && pnpm --filter zk-agent-cli test",
-    "validate:phase4a": "pnpm run validate:release"
+    "validate:phase4a": "pnpm run validate:release",
+    "test:isolation": "node --test ./scripts/isolated-regression.test.mjs",
+    "validate:isolated": "node ./scripts/isolated-regression.mjs"
   },
   "engines": {
     "node": ">=24"

@@ -10,8 +10,10 @@ Codex plugin path instead of the CLI path.
 
 For `workflow evm-start/check/run`, independent Keystore and same-ID recovery,
 use [the OS payment skill](./zk-os-payment/SKILL.md), not the legacy Era quickstart
-below. These are unreleased 2.0.0 target commands; inspect local help and use
-`pnpm zk-agent` from source. `evm-signer` and explicit `--config` skip dotenv;
+below. These are supervised 2.0 beta commands, not stable 1.1.0 capabilities.
+The last recorded public beta is `2.0.0-beta.1`; prepared `2.0.0-beta.2` remains
+unpublished. Inspect the installed `zk-agent workflow --help`, or use
+`pnpm zk-agent` from source; never implicitly download an unpublished candidate. `evm-signer` and explicit `--config` skip dotenv;
 Development MCP defaults to read-only; only an operator may enable host startup
 `--profile trusted`, which exposes legacy writes and secrets. Never self-promote
 or use `--legacy` as authority. Published 1.1.0 predates profiles. MCP does not
