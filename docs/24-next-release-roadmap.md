@@ -25,11 +25,14 @@ E2.25已发布并核验`2.0.0-beta.1`，`beta`指向该版本，`latest`保留`1
 
 [2026-12-27交付切片与对标记分卡](./45-post-beta-delivery-plan.md)：近期优先完成2.0收敛线，
 2.1内部成果保留，不再把新业务/公开操作员流程加入beta.2阻塞清单。
-`2.0.0-beta.2`已完成E2.32本地候选验收，尚未提交/发布：完整四阶段发布门禁、
+`2.0.0-beta.2`已完成E2.32本地候选验收，E2.34源码`0d6a20a`已提交/推送并核对远端SHA，npm仍未发布：完整四阶段发布门禁、
 185项脚本/160项tools/532项CLI、全仓typecheck/build、13项真实PTY合成测试通过。
 同一保留tarball的补充独立CLI/SDK/MCP与104声明验收通过；修正外部扫描误判后的分批证据
 见[回执](./evidence/evm-capability/2026-12-27-e232-beta2-local-candidate.json)。未新增实链/模型验收。
-下一步是阶段提交/feature branch推送及精确产物beta发布的独立审查授权，不再扩功能。
+E2.34在Git交付后刷新npm身份成功，但一次精确tarball发布被E403拒绝（需要发布2FA）。
+直接回读beta.2为HTTP404，beta/latest/rc均未变，未自动重试。下一步由所有者在本机完成
+发布2FA，再复核registry并发布同一产物；不再扩功能。
+[Git/发布拒绝回执](./evidence/evm-capability/2026-12-28-e234-source-delivery.json)。
 收敛不等于立即发布或跳过门禁；RC保留20×3真实host/model门槛；
 2.1先做B1单据条款与B2持久业务去重/批准接线，再做B3供应商核验、交付与对账。
 E2.26落实内部B1条款草案；E2.27新增[B2.A本地不可覆盖业务占位](./46-business-reservation.md)，

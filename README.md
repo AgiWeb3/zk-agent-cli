@@ -77,9 +77,12 @@ E2.32 performed no commit, push, npm publication or registry query. On2026-12-28
 [E2.33 publication preflight](./docs/evidence/evm-capability/2026-12-28-e233-npm-publication-preflight.json)
 confirmed beta.1/latest1.1.0/rc0.1.0-rc.9 and no published beta.2; exact-tarball
 npm dry-run passed, but identity failed E401. No actual publish was attempted.
-E2.34 now completes reviewed feature-branch source delivery before publication;
-Git delivery and npm authentication are separate gates, neither substitutes for
-new host/model or live acceptance.
+[E2.34 source delivery](./docs/evidence/evm-capability/2026-12-28-e234-source-delivery.json)
+committed/pushed `0d6a20a` and verified the feature-branch remote SHA before one
+npm beta publication attempt. npm identity passed, but publish was rejected E403
+for required publication2FA. Direct readback confirms beta.2 absent and tags
+unchanged; no retry or registry-install success is claimed. Owner-local2FA is the
+remaining blocker. Git/npm delivery is not new host/model or live acceptance.
 Only root documentation closeout followed the freeze; the packaged README,
 runtime, tests, skills, manifests and retained artifact remain unchanged.
 Polygon remains a task-quality reference, not a feature-expansion gate.

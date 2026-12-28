@@ -2,6 +2,14 @@
 
 Prepared candidate: `2.0.0-beta.2` (unpublished).
 
+E2.34 (2026-12-28): reviewed source `0d6a20a` was committed/pushed and its remote
+SHA verified before one actual exact-tarball publication. npm identity now passes,
+but publish was rejected E403 for required publication2FA. Direct readback shows
+beta.2 HTTP404 and beta.1/latest1.1.0/rc0.1.0-rc.9 unchanged. No automatic retry or
+post-publish install. Owner must complete publication2FA locally; never send OTP
+or tokens in chat or disable account security. Identity success alone does not
+establish publication authority. [Delivery receipt](./evidence/evm-capability/2026-12-28-e234-source-delivery.json).
+
 E2.33 (2026-12-28): owner approved publication; exact-archive comparison and npm
 beta/public dry-run passed. Fresh registry still reports beta.1/latest1.1.0/rc0.1.0-rc.9,
 with beta.2 absent (E404). Neutral-directory npm identity failed E401. No actual
@@ -40,12 +48,14 @@ Live operator evidence remains E2.22, with no new chain authority.
 
 For this cut, publish the **exact frozen reviewed tarball** from a neutral directory
 outside the pnpm workspace; the existing directory wrapper rebuilds and therefore
-is not the exact-artifact publishing path. Verify a clean reviewed feature-branch
-commit, identity/owner/version, explicit beta and preserved latest first:
+is not the exact-artifact publishing path. First review/commit/push the source on
+an approved feature branch and confirm its remote SHA; retain a clean worktree.
+Then verify npm identity/owner/version, publication2FA, explicit beta and preserved
+latest. npm identity success is not proof of permission to publish:
 
 ```bash
-npm publish /absolute/path/zk-agent-cli-2.0.0-beta.1.tgz --tag beta --access public --registry=https://registry.npmjs.org/
-npm view zk-agent-cli@2.0.0-beta.1 version dist.integrity --json
+npm publish /absolute/path/zk-agent-cli-2.0.0-beta.2.tgz --tag beta --access public --ignore-scripts --registry=https://registry.npmjs.org/
+npm view zk-agent-cli@2.0.0-beta.2 version dist.integrity --json
 npm view zk-agent-cli dist-tags --json
 ```
 

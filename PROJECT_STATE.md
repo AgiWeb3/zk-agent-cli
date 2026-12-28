@@ -9,16 +9,18 @@
 - package stage: `2.0.0-beta.2`
 - candidate publication: `unpublished`
 - next planned product line: `2.0.0` stable target; 2.0.0-beta.1 is published as the supervised developer beta
-- npm readback: on2026-12-28 E2.33 observed beta2.0.0-beta.1, latest1.1.0, rc0.1.0-rc.9; beta.2 version lookup E404. Historical beta.1 byte identity remains E2.25 evidence.
-- current focus: E2.32 beta.2 local candidate acceptance is complete; candidate
-  remains unpublished/uncommitted. All four release stages passed without skips:
+- npm readback: on2026-12-28 E2.34 observed beta2.0.0-beta.1, latest1.1.0, rc0.1.0-rc.9 after a publication2FA rejection; beta.2 exact-version HTTP404. Historical beta.1 byte identity remains E2.25 evidence.
+- current focus: E2.32 beta.2 local acceptance is complete and E2.34 source
+  `0d6a20a` is committed, pushed and remote-SHA verified; beta.2 remains unpublished
+  after one npm publish rejected E403 (publication2FA required). All four prior
+  release stages passed without skips:
   185 script,160 tool and532 CLI tests, workspace typecheck/build,13 synthetic
   real-PTY cases. The exact retained tarball passed independent offline CLI/SDK/
   MCP use and104 strict declarations. Extra consumer acceptance passed separately
   after correcting a declaration-path heuristic; failed attempts remain recorded.
   E2.30 business modules remain private; operator/supplier work stays on2.1.
   No new host/model, live, mainnet, merchant or enterprise acceptance. E2.25 is
-  still the public beta. E2.33 registry preflight is current; no new chain/model
+  still the public beta. E2.34 registry readback is current; no new chain/model
   acceptance. E2.22 authority is spent.
 - target: ZKsync enterprise Agent CLI, confirmed by the owner on2026-12-27;
   supervised ZKsync approval/payment/recovery first, B2B Agent Payment as the
@@ -31,6 +33,27 @@
   E2.12 native-payment baseline are retained, not overwritten
 - chain use: testnet-only; no mainnet write or production-funds acceptance
 - direction: ADR-0002 option B Accepted on 2026-12-25; no repeat direction vote needed
+
+## E2.34 source delivered; npm rejected publication2FA — 2026-12-28
+
+- Source checkpoint `0d6a20a0a69f7a6be8ca3e8e221d5e09398e10cf` on
+  `feat/workflow-execution-v2` was committed and pushed; independent remote-SHA
+  readback matched BEFORE the actual npm attempt. No main/default/force push,
+  history rewrite, hook bypass or credential/trust configuration change.
+- Reviewed48 staged files: no introduced credential/machine-path flags; three
+  unchanged historical path lines retained. Fresh32 focused release/Git/doc cases
+  passed with no skips. Source705-input seal and exact archive remain unchanged.
+- Refreshed npm identity succeeded as jerrygod. One exact-tarball beta/public
+  publish with lifecycle scripts disabled was rejected E403: publication2FA is
+  required. Identity success is not publish authority. No automatic retry.
+- Direct registry readback after rejection: beta.2 HTTP404;
+  beta2.0.0-beta.1/latest1.1.0/rc0.1.0-rc.9 unchanged. No registry install was run
+  for the absent version. Owner-local interactive2FA is the remaining release
+  blocker; do not send OTP/secrets in chat or disable account security.
+- Initial Python readback hit local CA-chain verification; system curl succeeded
+  with normal certificate verification. No TLS bypass, RPC, signing, model call,
+  repack or plugin-cache change. E2.33 remains the earlier historical preflight.
+- [Delivery receipt](./docs/evidence/evm-capability/2026-12-28-e234-source-delivery.json).
 
 ## E2.33 npm publication preflight blocked on authentication — 2026-12-28
 

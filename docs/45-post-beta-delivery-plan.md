@@ -16,7 +16,7 @@ E2.29完成[可重复隔离回归](./48-isolated-regression.md)与一次默认RP
 
 | 范围 | 本轮决定 |
 | --- | --- |
-| 下一候选 | `2.0.0-beta.2`，E2.32本地验收完成，仍为有人监督的测试网开发者Beta；尚未提交/发布 |
+| 下一候选 | `2.0.0-beta.2`，E2.32本地验收完成，仍为有人监督的测试网开发者Beta；E2.34源码已推送，npm发布被2FA要求阻塞 |
 | 保留 | 已有OS测试网原生币/ERC20付款、Keystore/TTY、审批、原ID只读恢复，以及显式EraVM兼容 |
 | 本轮必须收尾 | 既有回归/发布阻塞、CLI/SDK/MCP/skill与文档一致性、新产物打包及安装消费者验收 |
 | 不新增 | Base/Arbitrum结算轨道、Coinbase/Privy/Keypo/Elytro集成、SDK整体替换、通用Adapter大重构 |
@@ -37,6 +37,11 @@ E2.29完成[可重复隔离回归](./48-isolated-regression.md)与一次默认RP
    不宣传USDC/USDT、企业身份/合规、强制预算、主网/无人值守或商户履约已经可用。
 4. 适用门禁全部通过后才申请阶段提交、feature branch推送及npm beta发布；不在本决定下
    自动执行。若需新模型/实链验收，先列目标、次数/费用与风险取得单独授权；旧live授权已耗尽。
+
+2026-12-28另行授权后的E2.34结果：源码`0d6a20a`已提交/feature branch推送并核对远端SHA。
+npm身份通过后的一次精确产物beta/public发布被E403拒绝，需要所有者本机发布2FA；
+直接回读beta.2为HTTP404，旧beta/latest/rc未变。未重试或重打包，也未为不存在的版本宣称
+安装验收。[交付与阻塞回执](./evidence/evm-capability/2026-12-28-e234-source-delivery.json)。
 
 不迁移默认链、钱包或journal，不清除unknown/锁；不把EraVM接口冒充OS或ERC-4337。
 2.0稳定版/RC原有门槛（包括20×3真实host/model）不降低；企业生产能力继续按后续里程碑验收。

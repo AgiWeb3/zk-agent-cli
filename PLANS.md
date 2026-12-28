@@ -38,11 +38,14 @@ not current release requirements. See the [release scope freeze](./docs/45-post-
 - Expected result: source commit and confirmed feature-branch remote SHA, or a
   precise Git authentication blocker. No npm publish until Git delivery succeeds;
   then refresh npm auth/registry checks. No main/default/force push or hook bypass.
-- Status: source/artifact seals verified; reviewed runtime, private-export boundary,
-  regression tooling and changed-file credential/path heuristics. All48 changed
-  files had no introduced credential/path flags (three unchanged historical path
-  lines retained). Fresh32 focused release/Git/doc tests passed without skips.
-  Stage and checkpoint the accepted source next; push and remote readback follow.
+- Status: source checkpoint `0d6a20a` committed/pushed; remote SHA matches.
+  All48 staged files had no introduced credential/path flags (three unchanged
+  historical path lines retained);32 fresh focused tests passed without skips.
+  npm identity subsequently passed as jerrygod, but one exact-tarball beta/public
+  publish was rejected E403 for missing publication2FA. Direct registry readback:
+  beta.2 absent (404), beta.1/latest1.1.0/rc0.1.0-rc.9 unchanged. No retry/repack.
+  [Delivery receipt](./docs/evidence/evm-capability/2026-12-28-e234-source-delivery.json).
+  Source delivery is done; owner-local publication2FA remains the blocker.
 
 ## E2.33 approved exact-artifact npm beta publication — 2026-12-28
 
@@ -105,9 +108,10 @@ not current release requirements. See the [release scope freeze](./docs/45-post-
 - internal business baseline: E2.28 B2.B original-v3/terms binding and protected
   pre-sign/pre-broadcast hooks, now composed with E2.30 persistent current approval.
   Private only; no public B2B, enterprise or merchant acceptance claim.
-- next bounded work: review the completed E2.32 local beta.2 candidate for a
-  separately approved feature-branch commit/push and exact-artifact beta cut.
-  Local release/install gates are closed; no new feature expansion.
+- next bounded work: owner-local npm publication2FA, then refreshed registry
+  preflight and the exact-artifact beta cut. E2.34 source `0d6a20a` is committed,
+  pushed and remote-verified; its single npm attempt was rejected E403, not released.
+  E2.32 local release/install gates are closed; no new feature expansion.
   Operator business prepare/review/approve/revoke/recovery and unified public
   business entrypoints stay on the 2.1 line, not new requirements for beta.2.
   No unbounded retries; paid model/live chain work requires bounded authorization.

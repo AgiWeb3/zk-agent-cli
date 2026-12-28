@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "checkpoint": "E2.34",
+  "status": "source-pushed-npm-publication-rejected-2fa-required",
+  "observedAt": "2026-12-28T01:27:03.363063+00:00",
+  "releaseOrder": "Review/commit/push/remote-SHA verification completed before the single actual npm publish attempt.",
+  "sourceCommit": "0d6a20a0a69f7a6be8ca3e8e221d5e09398e10cf",
+  "sourceTree": "d1492f11a4a5bd8e1b0fa5dfba9d27d5c1c1e0bf",
+  "gitDelivery": {
+    "branch": "feat/workflow-execution-v2",
+    "sourcePushExitCode": 0,
+    "remoteReadbackExitCode": 0,
+    "remoteCommit": "0d6a20a0a69f7a6be8ca3e8e221d5e09398e10cf",
+    "remoteMatchesSource": true,
+    "worktreeCleanBeforePush": true,
+    "forcePush": false,
+    "defaultBranchPush": false,
+    "hookBypass": false,
+    "credentialConfigurationChanged": false
+  },
+  "artifact": {
+    "name": "zk-agent-cli-2.0.0-beta.2.tgz",
+    "sha256": "249a4faf5b78fadf24a427b6c6ca72831f3b1965d628c0778575303ddcefad99",
+    "integrity": "sha512-3txLFR+7+S+xHJgt0m+57Y/A/GR9QJgx+4vsCxCQsFWmFYWooH9aG7Qv4PIDhkHSejubuiDN2WKIZgUmqUkm5A==",
+    "bytes": 691663,
+    "files": 141
+  },
+  "sourceSeal": {
+    "originalManifestInputs": 712,
+    "unchangedInputs": 705,
+    "sevenDifferences": "Documented root release closeout only; packaged runtime/tests/README/skills/manifests unchanged.",
+    "historicalBeta1ArtifactPreserved": true,
+    "rebuildOrRepack": false
+  },
+  "review": {
+    "stagedFiles": 48,
+    "introducedCredentialOrMachinePathFlags": 0,
+    "unchangedHistoricalMachinePathFlags": 3,
+    "method": "Heuristic full staged-file scan, HEAD-line comparison and source-diff review; not a security audit.",
+    "newJsonEvidenceParsed": true,
+    "dotenvAndKeystoreLocationsGitIgnored": true
+  },
+  "validation": {
+    "focusedReleaseGitAndDocTests": {
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    },
+    "fullReleaseGateRerun": false,
+    "reason": "E2.32 exact-artifact acceptance remains valid by input seals; current batch changes only root release documents/evidence.",
+    "candidateReceipt": "docs/evidence/evm-capability/2026-12-27-e232-beta2-local-candidate.json",
+    "finalizationChecks": {
+      "actualRepositoryCandidateMetadataPassed": true,
+      "focusedTestsPassedAgain": 32,
+      "focusedTestsSkipped": 0,
+      "markdownFilesChecked": 117,
+      "whitespaceCheckPassed": true
+    }
+  },
+  "npm": {
+    "identity": {
+      "account": "jerrygod",
+      "whoamiExitCode": 0
+    },
+    "actualPublishAttempts": 1,
+    "publishExitCode": 1,
+    "code": "E403",
+    "registryReason": "Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.",
+    "tag": "beta",
+    "access": "public",
+    "ignoreScripts": true,
+    "publicationSucceeded": false,
+    "versionAfterAttemptHttpStatus": 404,
+    "distTagsAfterAttempt": {
+      "beta": "2.0.0-beta.1",
+      "rc": "0.1.0-rc.9",
+      "latest": "1.1.0"
+    },
+    "latestPreserved": true,
+    "automaticRetry": false,
+    "postPublishRegistryInstallPerformed": false,
+    "postPublishRegistryInstallReason": "Version remains unpublished; required only after a successful separately authenticated publication."
+  },
+  "auxiliaryHarnessNotes": [
+    "Python urllib read failed on local CA-chain verification. No TLS setting changed; read back with system curl using normal certificate verification.",
+    "Initial closeout full-file path screening refused three unchanged historical machine-path lines. HEAD-line comparison confirmed they were pre-existing; final staging rejects all newly introduced path matches and all credential matches. Product/test assertions unchanged."
+  ],
+  "nextRequiredAction": {
+    "actor": "owner",
+    "action": "Complete npm publication 2FA in a local interactive terminal, without sending secrets/OTP in chat or disabling account security. Refresh version/tags before any new exact-tarball attempt. whoami success alone does not establish publish permission."
+  },
+  "boundaries": {
+    "newChainRpcReads": 0,
+    "signatures": 0,
+    "broadcasts": 0,
+    "additionalModelApiCalls": 0,
+    "latestPromotion": false,
+    "credentialValuesInspectedOrPrinted": false,
+    "npmSecurityPolicyChanged": false,
+    "tlsVerificationDisabled": false,
+    "pluginCacheUpdated": false
+  },
+  "logSha256": {
+    "npm-publish.stderr": "003b0614c5a1980c2a6a86787a0c077a5d6e466490cd9ea2aebe97fba3d1d306",
+    "npm-publish.stdout": "75802d624980f0218035874c67ef8ae8681c585b2945b9d90bcb6c7cbbc1111f",
+    "npm-tags.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "npm-tags.stdout": "c626e27b57d700e3a19048c80ffc40e4948ca5d225e9dbfedccc87239d57a38b",
+    "npm-version.stderr": "75f9c13e73bd19cef38540d548715ddb43d4708396b5deb26613c2a964b10246",
+    "npm-version.stdout": "adf32cac632c1dc362b6eda54b4ab0087882670a18c2dd17a447d36dcbb8381d",
+    "npm-whoami.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "npm-whoami.stdout": "206163b668e8f361c58f1a96fbc2a08b8183cd3533e4593fd4e7698ddf5966ed",
+    "source-push.stderr": "fae4ab31d6d2e6b45767db897b677b0361da87b75da57b7218a34114c798ad0b",
+    "source-push.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source-remote-readback.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source-remote-readback.stdout": "7efe358397cb71c2a1daf82b3f300cee4a648957239bc3dcb20f2e307d7a530c",
+    "source-staged.diff": "45476e33e0655b92f8a17cd07565a12801da5e5f1ecea27d155ad6b3a9596433",
+    "precommit-focused-tests": "ab57b7d7be6d92430f226230db99d54fcf40b408ac90daa4d648ceeb1d0a7a20",
+    "closeout-focused-tests": "06ea7f3db63cb9fb78166034078d7a6117ad2baaa787677362e13863b01288ff"
+  }
+}
